@@ -34,8 +34,8 @@ export const CHARACTERS = {
   },
   fabri: {
     name:'Fabri', className:'Bardo', color:'#27ae60',
-    look:{ h:'mid', build:'slim', hair:'#1a1a1a', eyes:'#1a1a2a', beard:1, outfit:'bard' },
-    desc:'Moro, magro, barbetta sempre in ordine, cappello con la piuma e liuto a tracolla. Bardo girovago della valle dell’Olona, sorpreso a «prendere in prestito» il sigillo della Collegiata per la sua nuova ballata; fidanzato di Elly (che lo tiene a bada). Dice di non aver mai stonato una nota. Mente.',
+    look:{ h:'mid', build:'slim', hair:'#1a1a1a', eyes:'#1a1a2a', beard:2, outfit:'bard' },
+    desc:'Moro, magro, barba corta sempre in ordine, cappello con la piuma e liuto a tracolla. Bardo girovago della valle dell’Olona, sorpreso a «prendere in prestito» il sigillo della Collegiata per la sua nuova ballata; fidanzato di Elly (che lo tiene a bada) e papà del piccolo Edo. Dice di non aver mai stonato una nota. Mente.',
     base:{ hp:50, mp:24, atk:9, def:8, mag:12, spr:10, spd:14 },
     growth:{ hp:8.4, mp:3.6, atk:1.6, def:1.6, mag:2.4, spr:1.9, spd:2.4 },
     learnset:[
@@ -74,8 +74,8 @@ export const CHARACTERS = {
   },
   elly: {
     name:'Elly', className:'Curatrice', color:'#2ecc71',
-    look:{ h:'mid', build:'slim', hair:'#2a1a10', eyes:'#7a4a21', longHair:true, outfit:'healer' },
-    desc:'Elena, per tutti Elly: mora, capelli lunghi, occhi castani, veste bianca e borsa di bende e unguenti. Curatrice dell’ospedale di Castiglione, ha rimesso in piedi mezza valle dell’Olona; fidanzata di Fabri, che richiama all’ordine con un solo sguardo.',
+    look:{ h:'mid', build:'slim', hair:'#2a1a10', eyes:'#7a4a21', hairStyle:'bun', outfit:'healer' },
+    desc:'Elena, per tutti Elly: mora, capelli raccolti in uno chignon con l’elastico bianco, occhi castani, veste bianca e borsa di bende e unguenti. Curatrice dell’ospedale di Castiglione, ha rimesso in piedi mezza valle dell’Olona; fidanzata di Fabri, che richiama all’ordine con un solo sguardo, e mamma di Edo, che non si separa mai dal suo draghetto blu.',
     base:{ hp:50, mp:30, atk:6, def:8, mag:13, spr:15, spd:10 },
     growth:{ hp:8.2, mp:4.4, atk:1.0, def:1.6, mag:2.4, spr:3.0, spd:1.6 },
     learnset:[
