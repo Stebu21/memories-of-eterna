@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { HorizontalTiltShiftShader } from 'three/addons/shaders/HorizontalTiltShiftShader.js';
 import { VerticalTiltShiftShader } from 'three/addons/shaders/VerticalTiltShiftShader.js';
+import { store } from '../engine/store.js';
 
 export { THREE };
 
@@ -47,7 +48,7 @@ export const Gfx = {
   time:{ value:0 }, env:null, w:1, h:1, last:performance.now(),
   init(canvas){
     this.canvas = canvas;
-    const saved = localStorage.getItem(QKEY);
+    const saved = store.get(QKEY);
     const url = new URLSearchParams(location.search).get('q');
     const coarse = matchMedia('(pointer: coarse)').matches;
     this.q = QUALITY[url] ? url : QUALITY[saved] ? saved : coarse ? 'media' : 'alta';
@@ -87,7 +88,7 @@ export const Gfx = {
   setQuality(q){
     if (!QUALITY[q]) return;
     this.q = q; this.Q = QUALITY[q];
-    localStorage.setItem(QKEY, q);
+    store.set(QKEY, q);
     this.renderer.shadowMap.enabled = this.Q.shadow > 0;
     this.buildComposer();
     this.resize(this.w, this.h, true);
