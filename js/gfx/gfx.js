@@ -46,14 +46,18 @@ const GradeShader = {
 export const Gfx = {
   renderer:null, composer:null, canvas:null, q:'alta', Q:QUALITY.alta,
   time:{ value:0 }, env:null, w:1, h:1, last:performance.now(),
+  // dynamic resolution: the render scale drops when frames run slow and climbs back when they are fast
+  dyn:1, ema:16, perfT:0, slowChecks:0, userQ:false,
   init(canvas){
     this.canvas = canvas;
     const saved = store.get(QKEY);
     const url = new URLSearchParams(location.search).get('q');
     const coarse = matchMedia('(pointer: coarse)').matches;
     this.q = QUALITY[url] ? url : QUALITY[saved] ? saved : coarse ? 'media' : 'alta';
+    this.userQ = !!(QUALITY[url] || QUALITY[saved]);
+    this.coarse = coarse;
     this.Q = QUALITY[this.q];
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias:!coarse, powerPreference:'high-performance' });
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.0;
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -85,10 +89,10 @@ export const Gfx = {
     c.addPass(this.grade);
     this.resize(this.w, this.h, true);
   },
-  setQuality(q){
+  setQuality(q, auto){
     if (!QUALITY[q]) return;
-    this.q = q; this.Q = QUALITY[q];
-    store.set(QKEY, q);
+    this.q = q; this.Q = QUALITY[q]; this.dyn = 1; this.slowChecks = 0;
+    if (!auto){ store.set(QKEY, q); this.userQ = true; }
     this.renderer.shadowMap.enabled = this.Q.shadow > 0;
     this.buildComposer();
     this.resize(this.w, this.h, true);
@@ -98,7 +102,7 @@ export const Gfx = {
     if (!this.renderer) return;
     if (!force && w === this.w && h === this.h) return;
     this.w = Math.max(1, w); this.h = Math.max(1, h);
-    const pr = Math.min(window.devicePixelRatio || 1, this.Q.pr);
+    const pr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, this.Q.pr) * this.dyn);
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(this.w, this.h, false);
     if (this.composer){
@@ -109,11 +113,29 @@ export const Gfx = {
       if (this.tiltH){ this.tiltH.uniforms.h.value = 1 / (this.w * pr); this.tiltV.uniforms.v.value = 1 / (this.h * pr); }
     }
   },
+  // keeps the frame rate up on weak devices (phones above all): lower the render scale in steps,
+  // and if that is not enough and the player never picked a quality, drop one quality preset
+  adapt(dt){
+    // raw frame time; long gaps (tab switch, loading) are not slow frames
+    if (dt <= 0 || dt > 0.5 || document.hidden) return;
+    this.ema += (Math.min(dt, 0.2) * 1000 - this.ema) * 0.05;
+    this.perfT += dt;
+    if (this.perfT < 1.5) return;
+    this.perfT = 0;
+    const min = this.coarse ? 0.5 : 0.65;
+    if (this.ema > 24 && this.dyn > min){ this.dyn = Math.max(min, this.dyn - 0.15); this.resize(this.w, this.h, true); }
+    else if (this.ema < 14 && this.dyn < 1){ this.dyn = Math.min(1, this.dyn + 0.1); this.resize(this.w, this.h, true); }
+    if (this.ema > 30 && this.dyn <= min){
+      if (++this.slowChecks >= 3 && !this.userQ && this.q !== 'bassa') this.setQuality(this.q === 'alta' ? 'media' : 'bassa', true);
+    } else this.slowChecks = 0;
+  },
   // draws a view: { scene, camera, update(dt, t), post:{ bloom, tilt, tint, sat, vignette, exposure } }
   render(view){
     const now = performance.now();
-    const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
+    const raw = (now - this.last) / 1000;
+    const dt = Math.min(0.1, Math.max(0, raw));
     this.last = now;
+    this.adapt(raw);
     this.time.value += dt;
     const r = this.renderer;
     if (!view){ r.setClearColor(0x05060c, 1); r.clear(); return; }
