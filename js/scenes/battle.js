@@ -3,7 +3,7 @@
 import { Game, VW, VH, say, choose, text, box, bar, font, cursor, waitFrames, Toast } from '../engine/core.js';
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
-import { heroSheet, monsterCanvas } from '../engine/sprites.js';
+import { BattleView } from '../gfx/battle3d.js';
 import { G, statsOf, knownAbilities, gainExp, clone, loadSave } from '../engine/state.js';
 import { CHARACTERS } from '../data/characters.js';
 import { ABILITIES, COMBOS, STATUS_NAMES } from '../data/abilities.js';
@@ -55,8 +55,7 @@ class BattleScene {
     this.opt = opt;
     this.t = 0; this.fx = []; this.pops = []; this.msg = null; this.flash = 0; this.shake = 0;
     const s = G.s;
-    this.bg = BG[BG_OF_MAP[opt.bg] && opt.boss ? BG_OF_MAP[opt.bg] : opt.bg] || BG[opt.bg] || BG.varese;
-    if (opt.boss && opt.bg === 'vedano') this.bg = BG.vedano_in;
+    this.bgKey = opt.boss && BG_OF_MAP[opt.bg] ? BG_OF_MAP[opt.bg] : BG[opt.bg] ? opt.bg : 'varese';
     this.allies = s.party.map((id, i)=>{
       const cs = s.chars[id];
       return { ally:true, id, name:CHARACTERS[id].name, cs, st:statsOf(cs), hp:cs.hp, mp:cs.mp, buffs:{}, status:null, slot:i, limitUsed:false, anim:null };
@@ -64,7 +63,7 @@ class BattleScene {
     this.enemies = ids.map((id, i)=>{
       const d = MONSTERS[id];
       const hp = Math.round(d.hp * (d.boss ? BOSS_HP : 1));
-      return { ally:false, id, def:d, name:d.name, hp, maxhp:hp, st:{ atk:d.atk, def:d.def, mag:d.mag, spr:d.spr, spd:d.spd, crit:0 }, buffs:{}, status:null, slot:i, img:monsterCanvas(d), anim:null, phase:1 };
+      return { ally:false, id, def:d, name:d.name, hp, maxhp:hp, st:{ atk:d.atk, def:d.def, mag:d.mag, spr:d.spr, spd:d.spd, crit:0 }, buffs:{}, status:null, slot:i, img:{ width:60, height:60 }, anim:null, phase:1 };
     });
     // nomi doppi: Lupo A, Lupo B
     const count = {};
@@ -85,83 +84,14 @@ class BattleScene {
   update(){ this.t++; if (this.targeting) this.updateTargeting(); }
   bgUpdate(){ this.t++; }
 
-  // ---------- disegno ----------
-  draw(b){
-    const bg = this.bg, sh = this.shake > 0 ? (this.shake--, (Math.random() - 0.5) * 4) : 0;
-    const gs = b.createLinearGradient(0, 0, 0, 80);
-    gs.addColorStop(0, bg.sky[0]); gs.addColorStop(1, bg.sky[1]);
-    b.fillStyle = gs; b.fillRect(0, 0, VW, 124);
-    if (bg.stars){ for (let i = 0; i < 40; i++){ b.fillStyle = (i + Math.floor(this.t / 20)) % 7 ? '#fff' : '#f8d048'; b.fillRect((i * 73) % VW, (i * 37) % 60, 1, 1); } }
-    if (bg.indoor){
-      b.fillStyle = '#201820'; for (let i = 0; i < 6; i++) b.fillRect(i * 60 + 10, 0, 16, 76);
-      b.fillStyle = '#f8e070'; for (let i = 0; i < 5; i++){ b.fillRect(i * 64 + 40, 30 + Math.sin(this.t / 10 + i) * 1, 2, 4); }
-    } else {
-      b.fillStyle = bg.far;
-      b.beginPath(); b.moveTo(0, 76);
-      for (let x = 0; x <= VW; x += 20) b.lineTo(x, 60 + Math.sin(x * 0.05) * 8 + Math.cos(x * 0.13) * 4);
-      b.lineTo(VW, 76); b.fill();
-    }
-    const gg = b.createLinearGradient(0, 76, 0, 124);
-    gg.addColorStop(0, bg.ground[0]); gg.addColorStop(1, bg.ground[1]);
-    b.fillStyle = gg; b.fillRect(0, 76, VW, 48);
-    // pedane ovali come nei giochi portatili
-    b.fillStyle = bg.plat;
-    b.beginPath(); b.ellipse(80, 110, 72, 12, 0, 0, Math.PI * 2); b.fill();
-    b.beginPath(); b.ellipse(250, 104, 64, 11, 0, 0, Math.PI * 2); b.fill();
-    b.save(); b.translate(sh, 0);
-    for (const e of this.enemies){
-      if (e.hp <= 0 && !e.dying) continue;
-      let alpha = 1, ox = 0;
-      if (e.dying){ e.dying--; alpha = e.dying / 30; if (e.dying <= 0) e.gone = true; }
-      if (e.anim === 'hit' && Math.floor(this.t / 3) % 2) alpha *= 0.3;
-      if (e.anim === 'act') ox = 8;
-      b.globalAlpha = alpha;
-      b.fillStyle = 'rgba(0,0,0,0.25)'; b.beginPath(); b.ellipse(e.x + e.img.width / 2, e.y + e.img.height - 4, e.img.width * 0.35, 4, 0, 0, Math.PI * 2); b.fill();
-      b.drawImage(e.img, Math.round(e.x + ox), Math.round(e.y + (e.def.boss ? Math.sin(this.t / 20) * 2 : 0)));
-      if (e.status === 'sonno'){ b.fillStyle = '#fff'; b.font = '8px sans-serif'; b.fillText('z', e.x + e.img.width - 8, e.y + 6 - (this.t / 6) % 8); }
-      b.globalAlpha = 1;
-    }
-    for (const a of this.allies){
-      const shS = heroSheet(a.id, 2);
-      let img = shS[2][0], ox = 0;
-      if (a.anim === 'act') { ox = -16; img = shS[2][Math.floor(this.t / 6) % 2 + 1]; }
-      if (a.anim === 'cast') img = shS[0][0];
-      b.fillStyle = 'rgba(0,0,0,0.25)'; b.beginPath(); b.ellipse(a.x + 16, a.y + 47, 11, 3, 0, 0, Math.PI * 2); b.fill();
-      if (a.hp <= 0){
-        b.save(); b.translate(a.x + 16, a.y + 40); b.rotate(-Math.PI / 2); b.globalAlpha = 0.7; b.drawImage(shS[2][0], -12, -24); b.restore(); b.globalAlpha = 1;
-        continue;
-      }
-      if (a.anim === 'hit' && Math.floor(this.t / 3) % 2) b.globalAlpha = 0.4;
-      b.drawImage(img, Math.round(a.x + ox), Math.round(a.y));
-      b.globalAlpha = 1;
-      if (a.status === 'sonno'){ b.fillStyle = '#fff'; b.font = '8px sans-serif'; b.fillText('z', a.x + 4, a.y + 4 - (this.t / 6) % 8); }
-      if (a.status === 'veleno'){ b.fillStyle = '#a050d0'; b.fillRect(a.x + 26, a.y + 6 + (this.t / 4) % 6, 2, 2); }
-      if (a.defend){ b.strokeStyle = 'rgba(160,220,255,0.7)'; b.beginPath(); b.arc(a.x + 16, a.y + 26, 18, 0, Math.PI * 2); b.stroke(); }
-    }
-    b.restore();
-    // effetti: lampi, scintille degli elementi
-    for (const f of this.fx){
-      f.t++;
-      const k = f.t / f.dur;
-      if (f.kind === 'burst'){
-        for (let i = 0; i < 10; i++){
-          const a = i / 10 * Math.PI * 2 + f.t * 0.05, r = k * 22;
-          b.fillStyle = f.color; b.globalAlpha = 1 - k; b.fillRect(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r, 3, 3);
-        }
-        b.globalAlpha = 1;
-      } else if (f.kind === 'slash'){
-        b.strokeStyle = f.color; b.globalAlpha = 1 - k; b.lineWidth = 2;
-        b.beginPath(); b.moveTo(f.x - 18 + k * 8, f.y - 18); b.lineTo(f.x + 18 - k * 8, f.y + 18); b.stroke();
-        b.globalAlpha = 1; b.lineWidth = 1;
-      } else if (f.kind === 'heal'){
-        for (let i = 0; i < 6; i++){ b.fillStyle = f.color; b.globalAlpha = 1 - k; b.fillRect(f.x - 12 + i * 5, f.y + 10 - k * 30 - (i % 2) * 6, 2, 4); }
-        b.globalAlpha = 1;
-      }
-    }
-    this.fx = this.fx.filter(f=>f.t < f.dur);
-    if (this.flash > 0){ b.fillStyle = `rgba(255,255,255,${this.flash / 10})`; b.fillRect(0, 0, VW, 124); this.flash--; }
-  }
+  // ---------- 3D ----------
+  // the stage is rendered by BattleView, which also writes every fighter's UI position back
+  get view(){ return this._view ||= new BattleView(this, this.bgKey); }
+  exit(){ this._view?.dispose(); }
   ui(c){
+    for (const f of this.fx) f.t++;
+    this.fx = this.fx.filter(f=>f.t < f.dur);
+    if (this.flash > 0){ c.fillStyle = `rgba(255,255,255,${this.flash / 14})`; c.fillRect(0, 0, VW, VH); this.flash--; }
     // numeri che saltano
     for (const p of this.pops){
       p.t++;
@@ -321,7 +251,7 @@ class BattleScene {
       for (const t of targets){
         const [x, y] = this.center(t);
         if (ab.type === 'status'){
-          this.fx.push({ kind:'burst', x, y, color:ELEM_COL[ab.element] || '#fff', t:0, dur:24 });
+          this.fx.push({ kind:'burst', x, y, u:t, color:ELEM_COL[ab.element] || '#fff', t:0, dur:24 });
           if (Math.random() < ab.status.chance && !t.def?.boss || (t.def?.boss && Math.random() < ab.status.chance * 0.3)){ t.status = ab.status.id; t.sleepT = 3; this.pop(t, STATUS_NAMES[ab.status.id], '#c8a0ff'); }
           else this.pop(t, 'Mancato', '#c8c8c8');
           continue;
@@ -334,7 +264,7 @@ class BattleScene {
         }
         let total = 0, anyCrit = false, em = 1;
         for (let h = 0; h < (ab.hits || 1); h++){ const r = damage(u, t, ab); total += r.dmg; anyCrit ||= r.crit; em = r.em; }
-        this.fx.push({ kind: ab.type === 'phys' ? 'slash' : 'burst', x, y, color:ELEM_COL[ab.element] || '#fff', t:0, dur:20 });
+        this.fx.push({ kind: ab.type === 'phys' ? 'slash' : 'burst', x, y, u:t, color:ELEM_COL[ab.element] || '#fff', t:0, dur:20 });
         await this.hurt(t, total, anyCrit, em);
         if (ab.status && t.hp > 0 && Math.random() < ab.status.chance){ t.status = ab.status.id; t.sleepT = 3; this.pop(t, STATUS_NAMES[ab.status.id], '#c8a0ff'); }
       }
@@ -350,7 +280,7 @@ class BattleScene {
       await waitFrames(20);
     } else if (ab.type === 'revive'){
       Audio.sfx('heal'); await this.anim(u, 'cast', 14);
-      if (target && target.hp <= 0){ target.hp = Math.round(target.st.hp * ab.power); target.status = null; this.pop(target, 'Rianimato!', '#78f8a8'); const [x, y] = this.center(target); this.fx.push({ kind:'heal', x, y, color:'#fff8a0', t:0, dur:30 }); }
+      if (target && target.hp <= 0){ target.hp = Math.round(target.st.hp * ab.power); target.status = null; this.pop(target, 'Rianimato!', '#78f8a8'); const [x, y] = this.center(target); this.fx.push({ kind:'heal', x, y, u:target, color:'#fff8a0', t:0, dur:30 }); }
       await waitFrames(20);
     } else if (ab.type === 'buff'){
       Audio.sfx('buff'); await this.anim(u, 'cast', 14);
@@ -369,7 +299,7 @@ class BattleScene {
     if (t.status === 'sonno' && t.hp > 0){ t.status = null; }
     await this.anim(t, 'hit', 16);
     if (t.hp <= 0){
-      if (!t.ally){ t.dying = 30; Audio.sfx('hit'); }
+      if (!t.ally){ t.dying = 0; Audio.sfx('hit'); }
       t.status = null; t.buffs = {};
     }
   }
@@ -378,7 +308,7 @@ class BattleScene {
     t.hp = Math.min(max, t.hp + amt);
     this.pop(t, '+' + amt, '#78f8a8');
     const [x, y] = this.center(t);
-    this.fx.push({ kind:'heal', x, y, color:'#a0ffc0', t:0, dur:30 });
+    this.fx.push({ kind:'heal', x, y, u:t, color:'#a0ffc0', t:0, dur:30 });
   }
   async doCombo(u, id, target){
     const c = COMBOS[id];
@@ -398,7 +328,7 @@ class BattleScene {
         total += m.dmg + p.dmg; anyCrit ||= p.crit; em = m.em;
       }
       const [x, y] = this.center(t);
-      this.fx.push({ kind:'slash', x, y, color:ELEM_COL[c.element], t:0, dur:22 }, { kind:'burst', x, y, color:ELEM_COL[c.element], t:0, dur:26 });
+      this.fx.push({ kind:'slash', x, y, u:t, color:ELEM_COL[c.element], t:0, dur:22 }, { kind:'burst', x, y, u:t, color:ELEM_COL[c.element], t:0, dur:26 });
       await this.hurt(t, total, anyCrit, em);
     }
     this.msg = null;
@@ -436,7 +366,7 @@ class BattleScene {
       for (const t of targets){
         const { dmg, crit } = damage(e, t, mv);
         const [x, y] = this.center(t);
-        this.fx.push({ kind: mv.type === 'phys' ? 'slash' : 'burst', x, y, color:ELEM_COL[mv.element] || '#fff', t:0, dur:20 });
+        this.fx.push({ kind: mv.type === 'phys' ? 'slash' : 'burst', x, y, u:t, color:ELEM_COL[mv.element] || '#fff', t:0, dur:20 });
         await this.hurt(t, dmg, crit);
         if (mv.status && t.hp > 0 && Math.random() < mv.status.chance){ t.status = mv.status.id; t.sleepT = 2; this.pop(t, STATUS_NAMES[mv.status.id], '#c8a0ff'); }
       }
@@ -490,7 +420,7 @@ class BattleScene {
         // Eterna scatenata sotto metà vita
         for (const e of this.enemies){
           if (e.def.phase2 && e.phase === 1 && e.hp > 0 && e.hp < e.maxhp / 2){
-            e.phase = 2; e.name = e.def.phase2.name; e.img = monsterCanvas(e.def, e.def.phase2.pal); this.flash = 10; this.shake = 20;
+            e.phase = 2; e.name = e.def.phase2.name;  this.flash = 10; this.shake = 20;
             await this.show('La clessidra si capovolge: Eterna si scatena!', 60); this.msg = null;
           }
         }

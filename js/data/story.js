@@ -156,19 +156,20 @@ export const NPCS = {
              'Finché Eterna tiene fermo il tempo dal Sacro Monte, qui restano le sei di venerdì sera.'] },
     { name:'Rettore Cid', lines:['...'] },
   ],
-  daverio_invitata: [
-    { if:{ has:['game_done'] }, name:'Invitata',
-      lines:['Ho pianto dal primo «sì» all’ultimo petalo. E il bouquet l’ho quasi preso io!'] },
-    { if:{ has:['eterna_vinta'] }, name:'Invitata',
-      lines:['Che emozione! Sono arrivata presto per prendere posto. Lo sposo non dovrebbe essere già dentro?'] },
-    { name:'Invitata', lines:['Ho il cappello pronto da tre venerdì. Se il tempo riparte, domani mi siedo in prima fila, nella chiesa qui accanto.'] },
+  daverio_martina: [
+    { if:{ has:['game_done'] }, name:'Martina',
+      lines:['Abbiamo firmato! Io, Vero e Alessia: le testimoni più eleganti di tutta la provincia.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Martina',
+      lines:['Il sole è tornato! Alessia e io siamo pronte da ore. Ste, entra pure: Sofia arriva tra un attimo.'] },
+    { name:'Martina', lines:['Sono Martina, amica di Sofia. Mi ha chiesto di farle da testimone, con Vero e Alessia...',
+                             '...ma finché il tempo resta fermo alle sei di venerdì, il sabato non arriva. Fate presto!'] },
   ],
-  daverio_invitato: [
-    { if:{ has:['game_done'] }, name:'Invitato',
-      lines:['Avete visto le lucciole all’uscita? Gli altri matrimoni, al confronto, sembrano riunioni di condominio.'] },
-    { if:{ has:['eterna_vinta'] }, name:'Invitato',
-      lines:['Finalmente è sabato! Ho persino lucidato le scarpe. Entra, sposo: ti aspettano tutti.'] },
-    { name:'Invitato', lines:['Il campanile batte le sei, ancora. Speriamo che la sposa non si stanchi di aspettare il sabato.'] },
+  daverio_alessia: [
+    { if:{ has:['game_done'] }, name:'Alessia',
+      lines:['Non ho pianto. Era il polline del bouquet. Va bene, ho pianto.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Alessia',
+      lines:['Le fedi? No, quelle le ha Pasq. Io ho i fazzoletti. Tanti fazzoletti.'] },
+    { name:'Alessia', lines:['Io sono Alessia, testimone della sposa. Ho le scarpe nuove da tre venerdì di fila: sbrigatevi a far ripartire il tempo!'] },
   ],
   daverio_giardiniere: [
     { if:{ has:['eterna_vinta'] }, name:'Giardiniere',
@@ -341,9 +342,9 @@ export const EVENTS = {
       { ask:'testimoni' },
       { d:[
         ['Sofia','Ste... sono bellissimi, i tuoi testimoni. Anche se uno piange, uno ha già scritto la marcia e uno ha le mani sporche di terra.'],
-        ['Sofia','E le mie testimoni, visto che siamo in tema, sono Elly e Vero. Ve lo chiedo adesso, così non scappate.'],
-        ['Elly','Ovvio che sì. Porto le bende: ai matrimoni qualcuno si fa sempre male ballando.'],
+        ['Sofia','E le mie testimoni, visto che siamo in tema, saranno Vero, Martina e Alessia. Martina e Alessia ci aspettano già a Daverio. Vero, a te lo chiedo adesso, così non scappi.'],
         ['Vero','Sììì! Io porto la polvere di fata. E i fazzoletti per Riki.'],
+        ['Elly','E noi portiamo Edo. Con il draghetto blu, si capisce: senza quello non va da nessuna parte.'],
         ['Pasq','E io porto le fedi. Le ho forgiate io: le porto io. Nessuno le tocca fino all’altare.'],
         ['Fabri','Allora è deciso. Saliamo al Sacro Monte, spieghiamo a una strega che il tempo deve ripartire, e poi si fa festa.'],
         ['Riki','Ste. Grazie.'],
@@ -431,6 +432,7 @@ export const TESTIMONI = {
       ['Fabri','Io? Testimone? Davanti a un altare, in una chiesa, senza «prendere in prestito» niente?'],
       ['Elly','Fabri.'],
       ['Fabri','Sì! Sì, certo che sì, Ste. Firmo dove vuoi, con la mia firma migliore. E suono io all’uscita: la marcia ce l’hai già in tasca.'],
+      ['Elly','Edo ha alzato il draghetto. Vuol dire sì anche lui.'],
     ],
     mirko:[
       ['Ste','Gnagno. Mirko. Tu sei quello che dice le cose come stanno e poi ti pianta un albero davanti a casa. Vuoi essere il mio testimone?'],
@@ -450,7 +452,7 @@ export const TESTIMONI = {
 // La cerimonia: battute in ordine, disegnate davanti all’altare della chiesa di Daverio.
 export const WEDDING = [
   ['','La chiesa di Daverio, vicino a Villa Morotti. Sabato, mezzogiorno. Il sole entra dalle vetrate e i banchi sono pieni.'],
-  ['','Accanto a Ste, all’altare: Riki, Fabri e Gnagno. Accanto alla sposa: Elly e Vero. In prima fila Pasq custodisce le fedi.'],
+  ['','Accanto a Ste, all’altare: Riki, Fabri e Gnagno. Accanto alla sposa: Vero, Martina e Alessia. In prima fila Pasq custodisce le fedi, ed Elly tiene in braccio il piccolo Edo.'],
   ['Fabri','(sottovoce) Ste. Respira. È solo il giorno più importante della tua vita.'],
   ['Riki','(sottovoce) Fabri, se non stai zitto ti lego al campanile.'],
   ['','Si aprono le porte. Sofia entra col bouquet di Gnagno, e le sue ali di luce illuminano tutta la navata.'],
@@ -467,6 +469,7 @@ export const WEDDING = [
   ['Rettore Cid','Per il potere delle Ore e dell’Accademia del Sacro Monte, vi dichiaro marito e moglie. Ste, puoi baciare la sposa.'],
   ['','...'],
   ['Fabri','MUSICA!'],
+  ['','In braccio a Elly, Edo agita il suo draghetto blu a tempo di musica.'],
   ['','Il liuto di Fabri attacca la marcia scritta sul tovagliolo. Gnagno fa piovere petali dal soffitto. Vero e Sofia accendono mille lucciole.'],
   ['','Sul sagrato, Eterna guarda gli sposi uscire tra il riso e i petali. Poi si volta, e se ne va lungo il viale di Villa Morotti, verso un domani qualunque.'],
 ];

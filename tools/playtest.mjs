@@ -9,12 +9,13 @@ import fs from 'node:fs';
 const url = process.argv[2] || 'http://127.0.0.1:8080/';
 const out = process.argv[3] || 'shots';
 fs.mkdirSync(out, { recursive:true });
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport:{ width:960, height:540 } });
+// software WebGL so the 3D renderer also runs on machines without a GPU
+const browser = await chromium.launch({ args:['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport:{ width:800, height:450 } });
 const errors = [];
 page.on('pageerror', e=>errors.push(e.message + '\n' + e.stack));
 page.on('console', m=>{ if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(url);
+await page.goto(url + (url.includes('?') ? '&' : '?') + 'q=' + (process.env.Q || 'bassa'));
 await page.evaluate(()=>localStorage.clear());
 await page.reload();
 await page.waitForTimeout(600);
@@ -73,9 +74,10 @@ let lastMap = null, guard = 0, battles = 0;
 const t0 = Date.now();
 for (;;){
   if (++guard > 6000) throw new Error('troppi passi');
-  if (Date.now() - t0 > 15 * 60 * 1000) throw new Error('tempo scaduto');
+  if (Date.now() - t0 > 40 * 60 * 1000) throw new Error('tempo scaduto');
   if (errors.length) break;
   const s = await state();
+  if (process.env.TRACE && Date.now() - (globalThis.lastTrace || 0) > 15000){ globalThis.lastTrace = Date.now(); console.log('·', Math.round((Date.now() - t0) / 1000) + 's', s.map, s.x, s.y, s.names.join('>'), s.busy ? 'busy' : '',); }
   if (s.flags?.game_done && s.top === 'WorldScene' && !s.busy){ await shot('99-dopo-i-titoli'); break; }
   if (s.top === 'TitleScene'){ await press('KeyZ'); await page.waitForTimeout(300); continue; }
   if (s.top === 'BattleScene' || (s.names.includes('BattleScene') && s.top !== 'WorldScene')){
@@ -116,8 +118,10 @@ for (;;){
     await page.keyboard.down(k);
     const before = await state();
     let n = 0;
-    while (n++ < 40){ await page.waitForTimeout(20); const s2 = await state(); if (s2.x !== before.x || s2.y !== before.y || s2.map !== before.map || s2.busy || s2.top !== 'WorldScene') break; }
+    while (n++ < 40){ await page.waitForTimeout(20); const s2 = await state(); if (s2.moving || s2.x !== before.x || s2.y !== before.y || s2.map !== before.map || s2.busy || s2.top !== 'WorldScene') break; }
+    // release as soon as the step has started, so slow frame rates do not take an extra step
     await page.keyboard.up(k);
+    for (let m = 0; m < 40 && (await state()).moving; m++) await page.waitForTimeout(15);
     const s3 = await state();
     if (s3.top !== 'WorldScene' || s3.busy || s3.map !== before.map) break;
   }
