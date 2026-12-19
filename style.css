@@ -1,0 +1,20 @@
+html, body { margin:0; height:100%; background:#0b0b14; overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+#stage { position:fixed; inset:0; }
+#screen { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
+#touch { display:none; }
+body.touch #touch { display:block; position:fixed; inset:0; pointer-events:none; }
+#touch [data-btn] { pointer-events:auto; position:absolute; display:flex; align-items:center; justify-content:center;
+  font:700 16px "Trebuchet MS", Arial, sans-serif; color:rgba(255,255,255,.85); background:rgba(30,36,80,.45);
+  border:2px solid rgba(255,255,255,.35); box-sizing:border-box; touch-action:none; }
+.dpad { position:absolute; left:calc(10px + env(safe-area-inset-left)); bottom:calc(14px + env(safe-area-inset-bottom)); width:126px; height:126px; }
+.dpad .d { width:44px; height:44px; border-radius:9px; }
+.dpad .up { left:41px; top:0; } .dpad .down { left:41px; bottom:0; } .dpad .left { left:0; top:41px; } .dpad .right { right:0; top:41px; }
+.ab { position:absolute; right:calc(10px + env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom)); width:124px; height:100px; }
+.btn { border-radius:50%; width:56px; height:56px; }
+.ab .a { right:0; top:0; background:rgba(200,72,96,.55); }
+.ab .b { left:0; bottom:0; background:rgba(60,90,180,.55); }
+#touch .start { right:calc(14px + env(safe-area-inset-right)); top:calc(12px + env(safe-area-inset-top)); width:auto; height:34px; padding:0 14px; border-radius:17px; font-size:13px; }
+/* in verticale il gioco sta in alto e i comandi sotto */
+@media (orientation: portrait) { body.touch #stage { bottom:42vh; } body.touch .dpad, body.touch .ab { bottom:calc(8vh + env(safe-area-inset-bottom)); } }
+/* in orizzontale il gioco sta al centro e i comandi nelle bande ai lati */
+@media (orientation: landscape) { body.touch #stage { left:calc(140px + env(safe-area-inset-left)); right:calc(140px + env(safe-area-inset-right)); } }
