@@ -1,5 +1,5 @@
 // Scene disegnate della nuova trama: il falò di Samarate (Ste chiede a Riki, Fabri e Gnagno di
-// fargli da testimoni), la cerimonia al Santuario del Sacro Monte e i titoli di coda.
+// fargli da testimoni), la cerimonia nella chiesa di Daverio, vicino a Villa Morotti, e i titoli di coda.
 import { Game, VW, VH, say, choose, text, box, font, waitFrames } from '../engine/core.js';
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
@@ -165,10 +165,11 @@ const CREDITS = [
   ['Testimoni della sposa', 7], ['Elly · Vero', 10], ['', 8],
   ['Le fedi, battute a mano', 7], ['Pasq', 10], ['', 8],
   ['Celebrante', 7], ['Rettore Cid', 10], ['', 8],
+  ['La chiesa', 7], ['Daverio, accanto a Villa Morotti', 10], ['', 8],
   ['La marcia nuziale, scritta su un tovagliolo', 7], ['Fabri', 10], ['', 8],
   ['I fiori, che non appassiscono', 7], ['Gnagno', 10], ['', 8],
   ['Ospite inattesa', 7], ['Eterna, che ha ricominciato a contare le ore', 9], ['', 8],
-  ['Con la partecipazione di', 7], ['Vedano Olona · Castiglione Olona · Jerago · Samarate · Varese', 8], ['', 8],
+  ['Con la partecipazione di', 7], ['Vedano Olona · Castiglione Olona · Jerago · Samarate · Varese · Daverio', 8], ['', 8],
   ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»', 7], ['', 16],
   ['E vissero felici, in un tempo che scorre.', 10], ['', 10], ['FINE', 16],
 ];

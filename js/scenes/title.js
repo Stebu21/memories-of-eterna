@@ -66,7 +66,7 @@ export class TitleScene {
     c.shadowColor = '#802040'; c.shadowBlur = 0;
     text(c, 'IL GIORNO DEL SÌ', VW / 2, 22, { size:22, weight:900, align:'center', color:'#fff4d8' });
     c.restore();
-    text(c, 'Cronache di Varese — Le nozze del Sacro Monte', VW / 2, 50, { size:7, align:'center', color:'#f8e0c8' });
+    text(c, 'Cronache di Varese — Le nozze di Daverio', VW / 2, 50, { size:7, align:'center', color:'#f8e0c8' });
     if (!this.menu && Math.floor(this.t / 30) % 2) text(c, 'Premi un tasto o tocca lo schermo', VW / 2, 160, { size:8, align:'center' });
     text(c, 'v1.0', VW - 4, VH - 9, { size:6, align:'right', color:'#c8b0c0' });
   }

@@ -1,5 +1,5 @@
 // Servizio offline: dopo la prima visita il gioco funziona anche senza rete.
-const CACHE = 'giorno-del-si-v1';
+const CACHE = 'giorno-del-si-v2';
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/main.js',

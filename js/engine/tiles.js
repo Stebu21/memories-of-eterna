@@ -196,6 +196,11 @@ function townIcon(p, x, y, ch){
     p.rect(3, 6, 10, 9, '#f0e8d8'); p.tri(2, 7, 8, 1, 14, 7, '#b04838'); p.rect(7, 10, 2, 5, '#603820'); p.rect(7, 0, 2, 3, '#f8d040');
     return;
   }
+  if (ch === '6'){ // Daverio: la chiesa col campanile e la villa accanto
+    p.rect(1, 8, 8, 7, '#f0e8d8'); p.tri(0, 9, 5, 4, 10, 9, '#d04838'); p.rect(4, 11, 2, 4, '#603820');
+    p.rect(10, 3, 4, 12, '#e8dcc0'); p.tri(9, 4, 12, 0, 15, 4, '#d04838'); p.rect(11, 6, 2, 2, '#403020');
+    p.rect(7, 0, 2, 3, '#f8d040'); return;
+  }
   if (ch === 'A'){ p.rect(0, 0, T, T, C.stone); p.rect(1, 2, 3, 14, '#a8a090'); p.rect(12, 2, 3, 14, '#a8a090'); p.rect(1, 1, 14, 3, '#b04838'); return; }
   const roofs = ['#d04838', '#3868c8', '#d08830', '#589838', '#9048a8'];
   const r = roofs[(ch.charCodeAt(0) - 49) % 5];
@@ -269,7 +274,7 @@ export function buildMapLayers(map){
         else facade(p, x, y, wall, (x + y) % 2 === 0 || church);
         break;
       }
-      case '1': case '2': case '3': case '4': case '5': case 'S': case 'A': townIcon(p, x, y, ch); break;
+      case '1': case '2': case '3': case '4': case '5': case '6': case 'S': case 'A': townIcon(p, x, y, ch); break;
       default: p.rect(0, 0, T, T, '#101018');
     }
     return p.canvas();

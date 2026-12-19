@@ -131,6 +131,7 @@ const NPC_LOOKS = {
   bottegaio: { outfit:'npc', body:'#c9883c', hair:'#202020', build:'wide' },
 };
 export function npcLook(npc, color){
+  if (npc === 'daverio_cid') npc = 'rettore_cid';   // il Rettore, venuto a Daverio per celebrare
   if (NPC_LOOKS[npc]) return NPC_LOOKS[npc];
   if (npc === 'castiglione_pasq_npc') return CHARACTERS.pasq.look;
   if (npc === 'samarate_sofy_npc') return CHARACTERS.sofy.look;
