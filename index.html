@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Il Giorno del Sì — The Menace of Eterna</title>
+<title>Memories of Eterna — Il Giorno del Sì</title>
 <meta name="description" content="Un gioco di ruolo in italiano ambientato nella provincia di Varese: Ste riunisce gli amici per le nozze con Sofia.">
 <meta name="theme-color" content="#1c1848">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,9 +13,13 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
 </head>
 <body>
-<div id="stage"><canvas id="screen" aria-label="Il Giorno del Sì"></canvas></div>
+<div id="stage"><canvas id="gl"></canvas><canvas id="screen" aria-label="Il Giorno del Sì"></canvas></div>
 <div id="touch" aria-hidden="true">
   <div class="dpad">
     <div data-btn="up" class="d up">▲</div>

@@ -2,7 +2,8 @@
 import { Game, VW, VH, say, choose, text, box, bar, font, Toast } from '../engine/core.js';
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
-import { heroSheet } from '../engine/sprites.js';
+import { heroPortrait } from '../gfx/portraits.js';
+import { Gfx } from '../gfx/gfx.js';
 import { G, statsOf, knownAbilities, expToNext, saveGame } from '../engine/state.js';
 import { CHARACTERS, PARTY_MAX } from '../data/characters.js';
 import { ABILITIES } from '../data/abilities.js';
@@ -13,6 +14,7 @@ import { missionText } from '../data/story.js';
 
 function fmtTime(sec){ const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return `${h}:${String(m).padStart(2, '0')}`; }
 
+const QNAME = { alta:'Alta', media:'Media', bassa:'Bassa' };
 export class MenuScene {
   constructor(world){ this.world = world; }
   enter(){ this.start(); }
@@ -25,7 +27,7 @@ export class MenuScene {
         { label:'Abilità', desc:'Le abilità imparate da ciascuno (si usano in battaglia; le cure anche qui).' },
         { label:'Missioni', desc:'La missione principale e le missioni dei paesi.' },
         { label:'Salva', desc:'Salva la partita su questo dispositivo.' },
-        { label:'Opzioni', desc:'Musica, comandi.' },
+        { label:'Opzioni', desc:'Musica, qualità grafica, comandi.' },
         { label:'Chiudi' },
       ], { x:VW - 104, y:6, w:98, rows:8 });
       if (r < 0 || r === 7) break;
@@ -46,10 +48,10 @@ export class MenuScene {
     box(c, 6, 6, 206, 168);
     s.party.forEach((id, i)=>{
       const cs = s.chars[id], st = statsOf(cs), y = 12 + i * 36;
-      const sh = heroSheet(id, 1)[0][0];
-      c.drawImage(sh, 12, y + 2, 16, 24);
-      text(c, CHARACTERS[id].name, 34, y, { weight:700 });
-      text(c, `Lv ${cs.level}  ${CHARACTERS[id].className}`, 34, y + 10, { size:7, color:'#c8d0f0' });
+      c.save(); c.beginPath(); c.roundRect(11, y - 1, 26, 26, 6); c.clip(); c.drawImage(heroPortrait(id), 11, y - 1, 26, 26); c.restore();
+      c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 0.6; c.beginPath(); c.roundRect(11, y - 1, 26, 26, 6); c.stroke();
+      text(c, CHARACTERS[id].name, 42, y, { weight:700 });
+      text(c, `Lv ${cs.level}  ${CHARACTERS[id].className}`, 42, y + 10, { size:7, color:'#c8d0f0' });
       text(c, 'HP', 120, y, { size:7, color:'#f8d048' }); bar(c, 134, y + 3, 50, 3, cs.hp / st.hp, '#58d868'); text(c, `${cs.hp}/${st.hp}`, 206, y + 8, { size:6.5, align:'right' });
       text(c, 'MP', 120, y + 16, { size:7, color:'#78b8f8' }); bar(c, 134, y + 19, 50, 3, cs.mp / st.mp, '#58a8f8'); text(c, `${cs.mp}/${st.mp}`, 206, y + 24, { size:6.5, align:'right' });
     });
@@ -172,11 +174,13 @@ export class MenuScene {
     for (;;){
       const r = await choose('Opzioni', [
         { label:'Musica', right: Audio.musicOn ? 'Sì' : 'No' },
+        { label:'Grafica', right: QNAME[Gfx.q], desc:'Alta: ombre, bloom e profondità di campo. Media: per telefoni e tablet. Bassa: per dispositivi lenti.' },
         { label:'Comandi', desc:'Tastiera: frecce/WASD muovi, Z/Invio/Spazio conferma (A), X/Shift annulla e corri (B), Esc/M menu. Touch: croce e tasti a schermo. Gamepad supportato.' },
       ], { x:VW - 150, y:6, w:144 });
       if (r < 0) return;
       if (r === 0){ Audio.setMusic(!Audio.musicOn); localStorage.setItem('giorno-del-si.music', Audio.musicOn ? '1' : '0'); }
-      if (r === 1) await say([['', 'Tastiera: frecce o WASD per camminare, tieni premuto X o Shift per correre.'], ['', 'Z, Invio o Spazio: parla, apri, conferma. X o Backspace: annulla. Esc, M o Tab: menu.'], ['', 'Su telefono e tablet: croce a sinistra, A e B a destra, MENU in alto. Funziona anche un gamepad.']]);
+      if (r === 1){ const order = ['alta', 'media', 'bassa']; Gfx.setQuality(order[(order.indexOf(Gfx.q) + 1) % 3]); }
+      if (r === 2) await say([['', 'Tastiera: frecce o WASD per camminare, tieni premuto X o Shift per correre.'], ['', 'Z, Invio o Spazio: parla, apri, conferma. X o Backspace: annulla. Esc, M o Tab: menu.'], ['', 'Su telefono e tablet: croce a sinistra, A e B a destra, MENU in alto. Funziona anche un gamepad.']]);
     }
   }
 }

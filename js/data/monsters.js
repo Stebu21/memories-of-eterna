@@ -1,4 +1,4 @@
-// Mostri. sprite = forma in sprites.js, pal = palette override.
+// Mostri. sprite = forma del modello 3D (js/gfx/models.js), pal = palette override.
 // moves: mosse scelte a caso pesate da w. weak/resist: moltiplicatori elementali.
 
 export const MONSTERS = {

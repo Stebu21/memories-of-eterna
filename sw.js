@@ -1,15 +1,62 @@
-// Servizio offline: dopo la prima visita il gioco funziona anche senza rete.
-const CACHE = 'giorno-del-si-v2';
+// Offline service worker: after the first visit the game also runs without a network.
+const CACHE = 'memories-of-eterna-v3';
 const FILES = [
-  './', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+  './',
+  'index.html',
+  'style.css',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'fonts/nunito.woff2',
+  'fonts/cinzel.woff2',
   'js/main.js',
-  'js/engine/audio.js', 'js/engine/core.js', 'js/engine/input.js', 'js/engine/pix.js', 'js/engine/sprites.js', 'js/engine/state.js', 'js/engine/tiles.js',
-  'js/scenes/battle.js', 'js/scenes/cutscenes.js', 'js/scenes/menu.js', 'js/scenes/shop.js', 'js/scenes/title.js', 'js/scenes/world.js',
-  'js/data/abilities.js', 'js/data/characters.js', 'js/data/equipment.js', 'js/data/items.js', 'js/data/maps.js', 'js/data/monsters.js', 'js/data/quests.js', 'js/data/story.js',
+  'js/data/abilities.js',
+  'js/data/characters.js',
+  'js/data/equipment.js',
+  'js/data/items.js',
+  'js/data/maps.js',
+  'js/data/monsters.js',
+  'js/data/quests.js',
+  'js/data/story.js',
+  'js/engine/audio.js',
+  'js/engine/core.js',
+  'js/engine/input.js',
+  'js/engine/state.js',
+  'js/engine/tiles.js',
+  'js/gfx/battle3d.js',
+  'js/gfx/cutscene3d.js',
+  'js/gfx/env3d.js',
+  'js/gfx/gfx.js',
+  'js/gfx/models.js',
+  'js/gfx/portraits.js',
+  'js/gfx/title3d.js',
+  'js/gfx/world3d.js',
+  'js/scenes/battle.js',
+  'js/scenes/cutscenes.js',
+  'js/scenes/menu.js',
+  'js/scenes/shop.js',
+  'js/scenes/title.js',
+  'js/scenes/world.js',
+  'vendor/three/three.core.js',
+  'vendor/three/three.module.js',
+  'vendor/three/addons/environments/RoomEnvironment.js',
+  'vendor/three/addons/postprocessing/EffectComposer.js',
+  'vendor/three/addons/postprocessing/MaskPass.js',
+  'vendor/three/addons/postprocessing/OutputPass.js',
+  'vendor/three/addons/postprocessing/Pass.js',
+  'vendor/three/addons/postprocessing/RenderPass.js',
+  'vendor/three/addons/postprocessing/ShaderPass.js',
+  'vendor/three/addons/postprocessing/UnrealBloomPass.js',
+  'vendor/three/addons/shaders/CopyShader.js',
+  'vendor/three/addons/shaders/HorizontalTiltShiftShader.js',
+  'vendor/three/addons/shaders/LuminosityHighPassShader.js',
+  'vendor/three/addons/shaders/OutputShader.js',
+  'vendor/three/addons/shaders/VerticalTiltShiftShader.js',
+  'vendor/three/addons/utils/BufferGeometryUtils.js',
 ];
 self.addEventListener('install', e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate', e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k !== CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
-// prima la rete (per avere sempre l'ultima versione), poi la copia salvata
+// network first (always the latest version), then the cached copy
 self.addEventListener('fetch', e=>{
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(r=>{ const copy = r.clone(); caches.open(CACHE).then(c=>c.put(e.request, copy)); return r; }).catch(()=>caches.match(e.request)));

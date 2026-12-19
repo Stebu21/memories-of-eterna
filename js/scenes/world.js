@@ -1,10 +1,11 @@
 // Esplorazione: mappa a caselle, la squadra che segue Ste in fila, NPC, porte, forzieri,
 // negozi, locande, incontri nell'erba alta e la freccia che indica la prossima meta.
-import { Game, VW, VH, say, choose, Toast, text, box, font, waitFrames } from '../engine/core.js';
+import { Game, VW, VH, say, choose, Toast, text, box, font, waitFrames, TITLE_FONT } from '../engine/core.js';
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
-import { T, BLOCKED, buildMapLayers } from '../engine/tiles.js';
-import { heroSheet, sheet, npcLook } from '../engine/sprites.js';
+import { T, BLOCKED } from '../engine/tiles.js';
+import { WorldView } from '../gfx/world3d.js';
+import { Gfx } from '../gfx/gfx.js';
 import { G, hasFlags, addCharacter, fullHeal, sigilliCount, saveGame } from '../engine/state.js';
 import { MAPS } from '../data/maps.js';
 import { NPCS, EVENTS, nextGoal } from '../data/story.js';
@@ -18,11 +19,6 @@ import { testimoniScene, weddingScene, endingScene, Campfire } from './cutscenes
 
 for (const [id, m] of Object.entries(MAPS)) m.id = id;
 const DIRS = [[0, 1], [0, -1], [-1, 0], [1, 0]];   // giù, su, sinistra, destra
-const layerCache = new Map();
-function layers(id){
-  if (!layerCache.has(id)) layerCache.set(id, buildMapLayers(MAPS[id]));
-  return layerCache.get(id);
-}
 const EVENT_OF = { vedano:'lazzaretto', castiglione:'collegiata', jerago:'castello', samarate:'officina', sacromonte:'finale', daverio:'nozze' };
 const TOWN_OF_MAP = id=>id.replace(/^(casa|negozio|locanda|chiesa)_/, '').replace(/\d+$/, '');
 
@@ -30,16 +26,21 @@ export class WorldScene {
   constructor(){
     this.busy = false; this.banner = null; this.grace = 0; this.lastTrig = null; this.t = 0;
     this.load(G.s.map, G.s.x, G.s.y, G.s.dir || 0);
+    // a new quality preset changes lights and shadows: rebuild the 3D view
+    Gfx.onQuality = ()=>this.rebuildView();
   }
+  rebuildView(){ this.view?.dispose(); this.view = new WorldView(this.map, this); }
+  exit(){ this.view?.dispose(); }
   get map(){ return MAPS[G.s.map]; }
   load(id, x, y, dir){
     const s = G.s;
     s.map = id; s.x = x; s.y = y; s.dir = dir;
-    this.L = layers(id);
     this.p = { x, y, px:x * T, py:y * T, dir, moving:false, anim:0 };
     // la squadra in fila dietro a Ste, tutta sulla stessa casella all'arrivo
     this.followers = s.party.slice(1).map(id=>({ id, x, y, px:x * T, py:y * T, dir, fx:x, fy:y }));
-    this.npcs = (this.map.triggers || []).filter(t=>t.type === 'npc' || t.type === 'quest').map(t=>({ ...t, dir:0, look:npcLook(t.npc || t.quest, t.sprite) }));
+    this.npcs = (this.map.triggers || []).filter(t=>t.type === 'npc' || t.type === 'quest').map(t=>({ ...t, dir:0 }));
+    this.goal = this.goalTarget();
+    this.rebuildView();
     this.banner = { name:this.map.name, t:150 };
     this.grace = 4; this.lastTrig = x + ',' + y;
     Audio.play(this.map.music === 'dungeon' ? 'dungeon' : this.map.music === 'world' ? 'world' : 'town');
@@ -67,6 +68,7 @@ export class WorldScene {
   update(){
     this.t++;
     if (this.banner && this.banner.t > 0) this.banner.t--;
+    if (this.t % 10 === 0) this.goal = this.goalTarget();
     this.updateNpcs();
     if (this.busy) return;
     const p = this.p;
@@ -297,83 +299,37 @@ export class WorldScene {
     return step?.t || null;
   }
 
-  // ---------- disegno ----------
-  camera(){
-    const m = this.map, W = m.tiles[0].length * T, H = m.tiles.length * T;
-    const cx = this.p.px + 8 - VW / 2, cy = this.p.py + 8 - VH / 2;
-    return [W <= VW ? (W - VW) / 2 : Math.max(0, Math.min(W - VW, cx)), H <= VH ? (H - VH) / 2 : Math.max(0, Math.min(H - VH, cy))].map(Math.round);
-  }
-  draw(b){
-    const [cx, cy] = this.camera();
-    b.fillStyle = this.map.indoor ? '#000' : '#203018'; b.fillRect(0, 0, VW, VH);
-    const f = Math.floor(this.t / 40) % 2;
-    b.drawImage(this.L.frames[f], -cx, -cy);
-    const s = G.s;
-    // forzieri
-    for (const t of this.map.triggers || []){
-      if (t.type !== 'chest') continue;
-      const x = t.x * T - cx, y = t.y * T - cy, open = s.chests[t.id];
-      b.fillStyle = '#402010'; b.fillRect(x + 2, y + 4, 12, 11);
-      b.fillStyle = open ? '#805030' : '#c07838'; b.fillRect(x + 3, y + 5, 10, 9);
-      b.fillStyle = '#f8d048'; b.fillRect(x + 2, y + 8, 12, 1); b.fillRect(x + 7, y + 8, 2, 3);
-      if (open){ b.fillStyle = '#201008'; b.fillRect(x + 3, y + 5, 10, 3); }
-    }
-    // personaggi ordinati per profondità
-    const sprites = [];
-    for (const n of this.npcs){
-      if (n.hideFlag && s.flags[n.hideFlag]) continue;
-      sprites.push({ y:n.y * T, img:sheet('npc_' + (n.npc || n.quest), n.look)[n.dir][0], x:n.x * T, quest:n.type === 'quest' ? n.quest : null });
-    }
-    const walkFrame = o=>o.moving || (o.px % T || o.py % T) ? (Math.floor((this.p.anim) / 8) % 2 ? 1 : 2) : 0;
-    const pf = this.p.moving ? walkFrame(this.p) : 0;
-    this.followers.forEach(f=>sprites.push({ y:f.py, x:f.px, img:heroSheet(f.id)[f.dir][this.p.moving ? pf : 0] }));
-    sprites.push({ y:this.p.py + 0.5, x:this.p.px, img:heroSheet('ste')[this.p.dir][pf] });
-    sprites.sort((a, b)=>a.y - b.y);
-    for (const sp of sprites){
-      b.fillStyle = 'rgba(0,0,0,0.25)'; b.fillRect(sp.x - cx + 3, sp.y - cy + 13, 10, 3);
-      b.drawImage(sp.img, Math.round(sp.x - cx), Math.round(sp.y - cy - 8));
-      if (sp.quest){
-        const st = questState(s, sp.quest);
-        const mark = !st ? '!' : (!st.done && questReadyToComplete(s, sp.quest)) ? '?' : null;
-        if (mark){ b.fillStyle = mark === '!' ? '#f8d048' : '#78e0f8'; b.fillRect(sp.x - cx + 6, sp.y - cy - 16 - (Math.floor(this.t / 15) % 2), 4, 6); b.fillRect(sp.x - cx + 6, sp.y - cy - 9, 4, 2); }
-      }
-    }
-    // erba alta davanti ai piedi
-    const tx = this.p.x, ty = this.p.y;
-    if (!this.p.moving && this.tile(tx, ty) === ','){ b.fillStyle = '#409830'; for (let i = 0; i < 4; i++) b.fillRect(this.p.px - cx + 2 + i * 3, this.p.py - cy + 11, 2, 4); }
-    this.goal = this.goalTarget();
-    if (this.goal && !this.busy){
-      const gx = this.goal.x * T - cx + 8, gy = this.goal.y * T - cy;
-      if (gx > 0 && gx < VW && gy > 0 && gy < VH){
-        const bob = Math.floor(this.t / 10) % 2 * 2;
-        b.fillStyle = '#f84868';
-        b.beginPath(); b.moveTo(gx - 4, gy - 12 + bob); b.lineTo(gx + 4, gy - 12 + bob); b.lineTo(gx, gy - 6 + bob); b.fill();
-      }
-    }
-  }
+  // ---------- interfaccia (the 3D view draws the world) ----------
   ui(c){
     const s = G.s;
     // freccia verso la meta quando è fuori schermo
-    if (this.goal && !this.busy){
-      const [cx, cy] = this.camera();
-      const gx = this.goal.x * T - cx + 8, gy = this.goal.y * T - cy + 8;
-      if (gx < 0 || gx > VW || gy < 0 || gy > VH){
-        const px = this.p.px - cx + 8, py = this.p.py - cy;
-        const a = Math.atan2(gy - py, gx - px);
+    if (this.goal && !this.busy && this.view){
+      const gp = this.view.toUI(this.goal.x, 1.2, this.goal.y, Game);
+      const gx = gp.x, gy = gp.y;
+      if (gx < 0 || gx > VW || gy < 0 || gy > VH || gp.behind){
+        const pp = this.view.toUI(this.p.px / T, 0.8, this.p.py / T, Game);
+        const a = Math.atan2(gy - pp.y, gx - pp.x);
         const ex = Math.max(14, Math.min(VW - 14, VW / 2 + Math.cos(a) * 150)), ey = Math.max(26, Math.min(VH - 14, VH / 2 + Math.sin(a) * 75));
         c.save(); c.translate(ex, ey); c.rotate(a);
-        c.fillStyle = 'rgba(248,72,104,0.9)'; c.strokeStyle = '#fff'; c.lineWidth = 1;
+        c.shadowColor = 'rgba(255,80,130,0.9)'; c.shadowBlur = 6;
+        c.fillStyle = 'rgba(255,90,130,0.92)'; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 0.8;
         c.beginPath(); c.moveTo(8, 0); c.lineTo(-5, -6); c.lineTo(-2, 0); c.lineTo(-5, 6); c.closePath(); c.fill(); c.stroke();
         c.restore();
       }
     }
     // cartello col nome del luogo
     if (this.banner && this.banner.t > 0){
-      c.globalAlpha = Math.min(1, this.banner.t / 30);
-      c.font = font(9, 700);
-      const w = c.measureText(this.banner.name).width + 20;
-      box(c, 6, 6, w, 18, { top:'#f0e0b8', bottom:'#c8a870' });
-      text(c, this.banner.name, 16, 10.5, { size:9, weight:700, color:'#402818', shadow:false });
+      // cinematic location card: serif title between two fading rules
+      const k = Math.min(1, this.banner.t / 30, (150 - this.banner.t) / 20 + 0.001);
+      c.globalAlpha = Math.max(0, k);
+      text(c, this.banner.name.toUpperCase(), VW / 2, 22, { size:12, weight:800, align:'center', family:TITLE_FONT, color:'#fff4dc' });
+      c.font = font(12, 800, TITLE_FONT);
+      const w = c.measureText(this.banner.name.toUpperCase()).width / 2 + 10;
+      for (const sx of [-1, 1]){
+        const g = c.createLinearGradient(VW / 2 + sx * w, 0, VW / 2 + sx * (w + 50), 0);
+        g.addColorStop(0, 'rgba(255,230,180,0.85)'); g.addColorStop(1, 'rgba(255,230,180,0)');
+        c.fillStyle = g; c.fillRect(Math.min(VW / 2 + sx * w, VW / 2 + sx * (w + 50)), 29, 50, 0.7);
+      }
       c.globalAlpha = 1;
     }
     // meta corrente, in piccolo
@@ -381,10 +337,11 @@ export class WorldScene {
     if (g && !this.busy && (!this.banner || this.banner.t <= 0)){
       const names = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', jerago:'Jerago', samarate:'Samarate', sacromonte:'Sacro Monte', daverio:'chiesa di Daverio' };
       const label = `Meta: ${names[g]}`;
-      c.font = font(7);
-      const w = c.measureText(label).width + 12;
-      c.fillStyle = 'rgba(16,20,48,0.7)'; c.fillRect(4, 4, w, 11);
-      text(c, label, 10, 5.5, { size:7, color:'#f8e0a0' });
+      c.font = font(7, 800);
+      const w = c.measureText(label).width + 16;
+      box(c, 5, 5, w, 12, { r:6, alpha:0.6 });
+      c.fillStyle = '#ff6a90'; c.beginPath(); c.arc(11, 11, 2, 0, Math.PI * 2); c.fill();
+      text(c, label, 15, 7.3, { size:7, weight:800, color:'#ffe8c0' });
     }
     Toast.draw(c);
   }
