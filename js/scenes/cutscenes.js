@@ -69,8 +69,8 @@ export async function weddingScene(){
 
 // ---------------- titoli di coda ----------------
 const CREDITS = [
-  ['IL GIORNO DEL SÌ', 14],
-  ['Memories of Eterna', 9],
+  ['MEMORIES OF ETERNA', 14],
+  ['I Sigilli delle Ore', 10], ['', 6], ['Il Giorno del Sì', 9],
   ['', 8],
   ['Gli sposi', 7], ['Ste & Sofia', 11], ['', 8],
   ['Testimoni dello sposo', 7], ['Riki · Fabri · Gnagno', 10], ['', 8],
@@ -85,6 +85,7 @@ const CREDITS = [
   ['Ospite inattesa', 7], ['Eterna, che ha ricominciato a contare le ore', 9], ['', 8],
   ['Con la partecipazione di', 7], ['Vedano Olona · Castiglione Olona · Jerago · Samarate · Varese · Daverio', 8], ['', 8],
   ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»', 7], ['', 16],
+  ['Questa avventura è dedicata a', 7], ['Riki, Fabri e Gnagno', 11], ['Compagni di ogni avventura, e ora i miei testimoni.', 8], ['Grazie per aver detto sì. — Ste', 9], ['', 16],
   ['E vissero felici, in un tempo che scorre.', 10], ['', 10], ['FINE', 16],
 ];
 export class Credits {
