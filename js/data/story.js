@@ -1,6 +1,7 @@
 // Il Giorno del Sì — la trama.
 // Gli stessi luoghi, mostri e personaggi di The Menace of Eterna, ma con un altro motivo per partire:
-// Ste deve sposare Sofia al Santuario del Sacro Monte, Eterna ha fermato il tempo alla vigilia delle nozze,
+// Ste deve sposare Sofia nella chiesa di Daverio, vicino a Villa Morotti; Eterna, dal Santuario del Sacro Monte,
+// ha fermato il tempo alla vigilia delle nozze,
 // e prima del giorno del Sì Ste vuole riunire i suoi amici e chiedere a Riki, Fabri e Gnagno di fargli da testimoni.
 //
 // NPC: id -> lista di varianti; vince la prima il cui "if" è soddisfatto.
@@ -14,14 +15,15 @@
 //   { heal:true }             cura completa
 //   { scene:'falo' } / { endScene:true }  sfondo disegnato per le scene (il falò di Samarate)
 //   { ask:'testimoni' }       la scena interattiva in cui Ste chiede ai tre amici di fargli da testimoni
-//   { wedding:true }          cerimonia nuziale al Santuario
+//   { warp:{map,x,y} }        cambio di mappa dentro un evento
+//   { wedding:true }          cerimonia nuziale nella chiesa di Daverio
 //   { ending:true }           titoli di coda
 
 export const NPCS = {
   // --- abitanti generici degli interni ---
   abitante: [
     { if:{ has:['testimoni_ok'] }, name:'Abitante',
-      lines:['Dicono che al Sacro Monte ci sarà un matrimonio, appena il tempo ripartirà. Io porto i confetti!'] },
+      lines:['Dicono che a Daverio, nella chiesa vicino a Villa Morotti, ci sarà un matrimonio appena il tempo ripartirà. Io porto i confetti!'] },
     { if:{ has:['sigillo_alba'] }, name:'Abitante',
       lines:['Ho sentito che qualcuno sta radunando i Sigilli delle Ore. Per un matrimonio, pare. Romantico e pericoloso!'] },
     { name:'Abitante', lines:['Benvenuti! Oggi è di nuovo venerdì. Ieri era venerdì. Domani, scommetto, sarà venerdì.',
@@ -47,7 +49,7 @@ export const NPCS = {
   rettore_cid: [
     { if:{ has:['sigillo_alba','sigillo_meriggio','sigillo_vespro','sigillo_notte'] }, name:'Rettore Cid',
       lines:['Avete i Quattro Sigilli e tutti i vostri amici. La barriera del Sacro Monte cederà.',
-             'Io preparo la stola: quando il tempo ripartirà, celebro io. Andate, e che il tempo sia dalla vostra parte.'] },
+             'Io preparo la stola e vi aspetto a Daverio: quando il tempo ripartirà, celebro io. Andate, e che il tempo sia dalla vostra parte.'] },
     { if:{ has:['intro_done'] }, name:'Rettore Cid',
       lines:['I Sigilli delle Ore sono custoditi a Vedano, Castiglione, Jerago e Samarate.',
              'E lungo la strada, Ste, ritroverai i tuoi amici. Non ci si sposa senza testimoni.'] },
@@ -141,6 +143,46 @@ export const NPCS = {
   samarate_pilota: [
     { name:'Vecchio Pilota', lines:['Ho volato su mezzo mondo, ma un drago d’acciaio non l’avevo mai visto. Quasi quasi è bello.'] },
   ],
+
+  // --- Daverio, il paese delle nozze ---
+  daverio_cid: [
+    { if:{ has:['game_done'] }, name:'Rettore Cid',
+      lines:['Il registro è firmato, la stola torna nell’armadio. Il più bel matrimonio che abbia mai celebrato. Non ditelo agli altri.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Rettore Cid',
+      lines:['Eccovi! La chiesa è pronta, gli invitati sono seduti e Gnagno ha già sistemato i fiori.',
+             'Ste, entra dalla porta e mettiti all’altare coi tuoi testimoni. La sposa arriverà quando deve: è la regola.'] },
+    { if:{ has:['intro_done'] }, name:'Rettore Cid',
+      lines:['Sono venuto a vedere la chiesa dove vi sposerò. È tutto pronto, tranne il sabato.',
+             'Finché Eterna tiene fermo il tempo dal Sacro Monte, qui restano le sei di venerdì sera.'] },
+    { name:'Rettore Cid', lines:['...'] },
+  ],
+  daverio_invitata: [
+    { if:{ has:['game_done'] }, name:'Invitata',
+      lines:['Ho pianto dal primo «sì» all’ultimo petalo. E il bouquet l’ho quasi preso io!'] },
+    { if:{ has:['eterna_vinta'] }, name:'Invitata',
+      lines:['Che emozione! Sono arrivata presto per prendere posto. Lo sposo non dovrebbe essere già dentro?'] },
+    { name:'Invitata', lines:['Ho il cappello pronto da tre venerdì. Se il tempo riparte, domani mi siedo in prima fila, nella chiesa qui accanto.'] },
+  ],
+  daverio_invitato: [
+    { if:{ has:['game_done'] }, name:'Invitato',
+      lines:['Avete visto le lucciole all’uscita? Gli altri matrimoni, al confronto, sembrano riunioni di condominio.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Invitato',
+      lines:['Finalmente è sabato! Ho persino lucidato le scarpe. Entra, sposo: ti aspettano tutti.'] },
+    { name:'Invitato', lines:['Il campanile batte le sei, ancora. Speriamo che la sposa non si stanchi di aspettare il sabato.'] },
+  ],
+  daverio_giardiniere: [
+    { if:{ has:['eterna_vinta'] }, name:'Giardiniere',
+      lines:['Oggi il parco di Villa Morotti è più bello che mai: il sole è tornato e le aiuole se ne sono accorte subito.'] },
+    { name:'Giardiniere', lines:['Curo il parco di Villa Morotti da una vita. Col tempo fermo i fiori non crescono, ma almeno non appassiscono.',
+                                 'Se un giorno passerete a sposarvi qui, la chiesa è a due passi. Ve li faccio io, i fiori.'] },
+  ],
+  daverio_bimba: [
+    { if:{ has:['game_done'] }, name:'Bimba',
+      lines:['Da grande mi sposo anch’io a Daverio. Con le ali di luce come quelle di Sofia!'] },
+    { if:{ has:['eterna_vinta'] }, name:'Bimba',
+      lines:['Io lancio il riso! La mamma ha detto solo all’uscita, però.'] },
+    { name:'Bimba', lines:['Perché il campanile suona sempre le sei? Io voglio che arrivi domani: c’è la festa!'] },
+  ],
 };
 
 export const EVENTS = {
@@ -154,7 +196,7 @@ export const EVENTS = {
         ['Riki','...'],
         ['Ste','Ha detto sì.'],
         ['Riki','LO SAPEVO. Lo sapevo da quando l’hai guardata la prima volta ai prati di Samarate. Quando?'],
-        ['Ste','Domani a mezzogiorno, al Santuario del Sacro Monte. Il Rettore celebra.'],
+        ['Ste','Domani a mezzogiorno, nella chiesa di Daverio, vicino a Villa Morotti. Il Rettore celebra.'],
         ['Rettore Cid','Celebrerei volentieri, Ste. Se domani arrivasse.'],
         ['Ste','Rettore?'],
         ['Rettore Cid','Questa notte una strega si è insediata nel Santuario del Sacro Monte. Si fa chiamare Eterna, la Strega del Tempo.'],
@@ -315,7 +357,7 @@ export const EVENTS = {
   },
 
   finale: {
-    if:{ not:['game_done'] },
+    if:{ not:['eterna_vinta'] },
     steps:[
       { d:[
         ['','Il Santuario del Sacro Monte. Le quattordici cappelle brillano come una collana di stelle sotto la nube viola.'],
@@ -337,12 +379,38 @@ export const EVENTS = {
         ['Ste','Tanta. Ma la condividiamo con loro. È il trucco.'],
         ['Sofia','Resta, Eterna. Resta a vedere. Anche questo è un matrimonio che aspettavi.'],
         ['','La Strega del Tempo si siede sull’ultimo gradino della scalinata. Per la prima volta dopo cent’anni, sorride.'],
-        ['','È sabato. Alle undici e mezza, al Santuario del Sacro Monte, cominciano ad arrivare gli invitati.'],
+        ['','È sabato. Alle undici e mezza, giù a Daverio, gli invitati cominciano ad arrivare alla chiesa vicino a Villa Morotti.'],
+        ['Sofia','Io e le mie testimoni andiamo a prepararci. Ste, non sbirciare.'],
+        ['Riki','E noi tre ti portiamo all’altare. In orario, per la prima volta in vita tua.'],
+      ]},
+      { flag:'eterna_vinta' },
+      { heal:true },
+      { warp:{ map:'daverio', x:19, y:11, dir:1 } },
+      { d:[['','Daverio. Il campanile batte mezzogiorno meno un quarto: il tempo scorre di nuovo. Entrate in chiesa!']] },
+    ],
+    doneSteps:[ { d:[['','Il Santuario è silenzioso. Sull’ultimo gradino, Eterna ascolta le campane che arrivano da valle.']] } ],
+  },
+
+  nozze: {
+    need:'eterna_vinta',
+    lockedMsg:'La chiesa di Daverio è chiusa. Qui, accanto a Villa Morotti, Ste e Sofia si sposeranno... appena il tempo ripartirà.',
+    if:{ not:['game_done'] },
+    steps:[
+      { d:[
+        ['','La chiesa di Daverio, accanto a Villa Morotti. Le campane suonano a festa e le porte sono spalancate.'],
+        ['Gnagno','Fiori sistemati. Ogni banco ha il suo mazzetto. Non toccate niente.'],
+        ['Fabri','Ste, hai le fedi? No, aspetta, le ha Pasq. Hai il cuore? Quello sì, si vede.'],
+        ['Riki','Andiamo. Tutti e quattro insieme, come sempre.'],
       ]},
       { flag:'game_done' },
       { wedding:true },
       { ending:true },
     ],
+    doneSteps:[ { d:[['','In chiesa restano i petali sul pavimento e il registro firmato da tre testimoni.']] } ],
+  },
+
+  villa_morotti: {
+    steps:[ { d:[['','Villa Morotti. La grande villa di Daverio guarda il suo parco: siepi, aiuole e una fontana che, col tempo fermo, zampilla sempre la stessa goccia.']] } ],
   },
 };
 
@@ -379,9 +447,9 @@ export const TESTIMONI = {
   ],
 };
 
-// La cerimonia: battute in ordine, disegnate davanti all’altare del Santuario.
+// La cerimonia: battute in ordine, disegnate davanti all’altare della chiesa di Daverio.
 export const WEDDING = [
-  ['','Santuario del Sacro Monte. Sabato, mezzogiorno. Il sole entra dalle vetrate e il lago brilla laggiù, in fondo alla valle.'],
+  ['','La chiesa di Daverio, vicino a Villa Morotti. Sabato, mezzogiorno. Il sole entra dalle vetrate e i banchi sono pieni.'],
   ['','Accanto a Ste, all’altare: Riki, Fabri e Gnagno. Accanto alla sposa: Elly e Vero. In prima fila Pasq custodisce le fedi.'],
   ['Fabri','(sottovoce) Ste. Respira. È solo il giorno più importante della tua vita.'],
   ['Riki','(sottovoce) Fabri, se non stai zitto ti lego al campanile.'],
@@ -400,13 +468,14 @@ export const WEDDING = [
   ['','...'],
   ['Fabri','MUSICA!'],
   ['','Il liuto di Fabri attacca la marcia scritta sul tovagliolo. Gnagno fa piovere petali dal soffitto. Vero e Sofia accendono mille lucciole.'],
-  ['','In fondo alla scalinata, Eterna guarda gli sposi uscire. Poi si alza, e se ne va camminando verso un domani qualunque.'],
+  ['','Sul sagrato, Eterna guarda gli sposi uscire tra il riso e i petali. Poi si volta, e se ne va lungo il viale di Villa Morotti, verso un domani qualunque.'],
 ];
 
 // Testo missione corrente per il menu
 export function missionText(flags){
   const sig = ['sigillo_alba','sigillo_meriggio','sigillo_vespro','sigillo_notte'].filter(s=>flags[s]).length;
   if (flags.game_done) return 'Ste e Sofia sono sposi! Il tempo scorre di nuovo: esplorate liberamente la provincia.';
+  if (flags.eterna_vinta) return 'Il tempo scorre di nuovo! Entrate nella chiesa di Daverio, vicino a Villa Morotti: gli invitati aspettano.';
   if (flags.testimoni_ok) return 'I testimoni hanno detto sì! Salite al Sacro Monte, a nord-ovest di Varese, e affrontate Eterna.';
   if (!flags.intro_done) return 'Presentatevi dal Rettore Cid all’Accademia, a nord di Varese.';
   const mancanti = [];
@@ -420,6 +489,7 @@ export function missionText(flags){
 // Prossima meta per la freccia: mappa di destinazione (o paese da raggiungere)
 export function nextGoal(flags){
   if (flags.game_done) return null;
+  if (flags.eterna_vinta) return 'daverio';
   if (!flags.intro_done) return 'accademia';
   if (!flags.sigillo_alba) return 'vedano';
   if (!flags.sigillo_meriggio) return 'castiglione';
