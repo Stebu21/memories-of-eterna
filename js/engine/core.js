@@ -40,7 +40,7 @@ export const Game = {
     requestAnimationFrame(loop);
   },
   resize(){
-    const dpr = this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const dpr = this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     const host = document.getElementById('stage');
     const r = host.getBoundingClientRect();
     this.canvas.width = Math.round(r.width * dpr); this.canvas.height = Math.round(r.height * dpr);
