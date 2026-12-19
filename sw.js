@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-v3';
+const CACHE = 'memories-of-eterna-v4';
 const FILES = [
   './',
   'index.html',
@@ -22,6 +22,7 @@ const FILES = [
   'js/engine/core.js',
   'js/engine/input.js',
   'js/engine/state.js',
+  'js/engine/store.js',
   'js/engine/tiles.js',
   'js/gfx/battle3d.js',
   'js/gfx/cutscene3d.js',

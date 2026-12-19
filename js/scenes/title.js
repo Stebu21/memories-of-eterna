@@ -5,6 +5,7 @@ import { Audio } from '../engine/audio.js';
 import { TitleView } from '../gfx/title3d.js';
 import { Gfx } from '../gfx/gfx.js';
 import { G, newGame, loadSave, hasSave } from '../engine/state.js';
+import { store } from '../engine/store.js';
 
 export class TitleScene {
   constructor(){ this.t = 0; this.petals = []; this.menu = false; }
@@ -21,7 +22,7 @@ export class TitleScene {
     opts.push({ label:'Grafica', right:{ alta:'Alta', media:'Media', bassa:'Bassa' }[Gfx.q] });
     const r = await choose(null, opts, { x:VW / 2 - 60, y:118, w:120, cancel:true });
     const pick = opts[r]?.label;
-    if (pick === 'Musica'){ Audio.setMusic(!Audio.musicOn); localStorage.setItem('giorno-del-si.music', Audio.musicOn ? '1' : '0'); this.openMenu(); return; }
+    if (pick === 'Musica'){ Audio.setMusic(!Audio.musicOn); store.set('giorno-del-si.music', Audio.musicOn ? '1' : '0'); this.openMenu(); return; }
     if (pick === 'Grafica'){ const o = ['alta', 'media', 'bassa']; Gfx.setQuality(o[(o.indexOf(Gfx.q) + 1) % 3]); this.exit(); this.openMenu(); return; }
     if (!pick){ this.menu = false; return; }
     if (pick === 'Nuova partita' && save){
