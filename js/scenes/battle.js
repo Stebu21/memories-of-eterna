@@ -246,8 +246,9 @@ class BattleScene {
       let targets = ab.target === 'enemies' || ab.target === 'enemy' && target === 'all' ? this.alive(foes) : [target];
       targets = targets.map(t=>t && t.hp > 0 ? t : this.alive(foes)[0]).filter(Boolean);
       targets = [...new Set(targets)];
-      if (ab.type === 'mag' || ab.type === 'status'){ Audio.sfx('magic'); await this.anim(u, u.ally ? 'cast' : 'act', 16); this.flash = ab.limit ? 10 : 4; }
-      else await this.anim(u, 'act', 12);
+      u.tgt = targets[0];
+      if (ab.type === 'mag' || ab.type === 'status'){ Audio.sfx('magic'); if (!u.ally) u.tgt = null; await this.anim(u, u.ally ? 'cast' : 'act', u.ally ? 22 : 16); this.flash = ab.limit ? 10 : 4; }
+      else await this.anim(u, 'act', 24);
       for (const t of targets){
         const [x, y] = this.center(t);
         if (ab.type === 'status'){
@@ -296,6 +297,7 @@ class BattleScene {
     if (em > 1) this.pop(t, 'Debole!', '#78f8f8');
     if (em < 1) this.pop(t, 'Resiste', '#c0c0c0');
     if (t.ally) this.shake = 8;
+    t.crit = crit;
     if (t.status === 'sonno' && t.hp > 0){ t.status = null; }
     await this.anim(t, 'hit', 16);
     if (t.hp <= 0){
@@ -316,7 +318,7 @@ class BattleScene {
     if (!ste || !riki || ste.hp <= 0 || riki.hp <= 0 || ste.mp < c.mp.ste || riki.mp < c.mp.riki){ await this.show('La combo non riesce!', 30); this.msg = null; return; }
     ste.mp -= c.mp.ste; riki.mp -= c.mp.riki;
     await this.show(`Combo! ${c.name}`, 24);
-    Audio.sfx('magic'); ste.anim = 'cast'; await waitFrames(12); riki.anim = 'act'; await waitFrames(12); ste.anim = riki.anim = null;
+    Audio.sfx('magic'); riki.tgt = target === 'all' ? this.alive(this.enemies)[0] : target; ste.anim = 'cast'; await waitFrames(16); riki.anim = 'act'; await waitFrames(24); ste.anim = riki.anim = null;
     this.flash = 8;
     const targets = target === 'all' ? this.alive(this.enemies) : [target.hp > 0 ? target : this.alive(this.enemies)[0]].filter(Boolean);
     for (const t of targets){
@@ -356,7 +358,8 @@ class BattleScene {
     // preferisce chi è già ferito, un po'
     const target = Math.random() < 0.3 ? al.reduce((a, b)=>a.hp / a.st.hp < b.hp / b.st.hp ? a : b) : al[Math.floor(Math.random() * al.length)];
     await this.show(`${e.name}: ${mv.name}`, 22);
-    await this.anim(e, 'act', 10);
+    e.tgt = mv.type === 'phys' && mv.target !== 'enemies' ? target : null;
+    await this.anim(e, 'act', e.tgt ? 22 : 14);
     const targets = mv.target === 'enemies' ? al : [target];
     if (mv.type === 'status'){
       for (const t of targets){ if (Math.random() < mv.status.chance){ t.status = mv.status.id; t.sleepT = 2; this.pop(t, STATUS_NAMES[mv.status.id], '#c8a0ff'); } else this.pop(t, 'Mancato', '#ccc'); }

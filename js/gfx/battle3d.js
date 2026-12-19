@@ -1,7 +1,8 @@
 // 3D battle stage: an arena dressed for each zone under its own sky, the party on the right and
-// the monsters on the left, attack lunges, spell circles, elemental particles and light flashes,
-// knock-backs, dissolving foes and a cinematic camera. It also projects every fighter back to
-// UI coordinates so the battle interface (names, HP bars, damage numbers, cursor) follows them.
+// the monsters on the left. Attackers wind up, dash to their target with a hop, strike and run back;
+// hits land with a short hit-stop, knock-back, squash and impact flash; spells raise a rune circle
+// and a light pillar; the camera leans toward the action. It also projects every fighter's home spot
+// back to UI coordinates so the battle interface (names, HP bars, damage numbers, cursor) follows them.
 import { THREE, Gfx, mat, canvasTex, hash3, glow, labelSprite, Particles } from './gfx.js';
 import { textures, geos, windMat, instances, building } from './env3d.js';
 import { heroModel, makeMonster, animateHuman } from './models.js';
@@ -163,35 +164,91 @@ export class BattleView {
       }
     }
     const won = b.enemies.every(e=>e.hp <= 0);
+    // hit-stop: fighters freeze for a beat on impact while particles keep flying
+    this.hitStop = Math.max(0, (this.hitStop || 0) - dt);
+    const adt = this.hitStop > 0 ? dt * 0.12 : dt;
+    const at = this.at = (this.at || 0) + adt;
+    let focus = null;
     // fighters
     for (const [u, U] of this.units){
       const m = U.m;
-      let off = new THREE.Vector3();
+      U.base ||= m.scale.clone();
+      const face = u.ally ? -Math.PI / 2 - 0.25 : Math.PI / 2 - 0.35;
+      // attack: wind-up, dash to the target with a little hop, strike, then run back
+      if (u.anim === 'act' && u.hp > 0){
+        if (!U.acting){ U.acting = true; U.actT = 0; U.from = m.position.clone(); const T = u.tgt && this.units.get(u.tgt); U.dest = T ? this.strikeSpot(u, U, u.tgt, T) : null; }
+        U.actT += adt;
+      } else if (U.acting){ U.acting = false; U.linger = U.dest ? 0.24 : 0; }
+      U.linger = Math.max(0, (U.linger || 0) - adt);
+      // hit: knock-back impulse and a squash that springs back
+      if (u.anim === 'hit' && !U.hitOn){
+        U.hitOn = true; U.kb = u.ally ? 0.55 : -0.6; U.sq = u.crit ? 0.32 : 0.2;
+        this.hitStop = u.crit ? 0.12 : 0.07;
+        this.impact(this.unitCenter(u), u.crit);
+        if (u.crit) b.shake = Math.max(b.shake, 10);
+      }
+      if (u.anim !== 'hit') U.hitOn = false;
+      U.kb = (U.kb || 0) * Math.exp(-adt * 7); U.sq = (U.sq || 0) * Math.exp(-adt * 9);
+      const wob = Math.sin(at * 38) * U.sq;
       if (u.ally){
         let pose = 'idle', k = 1;
+        const target = U.home.clone();
         if (u.hp <= 0) pose = 'down';
-        else if (u.anim === 'act'){ U.actT = (U.actT || 0) + dt; k = Math.min(1, U.actT / 0.35); pose = 'act'; off.x = -1.4 * Math.sin(Math.min(1, U.actT / 0.25) * Math.PI / 2); }
-        else if (u.anim === 'cast'){ pose = 'cast'; U.actT = 0; }
-        else if (u.anim === 'hit'){ pose = 'hit'; U.actT = 0; off.x = 0.25; }
-        else if (won){ pose = 'wave'; U.actT = 0; }
-        else U.actT = 0;
-        if (u.anim !== 'act' && U.ret) off.x = 0;
-        m.position.lerp(U.home.clone().add(off), 1 - Math.exp(-dt * (u.anim === 'act' ? 14 : 8)));
-        animateHuman(m, t + U.ph, pose === 'idle' ? (u.status === 'sonno' ? 'sit' : 'idle') : pose, 0, k);
-        if (won && u.hp > 0) m.rotation.y += ((-0.3) - m.rotation.y) * dt * 3; else m.rotation.y += ((-Math.PI / 2 - 0.25) - m.rotation.y) * dt * 5;
+        else if (U.acting){
+          const T = U.actT, wind = 0.1, dash = 0.2;
+          if (T < wind){ pose = 'cast'; k = T / wind * 0.4; target.x += 0.25 * (T / wind); m.position.lerp(target, 1 - Math.exp(-adt * 20)); }
+          else if (U.dest && T < wind + dash){
+            const q = (T - wind) / dash, e2 = q * q * (3 - 2 * q);
+            m.position.lerpVectors(U.from, U.dest, e2); m.position.y = Math.sin(q * Math.PI) * 0.35;
+            if (Math.random() < 0.8) this.fx.emit({ pos:m.position.clone().add(new THREE.Vector3(0, 0.5, 0)), vel:new THREE.Vector3(0.6, 0.2, 0), color:'#ffffff', size:0.16, life:0.25 });
+            pose = 'act'; k = 0.3 * q;
+          } else { pose = 'act'; k = Math.min(1, 0.3 + (T - wind - dash) / 0.12 * 0.7); if (U.dest){ m.position.copy(U.dest); } else { target.x -= 1.4; m.position.lerp(target, 1 - Math.exp(-adt * 14)); } }
+          focus = U.dest || m.position;
+        } else {
+          if (u.anim === 'cast'){ pose = 'cast'; m.position.y = 0.08 + Math.sin(at * 5) * 0.05; }
+          else if (u.anim === 'hit'){ pose = 'hit'; k = Math.min(1, 0.4 + U.sq * 3); }
+          else if (won){ pose = 'wave'; }
+          // hold the pose while the blow lands, then run home with a hop
+          if (U.linger > 0 && U.dest){ target.copy(U.dest); pose = 'act'; }
+          target.x += U.kb;
+          const d = m.position.distanceTo(target);
+          m.position.lerp(target, 1 - Math.exp(-adt * (d > 0.5 ? 9 : 7)));
+          if (u.anim !== 'cast') m.position.y = d > 0.4 ? Math.abs(Math.sin(at * 14)) * 0.12 : won && u.hp > 0 ? Math.abs(Math.sin(at * 4.5 + U.ph)) * 0.22 : 0;
+        }
+        animateHuman(m, at + U.ph, pose === 'idle' ? (u.status === 'sonno' ? 'sit' : 'idle') : pose, 0, k);
+        const yaw = won && u.hp > 0 ? -0.3 : U.acting && U.dest ? Math.atan2(U.dest.x - U.from.x, U.dest.z - U.from.z) : face;
+        m.rotation.y += (yaw - m.rotation.y) * Math.min(1, adt * (U.acting ? 14 : 5));
         // spell circle under the caster
-        if (u.anim === 'cast'){ this.circle.position.set(m.position.x, 0.03, m.position.z); this.circle.material.opacity = Math.min(0.9, this.circle.material.opacity + dt * 4); this.circle.rotation.z += dt * 2; U.casting = true; if (Math.random() < 0.6) this.fx.emit({ pos:m.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.4, 0.05, (Math.random() - 0.5) * 1.4)), vel:new THREE.Vector3(0, 1.6, 0), color:'#c8b0ff', size:0.14, life:0.8 }); }
+        if (u.anim === 'cast'){ this.circle.position.set(m.position.x, 0.03, m.position.z); this.circle.material.opacity = Math.min(0.9, this.circle.material.opacity + dt * 4); this.circle.rotation.z += dt * 2; U.casting = true; focus = m.position;
+          if (Math.random() < 0.7){ const a2 = at * 6 + Math.random(), r2 = 0.7; this.fx.emit({ pos:m.position.clone().add(new THREE.Vector3(Math.cos(a2) * r2, 0.05, Math.sin(a2) * r2)), vel:new THREE.Vector3(-Math.cos(a2) * 0.5, 1.8, -Math.sin(a2) * 0.5), color:Math.random() < 0.3 ? '#ffffff' : '#c8b0ff', size:0.14, life:0.7 }); } }
         else if (U.casting){ U.casting = false; }
       } else {
         const alive = u.hp > 0 || u.dying;
-        if (!alive && !U.gone){ U.gone = true; this.fx.burst(this.unitCenter(u), '#ffffff', 50, 3.5, { size:0.4, life:1 }); this.fx.burst(this.unitCenter(u), '#c8a0ff', 40, 2, { size:0.3, life:1.4, grav:1 }); }
-        if (U.gone){ m.scale.lerp(new THREE.Vector3(0.001, 0.001, 0.001), 1 - Math.exp(-dt * 5)); m.position.y += dt * 0.6; }
-        if (u.anim === 'act') off.x = 1.2;
-        if (u.anim === 'hit') off.x = -0.35;
-        if (!U.gone) m.position.lerp(U.home.clone().add(off), 1 - Math.exp(-dt * (u.anim === 'act' ? 12 : 7)));
-        m.userData.update?.(t + U.ph);
-        if (u.anim === 'hit') m.rotation.z = Math.sin(t * 40) * 0.08; else m.rotation.z = 0;
+        if (!alive && !U.gone){ U.gone = true; U.goneT = 0; this.fx.burst(this.unitCenter(u), '#ffffff', 50, 3.5, { size:0.4, life:1 }); this.fx.burst(this.unitCenter(u), '#c8a0ff', 40, 2, { size:0.3, life:1.4, grav:1 }); this.impact(this.unitCenter(u), true); }
+        if (U.gone){ U.goneT += dt; const k2 = Math.max(0.001, 1 - U.goneT / 0.7); m.scale.set(U.base.x * k2 * (1 + (1 - k2) * 0.6), U.base.y * k2 * k2, U.base.z * k2); m.position.y += dt * 1.2; m.rotation.y += dt * 9; }
+        else {
+          const target = U.home.clone();
+          if (U.acting){
+            const T = U.actT, wind = 0.12, dash = 0.18;
+            if (T < wind){ target.x -= 0.3 * (T / wind); m.position.lerp(target, 1 - Math.exp(-adt * 20)); U.lean = -0.25 * (T / wind); }
+            else if (U.dest && T < wind + dash){ const q = (T - wind) / dash, e2 = q * q; m.position.lerpVectors(U.from, U.dest, e2); m.position.y = Math.sin(q * Math.PI) * 0.25; U.lean = 0.3; }
+            else { if (U.dest) m.position.copy(U.dest); else { target.x += 1.2; m.position.lerp(target, 1 - Math.exp(-adt * 12)); } U.lean = 0.35; }
+            focus = U.dest || m.position;
+          } else {
+            if (U.linger > 0 && U.dest) target.copy(U.dest);
+            target.x += U.kb;
+            m.position.lerp(target, 1 - Math.exp(-adt * 7)); m.position.y *= Math.exp(-adt * 10);
+            U.lean = (U.lean || 0) * Math.exp(-adt * 8);
+          }
+          // breathing, squash on hits, lean into attacks
+          const br = 1 + Math.sin(at * 2.4 + U.ph) * 0.025;
+          m.scale.set(U.base.x * (1 + U.sq * 0.8), U.base.y * br * (1 - U.sq), U.base.z * (1 + U.sq * 0.8));
+          m.rotation.z = -(U.lean || 0) + wob * 0.6;
+          m.rotation.y = face;
+        }
+        m.userData.update?.(at + U.ph);
       }
+      if (u.ally && U.sq > 0.01) m.rotation.z = wob * 0.5; else if (u.ally) m.rotation.z = 0;
       // hit flash
       if (u.anim === 'hit' && !U.hitFx){ U.hitFx = true; this.fx.burst(this.unitCenter(u), u.ally ? '#ff8080' : '#ffe0a0', 16, 2.2, { size:0.25, life:0.4 }); }
       if (u.anim !== 'hit') U.hitFx = false;
@@ -215,7 +272,7 @@ export class BattleView {
       this.seenFx.add(f);
       const pos = f.u ? this.unitCenter(f.u) : this.nearest(f.x, f.y);
       const col = f.color || '#ffffff';
-      if (f.kind === 'burst'){ this.fx.burst(pos, col, 46, 4.2, { size:0.42, life:0.8 }); this.fx.burst(pos, '#ffffff', 14, 2, { size:0.3, life:0.4 }); this.flash(col, 26); this.ringFx(pos, col); }
+      if (f.kind === 'burst'){ this.fx.burst(pos, col, 46, 4.2, { size:0.42, life:0.8 }); this.fx.burst(pos, '#ffffff', 14, 2, { size:0.3, life:0.4 }); this.flash(col, 26); this.ringFx(pos, col); this.pillarFx(pos, col); }
       else if (f.kind === 'slash'){ this.slashFx(pos, col); this.fx.burst(pos, col, 22, 3.2, { size:0.28, life:0.45 }); this.flash(col, 14); }
       else if (f.kind === 'heal'){ for (let i = 0; i < 26; i++) this.fx.emit({ pos:pos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.9, -0.6 + Math.random() * 0.3, (Math.random() - 0.5) * 0.9)), vel:new THREE.Vector3(0, 1.2 + Math.random(), 0), color:i % 3 ? col : '#ffffff', size:0.2, life:1.1, drag:0.5 }); this.flash(col, 10); }
     }
@@ -223,6 +280,10 @@ export class BattleView {
     this.slashes = (this.slashes || []).filter(s=>s.age <= 0.4);
     for (const r of this.rings || []){ r.age += dt; r.mesh.scale.setScalar(1 + r.age * 6); r.mesh.material.opacity = Math.max(0, 0.8 - r.age * 1.6); if (r.age > 0.5) this.scene.remove(r.mesh); }
     this.rings = (this.rings || []).filter(r=>r.age <= 0.5);
+    for (const i of this.impacts || []){ i.age += dt; const k = i.age / 0.22; i.g.scale.setScalar(i.s * (0.6 + k * 1.2)); i.g.material.opacity = Math.max(0, 0.95 * (1 - k)); if (k >= 1){ this.scene.remove(i.g); i.g.material.dispose(); } }
+    this.impacts = (this.impacts || []).filter(i=>i.age < 0.22);
+    for (const p of this.pillars || []){ p.age += dt; const k = p.age / 0.6; p.mesh.scale.set(1 - k * 0.7, 0.4 + k * 0.8, 1 - k * 0.7); p.mesh.material.opacity = 0.55 * (1 - k); if (k >= 1){ this.scene.remove(p.mesh); p.mesh.material.dispose(); } }
+    this.pillars = (this.pillars || []).filter(p=>p.age < 0.6);
     this.flashL.intensity *= Math.exp(-dt * 7);
     if (this.crystals) this.crystals.forEach((c, i)=>{ c.rotation.y = t * 0.6 + i; c.position.y = 1.4 + Math.sin(t + i) * 0.3; });
     // ambient motes
@@ -232,23 +293,29 @@ export class BattleView {
     const intro = Math.min(1, this.t / 1.4), ease = 1 - Math.pow(1 - intro, 3);
     const ang = -0.12 + Math.sin(this.t * 0.25) * 0.06 + (1 - ease) * 0.9 + (won ? Math.min(1, (this.wonT = (this.wonT || 0) + dt) / 2) * 0.55 : 0);
     const dist = 9.4 + (1 - ease) * 4 - (won ? Math.min(1, (this.wonT || 0) / 2) * 2.2 : 0);
-    const look = new THREE.Vector3(won ? 2.4 : -0.1, won ? 0.6 : 0.15, -0.6);
-    this.camera.position.set(look.x + Math.sin(ang) * dist, 3.7 + (1 - ease) * 2, look.z + Math.cos(ang) * dist);
-    if (b.shake > 0){ b.shake--; this.camera.position.x += (Math.random() - 0.5) * 0.18; this.camera.position.y += (Math.random() - 0.5) * 0.12; }
+    const base = new THREE.Vector3(won ? 2.4 : -0.1, won ? 0.6 : 0.15, -0.6);
+    // lean the camera toward whoever is acting, then settle back
+    const want = focus && !won ? base.clone().lerp(new THREE.Vector3(focus.x, 0.4, focus.z), 0.45) : base;
+    this.look = (this.look || base.clone()).lerp(want, 1 - Math.exp(-dt * (focus ? 5 : 2.5)));
+    this.zoom = (this.zoom || 0) + ((focus && !won ? 1.3 : 0) - (this.zoom || 0)) * (1 - Math.exp(-dt * 4));
+    const look = this.look;
+    this.camera.position.set(look.x + Math.sin(ang) * (dist - this.zoom), 3.7 + (1 - ease) * 2 - this.zoom * 0.35, look.z + Math.cos(ang) * (dist - this.zoom));
+    if (b.shake > 0){ b.shake--; const sk = Math.min(1, b.shake / 8); this.camera.position.x += (Math.random() - 0.5) * 0.22 * sk; this.camera.position.y += (Math.random() - 0.5) * 0.15 * sk; }
     this.camera.lookAt(look);
     // project fighters to UI space for the HUD
     this.camera.updateMatrixWorld();
     for (const [u, U] of this.units){
       const h = U.m.userData.height || 1.1;
       if (u.ally){
-        const c = Gfx.project(U.m.position.clone().add(new THREE.Vector3(0, 0.75, 0)), this.camera, Game);
+        const c = Gfx.project(U.home.clone().add(new THREE.Vector3(0, 0.75, 0)), this.camera, Game);
         u.x = c.x - 16; u.y = c.y - 24;
       } else {
-        const top = Gfx.project(U.m.position.clone().add(new THREE.Vector3(0, h + 0.1, 0)), this.camera, Game);
-        const bot = Gfx.project(U.m.position.clone(), this.camera, Game);
+        const P = U.home;
+        const top = Gfx.project(P.clone().add(new THREE.Vector3(0, h + 0.1, 0)), this.camera, Game);
+        const bot = Gfx.project(P.clone(), this.camera, Game);
         const r = U.m.userData.radius || 0.6;
-        const side = Gfx.project(U.m.position.clone().add(new THREE.Vector3(r, h * 0.5, 0)), this.camera, Game);
-        const mid = Gfx.project(U.m.position.clone().add(new THREE.Vector3(0, h * 0.5, 0)), this.camera, Game);
+        const side = Gfx.project(P.clone().add(new THREE.Vector3(r, h * 0.5, 0)), this.camera, Game);
+        const mid = Gfx.project(P.clone().add(new THREE.Vector3(0, h * 0.5, 0)), this.camera, Game);
         const w = Math.max(24, Math.abs(side.x - mid.x) * 2.2), hh = Math.max(20, bot.y - top.y);
         u.img = { width:w, height:hh };
         u.x = mid.x - w / 2; u.y = top.y;
@@ -261,6 +328,21 @@ export class BattleView {
     return best ? this.unitCenter(best) : new THREE.Vector3();
   }
   dispose(){ this.scene.traverse(o=>{ if (o.isMesh || o.isPoints) o.geometry?.dispose(); }); }
+  // where an attacker stops: just in front of its target, on the attacker's side
+  strikeSpot(u, U, t, T){
+    const r = (T.m.userData.radius || 0.45) + 0.45;
+    return T.home.clone().add(new THREE.Vector3(u.ally ? r : -r, 0, 0.15));
+  }
+  impact(pos, big){
+    const g = glow('#ffffff', big ? 2.4 : 1.4, 0.95); g.position.copy(pos); this.scene.add(g);
+    (this.impacts ||= []).push({ g, age:0, s:big ? 2.4 : 1.4 });
+    if (big) this.fx.burst(pos, '#fff4c0', 24, 5, { size:0.2, life:0.35 });
+  }
+  pillarFx(pos, col){
+    const m = new THREE.Mesh(this.pillarGeo ||= new THREE.CylinderGeometry(0.45, 0.6, 6, 20, 1, true), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+    m.position.set(pos.x, 3, pos.z); this.scene.add(m);
+    (this.pillars ||= []).push({ mesh:m, age:0 });
+  }
   flash(color, power){ this.flashL.color.set(color); this.flashL.intensity = power; this.flashL.position.set(0, 2.2, 1.5); }
   slashFx(pos, col){
     const m = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.05, 6, 32, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:1, blending:THREE.AdditiveBlending, depthWrite:false }));
