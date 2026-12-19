@@ -1,7 +1,7 @@
 {
-  "name": "Memories of Eterna — Il Giorno del Sì",
-  "short_name": "Giorno del Sì",
-  "description": "Gioco di ruolo in italiano: Ste riunisce gli amici nella provincia di Varese per le nozze con Sofia.",
+  "name": "Memories of Eterna — I Sigilli delle Ore",
+  "short_name": "Memories of Eterna",
+  "description": "Gioco di ruolo d’avventura in italiano nella provincia di Varese: quattro sigilli, una strega del tempo e una compagnia di amici.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

@@ -1,9 +1,9 @@
-// Title backdrop: Lake Varese at sunset under the Sacro Monte. A heightfield mountain with the
-// sanctuary on top and the chapels along the climb, a reflective lake, a wooden pier where Ste
-// and Sofia stand, a beating heart, drifting petals, sky lanterns and a slow camera drift.
-import { THREE, Gfx, mat, hash3, glow, heartTex, petalTex, Particles } from './gfx.js';
-import { textures, geos, windMat, instances, building, waterMaterial, lamp } from './env3d.js';
-import { heroModel, makeHuman, animateHuman } from './models.js';
+// Title backdrop: Lake Varese at dusk under the Sacro Monte. A heightfield mountain with the
+// sanctuary on top and the chapels along the climb, Eterna's frozen clock glowing over the summit,
+// a reflective lake, and the four friends on a rock ledge with a torch, looking up at the quest.
+import { THREE, Gfx, mat, hash3, glow, Particles } from './gfx.js';
+import { textures, geos, windMat, instances, building, waterMaterial } from './env3d.js';
+import { heroModel, animateHuman } from './models.js';
 import { skyDome } from './battle3d.js';
 
 const PEAK = new THREE.Vector3(2, 0, -40);
@@ -16,13 +16,11 @@ function height(x, z){
 }
 
 export class TitleView {
-  // opt.looks = [groom, bride] dresses the couple for the end credits
-  constructor(opt={}){
-    this.opt = opt;
+  constructor(){
     const S = this.scene = Gfx.scene('#f0a070');
-    S.fog = new THREE.Fog(0xd88a8a, 30, 95);
+    S.fog = new THREE.Fog(0x9a6a9a, 30, 95);
     S.environmentIntensity = 0.25;
-    S.add(skyDome('#231c58', '#ffa868', true));
+    S.add(skyDome('#1c1650', '#e89068', true));
     S.add(new THREE.HemisphereLight(0xb090e0, 0x40283a, 0.9));
     const sun = new THREE.DirectionalLight(0xff9a58, 3.2);
     sun.position.set(-14, 9, -30); sun.target.position.set(0, 0, -2);
@@ -34,16 +32,16 @@ export class TitleView {
     const sd = glow('#ffd8a0', 16, 0.95); sd.position.set(-26, 7, -70); S.add(sd);
     const sh = glow('#ff8a50', 40, 0.45); sh.position.set(-26, 6, -72); S.add(sh);
 
-    this.mountain(); this.lake(); this.pier();
+    this.mountain(); this.lake(); this.party(); this.clock();
     this.camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 300);
     this.post = { bloom:0.85, threshold:0.72, exposure:1.02, vignette:0.5, tilt:0, sat:1.15, tint:0xfff0f0 };
-    this.petals = new Particles(260, { tex:petalTex, additive:false }); S.add(this.petals.points);
+    this.embers = new Particles(200); S.add(this.embers.points);
     this.motes = new Particles(160); S.add(this.motes.points);
     this.lanterns = [];
     for (let i = 0; i < 16; i++){
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.42, 10, 1, true), mat('#ffb060', { emissive:'#ff8a30', ei:2.2, side:THREE.DoubleSide, transparent:true, opacity:0.92 }));
-      g.add(body); g.add(glow('#ffb060', 1.8, 0.55));
+      const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), mat('#c8a0ff', { emissive:'#9a60ff', ei:2.4, transparent:true, opacity:0.92 }));
+      g.add(body); g.add(glow('#b080ff', 1.6, 0.5));
       this.lanterns.push({ g, seed:i, y0:hash3(i, 3) * 18 });
       S.add(g);
     }
@@ -90,7 +88,7 @@ export class TitleView {
     geo.setAttribute('aShore', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count), 1));
     const wm = this.water = waterMaterial('dusk');
     wm.uniforms.uSunDir.value.set(-0.35, 0.2, -1).normalize();
-    wm.uniforms.uSky.value.set('#a86078'); wm.uniforms.uDeep.value.set('#1e2450'); wm.uniforms.uShallow.value.set('#4a3a70'); wm.uniforms.uSunCol.value.set('#c06838');
+    wm.uniforms.uSky.value.set('#6a4a8a'); wm.uniforms.uDeep.value.set('#141a40'); wm.uniforms.uShallow.value.set('#33306a'); wm.uniforms.uSunCol.value.set('#b06040');
     const w = new THREE.Mesh(geo, wm); w.position.y = 0; this.scene.add(w);
     // the near bank with reeds and a street lamp
     const bank = new THREE.Mesh(new THREE.PlaneGeometry(60, 14), new THREE.MeshStandardMaterial({ color:'#4f6a3a', map:(()=>{ const t = textures().grass.clone(); t.needsUpdate = true; t.repeat.set(20, 5); return t; })(), roughness:1 }));
@@ -98,50 +96,70 @@ export class TitleView {
     const reeds = [];
     for (let i = 0; i < 160; i++){ const x = (hash3(i, 7) - 0.5) * 30; if (Math.abs(x) < 1.2) continue; reeds.push({ x, y:0.1, z:5 + hash3(i, 8) * 2.5, s:1.2 + hash3(i, 9) * 1.2, ry:hash3(i, 1) * 6, color:'#8aa860' }); }
     this.scene.add(instances(geos().grass, windMat({ side:THREE.DoubleSide, flatShading:false }, 0.15), reeds, { shadow:false }));
-    const l = lamp(-3.2, 4.6, true); this.scene.add(l);
   }
-  pier(){
-    const S = this.scene, T = textures();
-    const wood = T.wood.clone(); wood.needsUpdate = true; wood.repeat.set(1, 6);
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.12, 9), new THREE.MeshStandardMaterial({ color:'#a07850', map:wood, roughness:0.85 }));
-    deck.position.set(0, 0.32, 1.5); deck.castShadow = deck.receiveShadow = true; S.add(deck);
-    for (let i = 0; i < 5; i++) for (const sx of [-0.72, 0.72]){
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.2, 8), mat('#6a4a30')); post.position.set(sx, -0.1, -2.8 + i * 2.1); S.add(post);
+  party(){
+    const S = this.scene;
+    // a mossy rock ledge on the near bank where the four friends stand
+    const rock = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.7, 0.7, 9), mat('#6a6470', { rough:0.95, flat:true }));
+    rock.position.set(0, 0.2, 2.6); rock.rotation.y = 0.3; rock.castShadow = rock.receiveShadow = true; S.add(rock);
+    for (let i = 0; i < 6; i++){
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + hash3(i, 2) * 0.4), mat('#5a5560', { rough:1, flat:true }));
+      const a = i / 6 * Math.PI * 2 + 0.4; b.position.set(Math.cos(a) * 2.5, 0.25, 2.6 + Math.sin(a) * 2.2); b.rotation.set(i, i * 2, 0); b.castShadow = true; S.add(b);
     }
-    const L = this.opt.looks;
-    const ste = this.ste = L ? makeHuman(L[0]) : heroModel('ste'); ste.position.set(-0.36, 0.38, -2.2); ste.rotation.y = Math.PI / 2 - 0.5; S.add(ste);
-    const sofy = this.sofy = L ? makeHuman(L[1], { bouquet:true }) : heroModel('sofy', { bouquet:true }); sofy.position.set(0.36, 0.38, -2.2); sofy.rotation.y = -Math.PI / 2 + 0.5; S.add(sofy);
-    this.heart = new THREE.Sprite(new THREE.SpriteMaterial({ map:heartTex, color:'#ff6a8a', transparent:true, depthWrite:false }));
-    this.heart.position.set(0, 1.75, -2.2); this.heart.scale.setScalar(0.42); S.add(this.heart);
-    const hg = this.heartGlow = glow('#ff7090', 1.6, 0.6); hg.position.copy(this.heart.position); S.add(hg);
+    // Ste in front, Riki, Fabri and Gnagno around him, all looking up at the mountain
+    const spots = [['ste', 0, 2.0, 0.15], ['riki', -1.05, 2.55, 0.35], ['fabri', 1.05, 2.6, -0.3], ['mirko', 0.1, 3.35, 0.05]];
+    this.heroes = spots.map(([id, x, z, ry], i)=>{
+      const m = heroModel(id); m.position.set(x, 0.55, z); m.rotation.y = Math.PI + ry; S.add(m);
+      return { m, ph:i * 1.7 };
+    });
+    // a torch planted in the rock
+    const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.3, 6), mat('#5a3a20')); torch.position.set(-1.9, 1.1, 2.2); S.add(torch);
+    this.flameGlow = glow('#ffb050', 1.6, 0.9); this.flameGlow.position.set(-1.9, 1.85, 2.2); S.add(this.flameGlow);
+    this.flameLight = new THREE.PointLight(0xffa040, 4, 7, 1.6); this.flameLight.position.set(-1.9, 1.9, 2.2); S.add(this.flameLight);
+  }
+  clock(){
+    // Eterna's frozen clock hangs over the sanctuary, stuck at six
+    const g = this.clockG = new THREE.Group(), S = this.scene;
+    const em = (c, ei)=>mat(c, { emissive:c, ei, transparent:true, opacity:0.9 });
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(5, 0.18, 8, 64), em('#c08aff', 2.6)));
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.06, 6, 64), em('#8a5aff', 2)));
+    for (let i = 0; i < 12; i++){
+      const a = i / 12 * Math.PI * 2, t = new THREE.Mesh(new THREE.BoxGeometry(i % 3 ? 0.14 : 0.3, 0.7, 0.08), em('#e0c0ff', 2.4));
+      t.position.set(Math.sin(a) * 4.6, Math.cos(a) * 4.6, 0); t.rotation.z = -a; g.add(t);
+    }
+    const hand = (len, w)=>{ const h = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(w, len, 0.1), em('#ffe0ff', 3)); b.position.y = len / 2; h.add(b); g.add(h); return h; };
+    this.hourHand = hand(2.6, 0.32); this.hourHand.rotation.z = Math.PI;
+    this.minHand = hand(3.8, 0.18);
+    g.add(glow('#a060ff', 16, 0.35));
+    g.position.set(14, 11, -28); g.rotation.y = -0.3; g.scale.setScalar(0.62); S.add(g);
+    this.clockLight = new THREE.PointLight(0xa070ff, 30, 60, 1.4); this.clockLight.position.copy(g.position).add(new THREE.Vector3(0, -4, 6)); S.add(this.clockLight);
   }
   update(dt, t){
     this.t += dt;
     this.water.uniforms.uTime.value = t;
-    animateHuman(this.ste, t, 'idle', 0, 1); animateHuman(this.sofy, t + 1.3, 'idle', 0, 1);
-    const beat = 1 + Math.max(0, Math.sin(t * 4)) ** 8 * 0.25;
-    this.heart.scale.setScalar(0.42 * beat); this.heart.position.y = 1.75 + Math.sin(t * 1.3) * 0.05;
-    this.heartGlow.material.opacity = 0.45 + (beat - 1) * 1.6;
-    // petals from the left on the breeze, motes over the water
-    if (Math.random() < dt * 22){
-      const c = ['#ffc0d0', '#ffffff', '#ffd8e8', '#ffe8b0'][Math.floor(Math.random() * 4)];
-      this.petals.emit({ pos:new THREE.Vector3(-6 + Math.random() * 4, 2 + Math.random() * 3, -4 + Math.random() * 7), vel:new THREE.Vector3(0.7 + Math.random() * 0.4, -0.25, -0.1), color:c, size:0.12 + Math.random() * 0.06, life:9, wob:0.6, fadeIn:0.1 });
-    }
-    if (Math.random() < dt * 8) this.motes.emit({ pos:new THREE.Vector3((Math.random() - 0.5) * 10, 0.4 + Math.random() * 1.5, -1 - Math.random() * 8), vel:new THREE.Vector3(0, 0.05, 0), color:'#ffd890', size:0.07, life:4, wob:0.3, fade:'twinkle', fadeIn:0.3 });
-    this.petals.update(dt); this.motes.update(dt);
+    for (const h of this.heroes) animateHuman(h.m, t + h.ph, 'idle', 0, 1);
+    // the frozen clock: the hour hand stuck at six, the minute hand straining against the spell
+    this.minHand.rotation.z = Math.sin(t * 9) * 0.04 * (Math.sin(t * 0.7) > 0.6 ? 1 : 0.2);
+    this.clockG.rotation.y = -0.3 + Math.sin(t * 0.25) * 0.08;
+    this.clockLight.intensity = 26 + Math.sin(t * 1.3) * 6;
+    const fl = 0.8 + Math.sin(t * 17) * 0.08 + Math.sin(t * 7.3) * 0.08;
+    this.flameGlow.material.opacity = fl; this.flameLight.intensity = 4 * fl;
+    if (Math.random() < dt * 14) this.embers.emit({ pos:new THREE.Vector3(-1.9 + (Math.random() - 0.5) * 0.1, 1.9, 2.2), vel:new THREE.Vector3(0.2 + Math.random() * 0.3, 0.6 + Math.random() * 0.5, (Math.random() - 0.5) * 0.3), color:'#ffb050', size:0.06, life:2.2, wob:0.4 });
+    if (Math.random() < dt * 8) this.motes.emit({ pos:new THREE.Vector3((Math.random() - 0.5) * 12, 0.4 + Math.random() * 2, -1 - Math.random() * 10), vel:new THREE.Vector3(0, 0.05, 0), color: Math.random() < 0.5 ? '#ffd890' : '#c8a0ff', size:0.07, life:4, wob:0.3, fade:'twinkle', fadeIn:0.3 });
+    this.embers.update(dt); this.motes.update(dt);
     for (const L of this.lanterns){
       const k = ((t * 0.35 + L.y0) % 18);
       L.g.position.set(-12 + hash3(L.seed, 1) * 26 + Math.sin(t * 0.3 + L.seed) * 0.6, 0.5 + k, -16 - hash3(L.seed, 2) * 26);
+      L.g.rotation.y = t + L.seed;
       L.g.children[0].material.opacity = Math.min(0.92, k / 2) * Math.min(1, (18 - k) / 3);
-      L.g.children[1].material.opacity = 0.55 * Math.min(1, k / 2) * Math.min(1, (18 - k) / 3);
+      L.g.children[1].material.opacity = 0.5 * Math.min(1, k / 2) * Math.min(1, (18 - k) / 3);
     }
-    // slow dolly: settle in from above, then sway
+    // slow dolly: settle in from above, then sway behind the party
     const intro = 1 - Math.pow(1 - Math.min(1, this.t / 4), 3);
-    const a = 0.3 + Math.sin(this.t * 0.07) * 0.1 - (1 - intro) * 0.25;
-    const r = 8.6 + (1 - intro) * 3;
-    const look = new THREE.Vector3(0.2, 2.2 + (1 - intro) * 1.5, -9);
-    this.camera.position.set(Math.sin(a) * r, 1.9 + (1 - intro) * 3.5, -2.2 + Math.cos(a) * r);
-    if (this.opt.looks){ look.x += 2.6; this.camera.position.x += 2.6; }
+    const a = 0.42 + Math.sin(this.t * 0.07) * 0.08 - (1 - intro) * 0.25;
+    const r = 8.8 + (1 - intro) * 3;
+    const look = new THREE.Vector3(1.5, 4.6 + (1 - intro) * 2, -20);
+    this.camera.position.set(Math.sin(a) * r, 2.0 + (1 - intro) * 3.5, 2.6 + Math.cos(a) * r);
     this.camera.lookAt(look);
   }
   dispose(){ this.scene.traverse(o=>{ if (o.isMesh || o.isPoints) o.geometry?.dispose(); }); }

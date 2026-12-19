@@ -191,6 +191,7 @@ export const EVENTS = {
     map:'accademia', when:'enter', if:{ not:['intro_done'] },
     steps:[
       { d:[
+        ['','Questa avventura è dedicata a Riki, Fabri e Gnagno. Compagni di ogni avventura, da sempre.'],
         ['','Accademia del Sacro Monte — aula magna. Venerdì, ore 18:00. Di nuovo.'],
         ['Riki','Ste. Hai la faccia di chi deve dire una cosa importante e non sa da dove cominciare.'],
         ['Ste','Ho chiesto a Sofia di sposarmi.'],

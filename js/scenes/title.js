@@ -1,4 +1,4 @@
-// Schermata del titolo: Sacro Monte al tramonto, Ste e Sofia, menu Nuova partita / Continua.
+// Title screen: the Sacro Monte at dusk under Eterna's frozen clock, the four friends on the shore, New game / Continue menu.
 import { Game, VW, VH, choose, say, text, font, TITLE_FONT } from '../engine/core.js';
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
@@ -40,20 +40,21 @@ export class TitleScene {
   ui(c){
     const k = Math.min(1, this.t / 90);
     c.save(); c.globalAlpha = k;
-    text(c, 'MEMORIES  OF  ETERNA', VW / 2, 13, { size:7, align:'center', color:'#ffe6f0', family:TITLE_FONT, weight:600 });
-    c.shadowColor = 'rgba(255,120,150,0.85)'; c.shadowBlur = 18;
-    text(c, 'Il Giorno del Sì', VW / 2, 23, { size:25, weight:700, align:'center', color:'#fff6e4', family:TITLE_FONT });
+    text(c, 'MEMORIES  OF  ETERNA', VW / 2, 13, { size:7, align:'center', color:'#e8dcff', family:TITLE_FONT, weight:600 });
+    c.shadowColor = 'rgba(150,90,255,0.9)'; c.shadowBlur = 18;
+    text(c, 'I Sigilli delle Ore', VW / 2, 23, { size:24, weight:700, align:'center', color:'#fff2d8', family:TITLE_FONT });
     c.shadowBlur = 0;
     const gr = c.createLinearGradient(VW / 2 - 70, 0, VW / 2 + 70, 0);
-    gr.addColorStop(0, 'rgba(255,230,200,0)'); gr.addColorStop(0.5, 'rgba(255,230,200,0.9)'); gr.addColorStop(1, 'rgba(255,230,200,0)');
+    gr.addColorStop(0, 'rgba(220,200,255,0)'); gr.addColorStop(0.5, 'rgba(220,200,255,0.9)'); gr.addColorStop(1, 'rgba(220,200,255,0)');
     c.fillStyle = gr; c.fillRect(VW / 2 - 70, 55, 140, 0.6);
-    text(c, 'Cronache di Varese · Le nozze di Daverio', VW / 2, 58, { size:7, align:'center', color:'#ffe8d4', weight:600 });
+    text(c, 'Cronache di Varese', VW / 2, 58, { size:7, align:'center', color:'#e8e0ff', weight:600 });
     c.restore();
     if (!this.menu && k >= 1){
       c.globalAlpha = 0.55 + 0.45 * Math.sin(this.t / 18);
       text(c, 'Premi un tasto o tocca lo schermo', VW / 2, 160, { size:8, align:'center', weight:700 });
       c.globalAlpha = 1;
     }
-    text(c, 'v2.0', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
+    text(c, 'Per Riki, Fabri e Gnagno: compagni di ogni avventura', VW / 2, VH - 9, { size:6, align:'center', color:'rgba(255,240,215,0.85)', weight:600 });
+    text(c, 'v2.1', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
   }
 }
