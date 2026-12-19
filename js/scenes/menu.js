@@ -11,6 +11,7 @@ import { ITEMS } from '../data/items.js';
 import { EQUIP, SLOTS_EQ, SLOT_NAMES, canEquip } from '../data/equipment.js';
 import { QUESTS, questProgressText } from '../data/quests.js';
 import { missionText } from '../data/story.js';
+import { store } from '../engine/store.js';
 
 function fmtTime(sec){ const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return `${h}:${String(m).padStart(2, '0')}`; }
 
@@ -178,7 +179,7 @@ export class MenuScene {
         { label:'Comandi', desc:'Tastiera: frecce/WASD muovi, Z/Invio/Spazio conferma (A), X/Shift annulla e corri (B), Esc/M menu. Touch: croce e tasti a schermo. Gamepad supportato.' },
       ], { x:VW - 150, y:6, w:144 });
       if (r < 0) return;
-      if (r === 0){ Audio.setMusic(!Audio.musicOn); localStorage.setItem('giorno-del-si.music', Audio.musicOn ? '1' : '0'); }
+      if (r === 0){ Audio.setMusic(!Audio.musicOn); store.set('giorno-del-si.music', Audio.musicOn ? '1' : '0'); }
       if (r === 1){ const order = ['alta', 'media', 'bassa']; Gfx.setQuality(order[(order.indexOf(Gfx.q) + 1) % 3]); }
       if (r === 2) await say([['', 'Tastiera: frecce o WASD per camminare, tieni premuto X o Shift per correre.'], ['', 'Z, Invio o Spazio: parla, apri, conferma. X o Backspace: annulla. Esc, M o Tab: menu.'], ['', 'Su telefono e tablet: croce a sinistra, A e B a destra, MENU in alto. Funziona anche un gamepad.']]);
     }
