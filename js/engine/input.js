@@ -53,6 +53,15 @@ export const Input = {
     const up = e=>{ press(e.pointerId, null); active.delete(e.pointerId); };
     pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
     pad.addEventListener('contextmenu', e=>e.preventDefault());
+    // iOS Safari ignores user-scalable=no: tapping A twice to advance a dialog zoomed the page
+    // onto the buttons and left the game unplayable. Cancel the touch events behind double-tap
+    // and pinch zoom (pointer events have already fired, so the buttons still work).
+    const stop = e=>{ if (e.cancelable) e.preventDefault(); };
+    for (const t of ['touchstart', 'touchmove', 'touchend']) pad.addEventListener(t, stop, { passive:false });
+    for (const t of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(t, stop, { passive:false });
+    let lastEnd = 0;
+    document.addEventListener('touchend', e=>{ const now = performance.now(); if (now - lastEnd < 400) stop(e); lastEnd = now; }, { passive:false });
+    document.addEventListener('touchmove', e=>{ if (e.touches.length > 1) stop(e); }, { passive:false });
   },
   pollPad(){
     this._pad = {};
