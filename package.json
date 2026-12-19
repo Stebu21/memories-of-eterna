@@ -1,0 +1,13 @@
+{
+  "name": "il-giorno-del-si",
+  "version": "1.0.0",
+  "description": "Il Giorno del Sì — The Menace of Eterna: gioco di ruolo HTML5 multipiattaforma ambientato nella provincia di Varese",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.mjs 8080",
+    "test": "node tools/playtest.mjs",
+    "icons": "node tools/icons.mjs"
+  },
+  "license": "UNLICENSED"
+}
