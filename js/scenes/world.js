@@ -23,7 +23,7 @@ function layers(id){
   if (!layerCache.has(id)) layerCache.set(id, buildMapLayers(MAPS[id]));
   return layerCache.get(id);
 }
-const EVENT_OF = { vedano:'lazzaretto', castiglione:'collegiata', jerago:'castello', samarate:'officina', sacromonte:'finale' };
+const EVENT_OF = { vedano:'lazzaretto', castiglione:'collegiata', jerago:'castello', samarate:'officina', sacromonte:'finale', daverio:'nozze' };
 const TOWN_OF_MAP = id=>id.replace(/^(casa|negozio|locanda|chiesa)_/, '').replace(/\d+$/, '');
 
 export class WorldScene {
@@ -196,11 +196,12 @@ export class WorldScene {
       if (st.scene === 'falo'){ await Game.fadeOut(); Game.push(new Campfire()); Audio.play('title', true); await Game.fadeIn(); }
       if (st.endScene){ await Game.fadeOut(); const sc = Game.scenes.find(x=>x instanceof Campfire); if (sc) Game.pop(sc); Audio.play('town', true); await Game.fadeIn(); }
       if (st.ask === 'testimoni') await testimoniScene();
+      if (st.warp){ await Game.fadeOut(); this.load(st.warp.map, st.warp.x, st.warp.y, st.warp.dir || 1); await Game.fadeIn(); }
       if (st.wedding) await weddingScene();
       if (st.ending){
         await endingScene();
-        // dopo i titoli si riparte dal Santuario, a tempo libero
-        this.load('sacromonte', 11, 22, 0);
+        // dopo i titoli si riparte dal sagrato della chiesa di Daverio, a tempo libero
+        this.load('daverio', 19, 6, 0);
         saveGame();
         Toast.show('Partita salvata. Il tempo scorre: buona esplorazione!');
       }
@@ -378,7 +379,7 @@ export class WorldScene {
     // meta corrente, in piccolo
     const g = nextGoal(s.flags);
     if (g && !this.busy && (!this.banner || this.banner.t <= 0)){
-      const names = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', jerago:'Jerago', samarate:'Samarate', sacromonte:'Sacro Monte' };
+      const names = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', jerago:'Jerago', samarate:'Samarate', sacromonte:'Sacro Monte', daverio:'chiesa di Daverio' };
       const label = `Meta: ${names[g]}`;
       c.font = font(7);
       const w = c.measureText(label).width + 12;

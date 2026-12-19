@@ -4,14 +4,14 @@ A multi-platform 2D RPG. It is a remake of "The Menace of Eterna" (Stebu21/RPG, 
 
 ## Plot
 
-On Friday evening, the eve of Ste and Sofia's wedding at the Santuario del Sacro Monte, the witch Eterna freezes time. She was once a bride whose groom never came. Ste goes through Varese and the nearby towns to recover the four Seals of Time (Alba, Meriggio, Vespro, Notte). Along the way he reunites the group:
+On Friday evening, the eve of Ste and Sofia's wedding in the church of Daverio, next to Villa Morotti, the witch Eterna takes over the Santuario del Sacro Monte and freezes time. She was once a bride whose groom never came. Ste goes through Varese and the nearby towns to recover the four Seals of Time (Alba, Meriggio, Vespro, Notte). Along the way he reunites the group:
 
 - **Riki**: Ste's oldest friend, with him from the start.
 - **Fabri and Elly**: they join at the Collegiata. Pasq, also met there, forges the rings.
 - **Vero and Gnagno (Mirko)**: they join at the Castello.
 - **Sofia**: she joins at the Officina.
 
-Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Gnagno, one at a time, to be his witnesses, and Sofia chooses Elly and Vero. After the final battle against Eterna, the wedding is held at the Sacro Monte, followed by the ending credits.
+Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Gnagno, one at a time, to be his witnesses, and Sofia chooses Elly and Vero. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
 
 ## Platforms
 

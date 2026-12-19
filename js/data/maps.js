@@ -1,7 +1,7 @@
 // Mappe a tile. Legenda:
 // ^ montagna  T albero  ~ acqua  # muro  (bloccanti)
 // . erba  , erba alta (incontri)  = strada  : pavé  F fiori  B ponte  D porta (camminabili)
-// 1-5 = paesi (portali)  S = Sacro Monte  A = Accademia
+// 1-6 = paesi (portali; 6 = Daverio)  S = Sacro Monte  A = Accademia
 // I trigger (porte, NPC, forzieri, eventi) sono definiti per coordinate.
 
 const OSM_TOWNS = {};   // versione compatta: mappe dei paesi disegnate a mano
@@ -25,7 +25,7 @@ export const MAPS = {
       '^,,,~~~~~~,,,,,,,,,,,,,,=,,,,,,,,,,~,,,,,,T,,,,,,^^^^^^^^',
       '^,,~~~~~~~~~~,,,,,,,,,,,=,,,,,,,,,,~,,,,,,,,,,,,,^^^^^^^^',
       '^,,~~~~~~~~~~~,,,,,,T,,,=,,,,,,,,,,~,,,,T,,,,,,,,^^^^^^^^',
-      '^,,~~~~~~~~~~~,,,,,,,,,,========,,,~,,,,,,,,,,,,,^^^^^^^^',
+      '^,,~~~~~~~~~~~,,6===============,,,~,,,,,,,,,,,,,^^^^^^^^',
       '^,,,~~~~~~~~~,,,,,,,,,,,,,,,,,,=,,,~,,,,,,,,,,,,,,^^^^^^^',
       '^,,,,~~~~~~~,,,,,,,,,,,,,,,,,,,=,,,~,,,,,,,,,,,,,,,^^^^^^',
       '^,,,,,~~~~,,,,,,,,,,,,,,,,,,,,,=,,,~,,T,,T,,,,,,,,^^^^^^^',
@@ -70,6 +70,7 @@ export const MAPS = {
       { x:31, y:24, type:'portal', to:{ map:'castiglione', x:16, y:18 } },
       { x:19, y:30, type:'portal', to:{ map:'jerago', x:9, y:16 } },
       { x:9,  y:35, type:'portal', to:{ map:'samarate', x:8, y:16 } },
+      { x:16, y:13, type:'portal', to:{ map:'daverio', x:19, y:18 } },
       { x:9,  y:2,  type:'portal', to:{ map:'sacromonte', x:11, y:23 }, needSigilli:4,
         lockedMsg:'Una barriera di luce sbarra la salita al Sacro Monte. Servono i Quattro Sigilli delle Ore.' },
       { x:40, y:20, type:'chest', id:'w_pineta', item:'granpozione', qty:2 },
@@ -324,6 +325,48 @@ export const MAPS = {
     ],
   },
 
+  // Daverio: il paese delle nozze. A nord-ovest Villa Morotti col suo parco
+  // (siepi, aiuole, fontana, panchine), a nord-est la chiesa col campanile e
+  // il sagrato, due case e il viale che scende alla strada per Varese.
+  daverio: {
+    name:'Daverio', music:'town', town:true,
+    tiles:[
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'T............................T',
+      'T.#########.......###W.......T',
+      'T.####D####.......#C#........T',
+      'T.....:...........#D#........T',
+      'T.EEEE:EEEE......:::::.......T',
+      'T.EFF.:.FFE......:::::.......T',
+      'T.EF.T:T.FE..P...:::::...P...T',
+      'T.EF..Q..FE........:.........T',
+      'T.EFb...bFE........:.........T',
+      'T.EFF...FFE........:.........T',
+      'T.EEEE:EEEE........:.........T',
+      'T.....:............:..#####..T',
+      'T.....::::::::::::::..##D##..T',
+      'T..#####...........:.........T',
+      'T..##D##...........:.........T',
+      'T..................:.........T',
+      'T..P...............:...P.....T',
+      'T..................:.........T',
+      'TTTTTTTTTTTTTTTTTTT:TTTTTTTTTT',
+    ],
+    triggers:[
+      { x:19, y:19, type:'portal', to:{ map:'world', x:17, y:13 } },
+      { x:19, y:4,  type:'door_event', event:'nozze' },
+      { x:6,  y:3,  type:'door_event', event:'villa_morotti' },
+      { x:5,  y:15, type:'portal', to:{ map:'casa_daverio1', x:4, y:5 } },
+      { x:24, y:13, type:'portal', to:{ map:'casa_daverio2', x:4, y:5 } },
+      { x:21, y:6,  type:'npc', npc:'daverio_cid', sprite:'#c9b458' },
+      { x:16, y:9,  type:'npc', npc:'daverio_invitata', sprite:'#d98ec0' },
+      { x:23, y:9,  type:'npc', npc:'daverio_invitato', sprite:'#8aa1c9' },
+      { x:8,  y:12, type:'npc', npc:'daverio_giardiniere', sprite:'#69a35d' },
+      { x:12, y:16, type:'npc', npc:'daverio_bimba', sprite:'#f1c40f' },
+      { x:3,  y:6,  type:'chest', id:'d_parco', item:'granpozione', qty:2 },
+    ],
+  },
+
   sacromonte: {
     name:'Sacro Monte', music:'dungeon', town:false, zone:'sacromonte',
     tiles:[
@@ -450,6 +493,10 @@ function locandaDi(town, nome, ret){
 function chiesaDi(nome, ret){
   return interno('chiesa', nome, ret, [{ x:4, y:2, type:'heal' }, { x:5, y:2, type:'heal' }]);
 }
+
+// Daverio
+MAPS.casa_daverio1 = interno('casa', 'Casa di Daverio', { map:'daverio', x:5, y:16 });
+MAPS.casa_daverio2 = interno('casa', 'Casa di Daverio', { map:'daverio', x:24, y:14 });
 
 // Varese
 MAPS.casa_varese1   = interno('casa', 'Casa di Varese', { map:'varese', x:5, y:4 });
@@ -665,7 +712,7 @@ if (MAPS.varese.osm){
 }
 
 // le seconde case usano l'altro abitante (anche quelle ridefinite dai paesi OSM)
-for (const id of ['casa_varese2','casa_varese5','casa_vedano2','casa_castiglione2','casa_samarate2']){
+for (const id of ['casa_varese2','casa_varese5','casa_vedano2','casa_castiglione2','casa_samarate2','casa_daverio2']){
   const t = MAPS[id].triggers.find(t=>t.type === 'npc');
   if (t) t.npc = 'abitante2';
 }
