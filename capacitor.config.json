@@ -1,0 +1,10 @@
+{
+  "appId": "it.stebu21.memoriesofeterna",
+  "appName": "Memories of Eterna",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b0b14",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

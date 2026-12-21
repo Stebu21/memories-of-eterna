@@ -6,6 +6,33 @@ Play online: https://stebu21.github.io/memories-of-eterna/
 
 A multi-platform 3D RPG that runs in the browser. It is a remake of "The Menace of Eterna" (Stebu21/RPG, Stebu21/RPG_GBA) with a new story: on the eve of his wedding to Sofia, Ste reunites the group of friends, then asks Fabri, Riki and Gnagno (Mirko) to be his best men.
 
+
+## Android app (branch `apk`)
+
+This branch packs the same game into a native Android app with [Capacitor](https://capacitorjs.com/).
+The game runs in a full-screen, hardware-accelerated WebView on WebGL 2 and starts on the **Ultra**
+graphics preset: full pixel density, 4x MSAA, ground-truth ambient occlusion (GTAO), 4K soft shadows and
+full-resolution bloom. If a phone cannot keep up, the render scale drops first and then the preset
+steps down (Alta, Media, Bassa); the player can also pick it in Opzioni > Grafica.
+
+App behaviour: immersive full screen in landscape, screen kept on while playing, the system Back
+gesture works as the B button, vibration on touch buttons, saves kept on the device.
+
+**Download:** every push to `apk` builds the APK on GitHub Actions and attaches it to the `apk` release:
+https://github.com/Stebu21/memories-of-eterna/releases/download/apk/memories-of-eterna.apk
+Open it on the phone and allow installing from that source. It is signed with a fixed public key kept in
+`android/app/debug.keystore`, so a new build installs over the old one and keeps the saves.
+
+**Build locally** (Node 22, JDK 21, Android SDK 36):
+
+```
+npm ci
+npm run apk          # = npm run www && npx cap sync android && cd android && ./gradlew assembleDebug
+```
+
+`npm run www` copies the runtime files into `www/` (generated, not committed); `tools/android-res.py`
+regenerates launcher icons and splash screens from `icons/icon-512.png`.
+
 ## Plot
 
 On Friday evening, the eve of Ste and Sofia's wedding in the church of Daverio, next to Villa Morotti, the witch Eterna takes over the Santuario del Sacro Monte and freezes time. She was once a bride whose groom never came. Ste goes through Varese and the nearby towns to recover the four Seals of Time (Alba, Meriggio, Vespro, Notte). Along the way he reunites the group:

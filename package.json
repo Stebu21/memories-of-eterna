@@ -1,13 +1,21 @@
 {
   "name": "memories-of-eterna",
   "version": "2.3.0",
-  "description": "Il Giorno del Sì — The Menace of Eterna: 3D browser RPG set in the province of Varese (Three.js, PWA)",
+  "description": "Memories of Eterna — I Sigilli delle Ore: 3D RPG set in the province of Varese (Three.js), web and Android app",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node tools/serve.mjs 8080",
     "test": "node tools/playtest.mjs",
-    "icons": "node tools/icons.mjs"
+    "icons": "node tools/icons.mjs",
+    "www": "node tools/build-www.mjs",
+    "sync": "node tools/build-www.mjs && npx cap sync android",
+    "apk": "node tools/build-www.mjs && npx cap sync android && cd android && ./gradlew assembleDebug"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1"
+  }
 }

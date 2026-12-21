@@ -1,0 +1,42 @@
+# Builds the Android APK on every push to the apk branch and attaches it to the "apk" release,
+# so the latest build is always at .../releases/download/apk/memories-of-eterna.apk
+name: Android APK
+on:
+  push:
+    branches: [apk]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run www
+      - run: npx cap sync android
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/release/app-release.apk memories-of-eterna.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memories-of-eterna-apk
+          path: memories-of-eterna.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: Memories of Eterna — Android
+          body: |
+            APK per Android del gioco (build automatica dal branch `apk`, commit ${{ github.sha }}).
+            Scarica `memories-of-eterna.apk` sul telefono, aprilo e consenti l'installazione da questa fonte.
+          files: memories-of-eterna.apk
+          make_latest: true
