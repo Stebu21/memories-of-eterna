@@ -11,6 +11,7 @@ Game.push(new TitleScene());
 // tempo di gioco
 setInterval(()=>{ if (G.s && !document.hidden) G.s.playSec = (G.s.playSec || 0) + 1; }, 1000);
 // installabile e giocabile offline
-try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(()=>{}); } catch {}
+// (the Android app ships every file inside the APK, so it needs no service worker)
+try { if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('./sw.js').catch(()=>{}); } catch {}
 // per i test automatici
 window.__game = { Game, G };
