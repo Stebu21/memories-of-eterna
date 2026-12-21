@@ -3,7 +3,7 @@ import { Game, VW, VH, say, choose, text, box, bar, font, Toast } from '../engin
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
 import { heroPortrait } from '../gfx/portraits.js';
-import { Gfx } from '../gfx/gfx.js';
+import { Gfx, QUALITY_ORDER, QUALITY_NAME } from '../gfx/gfx.js';
 import { G, statsOf, knownAbilities, expToNext, saveGame } from '../engine/state.js';
 import { CHARACTERS, PARTY_MAX } from '../data/characters.js';
 import { ABILITIES } from '../data/abilities.js';
@@ -15,7 +15,7 @@ import { store } from '../engine/store.js';
 
 function fmtTime(sec){ const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return `${h}:${String(m).padStart(2, '0')}`; }
 
-const QNAME = { alta:'Alta', media:'Media', bassa:'Bassa' };
+const QNAME = QUALITY_NAME;
 export class MenuScene {
   constructor(world){ this.world = world; }
   enter(){ this.start(); }
@@ -175,12 +175,12 @@ export class MenuScene {
     for (;;){
       const r = await choose('Opzioni', [
         { label:'Musica', right: Audio.musicOn ? 'Sì' : 'No' },
-        { label:'Grafica', right: QNAME[Gfx.q], desc:'Alta: ombre, bloom e profondità di campo. Media: per telefoni e tablet. Bassa: per dispositivi lenti.' },
+        { label:'Grafica', right: QNAME[Gfx.q], desc:'Ultra: occlusione ambientale, ombre morbide 4K e antialiasing. Alta: ombre, bloom e profondità di campo. Media: per telefoni e tablet. Bassa: per dispositivi lenti.' },
         { label:'Comandi', desc:'Tastiera: frecce/WASD muovi, Z/Invio/Spazio conferma (A), X/Shift annulla e corri (B), Esc/M menu. Touch: croce e tasti a schermo. Gamepad supportato.' },
       ], { x:VW - 150, y:6, w:144 });
       if (r < 0) return;
       if (r === 0){ Audio.setMusic(!Audio.musicOn); store.set('giorno-del-si.music', Audio.musicOn ? '1' : '0'); }
-      if (r === 1){ const order = ['alta', 'media', 'bassa']; Gfx.setQuality(order[(order.indexOf(Gfx.q) + 1) % 3]); }
+      if (r === 1){ const order = QUALITY_ORDER; Gfx.setQuality(order[(order.indexOf(Gfx.q) + 1) % order.length]); }
       if (r === 2) await say([['', 'Tastiera: frecce o WASD per camminare, tieni premuto X o Shift per correre.'], ['', 'Z, Invio o Spazio: parla, apri, conferma. X o Backspace: annulla. Esc, M o Tab: menu.'], ['', 'Su telefono e tablet: croce a sinistra, A e B a destra, MENU in alto. Funziona anche un gamepad.']]);
     }
   }

@@ -3,7 +3,7 @@ import { Game, VW, VH, choose, say, text, font, TITLE_FONT } from '../engine/cor
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
 import { TitleView } from '../gfx/title3d.js';
-import { Gfx } from '../gfx/gfx.js';
+import { Gfx, QUALITY_ORDER, QUALITY_NAME } from '../gfx/gfx.js';
 import { G, newGame, loadSave, hasSave } from '../engine/state.js';
 import { store } from '../engine/store.js';
 
@@ -19,11 +19,11 @@ export class TitleScene {
     const opts = [{ label:'Nuova partita' }];
     if (save) opts.unshift({ label:'Continua', desc:`Salvataggio: ${save.map} — ${new Date(save.savedAt || Date.now()).toLocaleString('it-IT')}` });
     opts.push({ label:'Musica', right: Audio.musicOn ? 'Sì' : 'No' });
-    opts.push({ label:'Grafica', right:{ alta:'Alta', media:'Media', bassa:'Bassa' }[Gfx.q] });
+    opts.push({ label:'Grafica', right:QUALITY_NAME[Gfx.q] });
     const r = await choose(null, opts, { x:VW / 2 - 60, y:118, w:120, cancel:true });
     const pick = opts[r]?.label;
     if (pick === 'Musica'){ Audio.setMusic(!Audio.musicOn); store.set('giorno-del-si.music', Audio.musicOn ? '1' : '0'); this.openMenu(); return; }
-    if (pick === 'Grafica'){ const o = ['alta', 'media', 'bassa']; Gfx.setQuality(o[(o.indexOf(Gfx.q) + 1) % 3]); this.exit(); this.openMenu(); return; }
+    if (pick === 'Grafica'){ const o = QUALITY_ORDER; Gfx.setQuality(o[(o.indexOf(Gfx.q) + 1) % o.length]); this.exit(); this.openMenu(); return; }
     if (!pick){ this.menu = false; return; }
     if (pick === 'Nuova partita' && save){
       const c = await choose('Sovrascrivere il salvataggio quando salverai?', ['Sì, nuova partita', 'No'], { x:VW / 2 - 90, y:100, w:180 });
@@ -55,6 +55,6 @@ export class TitleScene {
       c.globalAlpha = 1;
     }
     text(c, 'Per Riki, Fabri e Gnagno: compagni di ogni avventura', VW / 2, VH - 9, { size:6, align:'center', color:'rgba(255,240,215,0.85)', weight:600 });
-    text(c, 'v2.2.1', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
+    text(c, 'v2.3', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
   }
 }
