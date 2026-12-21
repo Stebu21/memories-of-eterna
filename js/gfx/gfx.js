@@ -10,12 +10,16 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { HorizontalTiltShiftShader } from 'three/addons/shaders/HorizontalTiltShiftShader.js';
 import { VerticalTiltShiftShader } from 'three/addons/shaders/VerticalTiltShiftShader.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { store } from '../engine/store.js';
 
 export { THREE };
 
 // quality presets: pixel ratio cap, shadow map size, post-processing
 const QUALITY = {
+  // native app / high-end devices: full pixel density, 4x MSAA in the post chain, ground-truth
+  // ambient occlusion, 4K soft shadows and full-resolution bloom
+  ultra: { pr:3,    shadow:4096, post:true,  tilt:true,  bloomRes:1, msaa:4, ao:true, soft:true },
   alta:  { pr:2,    shadow:2048, post:true,  tilt:true,  bloomRes:1 },
   media: { pr:1.25, shadow:1024, post:true,  tilt:false, bloomRes:0.5 },
   bassa: { pr:0.85, shadow:0,    post:false, tilt:false, bloomRes:0.5 },
@@ -43,6 +47,8 @@ const GradeShader = {
     }`,
 };
 
+export const QUALITY_ORDER = ['ultra', 'alta', 'media', 'bassa'];
+export const QUALITY_NAME = { ultra:'Ultra', alta:'Alta', media:'Media', bassa:'Bassa' };
 export const Gfx = {
   renderer:null, composer:null, canvas:null, q:'alta', Q:QUALITY.alta,
   time:{ value:0 }, env:null, w:1, h:1, last:performance.now(),
@@ -53,7 +59,9 @@ export const Gfx = {
     const saved = store.get(QKEY);
     const url = new URLSearchParams(location.search).get('q');
     const coarse = matchMedia('(pointer: coarse)').matches;
-    this.q = QUALITY[url] ? url : QUALITY[saved] ? saved : coarse ? 'media' : 'alta';
+    // the Android app (Capacitor) starts on the top preset; browsers on phones start on media
+    this.native = !!window.Capacitor?.isNativePlatform?.();
+    this.q = QUALITY[url] ? url : QUALITY[saved] ? saved : this.native ? 'ultra' : coarse ? 'media' : 'alta';
     this.userQ = !!(QUALITY[url] || QUALITY[saved]);
     this.coarse = coarse;
     this.Q = QUALITY[this.q];
@@ -62,7 +70,7 @@ export const Gfx = {
     r.toneMappingExposure = 1.0;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = this.Q.shadow > 0;
-    r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.type = this.Q.soft ? THREE.VSMShadowMap : THREE.PCFShadowMap;
     const pm = new THREE.PMREMGenerator(r);
     this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
@@ -74,9 +82,17 @@ export const Gfx = {
     this.composer?.dispose?.();
     this.composer = null;
     if (!this.Q.post) return;
-    const c = this.composer = new EffectComposer(r);
+    const rt = new THREE.WebGLRenderTarget(this.w, this.h, { type:THREE.HalfFloatType, samples:this.Q.msaa || 0 });
+    const c = this.composer = new EffectComposer(r, rt);
     this.renderPass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
     c.addPass(this.renderPass);
+    if (this.Q.ao){
+      this.gtao = new GTAOPass(this.renderPass.scene, this.renderPass.camera, this.w, this.h);
+      this.gtao.updateGtaoMaterial({ radius:0.6, distanceExponent:1.5, thickness:1.2, scale:1.1, samples:12 });
+      this.gtao.updatePdMaterial({ lumaPhi:10, depthPhi:2, normalPhi:3, radius:6, rings:2, samples:12 });
+      this.gtao.blendIntensity = 0.85;
+      c.addPass(this.gtao);
+    } else this.gtao = null;
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.55, 0.82);
     c.addPass(this.bloom);
     if (this.Q.tilt){
@@ -94,6 +110,8 @@ export const Gfx = {
     this.q = q; this.Q = QUALITY[q]; this.dyn = 1; this.slowChecks = 0;
     if (!auto){ store.set(QKEY, q); this.userQ = true; }
     this.renderer.shadowMap.enabled = this.Q.shadow > 0;
+    this.renderer.shadowMap.type = this.Q.soft ? THREE.VSMShadowMap : THREE.PCFShadowMap;
+    this.renderer.shadowMap.needsUpdate = true;
     this.buildComposer();
     this.resize(this.w, this.h, true);
     this.onQuality?.();
@@ -108,6 +126,7 @@ export const Gfx = {
     if (this.composer){
       this.composer.setPixelRatio(pr);
       this.composer.setSize(this.w, this.h);
+      this.gtao?.setSize(this.w * pr, this.h * pr);
       const bw = Math.round(this.w * pr * this.Q.bloomRes), bh = Math.round(this.h * pr * this.Q.bloomRes);
       this.bloom.resolution.set(bw, bh);
       if (this.tiltH){ this.tiltH.uniforms.h.value = 1 / (this.w * pr); this.tiltV.uniforms.v.value = 1 / (this.h * pr); }
@@ -126,7 +145,7 @@ export const Gfx = {
     if (this.ema > 24 && this.dyn > min){ this.dyn = Math.max(min, this.dyn - 0.15); this.resize(this.w, this.h, true); }
     else if (this.ema < 14 && this.dyn < 1){ this.dyn = Math.min(1, this.dyn + 0.1); this.resize(this.w, this.h, true); }
     if (this.ema > 30 && this.dyn <= min){
-      if (++this.slowChecks >= 3 && !this.userQ && this.q !== 'bassa') this.setQuality(this.q === 'alta' ? 'media' : 'bassa', true);
+      if (++this.slowChecks >= 3 && !this.userQ && this.q !== 'bassa') this.setQuality({ ultra:'alta', alta:'media' }[this.q] || 'bassa', true);
     } else this.slowChecks = 0;
   },
   // draws a view: { scene, camera, update(dt, t), post:{ bloom, tilt, tint, sat, vignette, exposure } }
@@ -147,6 +166,7 @@ export const Gfx = {
     r.toneMappingExposure = p.exposure ?? 1.0;
     if (this.composer){
       this.renderPass.scene = view.scene; this.renderPass.camera = cam;
+      if (this.gtao){ if (this.gtao.scene !== view.scene || this.gtao.camera !== cam){ this.gtao.scene = view.scene; this.gtao.camera = cam; this.gtao.gtaoMaterial.needsUpdate = true; } this.gtao.enabled = p.ao !== false; }
       this.bloom.strength = p.bloom ?? 0.45;
       this.bloom.threshold = p.threshold ?? 0.82;
       if (this.tiltH){

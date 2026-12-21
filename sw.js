@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-v7';
+const CACHE = 'memories-of-eterna-v8';
 const FILES = [
   './',
   'index.html',
@@ -42,6 +42,10 @@ const FILES = [
   'vendor/three/three.module.js',
   'vendor/three/addons/environments/RoomEnvironment.js',
   'vendor/three/addons/postprocessing/EffectComposer.js',
+  'vendor/three/addons/postprocessing/GTAOPass.js',
+  'vendor/three/addons/shaders/GTAOShader.js',
+  'vendor/three/addons/shaders/PoissonDenoiseShader.js',
+  'vendor/three/addons/math/SimplexNoise.js',
   'vendor/three/addons/postprocessing/MaskPass.js',
   'vendor/three/addons/postprocessing/OutputPass.js',
   'vendor/three/addons/postprocessing/Pass.js',
