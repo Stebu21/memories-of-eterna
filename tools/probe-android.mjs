@@ -2,6 +2,7 @@
 // The app only opens that door on an emulator. Checks that the 3D scene is really drawn on every
 // quality preset, then starts a new game with real touches. Results go to smoke/probe.json.
 import { writeFileSync } from 'fs';
+import { execSync } from 'child_process';
 const wait = ms=>new Promise(r=>setTimeout(r, ms));
 let page;
 for (let i = 0; i < 40 && !page; i++){ page = (await fetch('http://127.0.0.1:9333/json').then(r=>r.json()).catch(()=>[])).find(p=>p.type === 'page'); if (!page) await wait(2000); }
@@ -17,7 +18,8 @@ ws.onmessage = m=>{
 };
 const send = (method, params={})=>new Promise(r=>{ const n = ++id; open.set(n, r); ws.send(JSON.stringify({ id:n, method, params })); setTimeout(()=>{ if (open.delete(n)) r({ error:'timeout ' + method }); }, 60000); });
 const run = async code=>{ const r = await send('Runtime.evaluate', { expression:`(async()=>{${code}})()`, awaitPromise:true, returnByValue:true }); return r.result?.exceptionDetails ? { failed:r.result.exceptionDetails.exception?.description } : r.result?.result?.value ?? r; };
-const shot = async name=>{ const r = await send('Page.captureScreenshot', { format:'jpeg', quality:80 }); if (r.result?.data) writeFileSync(`smoke/${name}.jpg`, Buffer.from(r.result.data, 'base64')); };
+// DevTools screenshots leave the canvases out: take the whole screen instead
+const shot = async name=>{ await wait(2500); writeFileSync(`smoke/${name}.png`, execSync('adb exec-out screencap -p', { maxBuffer:1 << 26 })); };
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
 for (let i = 0; i < 60; i++){ if (await run('return !!window.__game?.Game.top()') === true) break; await wait(2000); }
 
@@ -31,7 +33,7 @@ const measure = `const { Gfx } = await import('./js/gfx/gfx.js'); const THREE = 
   const frame = ()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r({ scene:mean(), screen:screen() }))));
   const errs = ()=>{ const e = []; let k; while ((k = gl.getError()) && e.length < 9) e.push(k); return e; }; errs();`;
 for (const q of ['ultra', 'alta', 'media', 'bassa']){
-  out.presets[q] = await run(`${measure} Gfx.setQuality('${q}', true); await frame(); const a = await frame(); return { ...a, samples:Gfx.scenePass?.rt.samples, gl:errs(), t:Math.round(performance.now()) };`);
+  out.presets[q] = await run(`${measure} Gfx.setQuality('${q}', true); await frame(); const a = await frame(); return { ...a, samples:Gfx.composer ? Gfx.scenePass.rt.samples : 0, msaaOk:Gfx.msaaOk, gl:errs(), t:Math.round(performance.now()) };`);
   await shot('q-' + q);
 }
 if (process.env.DEEP) out.deep = await run(`${measure} const o = {}; Gfx.setQuality('media', true); const rt = Gfx.scenePass.rt;
@@ -42,7 +44,7 @@ if (process.env.DEEP) out.deep = await run(`${measure} const o = {}; Gfx.setQual
   await tryIt('samples4-depth32f', ()=>{ rt.depthTexture.dispose(); rt.depthTexture = new THREE.DepthTexture(rt.width, rt.height, THREE.FloatType); });
   await tryIt('samples4-rgba8', ()=>{ rt.texture.type = THREE.UnsignedByteType; });
   return o;`);
-await run(`(await import('./js/gfx/gfx.js')).Gfx.setQuality('bassa', true);`);
+await run(`const { Gfx } = await import('./js/gfx/gfx.js'); Gfx.setQuality('media', true);`);
 
 // a new game with real touches on the screen
 const tap = async (x, y)=>{ await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ x, y }] }); await wait(120); await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); };

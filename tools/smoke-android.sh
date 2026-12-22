@@ -6,6 +6,7 @@ APP=it.stebu21.memoriesofeterna
 mkdir -p smoke
 # slow emulators show "not responding" dialogs of other apps above the game: keep them away
 adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size 720x1440; adb shell wm density 280
 sleep 20
 adb install -r memories-of-eterna.apk || exit 1
