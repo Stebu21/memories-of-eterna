@@ -1,7 +1,7 @@
 {
   "name": "memories-of-eterna",
   "version": "3.0.0",
-  "description": "Il Giorno del Sì — The Menace of Eterna: 3D browser RPG set in the province of Varese (Three.js, PWA)",
+  "description": "Memories of Eterna — I Sigilli delle Ore: 3D browser RPG set in the province of Varese (Three.js, PWA)",
   "type": "module",
   "private": true,
   "scripts": {
