@@ -47,6 +47,23 @@ const GradeShader = {
 
 export const QUALITY_ORDER = ['ultra', 'alta', 'media', 'bassa'];
 export const QUALITY_NAME = { ultra:'Ultra', alta:'Alta', media:'Media', bassa:'Bassa' };
+// Some mobile drivers silently lose the picture when a multisampled HDR target is resolved together with
+// its depth: the 3D scene turns black, with no error. Draw a known colour at a known depth and read both back.
+function msaaWorks(r){
+  const S = 8, half = new THREE.WebGLRenderTarget(S, S, { type:THREE.HalfFloatType, samples:4 }), out = new THREE.WebGLRenderTarget(S, S, { depthBuffer:false });
+  half.depthTexture = new THREE.DepthTexture(S, S, THREE.UnsignedIntType);
+  const mat = (fragmentShader, z, uniforms={})=>new THREE.ShaderMaterial({ uniforms, fragmentShader, vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, ${z}, 1.0); }` });
+  const draw = mat('void main(){ gl_FragColor = vec4(0.5, 0.25, 0.75, 1.0); }', '0.0');   // depth 0.5
+  const read = mat('varying vec2 vUv; uniform sampler2D c, d; void main(){ gl_FragColor = vec4(texture2D(c, vUv).rgb, texture2D(d, vUv).x); }', '0.0', { c:{ value:half.texture }, d:{ value:half.depthTexture } });
+  read.blending = THREE.NoBlending; read.depthTest = false;
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), draw), cam = new THREE.Camera(), px = new Uint8Array(4); quad.frustumCulled = false;
+  r.setRenderTarget(half); r.clear(); r.render(quad, cam);
+  quad.material = read; r.setRenderTarget(out); r.clear(); r.render(quad, cam);
+  r.readRenderTargetPixels(out, S / 2, S / 2, 1, 1, px); r.setRenderTarget(null);
+  half.depthTexture.dispose(); half.dispose(); out.dispose(); draw.dispose(); read.dispose(); quad.geometry.dispose();
+  return [128, 64, 191, 128].every((v, i)=>Math.abs(px[i] - v) < 6);
+}
+
 export const Gfx = {
   renderer:null, composer:null, canvas:null, q:'alta', Q:QUALITY.alta,
   time:{ value:0 }, env:null, w:1, h:1, last:performance.now(),
@@ -72,6 +89,7 @@ export const Gfx = {
     const pm = new THREE.PMREMGenerator(r);
     this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
+    this.msaaOk = msaaWorks(r);
     this.buildComposer();
     window.renderer = r;   // for the automated smoke tests
   },
@@ -83,7 +101,7 @@ export const Gfx = {
     // ping-pong buffers without depth or multisampling: only the scene target needs them
     const rt = new THREE.WebGLRenderTarget(this.w, this.h, { type:THREE.HalfFloatType, depthBuffer:false });
     const c = this.composer = new EffectComposer(r, rt);
-    this.scenePass = new ScenePass({ samples:this.Q.msaa, steps:this.Q.shafts });
+    this.scenePass = new ScenePass({ samples:this.msaaOk ? this.Q.msaa : 0, steps:this.Q.shafts });
     c.addPass(this.scenePass);
     if (this.Q.ao){
       this.gtao = new GTAOPass(new THREE.Scene(), new THREE.PerspectiveCamera(), this.w, this.h);

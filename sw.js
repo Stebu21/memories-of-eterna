@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-v11';
+const CACHE = 'memories-of-eterna-v12';
 const FILES = [
   './',
   'index.html',
