@@ -73,3 +73,9 @@ jobs:
         with:
           name: smoke
           path: smoke/
+      - run: zip -j smoke-test.zip smoke/*
+      # screenshots of the tested build, next to the APK
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: apk
+          files: smoke-test.zip
