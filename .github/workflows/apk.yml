@@ -33,15 +33,6 @@ jobs:
         with:
           name: memories-of-eterna-apk
           path: memories-of-eterna.apk
-      - uses: softprops/action-gh-release@v3
-        with:
-          tag_name: apk
-          name: Memories of Eterna — Android
-          body: |
-            APK per Android del gioco (build automatica dal branch `apk`, commit ${{ github.sha }}).
-            Scarica `memories-of-eterna.apk` sul telefono, aprilo e consenti l'installazione da questa fonte.
-          files: memories-of-eterna.apk
-          make_latest: true
 
   # installs the APK on a real Android system and checks that the game starts and answers to touch
   smoke:
@@ -67,15 +58,35 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash tools/smoke-android.sh
+          script: DEEP=1 bash tools/smoke-android.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke
           path: smoke/
-      - run: zip -j smoke-test.zip smoke/*
+      - if: always()
+        run: zip -j smoke-test.zip smoke/*
       # screenshots of the tested build, next to the APK
-      - uses: softprops/action-gh-release@v3
+      - if: always()
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: apk
           files: smoke-test.zip
+
+  # only an APK that passed the test reaches the players
+  release:
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: memories-of-eterna-apk
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: apk
+          name: Memories of Eterna — Android
+          body: |
+            APK per Android del gioco (build automatica dal branch `apk`, commit ${{ github.sha }}).
+            Scarica `memories-of-eterna.apk` sul telefono, aprilo e consenti l'installazione da questa fonte.
+          files: memories-of-eterna.apk
+          make_latest: true
