@@ -1,11 +1,10 @@
 // Avvio: canvas, servizio offline (PWA) e schermata del titolo.
 import { Game } from './engine/core.js';
-import { Audio } from './engine/audio.js';
 import { G } from './engine/state.js';
 import { TitleScene } from './scenes/title.js';
-import { store } from './engine/store.js';
+import { loadOptions } from './engine/options.js';
 
-Audio.musicOn = store.get('giorno-del-si.music') !== '0';
+loadOptions();
 Game.init();
 Game.push(new TitleScene());
 // tempo di gioco

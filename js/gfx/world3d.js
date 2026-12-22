@@ -2,9 +2,9 @@
 // terrain with baked contact shading, water, buildings, interiors, vegetation, props,
 // the party and the NPCs, chests, quest marks, the goal beacon, ambient particles
 // and a camera that follows Ste.
-import { THREE, Gfx, mat, hash3, glow, labelSprite, Particles, petalTex } from './gfx.js';
-import { textures, geos, windMat, instances, waterMaterial, lightRig, MOODS, building, tower, lamp, bench, fountain, stall, well, statue, bridge, chest, miniTown } from './env3d.js';
-import { heroModel, npcModel, animateHuman } from './models.js';
+import { THREE, Gfx, ATM, mat, hash3, glow, labelSprite, Particles, petalTex } from './gfx.js';
+import { textures, surface, chunked, geos, windMat, instances, waterMaterial, lightRig, MOODS, building, tower, lamp, bench, fountain, stall, well, statue, bridge, chest, miniTown } from './env3d.js';
+import { heroModel, npcModel, animateHuman, makeMonster } from './models.js';
 import { flowerColumn } from './cutscene3d.js';
 import { G } from '../engine/state.js';
 import { questState, questReadyToComplete } from '../data/quests.js';
@@ -29,7 +29,7 @@ export class WorldView {
     this.scene = Gfx.scene(M.sky);
     this.rig = lightRig(this.scene, this.mood);
     this.lit = M.lamps && this.mood !== 'day';
-    this.post = { bloom:M.bloom, exposure:M.exposure, tint:M.tint, sat:M.sat, vignette:0.34, tilt:map.indoor ? 0 : 2.2, tiltCenter:0.52 };
+    this.post = { bloom:M.bloom, threshold:this.mood === 'day' ? 1.15 : undefined, exposure:M.exposure, tint:M.tint, sat:M.sat, vignette:0.34, dof:map.indoor ? 0 : 7, focus:12, focusRange:2.6 };
     this.camera = new THREE.PerspectiveCamera(map.indoor ? 38 : 34, 16 / 9, 0.1, 220);
     this.camOff = map.indoor ? new THREE.Vector3(0, 7.4, 7.6) : map.id === 'world' ? new THREE.Vector3(0, 10.2, 11.6) : new THREE.Vector3(0, 7.7, 9.6);
     this.camPos = null;
@@ -44,7 +44,8 @@ export class WorldView {
     this.scene.add(this.petals.points);
     // a few point lights reused by the lamps nearest to the player
     this.pool = [];
-    if (this.lit) for (let i = 0; i < 4; i++){ const l = new THREE.PointLight(this.mood === 'indoor' ? 0xffc890 : 0xffb870, 0, 6, 2); this.scene.add(l); this.pool.push(l); }
+    if (this.lit) for (let i = 0; i < 4; i++){ const l = new THREE.PointLight(this.mood === 'indoor' ? 0xffc890 : this.mood === 'night' ? 0xa878ff : 0xffb870, 0, 7, 2); this.scene.add(l); this.pool.push(l); }
+    this.air = { ...this.rig.air, lamps:this.pool };
     this.t = 0;
   }
   at(x, y){ const r = this.map.tiles[y]; return r && x >= 0 && x < r.length ? r[x] : ''; }
@@ -100,7 +101,7 @@ export class WorldView {
           if (patch < -0.6) c.lerp(new THREE.Color('#3e7430'), (-patch - 0.6) * 0.9);
           if (this.map.id === 'sacromonte') c.lerp(new THREE.Color('#6a6a7a'), 0.35);
         } else if (cls === 'bed') c = new THREE.Color('#c8b088');
-        else if (cls === 'dirt') c = noiseC(vx, vz, '#e8d0a0', '#d8b880');
+        else if (cls === 'dirt') c = noiseC(vx, vz, '#dcd4bc', '#c8bc9c');
         else if (cls === 'pave') c = noiseC(vx, vz, '#f0ece4', '#e0d8cc');
         else if (cls === 'wood') c = noiseC(vx, vz, '#f0d8b8', '#e0c098');
         else c = noiseC(vx, vz, '#d8d4cc', '#c8c0b4');
@@ -123,14 +124,14 @@ export class WorldView {
       }
     }
     if (bank.p.length) surf.bank = bank;
-    const texOf = { grass:TX.grass, dirt:TX.dirt, pave:TX.pave, wood:TX.wood, stone:TX.pave, bed:TX.dirt, bank:TX.dirt };
+    const texOf = { grass:'grass', dirt:'dirt', pave:'pave', wood:'wood', stone:'pave', bed:'dirt', bank:'dirt' };
     for (const [cls, s] of Object.entries(surf)){
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(s.c, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(s.uv, 2));
       g.setIndex(s.i); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map:texOf[cls], vertexColors:true, roughness:cls === 'pave' || cls === 'stone' ? 0.72 : 0.95, side:cls === 'bank' ? THREE.DoubleSide : THREE.FrontSide }));
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...surface(texOf[cls]), vertexColors:true, roughness:cls === 'pave' || cls === 'stone' ? 0.62 : cls === 'wood' ? 0.55 : 0.95, side:cls === 'bank' ? THREE.DoubleSide : THREE.FrontSide }));
       m.receiveShadow = true;
       S.add(m);
     }
@@ -158,12 +159,18 @@ export class WorldView {
     }
     // the land beyond the map edge
     if (!indoor){
-      const far = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color:this.map.id === 'sacromonte' ? '#4a4a58' : this.map.id === 'world' ? '#5e8a44' : '#4e7e3a', roughness:1 }));
+      // (a frame around the map: a full plane would cover the lake and river beds)
+      const fr = new THREE.Shape([[-200, -200], [200, -200], [200, 200], [-200, 200]].map(([x, y])=>new THREE.Vector2(x, y)));
+      fr.holes.push(new THREE.Path([[-0.5, -0.5], [-0.5, H - 0.5], [W - 0.5, H - 0.5], [W - 0.5, -0.5]].map(([x, y])=>new THREE.Vector2(x - W / 2, H / 2 - y))));
+      const far = new THREE.Mesh(new THREE.ShapeGeometry(fr), new THREE.MeshStandardMaterial({ color:this.map.id === 'sacromonte' ? '#4a4a58' : this.map.id === 'world' ? '#5e8a44' : '#4e7e3a', roughness:1 }));
       far.rotation.x = -Math.PI / 2; far.position.set(W / 2, -0.03, H / 2); far.receiveShadow = true; S.add(far);
     }
 
     // vegetation, rocks and hedges (instanced)
-    const trees = [], pines = [], rocks = [], grass = [], stems = [], heads = [], hedges = [];
+    const crystals = [], trees = [], pines = [], rocks = [], grass = [], stems = [], heads = [], hedges = [];
+    // carpet density by quality: clumps per tile in the tall grass and on the lawns
+    const dens = Gfx.Q.grass, tallN = Math.round(3 + dens * 7), lawnN = 0.6 + dens * 3.4;
+    const tint = new THREE.Color(this.map.id === 'sacromonte' ? '#a8b8b0' : '#f0f6cc');
     const conifer = this.map.id === 'sacromonte' || this.map.id === 'world';
     const flowerCols = ['#ff5a6a', '#ffffff', '#ffd84a', '#ff9ad0', '#b48cff', '#ff8a3a'];
     // distance from open ground, to make mountain ranges rise towards their middle
@@ -178,19 +185,20 @@ export class WorldView {
         list.push({ x:x + (h - 0.5) * 0.25, z:y + (h2 - 0.5) * 0.25, s:1.05 + h * 0.5, ry:h2 * 6.28, color:new THREE.Color().setHSL(0.27 + (h - 0.5) * 0.06, 0.25 + h2 * 0.2, 0.62 + h * 0.18) });
       } else if (ch === '^'){
         const d = Math.min(4, dist.get(x + ',' + y) || 1);
-        rocks.push({ x:x + (h - 0.5) * 0.3, z:y + (h2 - 0.5) * 0.3, s:0.95 + h * 0.3, sy:0.9 + d * 0.55 + h2 * 0.5, ry:h * 6.28, color:this.map.id === 'sacromonte' ? '#b0a8c0' : '#ffffff' });
+        rocks.push({ x:x + (h - 0.5) * 0.3, z:y + (h2 - 0.5) * 0.3, s:0.86 + h * 0.26 + Math.min(d - 1, 1) * 0.12, sy:0.6 + d * 0.6 + h2 * 0.35, ry:h * 6.28, color:this.map.id === 'sacromonte' ? '#b0a8c0' : '#ffffff' });
         if (h > 0.55) rocks.push({ x:x + 0.35, z:y + 0.3, s:0.45 + h2 * 0.2, sy:1, ry:h2 * 3, color:'#e8e8e8' });
+        if (this.mood === 'night' && d === 1 && h > 0.35 && h < 0.55) crystals.push({ x, z:y, s:0.8 + h2 * 0.5, ry:h * 40 });
         if (conifer && h2 > 0.82 && d <= 2) pines.push({ x:x + 0.3, y:0.6 + d * 0.3, z:y - 0.25, s:0.7, ry:h * 6 });
       } else if (ch === ','){
-        for (let k = 0; k < 3; k++){ const a = hash3(x, y, k + 11), b = hash3(x, y, k + 21); grass.push({ x:x - 0.33 + a * 0.66, z:y - 0.33 + b * 0.66, s:0.9 + a * 0.6, ry:b * 6.28, color:new THREE.Color().setHSL(0.25 + (a - 0.5) * 0.05, 0.6, 0.48 + b * 0.12) }); }
+        for (let k = 0; k < tallN; k++){ const a = hash3(x, y, k + 11), b = hash3(x, y, k + 21); grass.push({ x:x - 0.5 + a, z:y - 0.5 + b, s:0.95 + a * 0.4, sy:0.95 + b * 0.4 + Math.sin(x * 0.5) * Math.cos(y * 0.43) * 0.3, ry:b * 6.28, color:tint.clone().offsetHSL((a - 0.5) * 0.04 - 0.02 + Math.sin(x * 0.31 + y * 0.2) * 0.025, 0, -0.06 + b * 0.1) }); }
       } else if (ch === 'F'){
         for (let k = 0; k < 2; k++){ const a = hash3(x, y, k + 31), b = hash3(x, y, k + 41); const o = { x:x - 0.25 + a * 0.5, z:y - 0.25 + b * 0.5, s:1 + a * 0.4, ry:b * 6.28 }; stems.push(o); heads.push({ ...o, color:flowerCols[Math.floor(hash3(x, y, k + 51) * flowerCols.length)] }); }
         grass.push({ x, z:y, s:0.7, ry:h * 6, color:'#8ac85a' });
       } else if (ch === 'E'){
         hedges.push({ x, z:y, s:1, sy:0.85 + h * 0.3, ry:0, color:new THREE.Color().setHSL(0.3, 0.45, 0.62 + h * 0.1) });
       } else if (ch === '.' && !indoor){
-        const n = h > 0.6 ? 2 : 1;
-        for (let k = 0; k < n; k++){ const a = hash3(x, y, k + 61), b = hash3(x, y, k + 71); grass.push({ x:x - 0.4 + a * 0.8, z:y - 0.4 + b * 0.8, s:0.45 + a * 0.35, ry:b * 6.28, color:new THREE.Color().setHSL(0.24 + (b - 0.5) * 0.05, 0.5, 0.5 + a * 0.12) }); }
+        const n = Math.floor(lawnN + h);
+        for (let k = 0; k < n; k++){ const a = hash3(x, y, k + 61), b = hash3(x, y, k + 71); grass.push({ x:x - 0.5 + a, z:y - 0.5 + b, s:0.55 + a * 0.45, sy:0.55 + b * 0.4, ry:b * 6.28, color:tint.clone().offsetHSL((b - 0.5) * 0.04, 0, a * 0.1) }); }
         if (h2 > 0.93){ const o = { x:x + (h - 0.5) * 0.6, z:y + (h2 - 0.5) * 0.6, s:0.7, ry:h * 6 }; stems.push(o); heads.push({ ...o, color:flowerCols[Math.floor(h * flowerCols.length)] }); }
       }
     }
@@ -198,10 +206,18 @@ export class WorldView {
     add(instances(GE.tree, windMat({}, 0.05), trees));
     add(instances(GE.pine, windMat({}, 0.035), pines));
     add(instances(GE.rock, new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:0.95 }), rocks, { receive:true }));
-    add(instances(GE.grass, windMat({ side:THREE.DoubleSide, flatShading:false, roughness:0.9 }, 0.12), grass, { shadow:false, receive:true }));
+    chunked(GE.grass, windMat({ side:THREE.DoubleSide, flatShading:false, roughness:0.9 }, 0.16, true), grass, 12, { shadow:false, receive:true }).forEach(add);
     add(instances(GE.stems, windMat({}, 0.1), stems, { shadow:false }));
     add(instances(GE.heads, windMat({ roughness:0.6, emissive:'#201010' }, 0.1), heads, { shadow:false }));
     add(instances(GE.hedge, new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:0.9 }), hedges, { receive:true }));
+
+    // time crystals light the way up to the sanctuary
+    for (const k of crystals){
+      const cm = mat('#c89aff', { emissive:'#8a4aff', ei:1.8, rough:0.15, flat:true });
+      for (let i = 0; i < 3; i++){ const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), cm); c.scale.set(k.s, k.s * (2.6 - i * 0.6), k.s); c.position.set(k.x + (i - 1) * 0.2, 1.25 - i * 0.12, k.z + 0.42 + (i % 2) * 0.08); c.rotation.set(0.25, k.ry, (i - 1) * -0.4); S.add(c); }
+      const gl = glow('#a070ff', 1.0, 0.35); gl.position.set(k.x, 1.3, k.z + 0.5); S.add(gl);
+      this.lights.push(new THREE.Vector3(k.x, 1.4, k.z + 0.8));
+    }
 
     if (indoor) this.buildInterior(); else this.buildTown();
     // on the wedding day the church door in Daverio is framed by two columns of flowers
@@ -356,6 +372,22 @@ export class WorldView {
     this.partyIds = ids;
   }
 
+  // roaming enemies: one model per foe, created and dropped with the list kept by the scene
+  syncFoes(dt, t){
+    this.foeModels ||= new Map();
+    const live = new Set(this.ws.foes.list);
+    for (const [f, m] of this.foeModels) if (!live.has(f)){ this.scene.remove(m); this.foeModels.delete(f); this.fx.burst(m.position.clone().setY(0.6), '#ffffff', 24, 2, { size:0.4, life:0.6 }); m.traverse(o=>{ if (o.isMesh) o.geometry?.dispose(); }); }
+    for (const f of live){
+      let m = this.foeModels.get(f);
+      if (!m){ m = makeMonster(f.def); m.userData.k = Math.min(1, 1.15 / m.userData.height) * 0.95; m.rotation.y = Math.PI / 2 - f.a; this.scene.add(m); this.foeModels.set(f, m); }
+      const u = m.userData, k = u.k * Math.min(1, f.born / 25); u.ph = (u.ph || 0) + f.v * 7;
+      const hop = f.state === 'alert' ? Math.max(0, Math.sin((26 - f.t) / 26 * Math.PI)) * 0.4 : f.v ? Math.abs(Math.sin(u.ph)) * 0.09 : 0;
+      m.position.set(f.x, hop, f.y); m.scale.setScalar(Math.max(0.01, k));
+      let d = Math.PI / 2 - f.a - m.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); m.rotation.y += d * Math.min(1, dt * 10);
+      m.rotation.z = f.v ? Math.sin(u.ph) * 0.05 : f.stun ? Math.sin(t * 5) * 0.08 : 0;
+      u.update?.(t + f.seed);
+    }
+  }
   update(dt, t){
     this.t += dt;
     const ws = this.ws, p = ws.p, s = G.s;
@@ -368,22 +400,24 @@ export class WorldView {
       m.userData.phase = (m.userData.phase || 0) + moved * 7.5;
       m.userData.last = new THREE.Vector3(x, 0, z);
       m.position.set(x, 0, z);
-      const target = [0, Math.PI, -Math.PI / 2, Math.PI / 2][o.dir] ?? 0;
-      let d = target - m.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      let d = Math.PI / 2 - o.a - m.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
       m.rotation.y += d * Math.min(1, dt * 14);
       const walking = moving || moved > 0.001;
-      animateHuman(m, t + (id === 'ste' ? 0 : id.length), walking ? (p.speed > 1 ? 'run' : 'walk') : 'idle', m.userData.phase);
+      animateHuman(m, t + (id === 'ste' ? 0 : id.length), walking ? (p.run ? 'run' : 'walk') : 'idle', m.userData.phase);
       return walking;
     };
     const walking = place(this.player, p, p.moving, 'ste');
     let ax = p.px, ay = p.py;
     ws.followers.forEach((f, i)=>{
       const m = this.followerModels[i]; if (!m) return;
-      place(m, { px:f.px, py:f.py, dir:f.dir }, walking, f.id);
+      place(m, f, walking, f.id);
       // a follower still standing on the member ahead (just arrived through a door) stays hidden
       m.visible = Math.hypot(f.px - ax, f.py - ay) > 4;
       ax = f.px; ay = f.py;
     });
+    this.syncFoes(dt, t);
+    // dust and grass kicked up by each footfall while running
+    if (p.foot !== this.foot){ this.foot = p.foot; if (p.run && ws.tile(p.x, p.y) !== ',') for (let i = 0; i < 4; i++) this.fx.emit({ pos:new THREE.Vector3(p.px / T, 0.06, p.py / T), vel:new THREE.Vector3((Math.random() - 0.5) * 0.7 - Math.cos(p.a) * 0.5, 0.35, (Math.random() - 0.5) * 0.7 - Math.sin(p.a) * 0.5), color:'#b8a488', size:0.3, life:0.5, drag:2 }); }
     // grass rustle
     if (walking && ws.tile(p.x, p.y) === ',' && Math.random() < 0.3) this.fx.emit({ pos:new THREE.Vector3(p.px / T + (Math.random() - 0.5) * 0.4, 0.2, p.py / T + (Math.random() - 0.5) * 0.4), vel:new THREE.Vector3((Math.random() - 0.5) * 0.6, 0.9, (Math.random() - 0.5) * 0.6), color:'#9ad65a', size:0.14, life:0.6, grav:-3 });
     // NPCs
@@ -424,18 +458,31 @@ export class WorldView {
     }
     // camera
     const target = new THREE.Vector3(p.px / T, 0.4, p.py / T);
-    const want = target.clone().add(this.camOff);
-    if (!this.camPos) this.camPos = want.clone();
-    this.camPos.lerp(want, 1 - Math.exp(-dt * 6));
-    this.camera.position.copy(this.camPos);
-    this.camera.lookAt(this.camPos.x - this.camOff.x, 0.4, this.camPos.z - this.camOff.z);
+    // the camera leads a little ahead of the walk, and comes in low and close when somebody talks
+    const talk = ws.busy && ws.focus?.kind === 'npc' ? ws.focus.o : null;
+    this.zoom = (this.zoom || 0) + ((talk ? 1 : 0) - (this.zoom || 0)) * (1 - Math.exp(-dt * 3.2));
+    this.lead ||= new THREE.Vector3();
+    this.lead.lerp(new THREE.Vector3(p.moving ? Math.cos(p.a) : 0, 0, p.moving ? Math.sin(p.a) : 0).multiplyScalar(p.run ? 1.5 : 0.8), 1 - Math.exp(-dt * 1.6));
+    const aim = target.clone().addScaledVector(this.lead, 1 - this.zoom);
+    if (talk) this.talkAt = new THREE.Vector3((target.x + talk.x) / 2, 0.55, (target.z + talk.y) / 2 + 0.5);
+    if (this.talkAt) aim.lerp(this.talkAt, this.zoom);
+    if (!this.camAim) this.camAim = aim.clone();
+    this.camAim.lerp(aim, 1 - Math.exp(-dt * 7));
+    const off = this.camOff.clone().multiplyScalar(1 - this.zoom * 0.42); off.y *= 1 - this.zoom * 0.22;
+    // swing to the side when the two stand one behind the other, so both faces are in view
+    if (talk) this.yaw = 0.75 * Math.abs(Math.sin(p.a)) * (this.map.indoor ? 0.6 : 1);
+    off.applyAxisAngle(THREE.Object3D.DEFAULT_UP, this.zoom * (this.yaw || 0));
+    this.camera.position.copy(this.camAim).add(off);
+    this.camera.lookAt(this.camAim);
     this.rig.follow(target);
+    this.post.focus = off.length() - 0.3;
+    ATM.uWalker.value.set(target.x, target.z, 1, 0);
     // nearest lamps get the real point lights
     if (this.pool.length){
       const near = this.lights.map(v=>({ v, d:v.distanceToSquared(target) })).sort((a, b)=>a.d - b.d);
       this.pool.forEach((l, i)=>{
         const n = near[i];
-        if (n && n.d < 200){ l.position.copy(n.v); l.intensity = (this.mood === 'indoor' ? 1.8 : 5.5) * (0.92 + Math.sin(t * 9 + i) * 0.04 + Math.sin(t * 23 + i * 3) * 0.03); }
+        if (n && n.d < 200){ l.position.copy(n.v); l.intensity = (this.mood === 'indoor' ? 1.8 : this.mood === 'night' ? 3.4 : 5.5) * (0.92 + Math.sin(t * 9 + i) * 0.04 + Math.sin(t * 23 + i * 3) * 0.03); }
         else l.intensity = 0;
       });
     }

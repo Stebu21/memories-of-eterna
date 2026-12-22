@@ -174,7 +174,7 @@ export const MONSTERS = {
   boss_eterna: {
     name:'Eterna, Strega del Tempo', sprite:'witch', pal:{ a:'#4a235a', b:'#1a0b25', c:'#f1c40f' }, boss:true, final:true,
     level:38, hp:4200, atk:46, def:30, mag:52, spr:34, spd:18, exp:0, gold:0,
-    weak:[], resist:['fuoco','ghiaccio','tuono','oscurita'],
+    weak:['sacro'], resist:['fuoco','ghiaccio','tuono','oscurita'],
     moves:[ {name:'Frecce del Tempo', type:'mag', power:34, element:'neutro', target:'enemy', w:3},
             {name:'Maelstrom delle Ere', type:'mag', power:26, element:'oscurita', target:'enemies', w:2},
             {name:'Clessidra Infranta', type:'mag', power:48, element:'neutro', target:'enemy', w:1},

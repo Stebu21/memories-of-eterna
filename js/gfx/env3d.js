@@ -2,6 +2,7 @@
 // rocks, animated water, Lombard houses, churches, towers and props, and the lighting moods
 // (frozen dusk, restored daylight, night on the Sacro Monte, warm interiors).
 import { THREE, Gfx, mat, canvasTex, hash3, glow } from './gfx.js';
+import { hook } from './atmos.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // ---------------- textures ----------------
@@ -88,16 +89,47 @@ export function textures(){
   return TEX;
 }
 
+// tangent-space normal map derived from a texture's own brightness (bright = raised)
+const NORMALS = {};
+function normalOf(name, strength){
+  if (NORMALS[name]) return NORMALS[name];
+  const src = textures()[name].image, w = src.width, h = src.height;
+  const px = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const H = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) H[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) / 255;
+  const at = (x, y)=>H[((y + h) % h) * w + (x + w) % w];
+  return NORMALS[name] = canvasTex(w, h, g=>{
+    const img = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const dx = (at(x - 1, y) - at(x + 1, y)) * strength, dy = (at(x, y + 1) - at(x, y - 1)) * strength, l = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+      img.data[i] = 127.5 + dx * l * 127.5; img.data[i + 1] = 127.5 + dy * l * 127.5; img.data[i + 2] = 127.5 + l * 127.5; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }, { repeat:true, linear:true });
+}
+const RELIEF = { grass:1.2, dirt:1.6, pave:2.6, wood:1.6, roof:2.4, plaster:1.4, stone:2.6, metal:1.6 };
+// { map, normalMap } for a surface, both repeated and rotated the same way
+export function surface(name, rx=1, ry=1, rot=0){
+  const place = t=>{ const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); c.rotation = rot; return c; };
+  const o = { map:place(textures()[name]) };
+  if (Gfx.q !== 'bassa') o.normalMap = place(normalOf(name, RELIEF[name] || 1.5));
+  return o;
+}
+
 // ---------------- moods ----------------
 export const MOODS = {
   dusk:  { sky:0xd89aa8, fog:0xb48aa8, fogNear:20, fogFar:58, sun:0xff9448, sunI:3.3, sunDir:[-0.82, 0.36, 0.42], hemiSky:0xa890e8, hemiGround:0x5a3a30, hemiI:0.85, env:0.22,
-           lamps:true, exposure:0.98, bloom:0.6, tint:0xfff0ea, sat:1.12, particles:'dusk' },
+           lamps:true, exposure:0.98, bloom:0.6, tint:0xfff0ea, sat:1.12, air:{ mist:0.24, mistC:0xe8b8b0, clouds:0.34, shafts:0.0035, rim:0xffc0a0, rimI:0.5, halo:0.005 },
+           particles:'dusk' },
   day:   { sky:0xa8d4ff, fog:0xcfe4f2, fogNear:24, fogFar:66, sun:0xfff1dc, sunI:3.1, sunDir:[0.45, 0.85, 0.35], hemiSky:0xcfe6ff, hemiGround:0x6a7a4a, hemiI:1.25, env:0.4,
-           lamps:false, exposure:1.0, bloom:0.32, tint:0xffffff, sat:1.12, particles:'day' },
-  night: { sky:0x1a1438, fog:0x241a44, fogNear:10, fogFar:32, sun:0x9fb0ff, sunI:1.25, sunDir:[0.35, 0.8, 0.45], hemiSky:0x5a4ab0, hemiGround:0x1a1424, hemiI:0.75, env:0.15,
-           lamps:true, exposure:1.15, bloom:0.75, tint:0xf4f0ff, sat:1.05, particles:'night' },
+           lamps:false, exposure:0.84, bloom:0.26, tint:0xffffff, sat:1.12, air:{ mist:0.1, mistC:0xf0f6ff, clouds:0.3, shafts:0.0012, rim:0xd8ecff, rimI:0.35 },
+           particles:'day' },
+  night: { sky:0x1a1438, fog:0x241a44, fogNear:13, fogFar:38, sun:0xa8b8ff, sunI:2.3, sunDir:[0.35, 0.8, 0.45], hemiSky:0x5a4ab0, hemiGround:0x1a1424, hemiI:1.5, env:0.25,
+           lamps:true, exposure:1.3, bloom:0.75, tint:0xf4f0ff, sat:1.05, air:{ mist:0.4, mistC:0x4a4090, mistH:0.6, clouds:0.25, shafts:0.006, halo:0.0035, rim:0x9a8cff, rimI:0.75 },
+           particles:'night' },
   indoor:{ sky:0x070608, fog:0x070608, fogNear:9, fogFar:26, sun:0xffe0b8, sunI:1.2, sunDir:[0.3, 0.9, 0.6], hemiSky:0xffe8cc, hemiGround:0x3a2a20, hemiI:0.95, env:0.3,
-           lamps:true, exposure:1.05, bloom:0.5, tint:0xfff6ee, sat:1.06, particles:'indoor' },
+           lamps:true, exposure:1.05, bloom:0.5, tint:0xfff6ee, sat:1.06, air:{ shafts:0.0, halo:0.004, rim:0xffd8b0, rimI:0.3 },
+           particles:'indoor' },
 };
 // sun, hemisphere and shadows; the sun follows a target so a small shadow map stays sharp
 export function lightRig(scene, mood){
@@ -115,7 +147,12 @@ export function lightRig(scene, mood){
   }
   scene.add(sun); scene.add(sun.target);
   const dir = new THREE.Vector3(...M.sunDir).normalize();
-  return { hemi, sun, M, follow(p){ sun.position.copy(p).addScaledVector(dir, 30); sun.target.position.copy(p); } };
+  const air = { ...M.air, sun:M.sun, sunDir:dir, sunLight:sun };
+  return { hemi, sun, M, air, follow(p){
+    // moving in whole steps keeps shadow edges from crawling while the camera scrolls
+    const q = new THREE.Vector3(Math.round(p.x * 2) / 2, 0, Math.round(p.z * 2) / 2);
+    sun.position.copy(q).addScaledVector(dir, 30); sun.target.position.copy(q);
+  } };
 }
 
 // ---------------- vegetation & rocks ----------------
@@ -151,17 +188,20 @@ export function geos(){
   GEO.pine = mergeGeometries([colorize(new THREE.CylinderGeometry(0.06, 0.09, 0.5, 6).translate(0, 0.25, 0), c=>c.set('#6a442a')), cone(0.48, 0.7, 0.65, 1), cone(0.38, 0.6, 1.0, 2), cone(0.26, 0.5, 1.35, 3)]);
   const rock = jitter(new THREE.IcosahedronGeometry(0.62, 0), 0.4, 7);
   GEO.rock = colorize(rock.translate(0, 0.25, 0), (c, X, Y, Z, ny)=>{ c.set('#8a8274'); if (ny > 0.55) c.set('#6f9a4a'); else if (ny > 0.25) c.set('#8f8a6a'); c.offsetHSL(0, 0, (hash3(X * 50 | 0, Y * 50 | 0, Z * 50 | 0) - 0.5) * 0.06); });
-  // a clump of grass blades, darker at the root
+  // a clump of curved grass blades: two segments each, root colour close to the ground so the
+  // carpet melts into it, tips catching the light
   const blades = [];
-  for (let i = 0; i < 9; i++){
-    const a = i / 9 * Math.PI * 2 + i, r = 0.05 + (i % 3) * 0.07, h = 0.28 + (i % 4) * 0.07;
+  for (let i = 0; i < 11; i++){
+    const a = i * 2.4, r = 0.04 + Math.sqrt(i / 11) * 0.3, h = 0.2 + hash3(i, 5) * 0.2, w = 0.024 + hash3(i, 6) * 0.012;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r, yaw = hash3(i, 7) * 6.28, cx = Math.cos(yaw), cz = Math.sin(yaw), ln = 0.05 + hash3(i, 8) * 0.09;
+    const lx = -cz * ln, lz = cx * ln;
+    const A = [x - cx * w, 0, z - cz * w], B = [x + cx * w, 0, z + cz * w];
+    const D = [x - cx * w * 0.75 + lx * 0.3, h * 0.55, z - cz * w * 0.75 + lz * 0.3], E = [x + cx * w * 0.75 + lx * 0.3, h * 0.55, z + cz * w * 0.75 + lz * 0.3], F = [x + lx, h, z + lz];
     const gb = new THREE.BufferGeometry();
-    const x = Math.cos(a) * r, z = Math.sin(a) * r, w = 0.035, lean = (i % 2 ? 1 : -1) * 0.06;
-    const v = new Float32Array([x - w, 0, z, x + w, 0, z, x + lean, h, z + lean * 0.5]);
-    gb.setAttribute('position', new THREE.BufferAttribute(v, 3));
-    gb.computeVertexNormals();
-    const nn = gb.attributes.normal; for (let k = 0; k < 3; k++) nn.setXYZ(k, 0, 1, 0);
-    blades.push(colorize(gb, (c, X, Y)=>c.set('#2f6e2a').lerp(new THREE.Color('#9ad65a'), Y / 0.5)));
+    gb.setAttribute('position', new THREE.Float32BufferAttribute([...A, ...B, ...E, ...A, ...E, ...D, ...D, ...E, ...F], 3));
+    const nn = new Float32Array(27); for (let k = 0; k < 9; k++){ nn[k * 3] = lx * 1.5; nn[k * 3 + 1] = 1; nn[k * 3 + 2] = lz * 1.5; }
+    gb.setAttribute('normal', new THREE.BufferAttribute(nn, 3));
+    blades.push(colorize(gb, (c, X, Y)=>c.set('#8abb4c').lerp(new THREE.Color('#d8f088'), Math.pow(Y / 0.4, 1.3))));
   }
   GEO.grass = mergeGeometries(blades);
   const stems = [], heads = [];
@@ -177,22 +217,37 @@ export function geos(){
   GEO.hedge = mergeGeometries([hb(0.36, -0.24, 0.3, -0.22, 1), hb(0.36, 0.24, 0.3, 0.2, 2), hb(0.34, 0.25, 0.32, -0.24, 3), hb(0.34, -0.25, 0.3, 0.24, 4), hb(0.33, 0, 0.5, 0, 5)]);
   return GEO;
 }
-// a wind-swayed material: displaces vertices by height, using the instance position as phase
-export function windMat(base={}, strength=0.05){
+// a wind-swayed material: gusts travel across the map in world space; with `part` the blades also
+// lean away from whoever is walking through them (ATM.uWalker)
+export function windMat(base={}, strength=0.05, part=false){
   const m = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.85, flatShading:true, ...base });
+  m.userData.key = `wind${strength}${part}|`;
   m.onBeforeCompile = sh=>{
+    hook(sh, m);
     sh.uniforms.uTime = Gfx.time;
-    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      #ifdef USE_INSTANCING
-        vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
-      #else
-        vec3 ip = vec3(0.0);
-      #endif
-      float sway = sin(uTime * 1.6 + ip.x * 0.7 + ip.z * 0.45) + 0.5 * sin(uTime * 2.7 + ip.x * 1.3);
-      transformed.x += sway * ${strength.toFixed(3)} * max(position.y - 0.15, 0.0);
-      transformed.z += sway * ${(strength * 0.5).toFixed(3)} * max(position.y - 0.15, 0.0);`);
+    sh.vertexShader = 'uniform float uTime; uniform vec4 uWalker;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      {
+        vec3 ip = vec3(0.0); mat3 inv = mat3(1.0);
+        #ifdef USE_INSTANCING
+          ip = instanceMatrix[3].xyz;
+          inv = transpose(mat3(instanceMatrix)) / dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz);
+        #endif
+        float gust = 0.55 + 0.45 * sin(uTime * 0.7 - ip.x * 0.22 - ip.z * 0.12);
+        float sway = (sin(uTime * 1.9 - ip.x * 0.8 - ip.z * 0.5) + 0.4 * sin(uTime * 4.3 + ip.x * 2.1 + ip.z * 1.3) + 0.5) * gust;
+        vec3 push = vec3(sway, 0.0, sway * 0.4) * ${strength.toFixed(3)};
+        float lift = max(position.y - ${part ? '0.02' : '0.15'}, 0.0);
+        ${part ? `vec2 dv = ip.xz - uWalker.xy; float near = uWalker.z * exp(-dot(dv, dv) * 4.5);
+        push += vec3(normalize(dv + 1e-4).x, -0.9, normalize(dv + 1e-4).y) * near * 0.9;` : ''}
+        transformed += inv * push * lift;
+      }`);
   };
   return m;
+}
+// the same list split in square chunks, so whole patches outside the view are skipped
+export function chunked(geo, material, list, size=12, o={}){
+  const by = new Map();
+  for (const q of list){ const k = Math.floor(q.x / size) + ',' + Math.floor(q.z / size); (by.get(k) || by.set(k, []).get(k)).push(q); }
+  return [...by.values()].map(l=>instances(geo, material, l, o));
 }
 // instanced mesh from a list of { x, y, z, s, ry, sy, color }
 export function instances(geo, material, list, { shadow=true, receive=false }={}){
@@ -233,20 +288,31 @@ export function waterMaterial(mood){
       #include <fog_pars_fragment>
       void main(){
         float t = uTime;
-        float dx = cos(vW.x * 3.1 + t * 1.3) * 0.5 + cos((vW.x + vW.z) * 5.3 + t * 2.1) * 0.3 + cos(vW.x * 9.0 - t * 2.6) * 0.12;
-        float dz = cos(vW.z * 2.7 - t * 1.1) * 0.5 + cos((vW.x - vW.z) * 4.6 + t * 1.7) * 0.3 + cos(vW.z * 8.0 + t * 2.3) * 0.12;
-        vec3 n = normalize(vec3(dx * 0.16, 1.0, dz * 0.16));
+        // three wave trains plus fine ripples; the slope gives the normal
+        vec2 sl = vec2(0.0);
+        for (int i = 0; i < 5; i++){
+          float fi = float(i), a = 0.6 + fi * 1.37, f = 2.2 * pow(1.75, fi);
+          vec2 k = vec2(cos(a), sin(a));
+          sl += k * cos(dot(vW.xz, k) * f + t * (0.9 + fi * 0.55) + sin(vW.z * 0.9 + fi)) * (0.42 / (1.0 + fi * 0.75));
+        }
+        vec3 n = normalize(vec3(sl.x * 0.17, 1.0, sl.y * 0.17));
         vec3 V = normalize(cameraPosition - vW);
-        float fres = pow(1.0 - max(dot(n, V), 0.0), 2.5);
-        vec3 col = mix(uDeep, uShallow, 0.35 + 0.35 * vShore);
-        col = mix(col, uSky, 0.15 + fres * 0.55);
-        float spec = pow(max(dot(reflect(-uSunDir, n), V), 0.0), 60.0);
-        col += uSunCol * spec * 1.6;
-        float sparkle = step(0.985, fract(sin(dot(floor(vW.xz * 18.0), vec2(12.9, 78.2)) + floor(t * 3.0)) * 43758.5));
-        col += sparkle * 0.6 * uSunCol;
-        float foam = smoothstep(0.55, 1.0, vShore + 0.12 * sin(t * 2.0 + vW.x * 6.0 + vW.z * 4.0));
-        col = mix(col, vec3(0.95, 0.97, 1.0), foam * 0.55);
-        gl_FragColor = vec4(col, 0.86 + foam * 0.1);
+        float fres = 0.04 + 0.96 * pow(1.0 - max(dot(n, V), 0.0), 4.0);
+        vec3 col = mix(uDeep, uShallow, 0.25 + 0.55 * vShore);
+        // caustic web where the bed is close to the surface
+        vec2 q = vW.xz * 2.2 + sl * 0.35; float ca = 0.0;
+        for (int i = 0; i < 2; i++){ vec2 p = q + vec2(t * 0.23, -t * 0.17) * (1.0 + float(i)); ca += pow(1.0 - abs(sin(p.x + sin(p.y * 1.3 + t * 0.4)) * cos(p.y + sin(p.x * 0.9))), 7.0); q = q.yx * 1.4 + 3.1; }
+        col += uSunCol * ca * 0.055 * (0.3 + vShore);
+        vec3 R = reflect(-V, n);
+        vec3 refl = mix(uSky * 1.05, uSky * 0.45 + uDeep * 0.4, clamp(R.y * 1.2, 0.0, 1.0));
+        col = mix(col, refl, clamp(fres * 1.4 + 0.12, 0.0, 0.85));
+        float sd = max(dot(R, uSunDir), 0.0);
+        col += uSunCol * (pow(sd, 220.0) * 5.0 + pow(sd, 24.0) * 0.22);
+        float wob = 0.10 * sin(vW.x * 5.0 + t) + 0.10 * sin(vW.z * 4.3 - t * 1.2);
+        float foam = smoothstep(0.86, 1.0, vShore + wob) + smoothstep(0.06, 0.0, abs(vShore - 0.62 - wob - 0.08 * sin(t * 0.9))) * 0.45;
+        foam *= 0.75 + 0.25 * sin(dot(vW.xz, vec2(11.0, 7.0)) + t);
+        col = mix(col, vec3(0.92, 0.95, 1.0) * (0.5 + 0.5 * uSky), clamp(foam, 0.0, 1.0) * 0.6);
+        gl_FragColor = vec4(col, 0.84 + clamp(foam + fres, 0.0, 1.0) * 0.14);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
@@ -264,8 +330,7 @@ function gableRoof(w, d, h, color, over=0.18){
   s.moveTo(-d / 2 - over, 0); s.lineTo(0, h); s.lineTo(d / 2 + over, 0); s.lineTo(-d / 2 - over, 0);
   const geo = new THREE.ExtrudeGeometry(s, { depth:w + over * 2, bevelEnabled:false });
   geo.translate(0, 0, -(w + over * 2) / 2); geo.rotateY(Math.PI / 2);
-  const t = textures().roof.clone(); t.needsUpdate = true; t.repeat.set((w + 0.4) * 0.55, (d + 0.4) * 0.5); t.rotation = Math.PI / 2;
-  const m = new THREE.MeshStandardMaterial({ color, map:t, roughness:0.82 });
+  const m = new THREE.MeshStandardMaterial({ color, ...surface('roof', (w + 0.4) * 0.55, (d + 0.4) * 0.5, Math.PI / 2), roughness:0.82 });
   const mesh = new THREE.Mesh(geo, [m, m]);
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;
@@ -315,7 +380,7 @@ export function building(B, lit){
   const T = textures();
   const front = d / 2;
   const seed = B.seed;
-  const plaster = c=>{ const t = T.plaster.clone(); t.needsUpdate = true; t.repeat.set(w, 2); return new THREE.MeshStandardMaterial({ color:c, map:t, roughness:0.92 }); };
+  const plaster = c=>new THREE.MeshStandardMaterial({ color:c, ...surface('plaster', w, 2), roughness:0.92 });
   if (B.kind === 'church'){
     const H = 2.3 + Math.min(1, d * 0.2);
     const wm = plaster('#efe8dc');
@@ -336,7 +401,7 @@ export function building(B, lit){
     return g;
   }
   if (B.kind === 'castle'){
-    const H = 2.4, sm = new THREE.MeshStandardMaterial({ color:'#c2b59c', map:(()=>{ const t = T.stone.clone(); t.needsUpdate = true; t.repeat.set(w, 2); return t; })(), roughness:0.95 });
+    const H = 2.4, sm = new THREE.MeshStandardMaterial({ color:'#c2b59c', ...surface('stone', w, 2), roughness:0.95 });
     box(w, H, d, sm, 0, H / 2, 0, g);
     for (let i = 0; i < w * 2; i++) box(0.24, 0.26, 0.24, sm, -w / 2 + 0.25 + i * 0.5, H + 0.13, front - 0.12, g);
     for (let i = 0; i < w * 2; i++) box(0.24, 0.26, 0.24, sm, -w / 2 + 0.25 + i * 0.5, H + 0.13, -front + 0.12, g);
@@ -349,7 +414,7 @@ export function building(B, lit){
     return g;
   }
   if (B.kind === 'hangar'){
-    const H = 2.2, mt = new THREE.MeshStandardMaterial({ color:'#9aa6b4', map:(()=>{ const t = T.metal.clone(); t.needsUpdate = true; t.repeat.set(w * 1.5, 1); return t; })(), metalness:0.45, roughness:0.45 });
+    const H = 2.2, mt = new THREE.MeshStandardMaterial({ color:'#9aa6b4', ...surface('metal', w * 1.5, 1), metalness:0.45, roughness:0.45 });
     box(w, H, d, mt, 0, H / 2, 0, g);
     const n = Math.max(2, Math.round(w / 2.5));
     for (let i = 0; i < n; i++){
@@ -391,7 +456,7 @@ export function building(B, lit){
   const stone = B.kind === 'chapel';
   const H = d >= 3 ? 2.0 : 1.45;
   const wall = stone ? '#b0a898' : WALLS[seed % WALLS.length];
-  const wm = stone ? new THREE.MeshStandardMaterial({ color:'#c8bfae', map:(()=>{ const t = T.stone.clone(); t.needsUpdate = true; t.repeat.set(w, 2); return t; })(), roughness:0.95 }) : plaster(wall);
+  const wm = stone ? new THREE.MeshStandardMaterial({ color:'#c8bfae', ...surface('stone', w, 2), roughness:0.95 }) : plaster(wall);
   box(w - 0.06, H, d - 0.06, wm, 0, H / 2, 0, g);
   box(w - 0.02, 0.22, d - 0.02, mat(stone ? '#8a8276' : '#b8a890', { rough:0.95 }), 0, 0.11, 0, g);
   const roof = gableRoof(w - 0.06, d - 0.06, 0.38 + d * 0.22, stone ? '#7a7468' : ROOFS[(seed * 7) % ROOFS.length]);
@@ -413,13 +478,13 @@ export function tower(x, z, castle, lit){
   const g = new THREE.Group(); g.position.set(x, 0, z);
   const T = textures();
   if (castle){
-    const sm = new THREE.MeshStandardMaterial({ color:'#c2b59c', map:(()=>{ const t = T.stone.clone(); t.needsUpdate = true; t.repeat.set(1, 3); return t; })(), roughness:0.95 });
+    const sm = new THREE.MeshStandardMaterial({ color:'#c2b59c', ...surface('stone', 1, 3), roughness:0.95 });
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.52, 3.2, 14), sm); c.position.y = 1.6; c.castShadow = c.receiveShadow = true; g.add(c);
     const r = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.0, 14), mat('#8a4a3a')); r.position.y = 3.7; r.castShadow = true; g.add(r);
     windowAt(g, 0, 2.3, 0.5, 1, lit, null, 0.14, 0.32);
     return g;
   }
-  const wm = new THREE.MeshStandardMaterial({ color:'#ece3d2', map:(()=>{ const t = T.plaster.clone(); t.needsUpdate = true; return t; })(), roughness:0.9 });
+  const wm = new THREE.MeshStandardMaterial({ color:'#ece3d2', ...surface('plaster'), roughness:0.9 });
   box(0.8, 3.4, 0.8, wm, 0, 1.7, 0, g);
   box(0.9, 0.1, 0.9, mat('#d8ccb8'), 0, 2.6, 0, g);
   for (const [rx, rz, ry] of [[0, 0.405, 0], [0, -0.405, Math.PI], [0.405, 0, Math.PI / 2], [-0.405, 0, -Math.PI / 2]]){
