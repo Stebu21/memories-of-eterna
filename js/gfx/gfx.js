@@ -51,7 +51,7 @@ export const Gfx = {
   renderer:null, composer:null, canvas:null, q:'alta', Q:QUALITY.alta,
   time:{ value:0 }, env:null, w:1, h:1, last:performance.now(),
   // dynamic resolution: the render scale drops when frames run slow and climbs back when they are fast
-  dyn:1, timeScale:1, ema:16, perfT:0, slowChecks:0, userQ:false,
+  dyn:1, timeScale:1, ema:16, perfT:0, slowChecks:0, longs:0, userQ:false,
   init(canvas){
     this.canvas = canvas;
     const saved = store.get(QKEY);
@@ -130,7 +130,13 @@ export const Gfx = {
   // and if that is not enough and the player never picked a quality, drop one quality preset
   adapt(dt){
     // raw frame time; long gaps (tab switch, loading) are not slow frames
-    if (dt <= 0 || dt > 0.5 || document.hidden) return;
+    if (dt <= 0 || document.hidden){ this.longs = 0; return; }
+    // ...but several in a row are a device that cannot keep up at all: go down at once
+    if (dt > 0.5){
+      if (++this.longs >= 4 && !this.userQ && this.q !== 'bassa'){ this.longs = 0; this.setQuality(this.q === 'ultra' || this.q === 'alta' ? 'media' : 'bassa', true); }
+      return;
+    }
+    this.longs = 0;
     this.ema += (Math.min(dt, 0.2) * 1000 - this.ema) * 0.05;
     this.perfT += dt;
     if (this.perfT < 1.5) return;
