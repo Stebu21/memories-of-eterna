@@ -1,28 +1,26 @@
 // The 3D renderer shared by every scene: WebGL renderer, HDR tone mapping, soft shadows,
-// image-based lighting, post-processing (bloom, tilt-shift "miniature" blur, colour grade
-// and vignette), quality presets, a particle system and 3D portraits for the dialogues.
+// image-based lighting, post-processing (light shafts, ambient occlusion, bokeh, bloom, colour
+// grade and vignette), quality presets, a particle system and 3D portraits for the dialogues.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { HorizontalTiltShiftShader } from 'three/addons/shaders/HorizontalTiltShiftShader.js';
-import { VerticalTiltShiftShader } from 'three/addons/shaders/VerticalTiltShiftShader.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { ATM, applyAir, ScenePass, BokehPass } from './atmos.js';
 import { store } from '../engine/store.js';
 
-export { THREE };
+export { THREE, ATM };
 
 // quality presets: pixel ratio cap, shadow map size, post-processing
 const QUALITY = {
-  // native app / high-end devices: full pixel density, 4x MSAA in the post chain, ground-truth
-  // ambient occlusion, 4K soft shadows and full-resolution bloom
-  ultra: { pr:3,    shadow:4096, post:true,  tilt:true,  bloomRes:1, msaa:4, ao:true, soft:true },
-  alta:  { pr:2,    shadow:2048, post:true,  tilt:true,  bloomRes:1 },
-  media: { pr:1.25, shadow:1024, post:true,  tilt:false, bloomRes:0.5 },
-  bassa: { pr:0.85, shadow:0,    post:false, tilt:false, bloomRes:0.5 },
+  // msaa: samples of the HDR scene target; shafts: ray-marching steps through the shadow map;
+  // dof: bokeh samples; grass: density of the instanced grass carpet
+  ultra: { pr:3,    shadow:4096, post:true,  bloomRes:1,   msaa:4, ao:true, shafts:20, dof:28, grass:1 },
+  alta:  { pr:2,    shadow:2048, post:true,  bloomRes:1,   msaa:4, shafts:12, dof:18, grass:0.7 },
+  media: { pr:1.25, shadow:1024, post:true,  bloomRes:0.5, msaa:2, shafts:0,  dof:0,  grass:0.3 },
+  bassa: { pr:0.85, shadow:0,    post:false, bloomRes:0.5, msaa:0, shafts:0,  dof:0,  grass:0 },
 };
 const QKEY = 'giorno-del-si.quality';
 
@@ -53,7 +51,7 @@ export const Gfx = {
   renderer:null, composer:null, canvas:null, q:'alta', Q:QUALITY.alta,
   time:{ value:0 }, env:null, w:1, h:1, last:performance.now(),
   // dynamic resolution: the render scale drops when frames run slow and climbs back when they are fast
-  dyn:1, ema:16, perfT:0, slowChecks:0, userQ:false,
+  dyn:1, timeScale:1, ema:16, perfT:0, slowChecks:0, userQ:false,
   init(canvas){
     this.canvas = canvas;
     const saved = store.get(QKEY);
@@ -70,7 +68,7 @@ export const Gfx = {
     r.toneMappingExposure = 1.0;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = this.Q.shadow > 0;
-    r.shadowMap.type = this.Q.soft ? THREE.VSMShadowMap : THREE.PCFShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     const pm = new THREE.PMREMGenerator(r);
     this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
@@ -79,27 +77,25 @@ export const Gfx = {
   },
   buildComposer(){
     const r = this.renderer;
-    this.composer?.dispose?.();
+    if (this.composer){ for (const p of this.composer.passes) p.dispose?.(); this.composer.dispose(); }
     this.composer = null;
     if (!this.Q.post) return;
-    const rt = new THREE.WebGLRenderTarget(this.w, this.h, { type:THREE.HalfFloatType, samples:this.Q.msaa || 0 });
+    // ping-pong buffers without depth or multisampling: only the scene target needs them
+    const rt = new THREE.WebGLRenderTarget(this.w, this.h, { type:THREE.HalfFloatType, depthBuffer:false });
     const c = this.composer = new EffectComposer(r, rt);
-    this.renderPass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
-    c.addPass(this.renderPass);
+    this.scenePass = new ScenePass({ samples:this.Q.msaa, steps:this.Q.shafts });
+    c.addPass(this.scenePass);
     if (this.Q.ao){
-      this.gtao = new GTAOPass(this.renderPass.scene, this.renderPass.camera, this.w, this.h);
+      this.gtao = new GTAOPass(new THREE.Scene(), new THREE.PerspectiveCamera(), this.w, this.h);
       this.gtao.updateGtaoMaterial({ radius:0.6, distanceExponent:1.5, thickness:1.2, scale:1.1, samples:12 });
       this.gtao.updatePdMaterial({ lumaPhi:10, depthPhi:2, normalPhi:3, radius:6, rings:2, samples:12 });
       this.gtao.blendIntensity = 0.85;
       c.addPass(this.gtao);
     } else this.gtao = null;
+    this.dof = this.Q.dof ? new BokehPass(this.scenePass, this.Q.dof) : null;
+    if (this.dof) c.addPass(this.dof);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.55, 0.82);
     c.addPass(this.bloom);
-    if (this.Q.tilt){
-      this.tiltH = new ShaderPass(HorizontalTiltShiftShader);
-      this.tiltV = new ShaderPass(VerticalTiltShiftShader);
-      c.addPass(this.tiltH); c.addPass(this.tiltV);
-    } else this.tiltH = this.tiltV = null;
     c.addPass(new OutputPass());
     this.grade = new ShaderPass(GradeShader);
     c.addPass(this.grade);
@@ -110,7 +106,6 @@ export const Gfx = {
     this.q = q; this.Q = QUALITY[q]; this.dyn = 1; this.slowChecks = 0;
     if (!auto){ store.set(QKEY, q); this.userQ = true; }
     this.renderer.shadowMap.enabled = this.Q.shadow > 0;
-    this.renderer.shadowMap.type = this.Q.soft ? THREE.VSMShadowMap : THREE.PCFShadowMap;
     this.renderer.shadowMap.needsUpdate = true;
     this.buildComposer();
     this.resize(this.w, this.h, true);
@@ -129,7 +124,6 @@ export const Gfx = {
       this.gtao?.setSize(this.w * pr, this.h * pr);
       const bw = Math.round(this.w * pr * this.Q.bloomRes), bh = Math.round(this.h * pr * this.Q.bloomRes);
       this.bloom.resolution.set(bw, bh);
-      if (this.tiltH){ this.tiltH.uniforms.h.value = 1 / (this.w * pr); this.tiltV.uniforms.v.value = 1 / (this.h * pr); }
     }
   },
   // keeps the frame rate up on weak devices (phones above all): lower the render scale in steps,
@@ -152,7 +146,7 @@ export const Gfx = {
   render(view){
     const now = performance.now();
     const raw = (now - this.last) / 1000;
-    const dt = Math.min(0.1, Math.max(0, raw));
+    const dt = Math.min(0.1, Math.max(0, raw)) * this.timeScale;
     this.last = now;
     this.adapt(raw);
     this.time.value += dt;
@@ -164,17 +158,15 @@ export const Gfx = {
     if (cam.isPerspectiveCamera && Math.abs(cam.aspect - aspect) > 1e-4){ cam.aspect = aspect; cam.updateProjectionMatrix(); }
     const p = view.post || {};
     r.toneMappingExposure = p.exposure ?? 1.0;
+    applyAir(view.air, this.time.value);
     if (this.composer){
-      this.renderPass.scene = view.scene; this.renderPass.camera = cam;
+      this.scenePass.scene = view.scene; this.scenePass.camera = cam; this.scenePass.air = view.air;
       if (this.gtao){ if (this.gtao.scene !== view.scene || this.gtao.camera !== cam){ this.gtao.scene = view.scene; this.gtao.camera = cam; this.gtao.gtaoMaterial.needsUpdate = true; } this.gtao.enabled = p.ao !== false; }
       this.bloom.strength = p.bloom ?? 0.45;
       this.bloom.threshold = p.threshold ?? 0.82;
-      if (this.tiltH){
-        const amt = p.tilt ?? 0;
-        this.tiltH.enabled = this.tiltV.enabled = amt > 0;
-        this.tiltH.uniforms.h.value = amt / (this.w * r.getPixelRatio());
-        this.tiltV.uniforms.v.value = amt / (this.h * r.getPixelRatio());
-        this.tiltH.uniforms.r.value = this.tiltV.uniforms.r.value = p.tiltCenter ?? 0.5;
+      if (this.dof){
+        this.dof.enabled = (p.dof ?? 0) > 0;
+        this.dof.amount = p.dof ?? 0; this.dof.focus = p.focus ?? 12; this.dof.range = p.focusRange ?? 4;
       }
       const g = this.grade.uniforms;
       g.uTime.value = this.time.value % 10;
@@ -182,7 +174,11 @@ export const Gfx = {
       g.uSat.value = p.sat ?? 1.08;
       g.uTint.value.set(p.tint ?? 0xffffff);
       g.uLift.value = p.lift ?? 0;
+      // the ambient-occlusion pass draws the scene again: it can reuse this frame's shadow maps
+      r.shadowMap.autoUpdate = true;
+      this.scenePass.onDrawn = ()=>{ r.shadowMap.autoUpdate = false; };
       this.composer.render(dt);
+      r.shadowMap.autoUpdate = true;
     } else {
       r.render(view.scene, cam);
     }

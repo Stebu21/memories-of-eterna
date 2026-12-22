@@ -3,9 +3,10 @@ import { Game, VW, VH, choose, say, text, font, TITLE_FONT } from '../engine/cor
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
 import { TitleView } from '../gfx/title3d.js';
-import { Gfx, QUALITY_ORDER, QUALITY_NAME } from '../gfx/gfx.js';
-import { G, newGame, loadSave, hasSave } from '../engine/state.js';
-import { store } from '../engine/store.js';
+import { Gfx } from '../gfx/gfx.js';
+import { G, newGame, loadSave, readSave, SAVE_KEY } from '../engine/state.js';
+import { MAPS } from '../data/maps.js';
+import { optionsMenu } from './menu.js';
 
 export class TitleScene {
   constructor(){ this.t = 0; this.petals = []; this.menu = false; }
@@ -15,21 +16,21 @@ export class TitleScene {
     if (!this.menu && (Input.anyHit() || Input.tap)){ this.menu = true; Audio.unlock(); Audio.play('title'); this.openMenu(); }
   }
   async openMenu(){
-    const save = loadSave();
-    const opts = [{ label:'Nuova partita' }];
-    if (save) opts.unshift({ label:'Continua', desc:`Salvataggio: ${save.map} — ${new Date(save.savedAt || Date.now()).toLocaleString('it-IT')}` });
-    opts.push({ label:'Musica', right: Audio.musicOn ? 'Sì' : 'No' });
-    opts.push({ label:'Grafica', right:QUALITY_NAME[Gfx.q] });
-    const r = await choose(null, opts, { x:VW / 2 - 60, y:118, w:120, cancel:true });
-    const pick = opts[r]?.label;
-    if (pick === 'Musica'){ Audio.setMusic(!Audio.musicOn); store.set('giorno-del-si.music', Audio.musicOn ? '1' : '0'); this.openMenu(); return; }
-    if (pick === 'Grafica'){ const o = QUALITY_ORDER; Gfx.setQuality(o[(o.indexOf(Gfx.q) + 1) % o.length]); this.exit(); this.openMenu(); return; }
+    const save = loadSave(), man = readSave(SAVE_KEY);
+    const when = v=>`${MAPS[v.map]?.name || v.map}, livello ${Math.max(...v.party.map(id=>v.chars[id].level))} — ${new Date(v.savedAt || Date.now()).toLocaleString('it-IT', { dateStyle:'short', timeStyle:'short' })}`;
+    const opts = [{ label:'Nuova partita', id:'new' }];
+    if (man && save && man.savedAt !== save.savedAt) opts.unshift({ label:'Carica', id:'load', desc:'Il tuo salvataggio: ' + when(man) });
+    if (save) opts.unshift({ label:'Continua', id:'go', desc:when(save) });
+    opts.push({ label:'Opzioni', id:'opt' });
+    const r = await choose(null, opts, { x:VW / 2 - 60, y:112, w:120, cancel:true });
+    const pick = opts[r]?.id;
+    if (pick === 'opt'){ const q = Gfx.q; await optionsMenu({ x:VW / 2 - 80, y:18, w:160 }); if (q !== Gfx.q) this.exit(); this.openMenu(); return; }
     if (!pick){ this.menu = false; return; }
-    if (pick === 'Nuova partita' && save){
-      const c = await choose('Sovrascrivere il salvataggio quando salverai?', ['Sì, nuova partita', 'No'], { x:VW / 2 - 90, y:100, w:180 });
+    if (pick === 'new' && save){
+      const c = await choose('Il salvataggio automatico ripartirà da capo. Il tuo salvataggio manuale resta.', ['Sì, nuova partita', 'No'], { x:VW / 2 - 100, y:92, w:200 });
       if (c !== 0){ this.openMenu(); return; }
     }
-    G.s = pick === 'Continua' ? save : newGame();
+    G.s = pick === 'go' ? save : pick === 'load' ? man : newGame();
     await Game.fadeOut();
     const { WorldScene } = await import('./world.js');
     Game.replace(new WorldScene());
@@ -55,6 +56,6 @@ export class TitleScene {
       c.globalAlpha = 1;
     }
     text(c, 'Per Riki, Fabri e Gnagno: compagni di ogni avventura', VW / 2, VH - 9, { size:6, align:'center', color:'rgba(255,240,215,0.85)', weight:600 });
-    text(c, 'v2.3', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
+    text(c, 'v3.0', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
   }
 }

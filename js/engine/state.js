@@ -90,14 +90,19 @@ export function hasFlags(s, cond){
   return true;
 }
 
-// ---------- salvataggi ----------
-export function saveGame(){
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...G.s, version:SAVE_VERSION, savedAt:Date.now() })); return true; }
+// ---------- salvataggi: uno manuale e uno automatico (cambio di mappa, dopo le battaglie e gli eventi) ----------
+export const AUTO_KEY = 'giorno-del-si.auto';
+export function saveGame(auto=false){
+  try { localStorage.setItem(auto ? AUTO_KEY : SAVE_KEY, JSON.stringify({ ...G.s, version:SAVE_VERSION, savedAt:Date.now() })); return true; }
   catch { return false; }
 }
 export function loadSave(){
+  const m = readSave(SAVE_KEY), a = readSave(AUTO_KEY);
+  return !a || (m && (m.savedAt || 0) >= (a.savedAt || 0)) ? m : a;   // the most recent one
+}
+export function readSave(key){
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (s.version !== SAVE_VERSION || !s.chars || !s.party) return null;

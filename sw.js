@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-v8';
+const CACHE = 'memories-of-eterna-v9';
 const FILES = [
   './',
   'index.html',
@@ -21,19 +21,23 @@ const FILES = [
   'js/engine/audio.js',
   'js/engine/core.js',
   'js/engine/input.js',
+  'js/engine/options.js',
   'js/engine/state.js',
   'js/engine/store.js',
   'js/engine/tiles.js',
+  'js/gfx/atmos.js',
   'js/gfx/battle3d.js',
   'js/gfx/cutscene3d.js',
   'js/gfx/env3d.js',
   'js/gfx/gfx.js',
   'js/gfx/models.js',
   'js/gfx/portraits.js',
+  'js/gfx/spells.js',
   'js/gfx/title3d.js',
   'js/gfx/world3d.js',
   'js/scenes/battle.js',
   'js/scenes/cutscenes.js',
+  'js/scenes/foes.js',
   'js/scenes/menu.js',
   'js/scenes/shop.js',
   'js/scenes/title.js',
@@ -49,14 +53,11 @@ const FILES = [
   'vendor/three/addons/postprocessing/MaskPass.js',
   'vendor/three/addons/postprocessing/OutputPass.js',
   'vendor/three/addons/postprocessing/Pass.js',
-  'vendor/three/addons/postprocessing/RenderPass.js',
   'vendor/three/addons/postprocessing/ShaderPass.js',
   'vendor/three/addons/postprocessing/UnrealBloomPass.js',
   'vendor/three/addons/shaders/CopyShader.js',
-  'vendor/three/addons/shaders/HorizontalTiltShiftShader.js',
   'vendor/three/addons/shaders/LuminosityHighPassShader.js',
   'vendor/three/addons/shaders/OutputShader.js',
-  'vendor/three/addons/shaders/VerticalTiltShiftShader.js',
   'vendor/three/addons/utils/BufferGeometryUtils.js',
 ];
 self.addEventListener('install', e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });

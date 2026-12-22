@@ -25,7 +25,7 @@ const shot = async name=>{ await page.screenshot({ path:`${out}/${name}.png` });
 const state = ()=>page.evaluate(()=>{
   const { Game, G } = window.__game;
   const top = Game.top(), w = Game.scenes.find(s=>s.constructor.name === 'WorldScene');
-  return { top: top?.constructor.name, n: Game.scenes.length, map: G.s?.map, x: G.s?.x, y: G.s?.y, flags: G.s?.flags, busy: w?.busy, moving: w?.p?.moving,
+  return { top: top?.constructor.name, n: Game.scenes.length, map: G.s?.map, x: G.s?.x, y: G.s?.y, flags: G.s?.flags, busy: w?.busy, 
            names: Game.scenes.map(s=>s.constructor.name), fade: Game.fade };
 });
 
@@ -40,34 +40,43 @@ const clamp = ()=>page.evaluate(async ()=>{
   for (const cs of Object.values(G.s.chars)){ const st = statsOf(cs); cs.hp = Math.min(cs.hp, st.hp) || st.hp; cs.mp = Math.min(cs.mp, st.mp) || st.mp; }
 });
 
-// percorso fino alla meta indicata dal gioco
-const pathToGoal = ()=>page.evaluate(()=>{
-  const { Game } = window.__game;
-  const w = Game.scenes.find(s=>s.constructor.name === 'WorldScene');
-  const g = w.goalTarget();
-  if (!g) return null;
-  const sx = w.p.x, sy = w.p.y, key = (x, y)=>x + ',' + y;
-  const prev = new Map([[key(sx, sy), null]]), q = [[sx, sy]];
-  const D = [[0, 1, 'ArrowDown'], [0, -1, 'ArrowUp'], [-1, 0, 'ArrowLeft'], [1, 0, 'ArrowRight']];
-  let found = null;
-  // un NPC si raggiunge fermandosi accanto
-  const isNpc = !!w.npcAt(g.x, g.y);
-  while (q.length){
-    const [x, y] = q.shift();
-    if ((x === g.x && y === g.y) || (isNpc && Math.abs(x - g.x) + Math.abs(y - g.y) === 1)){ found = [x, y]; break; }
-    for (const [dx, dy, k] of D){
-      const nx = x + dx, ny = y + dy;
-      if (prev.has(key(nx, ny))) continue;
-      if (!(nx === g.x && ny === g.y) && !w.passable(nx, ny)) continue;
-      if (!(nx === g.x && ny === g.y) && w.trigAt(nx, ny, ['portal', 'door_event', 'event', 'shop', 'inn'])) continue;   // niente porte sbagliate
-      prev.set(key(nx, ny), [x, y, k]); q.push([nx, ny]);
+// cammina verso la meta con i tasti veri (eventi della tastiera), per al massimo `ms` millisecondi:
+// il percorso si ricalcola di continuo, perché il movimento è libero e i nemici spingono fuori strada
+const steer = ms=>page.evaluate(async ms=>{
+  const { Game } = window.__game, T = 16, key = (x, y)=>x + ',' + y;
+  const w = Game.scenes.find(s=>s.constructor.name === 'WorldScene'), map0 = w.map.id;
+  const down = {}, set = (code, on)=>{ if (!!down[code] === on) return; down[code] = on; dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, bubbles:true, cancelable:true })); };
+  const stop = ()=>{ for (const c of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft']) set(c, false); };
+  const D = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+  const path = ()=>{
+    const g = w.goalTarget(); if (!g) return { none:true };
+    const prev = new Map([[key(w.p.x, w.p.y), null]]), q = [[w.p.x, w.p.y]], npc = !!w.npcAt(g.x, g.y); let f = null;
+    while (q.length){
+      const [x, y] = q.shift();
+      if ((x === g.x && y === g.y) || (npc && Math.abs(x - g.x) + Math.abs(y - g.y) === 1)){ f = [x, y]; break; }
+      for (const [dx, dy] of D){
+        const nx = x + dx, ny = y + dy; if (prev.has(key(nx, ny))) continue;
+        if (!(nx === g.x && ny === g.y) && (!w.passable(nx, ny) || w.trigAt(nx, ny, ['portal', 'door_event', 'event', 'shop', 'inn']))) continue;   // niente porte sbagliate
+        prev.set(key(nx, ny), [x, y]); q.push([nx, ny]);
+      }
     }
+    if (!f) return { stuck:true, g:{ x:g.x, y:g.y } };
+    const L = []; for (let c = f; c; c = prev.get(key(...c))) L.unshift(c);
+    return { L, npc, g };
+  };
+  const t0 = performance.now(); let r = 'walk';
+  while (performance.now() - t0 < ms){
+    if (Game.top() !== w || w.busy || Game.fade > 0 || w.map.id !== map0){ r = 'event'; break; }
+    const p = path(); if (p.none || p.stuck){ r = p; break; }
+    let [tx, ty] = p.L[1] || p.L[0]; const arrived = p.L.length === 1;
+    if (arrived && p.npc){ [tx, ty] = [p.g.x, p.g.y]; if (w.focus?.o === p.g){ r = 'talk'; break; } }
+    // prima ci si allinea alla corsia, poi si avanza
+    const dx = tx * T - w.p.px, dy = ty * T - w.p.py, e = 2.2;
+    set('ArrowRight', dx > e); set('ArrowLeft', dx < -e); set('ArrowDown', dy > e); set('ArrowUp', dy < -e); set('ShiftLeft', p.L.length > 5);
+    await new Promise(r=>setTimeout(r, 25));
   }
-  if (!found) return { stuck:true, g:{ x:g.x, y:g.y } };
-  const keys = []; let c = found;
-  while (prev.get(key(...c))){ const [px, py, k] = prev.get(key(...c)); keys.unshift(k); c = [px, py]; }
-  return { keys, g:{ x:g.x, y:g.y } };
-});
+  stop(); return r;
+}, ms);
 
 const shots = new Set();
 let lastMap = null, guard = 0, battles = 0;
@@ -85,7 +94,10 @@ for (;;){
     if (bid && !shots.has('battle' + bid)){ shots.add('battle' + bid); battles++; }
     const menu = await page.evaluate(()=>window.__game.Game.scenes.find(x=>x.constructor.name === 'BattleScene')?.menuOpen);
     if (menu && battles <= 3 && !shots.has('bshot' + battles)){ shots.add('bshot' + battles); await page.waitForTimeout(200); await shot(`20-battaglia-${battles}`); }
-    await press('KeyZ'); continue;
+    // the first battles are fought by hand, the others with the game's own auto mode
+    const auto = await page.evaluate(()=>{ const b = window.__game.Game.top(); return b.constructor.name !== 'BattleScene' || b.auto || b.over || b.targeting; });
+    if (battles > 3 && !auto) await press('Escape'); else await press('KeyZ');
+    continue;
   }
   if (s.top === 'Campfire' && !shots.has('falo')){ shots.add('falo'); }
   if (s.names.includes('Campfire') && s.top === 'ChoiceScene' && !shots.has('scelta')){ shots.add('scelta'); await shot('40-a-chi-lo-chiedi'); }
@@ -110,21 +122,10 @@ for (;;){
   }
   // prima di ogni boss: squadra forte
   await boost(); await clamp();
-  const p = await pathToGoal();
-  if (!p){ console.log('nessuna meta', s); break; }
-  if (p.stuck){ console.log('bloccato verso', p.g, 'da', s.map, s.x, s.y); break; }
-  if (!p.keys.length){ await press('KeyZ'); continue; }   // davanti a un NPC
-  for (const k of p.keys.slice(0, 6)){
-    await page.keyboard.down(k);
-    const before = await state();
-    let n = 0;
-    while (n++ < 40){ await page.waitForTimeout(20); const s2 = await state(); if (s2.moving || s2.x !== before.x || s2.y !== before.y || s2.map !== before.map || s2.busy || s2.top !== 'WorldScene') break; }
-    // release as soon as the step has started, so slow frame rates do not take an extra step
-    await page.keyboard.up(k);
-    for (let m = 0; m < 40 && (await state()).moving; m++) await page.waitForTimeout(15);
-    const s3 = await state();
-    if (s3.top !== 'WorldScene' || s3.busy || s3.map !== before.map) break;
-  }
+  const r = await steer(1500);
+  if (r.none){ console.log('nessuna meta', s); break; }
+  if (r.stuck){ console.log('bloccato verso', r.g, 'da', s.map, s.x, s.y); break; }
+  if (r === 'talk') await press('KeyZ');   // davanti a un NPC
 }
 console.log(errors.length ? 'ERRORI:\n' + errors.join('\n') : 'OK: nessun errore nel browser');
 const fin = await state();
