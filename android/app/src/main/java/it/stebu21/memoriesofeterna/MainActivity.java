@@ -22,6 +22,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // the automated test looks inside the page: only on an emulator, never on a phone
+        if (Build.HARDWARE.equals("ranchu") || Build.HARDWARE.equals("goldfish")) WebView.setWebContentsDebuggingEnabled(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         immersive();
