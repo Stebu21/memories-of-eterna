@@ -1,5 +1,6 @@
 // Battaglia a turni in stile GBA: mostri a sinistra, squadra a destra, comandi e stato in basso.
-// Formula del danno, debolezze, critici e combo come nella versione web.
+// Formula del danno, debolezze, critici e combo come nella versione web; come là, A premuto a tempo
+// rafforza i colpi e para quelli nemici, le debolezze rompono la guardia e B tenuto accelera.
 #include "battle.h"
 #include "state.h"
 #include "sys.h"
@@ -13,7 +14,7 @@ typedef struct {
   Stats st;
   u8 atk10, def10, atkT, defT;     // potenziamenti (x10) e turni rimasti
   s16 x, y;                        // posizione dello sprite
-  u8 hidden;
+  u8 hidden, guard, broken;        // guardia dei nemici: a zero si rompe e si perde il turno
 } Unit;
 static Unit en[3], al[MAX_PARTY];
 static int nen, nal, isBoss, fled;
@@ -25,6 +26,9 @@ static void catn(char *d, int n){ char b[12]; cat(d, fmtNum(b, n)); }
 #define EN_TILE(i) (64 + (i) * 64)
 #define AL_TILE(i) (256 + (i) * 32)
 #define DIGIT_TILE 400
+#define MARK_TILE 412            // angolo del mirino, rombo pieno, rombo vuoto
+#define PAL_GOLD 9
+#define PAL_CYAN 10
 
 // ---------- grafica ----------
 // fotogrammi 32x64 degli eroi: 0 di fronte, 6 di lato, 7 di lato col passo (come i fotogrammi 16x32 della mappa)
@@ -45,7 +49,26 @@ static void buildDigits(void){
     for (int r = 0; r < 8; r++) for (int i = 0; i < 8; i += 4) base[d * 16 + r * 2 + i / 4] = px[r][i] | (px[r][i + 1] << 4) | (px[r][i + 2] << 8) | (px[r][i + 3] << 12);
   }
 }
+static void buildMarks(void){
+  static const char *M[3] = { "111111..144441..141111..141.....141.....111.....................", "...1.....141...14441...141.....1................................", "...1.....121...12221...121.....1................................" };
+  for (int k = 0; k < 3; k++) for (int r = 0; r < 8; r++) for (int h = 0; h < 2; h++){
+    u16 v = 0; for (int i = 0; i < 4; i++){ char c = M[k][r * 8 + h * 4 + i]; if (c != '.') v |= (c - '0') << (i * 4); }
+    OBJ_TILES[(MARK_TILE + k) * 16 + r * 2 + h] = v;
+  }
+  for (int c = 0; c < 16; c++) MEM_PAL_OBJ[PAL_GOLD * 16 + c] = MEM_PAL_OBJ[PAL_CYAN * 16 + c] = OBJ_UI_PAL[c];
+  MEM_PAL_OBJ[PAL_GOLD * 16 + 4] = RGB15(31, 27, 8); MEM_PAL_OBJ[PAL_CYAN * 16 + 4] = RGB15(14, 27, 31);
+  MEM_PAL_OBJ[PAL_CYAN * 16 + 2] = RGB15(6, 8, 14);
+}
+static void drawGuard(void){
+  for (int i = 0; i < 3; i++) for (int k = 0; k < 6; k++){
+    int o = 40 + i * 6 + k, n = isBoss ? 6 : 3;
+    if (i >= nen || !en[i].alive || k >= n){ oamBuf[o].a0 = OBJ_HIDE; continue; }
+    if (en[i].broken && (frameCount & 8)){ oamBuf[o].a0 = OBJ_HIDE; continue; }
+    oamSet(o, en[i].x + 32 - n * 4 + k * 8, en[i].y + 62, OBJ_SQUARE, OBJ_SIZE(0), (MARK_TILE + (k < en[i].guard ? 1 : 2)) | OBJ_PAL(PAL_CYAN));
+  }
+}
 static void drawUnits(void){
+  drawGuard();
   for (int i = 0; i < 3; i++){
     if (i >= nen || !en[i].alive || en[i].hidden){ oamBuf[i].a0 = OBJ_HIDE; continue; }
     oamSet(i, en[i].x, en[i].y, OBJ_SQUARE, OBJ_SIZE(3), EN_TILE(i) | OBJ_PAL(1 + i) | OBJ_PRIO(1));
@@ -57,6 +80,22 @@ static void drawUnits(void){
     else oamSet(4 + k, al[k].x - 16, al[k].y - 16, OBJ_TALL | OBJ_DOUBLE, OBJ_SIZE(3) | (1 << 9), AL_TILE(k) | OBJ_PAL(4 + k) | OBJ_PRIO(1));
   }
 }
+// un fotogramma d'animazione; con B premuto ne salta uno su due (avanti veloce)
+static void tick(void){ static u8 odd; drawUnits(); if ((keysHeld & KEY_B) && (odd ^= 1)) return; frame(); }
+// Tempismo: quattro angoli si chiudono sul bersaglio; A quando si toccano. 2 perfetto, 1 bene, 0 niente.
+static int timing(int cx, int cy, int frames, int pal){
+  int q = -1;
+  for (int t = 0; t <= frames + 6; t++){
+    int d = t < frames ? (frames - t) * 26 / frames : 0, e = t - frames;
+    for (int k = 0; k < 4; k++) oamSet(30 + k, cx + ((k & 1) ? 6 + d : -14 - d), cy + ((k & 2) ? 6 + d : -14 - d), OBJ_SQUARE, OBJ_SIZE(0) | ((k & 1) << 12) | (((k >> 1) & 1) << 13), MARK_TILE | OBJ_PAL(e >= -3 && e <= 3 ? 0 : pal));
+    if (t >= frames - 3 && t <= frames + 3) TEST_WAITING();
+    drawUnits(); frame();
+    if (keysHit & KEY_A){ e = e < 0 ? -e : e; q = e <= 3 ? 2 : e <= 8 ? 1 : 0; break; }
+  }
+  for (int k = 0; k < 4; k++) oamBuf[30 + k].a0 = OBJ_HIDE;
+  if (q > 0){ sfx(q == 2 ? SFX_ITEM : SFX_OK); if (q == 2) for (int i = 6; i >= 0; i -= 2){ REG_BLDCNT = 0x3F | (2 << 6); setBldy(i); drawUnits(); frame(); } REG_BLDCNT = 0; }
+  return q < 0 ? 0 : q;
+}
 static void popNumber(int x, int y, int n, int heal){
   char b[12]; fmtNum(b, n);
   int len = strlen(b);
@@ -66,12 +105,12 @@ static void popNumber(int x, int y, int n, int heal){
       if (i < len) oamSet(20 + i, x + i * 6 - len * 3, y + dy, OBJ_SQUARE, OBJ_SIZE(0), (DIGIT_TILE + b[i] - '0') | OBJ_PAL(heal ? 8 : 0));
       else oamBuf[20 + i].a0 = OBJ_HIDE;
     }
-    drawUnits(); frame();
+    tick();
   }
   for (int i = 0; i < 8; i++) oamBuf[20 + i].a0 = OBJ_HIDE;
 }
-static void shakeScreen(int f){ for (int i = 0; i < f; i++){ setScroll(1, (i & 1) ? 2 : -2, 0); drawUnits(); frame(); } setScroll(1, 0, 0); }
-static void blinkUnit(Unit *u, int times){ for (int i = 0; i < times * 2; i++){ u->hidden = i & 1; drawUnits(); frame(); frame(); } u->hidden = 0; }
+static void shakeScreen(int f){ for (int i = 0; i < f; i++){ setScroll(1, (i & 1) ? 2 : -2, 0); tick(); } setScroll(1, 0, 0); }
+static void blinkUnit(Unit *u, int times){ for (int i = 0; i < times * 2; i++){ u->hidden = i & 1; tick(); tick(); } u->hidden = 0; }
 static void flashScreen(int color){
   // lampo: schiarisce tutto per qualche fotogramma
   (void)color;
@@ -120,6 +159,7 @@ static int damage(Unit *u, Unit *t, int type, int power, int el, int critPct, in
   else dmg = base * v / 100 * em / 100 - def * 120;
   dmg = dmg * (u->ally ? 145 : 55) / 100 / 100;
   if (t->defend) dmg /= 2;
+  if (t->broken) dmg = dmg * 3 / 2;
   return dmg < 1 ? 1 : dmg;
 }
 static void hurt(Unit *t, int dmg, int crit){
@@ -135,12 +175,24 @@ static void hurt(Unit *t, int dmg, int crit){
   if (t->sleep && t->hp > 0){ t->sleep = 0; t->status = 0; }
   drawPanel(-1);
 }
+// debolezze (-2) e colpi perfetti (-1) consumano la guardia; a zero: rottura
+static void pressure(Unit *t, int el, int q){
+  if (t->ally || !t->alive || t->broken) return;
+  int n = (elemMult100(t, el) > 100 ? 2 : 0) + (q == 2);
+  if (!n) return;
+  t->guard = t->guard > n ? t->guard - n : 0;
+  if (t->guard) return;
+  t->broken = 1; sfx(SFX_CRIT); flashScreen(0); shakeScreen(10);
+  line[0] = 0; cat(line, MONSTERS[t->id].name); cat(line, ": ROTTURA!"); msgShow(line);
+  for (int i = 0; i < 30; i++) tick();
+}
 static void healUnit(Unit *t, int amount){
   t->hp += amount; if (t->hp > t->maxhp) t->hp = t->maxhp;
   sfx(SFX_HEAL);
   popNumber(t->x + 16, t->y + 20, amount, 1);
   drawPanel(-1);
 }
+static void wait(int f){ for (int i = 0; i < f; i++) tick(); }
 static int aliveCount(Unit *u, int n){ int c = 0; for (int i = 0; i < n; i++) c += u[i].alive; return c; }
 
 // ---------- scelta dei bersagli ----------
@@ -172,19 +224,22 @@ static int chooseAlly(int allowDead){
 // ---------- azioni ----------
 typedef struct { u8 kind, who, ab, target, item; s8 speed; } Action;   // kind: 1 attacco/abilità, 2 combo, 3 oggetto, 4 difesa, 5 fuga
 static Action acts[8]; static int nacts;
-static void heroStep(int k, int fwd){ loadHeroFrame(k, fwd ? 7 : 6); for (int i = 0; i < 8; i++){ al[k].x += fwd ? -2 : 2; drawUnits(); frame(); } loadHeroFrame(k, 6); }
+static void heroStep(int k, int fwd){ loadHeroFrame(k, fwd ? 7 : 6); for (int i = 0; i < 8; i++){ al[k].x += fwd ? -2 : 2; tick(); } loadHeroFrame(k, 6); }
 static void useAbility(Unit *u, const Ability *a, int tgt){
   line[0] = 0; cat(line, CHARS[u->id].name); cat(line, ": "); cat(line, a->name); msgShow(line);
   int k = u - al;
   if (a->type == AB_PHYS || a->type == AB_MAG){
     if (a->type == AB_PHYS) heroStep(k, 1); else { sfx(SFX_MAGIC); flashScreen(0); }
+    Unit *f = &en[tgt]; for (int j = 0; j < nen && !f->alive; j++) f = &en[j];
+    int q = timing(f->x + 32, f->y + 32, a->type == AB_PHYS ? 22 : 28, PAL_GOLD);
     for (int i = 0; i < nen; i++){
       Unit *t = a->target == TG_ENEMIES ? &en[i] : &en[tgt];
       if (a->target != TG_ENEMIES && i) break;
       if (!t->alive){ if (a->target == TG_ENEMIES) continue; for (int j = 0; j < nen; j++) if (en[j].alive){ t = &en[j]; break; } if (!t->alive) break; }
       int total = 0, anyCrit = 0;
       for (int h = 0; h < (a->hits ? a->hits : 1); h++){ int c; total += damage(u, t, a->type, a->power, a->element, a->crit, &c); anyCrit |= c; }
-      hurt(t, total, anyCrit);
+      hurt(t, q == 2 ? total * 3 / 2 : q ? total * 6 / 5 : total, anyCrit || q == 2);
+      pressure(t, a->element, q);
       if (a->status && t->alive && rndRange(100) < a->chance){ t->status = a->status; if (a->status == 2) t->sleep = 3; }
     }
     if (a->type == AB_PHYS) heroStep(k, 0);
@@ -222,13 +277,16 @@ static void doCombo(int c, int tgt){
   line[0] = 0; cat(line, "COMBO! "); cat(line, cb->name); msgShow(line);
   sfx(SFX_MAGIC); flashScreen(0); flashScreen(0);
   heroStep(riki - al, 1);
+  Unit *f = &en[tgt]; for (int j = 0; j < nen && !f->alive; j++) f = &en[j];
+  int q = timing(f->x + 32, f->y + 32, 24, PAL_GOLD);
   for (int i = 0; i < nen; i++){
     Unit *t = cb->target == TG_ENEMIES ? &en[i] : &en[tgt];
     if (cb->target != TG_ENEMIES && i) break;
     if (!t->alive) continue;
     int total = 0, c1, c2;
     for (int h = 0; h < cb->hits; h++) total += damage(ste, t, AB_MAG, cb->power * 6 / 10, cb->element, 0, &c1) + damage(riki, t, AB_PHYS, cb->power * 6 / 10, cb->element, cb->crit, &c2);
-    hurt(t, total, c2);
+    hurt(t, q == 2 ? total * 3 / 2 : q ? total * 6 / 5 : total, c2);
+    pressure(t, cb->element, q);
   }
   heroStep(riki - al, 0);
 }
@@ -255,14 +313,20 @@ static void enemyTurn(Unit *e){
   if (mv->type == AB_HEAL){ healUnit(e, mv->power + e->st.mag); return; }
   if (mv->type == AB_BUFF){ e->atk10 = 15; e->atkT = 3; msgShow("Il nemico si fa più minaccioso!"); for (int i = 0; i < 30; i++) frame(); return; }
   if (mv->type == AB_MAG){ sfx(SFX_MAGIC); flashScreen(0); }
+  int c = aliveCount(al, nal), p = rndRange(c); Unit *one = 0;
+  for (int j = 0; j < nal; j++) if (al[j].alive && !p--){ one = &al[j]; break; }
+  if (!one) return;
+  // i tempi cambiano di volta in volta, per non parare a memoria
+  int q = mv->type == AB_STATUS ? 0 : timing(one->x + 16, one->y + 36, 20 + rndRange(3) * 7, PAL_CYAN);
   for (int k = 0; k < nal; k++){
     Unit *t = 0;
     if (mv->target == TG_ENEMIES) t = &al[k];
-    else { if (k) break; int c = aliveCount(al, nal), p = rndRange(c); for (int j = 0; j < nal; j++) if (al[j].alive && !p--){ t = &al[j]; break; } }
+    else { if (k) break; t = one; }
     if (!t || !t->alive) continue;
     int crit, dmg = damage(e, t, mv->type == AB_MAG ? AB_MAG : AB_PHYS, mv->power, mv->element, 0, &crit);
+    if (q){ dmg = dmg * (q == 2 ? 20 : 55) / 100; if (!dmg) dmg = 1; crit = 0; msgShow(q == 2 ? "Parata perfetta!" : "Parata!"); }
     hurt(t, dmg, crit);
-    if (mv->status && t->alive && rndRange(100) < mv->chance){ t->status = mv->status; if (mv->status == 2) t->sleep = 2; }
+    if (mv->status && !q && t->alive && rndRange(100) < mv->chance){ t->status = mv->status; if (mv->status == 2) t->sleep = 2; }
   }
 }
 
@@ -323,8 +387,6 @@ static int heroCommand(int k, Action *a){
   }
 }
 
-static void wait(int f){ for (int i = 0; i < f; i++){ drawUnits(); frame(); } }
-
 int battleRun(const u8 *mons, int n, int boss, int backdrop){
   isBoss = boss; fled = 0;
   frameHook = 0;
@@ -344,7 +406,7 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
   static const s16 EX[3][3] = { { 40, 0, 0 }, { 12, 72, 0 }, { 0, 50, 100 } };
   for (int i = 0; i < n; i++){
     const Monster *m = &MONSTERS[mons[i]];
-    en[i] = (Unit){ 0, mons[i], 1, 0, 0, 0, m->hp, m->hp, 99, 99, { m->hp, 99, m->atk, m->def, m->mag, m->spr, m->spd }, 10, 10, 0, 0, EX[n - 1][i], boss ? 4 : 12, 0 };
+    en[i] = (Unit){ 0, mons[i], 1, 0, 0, 0, m->hp, m->hp, 99, 99, { m->hp, 99, m->atk, m->def, m->mag, m->spr, m->spd }, 10, 10, 0, 0, EX[n - 1][i], boss ? 10 : 12, 0, boss ? 6 : 3, 0 };
     memcpy16(OBJ_TILES + EN_TILE(i) * 16, m->gfx, 64 * 16);
     for (int c = 0; c < 16; c++) MEM_PAL_OBJ[(1 + i) * 16 + c] = m->pal[c];
   }
@@ -352,7 +414,7 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
   nal = G.nparty;
   for (int k = 0; k < nal; k++){
     int id = G.party[k]; Stats s = statsOf(id);
-    al[k] = (Unit){ 1, id, G.ch[id].hp > 0, G.ch[id].status, 0, 0, G.ch[id].hp, s.hp, G.ch[id].mp, s.mp, s, 10, 10, 0, 0, 140 + k * 23, 18 + k * 6, 0 };
+    al[k] = (Unit){ 1, id, G.ch[id].hp > 0, G.ch[id].status, 0, 0, G.ch[id].hp, s.hp, G.ch[id].mp, s.mp, s, 10, 10, 0, 0, 140 + k * 23, 18 + k * 6, 0, 0, 0 };
     loadHeroFrame(k, 6);
     for (int c = 0; c < 16; c++) MEM_PAL_OBJ[(4 + k) * 16 + c] = LOOKS[CHARS[id].look].pal[c];
   }
@@ -362,7 +424,7 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
   // tavolozza 8 degli sprite: cifre verdi per le cure
   for (int c = 0; c < 16; c++) MEM_PAL_OBJ[8 * 16 + c] = OBJ_UI_PAL[c];
   MEM_PAL_OBJ[8 * 16 + 4] = RGB15(12, 31, 12);
-  buildDigits();
+  buildDigits(); buildMarks();
   textInit();
   panel = winOpen(10, 12, 20, 8);
   drawPanel(-1);
@@ -373,7 +435,9 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
   line[0] = 0;
   if (n == 1){ cat(line, MONSTERS[mons[0]].name); cat(line, boss ? " sbarra la strada!" : " attacca!"); }
   else cat(line, "Arrivano dei nemici!");
-  msgShow(line); wait(50); msgClose();
+  msgShow(line); wait(50);
+  if (G.steps < 400 && !boss){ msgShow("A quando il mirino si chiude: colpi più forti e parate!"); wait(110); }
+  msgClose();
 
   int result = -1;
   while (result < 0){
@@ -390,7 +454,7 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
       Action a;
       if (heroCommand(k, &a) < 0){ if (k > 0){ k -= 2; if (nacts) nacts--; if (k < -1) k = -1; } continue; }
       a.speed = u->st.spd + rndRange(5);
-      if (a.kind == 4){ u->defend = 1; continue; }
+      if (a.kind == 4){ u->defend = 1; u->mp += u->maxmp / 12 + 1; if (u->mp > u->maxmp) u->mp = u->maxmp; continue; }   // difendersi fa riprendere fiato
       acts[nacts++] = a;
     }
     drawPanel(-1);
@@ -404,6 +468,7 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
       if (order[o] >= 100){
         Unit *e = &en[order[o] - 100];
         if (!e->alive) continue;
+        if (e->broken){ e->broken = 0; e->guard = isBoss ? 6 : 3; line[0] = 0; cat(line, MONSTERS[e->id].name); cat(line, " si riprende..."); msgShow(line); wait(30); continue; }
         if (e->sleep){ e->sleep--; if (!e->sleep) e->status = 0; line[0] = 0; cat(line, MONSTERS[e->id].name); cat(line, " dorme..."); msgShow(line); wait(30); continue; }
         enemyTurn(e);
       } else {

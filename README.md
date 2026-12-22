@@ -37,6 +37,8 @@ Saves from older versions of the ROM are ignored.
 
 - The Academy, Varese, Vedano Olona, Castiglione Olona, Jerago, Samarate, Daverio with Villa Morotti, the
   interiors and the Sacro Monte, plus the province map.
+- Timed battles: press A when the brackets close on the target to hit harder or to parry; weaknesses and
+  perfect hits wear down the guard shown under each enemy until it breaks and loses a turn; hold B to fast-forward.
 - Turn-based battles with monsters and bosses, skills, Ste + Riki combos, Limit moves, status effects and
   weaknesses, levels, allies joining the party, shops, inns, quests and chests.
 - Full-screen story pictures (title, the campfire, the church, the villa), painted in `tools/art/scenes.js`.
