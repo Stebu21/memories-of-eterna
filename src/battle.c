@@ -158,6 +158,7 @@ static int damage(Unit *u, Unit *t, int type, int power, int el, int critPct, in
   if (type == AB_PHYS){ *crit = rndRange(100) < (critPct ? critPct : 6); dmg = base * v / 100 * em / 100 * (*crit ? 18 : 10) / 10 - def * 140; }
   else dmg = base * v / 100 * em / 100 - def * 120;
   dmg = dmg * (u->ally ? 145 : 55) / 100 / 100;
+  if (isBoss && !u->ally) dmg = dmg * 17 / 10;      // i boss: colpi più forti, più vita e due turni
   if (t->defend) dmg /= 2;
   if (t->broken) dmg = dmg * 3 / 2;
   return dmg < 1 ? 1 : dmg;
@@ -406,7 +407,7 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
   static const s16 EX[3][3] = { { 40, 0, 0 }, { 12, 72, 0 }, { 0, 50, 100 } };
   for (int i = 0; i < n; i++){
     const Monster *m = &MONSTERS[mons[i]];
-    en[i] = (Unit){ 0, mons[i], 1, 0, 0, 0, m->hp, m->hp, 99, 99, { m->hp, 99, m->atk, m->def, m->mag, m->spr, m->spd }, 10, 10, 0, 0, EX[n - 1][i], boss ? 10 : 12, 0, boss ? 6 : 3, 0 };
+    en[i] = (Unit){ 0, mons[i], 1, 0, 0, 0, boss ? m->hp * 12 / 5 : m->hp, boss ? m->hp * 12 / 5 : m->hp, 99, 99, { m->hp, 99, m->atk, m->def, m->mag, m->spr, m->spd }, 10, 10, 0, 0, EX[n - 1][i], boss ? 10 : 12, 0, boss ? 6 : 3, 0 };
     memcpy16(OBJ_TILES + EN_TILE(i) * 16, m->gfx, 64 * 16);
     for (int c = 0; c < 16; c++) MEM_PAL_OBJ[(1 + i) * 16 + c] = m->pal[c];
   }
@@ -471,6 +472,7 @@ int battleRun(const u8 *mons, int n, int boss, int backdrop){
         if (e->broken){ e->broken = 0; e->guard = isBoss ? 6 : 3; line[0] = 0; cat(line, MONSTERS[e->id].name); cat(line, " si riprende..."); msgShow(line); wait(30); continue; }
         if (e->sleep){ e->sleep--; if (!e->sleep) e->status = 0; line[0] = 0; cat(line, MONSTERS[e->id].name); cat(line, " dorme..."); msgShow(line); wait(30); continue; }
         enemyTurn(e);
+        if (isBoss && e->alive && aliveCount(al, nal)){ wait(12); enemyTurn(e); }
       } else {
         Action *a = &acts[order[o]]; Unit *u = &al[a->who];
         if (!u->alive) continue;
