@@ -33,46 +33,51 @@ npm start          # node tools/serve.mjs 8080 → http://localhost:8080
 
 | Preset | Pixel ratio | Shadows | Post-processing |
 |---|---|---|---|
-| `alta` (high) | up to 2× | 2048 px soft shadows | bloom, tilt-shift depth of field, colour grade |
-| `media` (medium, default on touch devices) | up to 1.25× | 1024 px | bloom at half resolution, colour grade |
+| `ultra` (default in the Android app) | up to 3× | 4096 px | everything below plus ambient occlusion, full-resolution bloom |
+| `alta` (high, default on desktop) | up to 2× | 2048 px soft shadows | MSAA 4×, sun shafts, depth-aware bokeh, bloom, colour grade |
+| `media` (medium, default on touch devices) | up to 1.25× | 1024 px | MSAA 2×, haze and lamp halos, bloom at half resolution, colour grade |
 | `bassa` (low) | 0.85× | off | off |
 
-To change the preset, use Menu → Opzioni → Grafica or the title menu. You can also add `?q=alta|media|bassa` to the URL. The choice is saved in `localStorage`.
+The resolution also adapts while playing: it drops when frames take too long and comes back when there is room.
+
+To change the preset, use Menu → Opzioni → Grafica or the title menu. You can also add `?q=ultra|alta|media|bassa` to the URL. The choice is saved in `localStorage`.
 
 ## Controls
 
-| Action | Keyboard | Gamepad |
-|---|---|---|
-| Move | Arrow keys / WASD | D-pad / stick |
-| Confirm / talk | Z, Space, Enter, J | A |
-| Cancel / run (hold) | X, Backspace, Shift, K | B |
-| Menu | Esc, M, C, Tab | Start |
-| Select | V, Q | Select |
+| Action | Keyboard | Touch | Gamepad |
+|---|---|---|---|
+| Move (any direction) | Arrow keys / WASD | floating stick | stick / D-pad |
+| Confirm / talk / timed hit and parry | Z, Space, Enter, J | A, or tap the thing itself | A |
+| Cancel / run (hold) / fast-forward battles (hold) | X, Backspace, Shift, K | B; push the stick fully to run | B |
+| Menu / auto-battle on and off | Esc, M, C, Tab | MENU | Start |
 
 ## Features
 
 - **Exploration**:
-  - grid movement
-  - followers that walk behind the hero
+  - free analog movement with corner sliding, followers retracing the hero's steps
+  - enemies roam the tall grass in view: they notice, chase and lose track of the party; touching one from behind gives the initiative, being caught from behind gives it away, and weak ones run off
+  - minimap, goal arrow and context prompts
+  - the camera leads the walk and moves in close during conversations
   - NPCs, quests, chests, shops and inns
-  - a goal arrow pointing to the next destination
 - **Battles**:
-  - turn-based
-  - weaknesses
-  - Ste+Riki combo moves
-  - Limit moves when HP is low
-  - status effects
+  - turn line ordered by speed, shown on screen
+  - a ring closes on the target: press A at the right moment to hit harder, or to parry; a perfect parry answers with a counter-attack
+  - guard gauges: weaknesses and perfect hits wear them down until the enemy breaks, loses its turn and takes more damage; weaknesses are discovered by trying
+  - Ste+Riki combo moves, Limit moves with a cut-in when HP is low, status effects
+  - auto-battle, fast-forward, and an option that does the timing for you
   - Eterna gets a second phase
+- **Saves**: a manual slot plus an autosave on every map change, battle and event.
+- **Sound**: music and effects synthesised with Web Audio (pads, arpeggios, drums, convolution reverb, one sound per element).
 - **Menu**: party, items, equipment, abilities, quests, save (localStorage) and options.
 - **3D graphics, all generated in code** (no model or texture files):
   - chibi characters and 13 monster families built from primitives, with procedural animation;
   - towns built from the tile maps: Lombard houses with terracotta roofs, the Daverio church, Villa Morotti, castles and hangars;
-  - instanced trees, grass and flowers swaying in the wind;
-  - a water shader with Fresnel reflections and sparkles;
-  - golden-hour, day, night and indoor lighting moods;
+  - dense instanced grass that bends in the wind and parts around the hero;
+  - a water shader with wave trains, caustics, Fresnel reflections and shoreline foam;
+  - golden-hour, day, night and indoor lighting moods with drifting cloud shadows, ground mist and rim light;
   - image-based lighting and soft shadows;
-  - bloom, tilt-shift and colour grading;
-  - GPU particles (petals, fireflies, embers, spells);
+  - ray-marched sun shafts, analytic lamp halos, bokeh depth of field, bloom and colour grading;
+  - GPU particles (petals, fireflies, embers) and a different spell effect for each element;
   - 3D portraits in the dialogue boxes;
   - battle arenas for each zone with a cinematic camera.
 - **Story scenes in 3D**:
@@ -80,16 +85,16 @@ To change the preset, use Menu → Opzioni → Grafica or the title menu. You ca
   - the campfire at Samarate;
   - the ceremony in the church of Daverio;
   - the end credits.
-- **Audio**: WebAudio chiptune music, generated in code.
+
 
 ## Structure
 
 ```
 index.html, style.css, manifest.webmanifest, sw.js
-js/engine/   core (loop, scenes, UI, dialog), input, audio, tiles, state
+js/engine/   core (loop, scenes, UI, dialog), input, audio, tiles, state, options
 js/gfx/      gfx (renderer, post-processing, particles, portraits), env3d (terrain, buildings, vegetation, water,
-             lighting), models (characters, monsters), world3d, battle3d, title3d, cutscene3d, portraits
-js/scenes/   title, world, battle, menu, shop, cutscenes (campfire, wedding, credits)
+             lighting), atmos (fog, light shafts, bokeh), models (characters, monsters), spells, world3d, battle3d, title3d, cutscene3d, portraits
+js/scenes/   title, world, foes, battle, menu, shop, cutscenes (campfire, wedding, credits)
 js/data/     story, maps, characters, abilities, items, equipment, monsters, quests
 vendor/three Three.js r187 and the addons used (MIT)
 fonts/       Nunito and Cinzel (SIL Open Font License 1.1)

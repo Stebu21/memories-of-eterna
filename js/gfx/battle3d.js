@@ -4,38 +4,53 @@
 // and a light pillar; the camera leans toward the action. It also projects every fighter's home spot
 // back to UI coordinates so the battle interface (names, HP bars, damage numbers, cursor) follows them.
 import { THREE, Gfx, mat, canvasTex, hash3, glow, labelSprite, Particles } from './gfx.js';
-import { textures, geos, windMat, instances, building } from './env3d.js';
+import { surface, geos, windMat, instances, building } from './env3d.js';
 import { heroModel, makeMonster, animateHuman } from './models.js';
+import { SpellFx, ELEM } from './spells.js';
+import { Audio } from '../engine/audio.js';
 import { Game } from '../engine/core.js';
 
 const ARENAS = {
   varese:      { sky:['#3f86e0', '#ffdcb8'], ground:'#78b050', fog:0xf0d4bc, props:'town', sun:0xffc890, tex:'grass' },
-  vedano:      { sky:['#4a90e0', '#e8ecd0'], ground:'#6aa048', fog:0xdce4cc, props:'river', sun:0xffd0a0, tex:'grass' },
+  vedano:      { sky:['#4a90e0', '#e8ecd0'], ground:'#6aa048', fog:0xc6d8dc, props:'river', sun:0xffd0a0, tex:'grass' },
   castiglione: { sky:['#7a68c0', '#ffc8a0'], ground:'#c8b090', fog:0xf0c4a8, props:'borgo', sun:0xffb080, tex:'pave' },
   jerago:      { sky:['#c86a58', '#ffd890'], ground:'#a8a058', fog:0xf8c890, props:'hills', sun:0xff9a50, tex:'dirt' },
   samarate:    { sky:['#7a8aa8', '#e8d8c8'], ground:'#a8a8a0', fog:0xc8c0c0, props:'factory', sun:0xffd8b0, tex:'pave' },
   sacromonte:  { sky:['#140c38', '#7a3a8a'], ground:'#6a6080', fog:0x2a1a48, props:'mount', sun:0xa8a0ff, tex:'pave', night:true },
   vedano_in:   { sky:['#140c10', '#3a2a28'], ground:'#686060', fog:0x1a1214, props:'crypt', sun:0xffc890, tex:'pave', indoor:true },
 };
-const ELEM = { fuoco:'#ff7030', ghiaccio:'#90e0ff', tuono:'#f8f060', vento:'#a0f0b0', terra:'#c09060', acqua:'#4090f0', sacro:'#fff4b0', oscurita:'#a060e0', neutro:'#ffffff' };
 
-export function skyDome(top, bottom, night){
+// a sky with drifting, sun-lit cloud banks, a sun disc and, at night, twinkling stars and an aurora
+export function skyDome(top, bottom, night, sun){
+  const dir = new THREE.Vector3(...(sun?.dir || [-0.4, 0.22, -1])).normalize();
   const m = new THREE.ShaderMaterial({
     side:THREE.BackSide, depthWrite:false, fog:false,
-    uniforms:{ uTop:{ value:new THREE.Color(top) }, uBot:{ value:new THREE.Color(bottom) }, uTime:Gfx.time },
+    uniforms:{ uTop:{ value:new THREE.Color(top) }, uBot:{ value:new THREE.Color(bottom) }, uTime:Gfx.time, uSD:{ value:dir }, uSC:{ value:new THREE.Color(sun?.color || '#ffd8a0') }, uCl:{ value:sun?.clouds ?? 0.8 } },
     vertexShader:'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader:`uniform vec3 uTop, uBot; uniform float uTime; varying vec3 vP;
+    fragmentShader:`uniform vec3 uTop, uBot, uSD, uSC; uniform float uTime, uCl; varying vec3 vP;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a * n2(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }
       void main(){
-        float k = pow(smoothstep(-0.02, 0.5, vP.y), 0.7);
-        vec3 c = mix(uBot, uTop, k);
-        ${night ? `vec2 g = floor(vec2(atan(vP.z, vP.x) * 120.0, vP.y * 160.0)); float s = step(0.992, h(g)) * smoothstep(0.05, 0.4, vP.y); c += s * (0.6 + 0.4 * sin(uTime * 3.0 + h(g) * 50.0));` : ''}
+        vec3 d = normalize(vP);
+        float k = pow(smoothstep(-0.02, 0.5, d.y), 0.7), sd = max(dot(d, uSD), 0.0);
+        vec3 c = mix(uBot * 0.82, uTop, k);
+        c += uSC * (pow(sd, 7.0) * 0.22 + pow(sd, 60.0) * 0.45 ${night ? '' : '+ smoothstep(0.9988, 0.9995, sd) * 3.0'});
+        if (d.y > 0.01 && uCl > 0.0){
+          vec2 p = d.xz / (d.y + 0.16) * 1.15 + uTime * vec2(0.012, 0.004);
+          float f = fbm(p), g = fbm(p + uSD.xz * 0.22);
+          float cov = smoothstep(0.5, 0.78, f) * smoothstep(0.01, 0.12, d.y) * uCl;
+          vec3 lit = mix(uTop * 0.55 + uBot * 0.25, mix(uSC, vec3(1.0), 0.35) * 0.95, clamp(0.55 + (f - g) * 3.2, 0.0, 1.0));
+          c = mix(c, lit${night ? ' * 0.45' : ''}, cov * 0.85);
+        }
+        ${night ? `vec2 g = floor(vec2(atan(d.z, d.x) * 120.0, d.y * 160.0)); float s = step(0.992, h(g)) * smoothstep(0.05, 0.4, d.y); c += s * (0.6 + 0.4 * sin(uTime * 3.0 + h(g) * 50.0));
+        float au = fbm(vec2(atan(d.z, d.x) * 3.0 + uTime * 0.03, uTime * 0.05)); float band = exp(-pow((d.y - 0.22 - au * 0.25) * 7.0, 2.0)); c += mix(vec3(0.25, 0.9, 0.8), vec3(0.75, 0.3, 1.0), au * 1.4) * band * 0.4 * (0.6 + 0.4 * n2(vec2(atan(d.z, d.x) * 40.0, uTime * 0.4)));` : ''}
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
-  return new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), m);
+  return new THREE.Mesh(new THREE.SphereGeometry(80, 48, 24), m);
 }
 
 export class BattleView {
@@ -43,29 +58,35 @@ export class BattleView {
     this.b = battle;
     const A = this.A = ARENAS[bgKey] || ARENAS.varese;
     const S = this.scene = Gfx.scene(A.sky[1]);
-    S.fog = new THREE.Fog(A.fog, 22, 70);
+    S.fog = new THREE.Fog(A.fog, 24, 95);
     S.environmentIntensity = A.indoor ? 0.2 : 0.35;
-    S.add(skyDome(A.sky[0], A.sky[1], A.night));
+    S.add(skyDome(A.sky[0], A.sky[1], A.night, { color:A.sun, clouds:A.indoor ? 0 : 0.9, dir:[-0.55, 0.2, -1] }));
     S.add(new THREE.HemisphereLight(new THREE.Color(A.sky[0]).lerp(new THREE.Color('#ffffff'), 0.5), A.indoor ? 0x201818 : 0x4a3a30, A.indoor ? 0.6 : 1.0));
     const sun = this.sun = new THREE.DirectionalLight(A.sun, A.indoor ? 1.2 : A.night ? 1.4 : 2.8);
     sun.position.set(-6, 9, 6); sun.castShadow = Gfx.Q.shadow > 0;
     if (sun.castShadow){ sun.shadow.mapSize.set(Gfx.Q.shadow, Gfx.Q.shadow); const c = sun.shadow.camera; c.left = -8; c.right = 8; c.top = 8; c.bottom = -8; c.far = 40; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; }
     S.add(sun);
+    // a back light from the sun's side of the sky separates the fighters from the backdrop
+    const back = new THREE.DirectionalLight(A.night ? 0x9a80ff : A.indoor ? 0xffa050 : A.sun, A.indoor ? 0.7 : 1.5); back.position.set(-7, 4.5, -9); S.add(back);
+    const sd = sun.position.clone().normalize();
+    this.air = { mist:A.night ? 0.4 : A.indoor ? 0.3 : 0.16, mistC:A.fog, mistH:0.5, clouds:A.indoor ? 0 : 0.22, sun:A.sun, sunDir:new THREE.Vector3(-0.55, 0.2, -1).normalize(), sunLight:sun,
+      shafts:A.indoor ? 0.008 : A.night ? 0.003 : 0.0008, shaftTop:4, rim:A.night ? 0xa890ff : A.sun, rimI:0.7, lamps:this.lamps = [], halo:0.01 };
     // a light that flashes with spells and hits
     this.flashL = new THREE.PointLight(0xffffff, 0, 12, 1.5); this.flashL.position.set(0, 2, 1); S.add(this.flashL);
     this.arena();
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
-    this.post = { bloom:A.night || A.indoor ? 0.7 : 0.5, exposure:A.night ? 1.15 : 1.0, vignette:0.38, tilt:0, sat:1.1, tint:0xffffff };
+    this.post = { threshold:1.0, bloom:A.night || A.indoor ? 0.6 : 0.45, exposure:A.night ? 1.15 : 1.0, vignette:0.38, dof:9, focus:9.4, focusRange:3.2, sat:1.1, tint:0xffffff };
     this.fx = new Particles(900); S.add(this.fx.points);
+    this.spells = new SpellFx(S, this.fx);
     this.units = new Map();
     this.seenFx = new WeakSet();
     this.t = 0; this.shakeT = 0;
     this.spawn();
   }
   arena(){
-    const A = this.A, S = this.scene, TX = textures(), GE = geos();
-    const tex = (A.tex === 'pave' ? TX.pave : A.tex === 'dirt' ? TX.dirt : TX.grass).clone(); tex.needsUpdate = true; tex.repeat.set(A.tex === 'pave' ? 34 : 14, A.tex === 'pave' ? 34 : 14);
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshStandardMaterial({ color:A.ground, map:tex, roughness:0.95 }));
+    const A = this.A, S = this.scene, GE = geos();
+    const rep = A.tex === 'pave' ? 34 : 26;
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshStandardMaterial({ color:A.ground, ...surface(A.tex, rep, rep), roughness:0.95 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
     // a soft darker ring under the two sides
     for (const [x, r] of [[-2.4, 2.6], [2.7, 2.4]]){
@@ -78,9 +99,9 @@ export class BattleView {
       for (const [x, z] of [[-6, -3], [-2, -5], [2.5, -5], [6.5, -3], [-8, 1], [8.5, 1]]){
         const c = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 6, 14), st); c.position.set(x, 3, z); c.castShadow = true; c.receiveShadow = true; S.add(c);
         const f = glow('#ffb060', 1.2, 0.9); f.position.set(x + 0.6, 2.2, z + 0.4); S.add(f);
-        const l = new THREE.PointLight(0xffa860, 3, 7, 1.8); l.position.set(x + 0.6, 2.2, z + 0.6); S.add(l);
+        const l = new THREE.PointLight(0xffa860, 3, 7, 1.8); l.position.set(x + 0.6, 2.2, z + 0.6); S.add(l); if (this.lamps.length < 4) this.lamps.push(l);
       }
-      const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), new THREE.MeshStandardMaterial({ color:'#3a302c', map:(()=>{ const t = TX.stone.clone(); t.needsUpdate = true; t.repeat.set(14, 4); return t; })(), roughness:1 }));
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), new THREE.MeshStandardMaterial({ color:'#3a302c', ...surface('stone', 14, 4), roughness:1 }));
       wall.position.set(0, 5, -7); S.add(wall);
       return;
     }
@@ -92,8 +113,15 @@ export class BattleView {
       const trees = ring(46, 8, 22, (x, z, i)=>({ x, z, s:1.3 + hash3(i, 8) * 0.9, ry:hash3(i, 9) * 6, color:new THREE.Color().setHSL(0.28, 0.3, 0.6 + hash3(i, 1) * 0.2) }));
       S.add(instances(A.props === 'mount' ? GE.pine : GE.tree, windMat({}, 0.05), trees));
     }
-    const grass = []; for (let i = 0; i < 260; i++){ const a = hash3(i, 1) * Math.PI * 2, r = 5.5 + hash3(i, 2) * 12; grass.push({ x:Math.cos(a) * r, z:Math.sin(a) * r - 1, s:0.8 + hash3(i, 3) * 0.8, ry:a, color:'#9ad06a' }); }
-    if (A.tex === 'grass' || A.tex === 'dirt') S.add(instances(GE.grass, windMat({ side:THREE.DoubleSide, flatShading:false }, 0.12), grass, { shadow:false, receive:true }));
+    // a grass carpet that thins out where the fighters stand
+    const grass = [], nG = Math.round(300 + Gfx.Q.grass * 2600);
+    for (let i = 0; i < nG; i++){
+      const a = hash3(i, 1) * Math.PI * 2, r = Math.sqrt(hash3(i, 2)) * 17, x = Math.cos(a) * r, z = Math.sin(a) * r - 2;
+      if (z > 4.5) continue;
+      const near = Math.max(0, 1 - Math.hypot(x / 5, (z - 0.2) / 2.6));
+      grass.push({ x, z, s:(0.7 + hash3(i, 3) * 0.6) * (1 - near * 0.35), sy:(0.8 + hash3(i, 4) * 0.6) * (1 - near * 0.7), ry:a * 7, color:new THREE.Color(A.tex === 'dirt' ? '#f0dc90' : '#ecf6c4').offsetHSL((hash3(i, 5) - 0.5) * 0.04, 0, (hash3(i, 6) - 0.5) * 0.12) });
+    }
+    if (A.tex === 'grass' || A.tex === 'dirt') S.add(instances(GE.grass, windMat({ side:THREE.DoubleSide, flatShading:false }, 0.16), grass, { shadow:false, receive:true }));
     if (A.props === 'town' || A.props === 'borgo' || A.props === 'factory'){
       [[-9, -9, 4, 2], [-3, -11, 3, 2], [4, -10, 5, 2], [10, -8, 3, 3]].forEach(([x, z, w, d], i)=>{
         const b = building({ x0:x - w / 2 + 0.5, x1:x + w / 2 - 0.5, y0:z - d / 2 + 0.5, y1:z + d / 2 - 0.5, doors:[Math.round(x)], seed:i * 37 + 3, kind:A.props === 'factory' ? (i === 2 ? 'hangar' : 'house') : (i === 1 && A.props === 'borgo' ? 'church' : 'house') }, false);
@@ -245,6 +273,9 @@ export class BattleView {
           m.scale.set(U.base.x * (1 + U.sq * 0.8), U.base.y * br * (1 - U.sq), U.base.z * (1 + U.sq * 0.8));
           m.rotation.z = -(U.lean || 0) + wob * 0.6;
           m.rotation.y = face;
+          // a broken guard leaves the monster slumped, with stars spinning over its head
+          U.sag = (U.sag || 0) + ((u.broken ? 1 : 0) - (U.sag || 0)) * Math.min(1, adt * 8);
+          if (U.sag > 0.01){ m.rotation.z += Math.sin(at * 3) * 0.08 * U.sag; m.rotation.x = 0.22 * U.sag; m.scale.y *= 1 - 0.12 * U.sag; if (Math.random() < dt * 14){ const a3 = at * 5; this.fx.emit({ pos:m.position.clone().add(new THREE.Vector3(Math.cos(a3) * 0.4, (m.userData.height || 1) * 0.95, Math.sin(a3) * 0.4)), color:'#ffe060', size:0.24, life:0.5 }); } } else m.rotation.x = 0;
         }
         m.userData.update?.(at + U.ph);
       }
@@ -272,18 +303,14 @@ export class BattleView {
       this.seenFx.add(f);
       const pos = f.u ? this.unitCenter(f.u) : this.nearest(f.x, f.y);
       const col = f.color || '#ffffff';
-      if (f.kind === 'burst'){ this.fx.burst(pos, col, 46, 4.2, { size:0.42, life:0.8 }); this.fx.burst(pos, '#ffffff', 14, 2, { size:0.3, life:0.4 }); this.flash(col, 26); this.ringFx(pos, col); this.pillarFx(pos, col); }
-      else if (f.kind === 'slash'){ this.slashFx(pos, col); this.fx.burst(pos, col, 22, 3.2, { size:0.28, life:0.45 }); this.flash(col, 14); }
+      if (f.el && (f.kind === 'burst' || f.el !== 'neutro')) Audio.sfx('el_' + f.el);
+      if (f.kind === 'burst'){ this.spells.hit(pos, f.el, f.big); this.flash(col, f.big ? 44 : 26); }
+      else if (f.kind === 'slash'){ this.spells.slash(pos, col, this.camera, f.big); this.fx.burst(pos, col, 22, 3.2, { size:0.22, life:0.45 }); if (f.el && f.el !== 'neutro') this.spells.hit(pos, f.el, f.big); this.flash(col, 14); }
       else if (f.kind === 'heal'){ for (let i = 0; i < 26; i++) this.fx.emit({ pos:pos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.9, -0.6 + Math.random() * 0.3, (Math.random() - 0.5) * 0.9)), vel:new THREE.Vector3(0, 1.2 + Math.random(), 0), color:i % 3 ? col : '#ffffff', size:0.2, life:1.1, drag:0.5 }); this.flash(col, 10); }
     }
-    for (const s of this.slashes || []){ s.age += dt; s.mesh.material.opacity = Math.max(0, 1 - s.age / 0.35); s.mesh.scale.setScalar(1 + s.age * 1.5); s.mesh.rotation.z += dt * 6; if (s.age > 0.4) this.scene.remove(s.mesh); }
-    this.slashes = (this.slashes || []).filter(s=>s.age <= 0.4);
-    for (const r of this.rings || []){ r.age += dt; r.mesh.scale.setScalar(1 + r.age * 6); r.mesh.material.opacity = Math.max(0, 0.8 - r.age * 1.6); if (r.age > 0.5) this.scene.remove(r.mesh); }
-    this.rings = (this.rings || []).filter(r=>r.age <= 0.5);
+    this.spells.update(dt);
     for (const i of this.impacts || []){ i.age += dt; const k = i.age / 0.22; i.g.scale.setScalar(i.s * (0.6 + k * 1.2)); i.g.material.opacity = Math.max(0, 0.95 * (1 - k)); if (k >= 1){ this.scene.remove(i.g); i.g.material.dispose(); } }
     this.impacts = (this.impacts || []).filter(i=>i.age < 0.22);
-    for (const p of this.pillars || []){ p.age += dt; const k = p.age / 0.6; p.mesh.scale.set(1 - k * 0.7, 0.4 + k * 0.8, 1 - k * 0.7); p.mesh.material.opacity = 0.55 * (1 - k); if (k >= 1){ this.scene.remove(p.mesh); p.mesh.material.dispose(); } }
-    this.pillars = (this.pillars || []).filter(p=>p.age < 0.6);
     this.flashL.intensity *= Math.exp(-dt * 7);
     if (this.crystals) this.crystals.forEach((c, i)=>{ c.rotation.y = t * 0.6 + i; c.position.y = 1.4 + Math.sin(t + i) * 0.3; });
     // ambient motes
@@ -299,9 +326,12 @@ export class BattleView {
     this.look = (this.look || base.clone()).lerp(want, 1 - Math.exp(-dt * (focus ? 5 : 2.5)));
     this.zoom = (this.zoom || 0) + ((focus && !won ? 1.3 : 0) - (this.zoom || 0)) * (1 - Math.exp(-dt * 4));
     const look = this.look;
+    this.punch = (this.punch || 0) * Math.exp(-dt * 3.5);
+    const fov = 40 - this.punch * 9; if (Math.abs(this.camera.fov - fov) > 0.01){ this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.camera.position.set(look.x + Math.sin(ang) * (dist - this.zoom), 3.7 + (1 - ease) * 2 - this.zoom * 0.35, look.z + Math.cos(ang) * (dist - this.zoom));
     if (b.shake > 0){ b.shake--; const sk = Math.min(1, b.shake / 8); this.camera.position.x += (Math.random() - 0.5) * 0.22 * sk; this.camera.position.y += (Math.random() - 0.5) * 0.15 * sk; }
     this.camera.lookAt(look);
+    this.post.focus = this.camera.position.distanceTo(look); this.post.dof = focus ? 13 : 8;
     // project fighters to UI space for the HUD
     this.camera.updateMatrixWorld();
     for (const [u, U] of this.units){
@@ -338,22 +368,10 @@ export class BattleView {
     (this.impacts ||= []).push({ g, age:0, s:big ? 2.4 : 1.4 });
     if (big) this.fx.burst(pos, '#fff4c0', 24, 5, { size:0.2, life:0.35 });
   }
-  pillarFx(pos, col){
-    const m = new THREE.Mesh(this.pillarGeo ||= new THREE.CylinderGeometry(0.45, 0.6, 6, 20, 1, true), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
-    m.position.set(pos.x, 3, pos.z); this.scene.add(m);
-    (this.pillars ||= []).push({ mesh:m, age:0 });
-  }
   flash(color, power){ this.flashL.color.set(color); this.flashL.intensity = power; this.flashL.position.set(0, 2.2, 1.5); }
-  slashFx(pos, col){
-    const m = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.05, 6, 32, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:1, blending:THREE.AdditiveBlending, depthWrite:false }));
-    m.position.copy(pos); m.rotation.set(0.3, 0.6, -0.9); this.scene.add(m);
-    (this.slashes ||= []).push({ mesh:m, age:0 });
-    const m2 = m.clone(); m2.material = m.material.clone(); m2.material.color.set('#ffffff'); m2.scale.setScalar(0.92); m2.rotation.z += 0.3; this.scene.add(m2); this.slashes.push({ mesh:m2, age:0.05 });
-  }
-  ringFx(pos, col){
-    const m = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.32, 40), new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.8, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
-    m.position.copy(pos); m.lookAt(this.camera.position); this.scene.add(m);
-    (this.rings ||= []).push({ mesh:m, age:0 });
-  }
+  // hooks called by the battle logic
+  projectile(u, targets, el){ this.spells.projectile(this.unitCenter(u), targets.map(t=>this.unitCenter(t)), el); }
+  guardFx(u, perfect){ this.spells.barrier(this.unitCenter(u), u.ally ? -1 : 1, perfect); if (perfect) this.flash('#ffe090', 24); }
+  breakFx(u){ this.spells.shatter(this.unitCenter(u)); this.flash('#a0e0ff', 50); this.punch = 1; }
 }
 export { ELEM };

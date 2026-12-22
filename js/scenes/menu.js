@@ -11,11 +11,10 @@ import { ITEMS } from '../data/items.js';
 import { EQUIP, SLOTS_EQ, SLOT_NAMES, canEquip } from '../data/equipment.js';
 import { QUESTS, questProgressText } from '../data/quests.js';
 import { missionText } from '../data/story.js';
-import { store } from '../engine/store.js';
+import { Opt, applyOptions, stepVolume, percent } from '../engine/options.js';
 
 function fmtTime(sec){ const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return `${h}:${String(m).padStart(2, '0')}`; }
 
-const QNAME = QUALITY_NAME;
 export class MenuScene {
   constructor(world){ this.world = world; }
   enter(){ this.start(); }
@@ -171,17 +170,33 @@ export class MenuScene {
     if (lines.length === 1) lines.push(['', 'Missioni dei paesi: parla con chi ha un «!» sopra la testa.']);
     await say(lines);
   }
-  async options(){
-    for (;;){
-      const r = await choose('Opzioni', [
-        { label:'Musica', right: Audio.musicOn ? 'Sì' : 'No' },
-        { label:'Grafica', right: QNAME[Gfx.q], desc:'Ultra: occlusione ambientale, ombre morbide 4K e antialiasing. Alta: ombre, bloom e profondità di campo. Media: per telefoni e tablet. Bassa: per dispositivi lenti.' },
-        { label:'Comandi', desc:'Tastiera: frecce/WASD muovi, Z/Invio/Spazio conferma (A), X/Shift annulla e corri (B), Esc/M menu. Touch: croce e tasti a schermo. Gamepad supportato.' },
-      ], { x:VW - 150, y:6, w:144 });
-      if (r < 0) return;
-      if (r === 0){ Audio.setMusic(!Audio.musicOn); store.set('giorno-del-si.music', Audio.musicOn ? '1' : '0'); }
-      if (r === 1){ const order = QUALITY_ORDER; Gfx.setQuality(order[(order.indexOf(Gfx.q) + 1) % order.length]); }
-      if (r === 2) await say([['', 'Tastiera: frecce o WASD per camminare, tieni premuto X o Shift per correre.'], ['', 'Z, Invio o Spazio: parla, apri, conferma. X o Backspace: annulla. Esc, M o Tab: menu.'], ['', 'Su telefono e tablet: croce a sinistra, A e B a destra, MENU in alto. Funziona anche un gamepad.']]);
-    }
+  options(){ return optionsMenu(); }
+}
+// shared with the title screen
+export async function optionsMenu(o={}){
+  const yes = b=>b ? 'Sì' : 'No'; let at = 0;
+  for (;;){
+    const r = await choose('Opzioni', [
+      { label:'Musica', right:percent(Opt.music) },
+      { label:'Effetti', right:percent(Opt.sfx) },
+      { label:'Grafica', right:QUALITY_NAME[Gfx.q], desc:'Ultra: occlusione ambientale, raggi di luce, sfocatura e ombre 4K. Alta: ombre, raggi e bloom. Media: per telefoni. Bassa: per dispositivi lenti.' },
+      { label:'Aiuto tempismo', right:yes(Opt.assist), desc:'In battaglia colpi e parate riescono da soli (Bene!), senza premere A a tempo.' },
+      { label:'Vibrazione', right:yes(Opt.haptics), desc:'Telefono e gamepad vibrano sui colpi.' },
+      { label:'Minimappa', right:yes(Opt.minimap) },
+      { label:'Comandi', desc:'Tastiera, touch e gamepad: tutti i tasti.' },
+    ], { x:VW - 156, y:6, w:150, rows:7, start:at, ...o });
+    if (r < 0) return;
+    at = r;
+    if (r === 0) Opt.music = stepVolume(Opt.music);
+    if (r === 1) Opt.sfx = stepVolume(Opt.sfx);
+    if (r === 2){ const q = QUALITY_ORDER; Gfx.setQuality(q[(q.indexOf(Gfx.q) + 1) % q.length]); }
+    if (r === 3) Opt.assist = !Opt.assist;
+    if (r === 4) Opt.haptics = !Opt.haptics;
+    if (r === 5) Opt.minimap = !Opt.minimap;
+    applyOptions();
+    if (r === 4) Input.rumble(60, 0.6);
+    if (r === 6) await say([['', 'Tastiera: frecce o WASD per camminare in ogni direzione, tieni premuto X o Shift per correre.'], ['', 'Z, Invio o Spazio (A): parla, apri, conferma. X o Backspace (B): annulla. Esc, M o Tab: menu.'],
+      ['', 'In battaglia: A quando l’anello si chiude per colpire più forte o parare; B tenuto premuto per l’avanti veloce; Menu per la modalità automatica.'],
+      ['', 'Su telefono e tablet: levetta a sinistra (tutta inclinata si corre), A e B a destra, MENU in alto. Funziona anche un gamepad.']]);
   }
 }

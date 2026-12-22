@@ -2,6 +2,7 @@
 // (height, build, hair, beard, outfit and accessories) with a procedural walk/cast/attack rig,
 // and the thirteen monster families coloured from each monster's palette.
 import { THREE, mat } from './gfx.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CHARACTERS } from '../data/characters.js';
 
 const SKIN = '#f3c29e', SKIN_D = '#d99b77';
@@ -43,6 +44,38 @@ function mesh(geo, material, x=0, y=0, z=0, parent){
   return m;
 }
 const shade = (hex, k)=>{ const c = new THREE.Color(hex); const hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, hsl.s, Math.max(0, Math.min(1, hsl.l + k))); return '#' + c.getHexString(); };
+
+// a tapered lock of hair along a smooth curve through the given points
+function lockGeo(pts, r, flat=0.62, n=10, sides=7){
+  const curve = new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))), p = [], ix = [];
+  const N = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(0, 0.22, 0);
+  for (let i = 0; i <= n; i++){
+    const k = i / n, q = curve.getPoint(k), t = curve.getTangent(k);
+    N.copy(q).sub(C).normalize(); B.crossVectors(t, N).normalize(); N.crossVectors(B, t).normalize();   // N points away from the skull
+    const w = r * Math.pow(Math.sin(Math.min(1, 0.22 + k * 0.4) * Math.PI / 2 + 0.2), 1) * Math.pow(1 - k, 0.55) + 0.001;
+    for (let a = 0; a < sides; a++){ const u = a / sides * Math.PI * 2, x = Math.cos(u) * w, y = Math.sin(u) * w * flat; p.push(q.x + B.x * x + N.x * y, q.y + B.y * x + N.y * y, q.z + B.z * x + N.z * y); }
+  }
+  for (let i = 0; i < n; i++) for (let a = 0; a < sides; a++){ const c = i * sides + a, d = i * sides + (a + 1) % sides; ix.push(c, d, c + sides, d, d + sides, c + sides); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
+  const o = g.toNonIndexed(); return o;
+}
+
+// beard as a patch of the skull: high at the sideburns, dipping under the cheeks, below the mouth;
+// it swells from zero at the rim so there is no hard step, and stubble also fades through vertex alpha
+function beardGeo(R0, thick, color, alpha){
+  const N = 36, M = 9, p = [], col = [], ix = [], c = new THREE.Color(color), S = THREE.MathUtils.smoothstep;
+  for (let i = 0; i <= N; i++){
+    const az = (i / N * 2 - 1) * 1.55, a = Math.abs(az);
+    const top = -0.62 + 0.24 * S(a, 0.1, 0.34) + 0.02 * Math.cos(a * 9) + 0.62 * S(a, 0.85, 1.5);
+    for (let k = 0; k <= M; k++){
+      const q = k / M, el = top + (-1.35 - top) * q, edge = Math.min(1, q * 4.5) * S(1.55 - a, 0, 0.12), r = R0 * (1.003 + thick * edge + (thick > 0.03 ? thick * 0.5 * Math.sin(q * Math.PI) : 0));
+      p.push(Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r * 0.97, Math.cos(az) * Math.cos(el) * r); col.push(c.r, c.g, c.b, alpha * edge);
+      if (i < N && k < M){ const o = i * (M + 1) + k; ix.push(o, o + 1, o + M + 1, o + 1, o + M + 2, o + M + 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(ix); g.computeVertexNormals();
+  return g;
+}
 
 // ---------------- characters ----------------
 export function makeHuman(look, opt={}){
@@ -89,42 +122,68 @@ export function makeHuman(look, opt={}){
   const HR = 0.25;
   mesh(G.sph(HR, 28, 20), mSkin, 0, 0.24, 0, head).scale.set(1, 0.96, 0.95);
   for (const sx of [-1, 1]) mesh(G.sph(0.05, 10, 8), mSkin, sx * 0.245, 0.22, -0.01, head);
-  // face: big glossy eyes, brows, mouth, blush
-  const eyeC = look.eyes || '#1f1f2e';
+  // face: layered glossy eyes that blink, brows, nose, mouth and blush
+  const eyeC = look.eyes || '#3a2a20', eyes = [];
+  const fem = !!(look.longHair && !look.beard);
   for (const sx of [-1, 1]){
-    const e = mesh(G.sph(0.046, 14, 10), mat(eyeC, { rough:0.15 }), sx * 0.088, 0.225, 0.208, head); e.scale.set(0.82, 1.18, 0.5); e.castShadow = false;
-    const hl = mesh(G.sph(0.014, 8, 6), mat('#ffffff', { emissive:'#ffffff', ei:0.6 }), sx * 0.088 + 0.012, 0.248, 0.228, head); hl.castShadow = false;
-    const brow = mesh(G.cap(0.011, 0.05, 2, 6), mHair, sx * 0.09, 0.3, 0.2, head); brow.rotation.z = Math.PI / 2 + sx * 0.12; brow.castShadow = false;
-    const bl = mesh(G.sph(0.034, 10, 8), mat('#ff8a9a', { transparent:true, opacity:0.45, rough:1 }), sx * 0.15, 0.16, 0.19, head); bl.scale.set(1, 0.55, 0.3); bl.castShadow = false;
+    const e = new THREE.Group(); e.position.set(sx * 0.09, 0.222, 0.206); e.rotation.y = sx * 0.3; head.add(e); eyes.push(e);
+    const part = (r, m, x, y, z, w, h, d=0.35)=>{ const q = mesh(G.sph(r, 16, 12), m, x, y, z, e); q.scale.set(w, h, d); q.castShadow = false; return q; };
+    part(0.05, mat('#fdfaf6', { rough:0.25 }), 0, 0, -0.004, 0.92, 1.2);
+    part(0.041, mat(shade(eyeC, -0.06), { rough:0.12 }), 0, -0.002, 0.006, 0.92, 1.24);
+    part(0.026, mat(shade(eyeC, 0.2), { rough:0.12, emissive:eyeC, ei:0.35 }), 0, -0.02, 0.0135, 1.05, 0.85, 0.3);
+    part(0.02, mat('#0c0a12', { rough:0.08 }), 0, 0.002, 0.0165, 0.95, 1.3, 0.25);
+    part(0.0125, mat('#ffffff', { emissive:'#ffffff', ei:0.9 }), 0.012, 0.02, 0.022, 1, 1.1, 0.4);
+    part(0.006, mat('#ffffff', { emissive:'#ffffff', ei:0.7 }), -0.012, -0.022, 0.021, 1, 1, 0.4);
+    // upper lid line, longer lashes for the girls
+    const lid = mesh(G.tor(0.047, fem ? 0.0085 : 0.006, 6, 14, Math.PI * 0.8), mat('#2a1a18', { rough:0.6 }), 0, 0.012, 0.006, e); lid.rotation.z = Math.PI * 0.1; lid.scale.set(0.95, 1.05, 0.6); lid.castShadow = false;
+    if (fem){ const la = mesh(G.cone(0.009, 0.034, 6), mat('#2a1a18'), sx * 0.05, 0.03, 0.002, e); la.rotation.z = -sx * 1.05; la.castShadow = false; }
+    const brow = mesh(G.cap(fem ? 0.008 : 0.0125, 0.05, 3, 8), mHair, sx * 0.094, 0.312, 0.203, head); brow.rotation.set(0, sx * 0.35, Math.PI / 2 + sx * (fem ? 0.22 : 0.1)); brow.castShadow = false;
+    const bl = mesh(G.sph(0.034, 10, 8), mat('#ff8a9a', { transparent:true, opacity:fem ? 0.5 : 0.32, rough:1 }), sx * 0.152, 0.155, 0.182, head); bl.scale.set(1, 0.55, 0.3); bl.castShadow = false;
   }
-  if (!look.beard || look.beard < 2){ const mo = mesh(G.sph(0.022, 10, 6), mat('#a8505a'), 0, 0.13, 0.232, head); mo.scale.set(1.3, 0.5, 0.4); mo.castShadow = false; }
-  // hair
+  const nose = mesh(G.sph(0.02, 10, 8), mat('#eab08a', { rough:0.6 }), 0, 0.182, 0.238, head); nose.scale.set(0.95, 0.8, 0.9); nose.castShadow = false;
+  const mo = mesh(G.tor(0.026, fem ? 0.008 : 0.0065, 6, 14, Math.PI * 0.8), mat(fem ? '#c8485a' : '#9a4a48', { rough:0.4 }), 0, 0.142, 0.227, head); mo.rotation.z = Math.PI * 1.1; mo.scale.set(1, 0.6, 0.6); mo.castShadow = false;
+  // hair: a scalp cap plus tapered locks, merged into one mesh
+  const hairG = [], prep = (g, m)=>{ g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m) g.applyMatrix4(m); hairG.push(g); return g; };
+  const lock = (pts, r, flat=0.62)=>prep(lockGeo(pts, r, flat));
+  const on = (az, el, k=1.04)=>[Math.sin(az) * Math.cos(el) * HR * k, 0.24 + Math.sin(el) * HR * k * 0.97, Math.cos(az) * Math.cos(el) * HR * k];   // a point on the skull: azimuth 0 = front
   if (!look.bald){
     if (look.baldTop){
-      mesh(G.sph(HR * 1.05, 26, 14, 0, Math.PI * 2, Math.PI * 0.32, Math.PI * 0.3), mHair, 0, 0.24, -0.015, head).rotation.x = -0.25;
+      // receding hair: sides and back only
+      prep(G.sph(HR * 1.05, 28, 12, Math.PI * 0.5 + 0.95, Math.PI * 2 - 1.9, Math.PI * 0.3, Math.PI * 0.34).translate(0, 0.24, -0.006));
+      for (let i = 0; i < 9; i++){ const a = 1.05 + i / 8 * (Math.PI * 2 - 2.1); lock([on(a, 0.35, 1.05), on(a, 0.0, 1.12), on(a + 0.05, -0.32, 1.06)], 0.05); }
     } else {
-      const capM = mesh(G.sph(HR * 1.07, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), mHair, 0, 0.25, -0.01, head);
-      capM.rotation.x = -0.42;
-      for (let i = -2; i <= 2; i++){
-        const f = mesh(G.sph(0.075, 12, 8), mHair, i * 0.07, 0.37 - Math.abs(i) * 0.02, 0.17 - Math.abs(i) * 0.02, head);
-        f.scale.set(1, 0.7, 0.75); f.rotation.z = i * 0.25;
+      prep(G.sph(HR * 1.055, 30, 18, 0, Math.PI * 2, 0, Math.PI * 0.53).rotateX(-0.5).translate(0, 0.25, -0.012));
+      const style = look.hairStyle;
+      if (style === 'tied' || style === 'bun'){
+        // slicked back from the hairline
+        for (let i = -3; i <= 3; i++) lock([on(i * 0.24, 0.62, 1.03), on(i * 0.28, 1.0, 1.12), on(i * 0.4, 1.45, 1.1), on(Math.PI + i * 0.1, 0.9, 1.08)], 0.05, 0.5);
+        for (const sx of [-1, 1]) lock([on(sx * 1.0, 0.55, 1.03), on(sx * 1.5, 0.35, 1.09), on(sx * 2.3, 0.3, 1.08)], 0.055, 0.5);
+      } else if (style === 'quiff'){
+        // short sides, a swept-up front
+        for (let i = -3; i <= 3; i++){ const x = i * 0.052; lock([[x * 0.95, 0.395, 0.185 - Math.abs(i) * 0.012], [x + 0.012, 0.475 - Math.abs(i) * 0.012, 0.205 - Math.abs(i) * 0.012], [x * 1.1 + 0.05, 0.545 - Math.abs(i - 1) * 0.02, 0.14], [x * 1.1 + 0.1, 0.535 - Math.abs(i - 1) * 0.02, 0.02]], 0.055, 0.7); }
+        for (let i = 0; i < 10; i++){ const a = 1.25 + i / 9 * (Math.PI * 2 - 2.5); lock([on(a, 0.5, 1.05), on(a, 0.15, 1.1), on(a, -0.12, 1.04)], 0.045); }
+      } else {
+        // a parted fringe over the forehead and tousled ends
+        const F = look.longHair ? [[-0.95, -0.15], [-0.7, -0.05], [-0.42, 0.1], [-0.12, 0.2], [0.22, 0.3], [0.55, 0.12], [0.88, -0.12]] : [[-0.85, 0.12], [-0.55, 0.22], [-0.28, 0.26], [0.0, 0.3], [0.28, 0.26], [0.58, 0.2], [0.86, 0.1]];
+        for (const [a, e] of F) lock([on(0.12 + a * 0.35, 1.3, 1.05), on(a * 0.85, 0.85, 1.13), on(a, 0.5, 1.13), on(a * 1.06 + 0.05, e, 1.06)], 0.062);
+        if (!look.longHair) for (let i = 0; i < 11; i++){ const a = 1.1 + i / 10 * (Math.PI * 2 - 2.2); lock([on(a, 0.6, 1.05), on(a, 0.2, 1.13), on(a + (i % 2 ? 0.08 : -0.08), -0.18, 1.1)], 0.055); }
       }
-      for (const sx of [-1, 1]){ const lock = mesh(G.cap(0.05, 0.1), mHair, sx * 0.225, 0.2, 0.06, head); lock.rotation.z = sx * 0.15; }
-      if (look.hairStyle === 'quiff'){ const q = mesh(G.sph(0.1, 14, 10), mHair, 0.04, 0.47, 0.1, head); q.scale.set(1.3, 0.75, 1); q.rotation.z = -0.3; }
-      if (look.hairStyle === 'bun'){ mesh(G.sph(0.1, 14, 10), mHair, 0, 0.52, -0.1, head); const sc = mesh(G.tor(0.07, 0.025, 8, 18), mat('#f6f2ea', { rough:0.9 }), 0, 0.46, -0.08, head); sc.rotation.x = Math.PI / 2 + 0.4; }
-      if (look.hairStyle === 'tied'){ mesh(G.sph(0.08, 12, 10), mHair, 0, 0.36, -0.24, head); const tail = mesh(G.cap(0.045, 0.16), mHair, 0, 0.22, -0.3, head); tail.rotation.x = 0.4; }
+      if (style === 'bun'){ prep(G.sph(0.1, 16, 12).translate(0, 0.52, -0.1)); const sc = mesh(G.tor(0.07, 0.025, 8, 18), mat('#f6f2ea', { rough:0.9 }), 0, 0.46, -0.08, head); sc.rotation.x = Math.PI / 2 + 0.4; }
+      if (style === 'tied'){ prep(G.sph(0.075, 14, 10).translate(0, 0.38, -0.25)); for (const x of [-0.03, 0, 0.03]) lock([[0, 0.38, -0.28], [x, 0.3, -0.36], [x * 1.6, 0.14, -0.35], [x * 2, 0.0, -0.31]], 0.05); mesh(G.tor(0.05, 0.016, 8, 16), mat('#c43a3a'), 0, 0.36, -0.29, head).rotation.x = 0.5; }
     }
     if (look.longHair){
-      const back = mesh(G.cap(0.2, 0.24, 6, 16), mHair, 0, 0.07, -0.13, head); back.scale.set(1.12, 1, 0.5);
-      for (const sx of [-1, 1]){ const s = mesh(G.cap(0.06, 0.22), mHair, sx * 0.2, 0.06, 0.04, head); s.rotation.z = sx * 0.08; }
+      // long wavy lengths down the back and in front of the shoulders
+      for (let i = -4; i <= 4; i++){ const a = Math.PI + i * 0.3, w = (i % 2 ? 1 : -1) * 0.025; const q = on(a, 0.2, 1.1); lock([on(a, 0.75, 1.06), q, [q[0] * 1.04 + w, 0.06, q[2] * 1.06 - 0.02], [q[0] * 0.95 - w, -0.1, q[2] - 0.05], [q[0] * 0.86 + w, -0.22 + Math.abs(i) * 0.012, q[2] - 0.03]], 0.075); }
+      for (const sx of [-1, 1]) for (const [dz, len] of [[0.05, 0], [-0.03, 0.05]]) lock([on(sx * 1.05, 0.55, 1.05), [sx * 0.262, 0.2, 0.06 + dz], [sx * 0.262, 0.03, 0.055 + dz], [sx * 0.225, -0.13 - len, 0.09 + dz]], 0.052);
     }
   }
+  if (hairG.length) mesh(mergeGeometries(hairG), mHair, 0, 0, 0, head);
   if (look.beard){
-    const lv = look.beard;
-    const b = mesh(G.sph(HR * 1.03, 24, 12, 0, Math.PI, lv >= 2 ? Math.PI * 0.55 : Math.PI * 0.64, lv >= 2 ? Math.PI * 0.42 : Math.PI * 0.2), mat(lv >= 2 ? hairC : shade(hairC, 0.1), { rough:0.7, transparent:lv === 1, opacity:lv === 1 ? 0.75 : 1 }), 0, 0.24, 0, head);
-    b.rotation.y = Math.PI; b.scale.set(1, 0.96, 0.95);
-    if (lv >= 2){ const mu = mesh(G.cap(0.022, 0.1, 3, 8), mHair, 0, 0.145, 0.235, head); mu.rotation.z = Math.PI / 2; }
-    if (lv >= 3){ const gt = mesh(G.cone(0.08, 0.16, 12), mHair, 0, -0.02, 0.16, head); gt.rotation.x = Math.PI + 0.35; }
+    // the beard hugs the jaw below the mouth: stubble, short and full, or long and pointed
+    const lv = look.beard, mB = lv >= 2 ? mHair : mat('#ffffff', { rough:0.95, transparent:true, depthWrite:false, vc:true });
+    const b = mesh(beardGeo(HR, lv >= 2 ? 0.05 : 0.012, shade(hairC, 0.05), lv >= 2 ? 1 : 0.5), mB, 0, 0.24, 0, head); b.castShadow = false;
+    if (lv >= 2) for (const sx of [-1, 1]){ const mu = mesh(lockGeo([[sx * 0.002, 0.166, 0.243], [sx * 0.035, 0.164, 0.24], [sx * 0.07, 0.146, 0.226]], 0.017, 0.8), mHair, 0, 0, 0, head); mu.castShadow = false; }
+    if (lv >= 3){ const g = []; for (let i = -2; i <= 2; i++) g.push(lockGeo([[i * 0.05, 0.07, 0.17 - Math.abs(i) * 0.02], [i * 0.042, -0.01, 0.2 - Math.abs(i) * 0.02], [i * 0.022, -0.1 + Math.abs(i) * 0.03, 0.19]], 0.052, 0.75)); mesh(mergeGeometries(g), mHair, 0, 0, 0, head); }
   }
   // outfit details and props
   const t = look.outfit;
@@ -257,7 +316,7 @@ export function makeHuman(look, opt={}){
     cols.forEach((c, i)=>{ const a = i / cols.length * Math.PI * 2; mesh(G.sph(0.04, 10, 8), mat(c, { rough:0.6 }), Math.cos(a) * 0.06, 0.03 + (i % 2) * 0.02, Math.sin(a) * 0.05, bq); });
     armL.rotation.x = armR.rotation.x = -0.9; armL.rotation.z = 0.35; armR.rotation.z = -0.35;
   }
-  root.userData = { kind:'human', legL, legR, armL, armR, torso, head, wings, body, H, headY:0.89 * H, height:1.15 * H, bouquet:!!opt.bouquet || !!opt.plush };
+  root.userData = { kind:'human', eyes, blink:Math.random() * 4, legL, legR, armL, armR, torso, head, wings, body, H, headY:0.89 * H, height:1.15 * H, bouquet:!!opt.bouquet || !!opt.plush };
   root.traverse(m=>{ if (m.isMesh && !m.material.transparent) m.castShadow = true; });
   return root;
 }
@@ -308,6 +367,8 @@ export function animateHuman(m, t, pose='idle', phase=0, k=1){
   } else if (pose === 'kneel'){
     legL.rotation.x = -1.5; legR.rotation.x = 0.2; body.position.y = -0.14;
   }
+  // a blink every few seconds, sometimes a double one
+  if (u.eyes){ const c = (t + u.blink) % 4.3, b = c < 0.13 ? 1 - Math.sin(c / 0.13 * Math.PI) : c > 0.25 && c < 0.36 && u.blink > 2.5 ? 1 - Math.sin((c - 0.25) / 0.11 * Math.PI) : 1; const y = pose === 'down' || pose === 'hug' ? 0.12 : Math.max(0.08, b); for (const e of u.eyes) e.scale.y = y; }
   if (u.wings){
     const f = Math.sin(t * 9) * 0.35 + 0.25;
     for (const p of u.wings.children) p.rotation.y = p.userData.side * f;
