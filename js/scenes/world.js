@@ -1,5 +1,6 @@
-// Esplorazione: mappa a caselle, la squadra che segue Ste in fila, NPC, porte, forzieri,
-// negozi, locande, incontri nell'erba alta e la freccia che indica la prossima meta.
+// Esplorazione: movimento libero in ogni direzione su una mappa a caselle, la squadra che segue Ste
+// sulla sua scia, NPC, porte, forzieri, negozi, locande, nemici visibili nell'erba alta, minimappa,
+// salvataggio automatico e la freccia che indica la prossima meta.
 import { Game, VW, VH, say, choose, Toast, text, box, font, waitFrames, TITLE_FONT } from '../engine/core.js';
 import { Input } from '../engine/input.js';
 import { Audio } from '../engine/audio.js';
@@ -11,14 +12,17 @@ import { MAPS } from '../data/maps.js';
 import { NPCS, EVENTS, nextGoal } from '../data/story.js';
 import { ITEMS, INN_PRICES } from '../data/items.js';
 import { QUESTS, questState, questAccept, questReadyToComplete } from '../data/quests.js';
-import { MONSTERS, ZONES } from '../data/monsters.js';
 import { battle } from './battle.js';
+import { Foes } from './foes.js';
+import { Opt } from '../engine/options.js';
 import { MenuScene } from './menu.js';
 import { ShopScene } from './shop.js';
 import { testimoniScene, weddingScene, endingScene, Campfire } from './cutscenes.js';
 
 for (const [id, m] of Object.entries(MAPS)) m.id = id;
-const DIRS = [[0, 1], [0, -1], [-1, 0], [1, 0]];   // giù, su, sinistra, destra
+const ANG = [Math.PI / 2, -Math.PI / 2, Math.PI, 0];   // giù, su, sinistra, destra
+const dirOf = a=>{ const x = Math.cos(a), y = Math.sin(a); return Math.abs(y) >= Math.abs(x) ? (y > 0 ? 0 : 1) : x < 0 ? 2 : 3; };
+const R = 0.27 * T, GAP = 12.5;   // ingombro di Ste e distanza tra i compagni in fila
 const EVENT_OF = { vedano:'lazzaretto', castiglione:'collegiata', jerago:'castello', samarate:'officina', sacromonte:'finale', daverio:'nozze' };
 const TOWN_OF_MAP = id=>id.replace(/^(casa|negozio|locanda|chiesa)_/, '').replace(/\d+$/, '');
 
@@ -35,11 +39,12 @@ export class WorldScene {
   load(id, x, y, dir){
     const s = G.s;
     s.map = id; s.x = x; s.y = y; s.dir = dir;
-    this.p = { x, y, px:x * T, py:y * T, dir, moving:false, anim:0 };
-    // la squadra in fila dietro a Ste, tutta sulla stessa casella all'arrivo
-    this.followers = s.party.slice(1).map(id=>({ id, x, y, px:x * T, py:y * T, dir, fx:x, fy:y }));
+    this.p = { x, y, px:x * T, py:y * T, dir, a:ANG[dir] ?? ANG[0], moving:false, run:false, v:0 };
+    // la squadra in fila dietro a Ste, tutta sullo stesso punto all'arrivo
+    this.trail = []; this.followers = s.party.slice(1).map(id=>this.follower(id));
     this.npcs = (this.map.triggers || []).filter(t=>t.type === 'npc' || t.type === 'quest').map(t=>({ ...t, dir:0 }));
     this.goal = this.goalTarget();
+    this.foes = new Foes(this); this.focus = null; this.mini = null;
     this.rebuildView();
     this.banner = { name:this.map.name, t:150 };
     this.grace = 4; this.lastTrig = x + ',' + y;
@@ -52,8 +57,9 @@ export class WorldScene {
   refreshParty(){
     const s = G.s;
     const old = new Map(this.followers.map(f=>[f.id, f]));
-    this.followers = s.party.slice(1).map(id=>old.get(id) || { id, x:this.p.x, y:this.p.y, px:this.p.px, py:this.p.py, dir:this.p.dir, fx:this.p.x, fy:this.p.y });
+    this.followers = s.party.slice(1).map(id=>old.get(id) || this.follower(id));
   }
+  follower(id){ return { id, px:this.p.px, py:this.p.py, a:this.p.a }; }
   tile(x, y){ const r = this.map.tiles[y]; return r ? r[x] : undefined; }
   trigAt(x, y, types){ return (this.map.triggers || []).find(t=>t.x === x && t.y === y && (!types || types.includes(t.type))); }
   npcAt(x, y){ return this.npcs.find(n=>n.x === x && n.y === y && !(n.hideFlag && G.s.flags[n.hideFlag])); }
@@ -71,44 +77,55 @@ export class WorldScene {
     if (this.t % 10 === 0) this.goal = this.goalTarget();
     this.updateNpcs();
     if (this.busy) return;
-    const p = this.p;
-    if (p.moving){ this.stepMove(); return; }
-    if (Input.hit('start')){ Audio.sfx('ok'); Game.push(new MenuScene(this)); return; }
-    if (Input.hit('a')){ this.interact(); return; }
-    for (const [k, d] of [['down', 0], ['up', 1], ['left', 2], ['right', 3]]){
-      if (!Input.held[k]) continue;
-      if (p.dir !== d && !Input.prev[k] && !p.turnT){ p.dir = d; p.turnT = 5; return; }   // un tocco rapido gira soltanto
-      p.dir = d;
-      const [dx, dy] = DIRS[d];
-      if (this.passable(p.x + dx, p.y + dy)) this.startMove(p.x + dx, p.y + dy);
-      else if (this.t % 18 === 0) Audio.sfx('bump');
-      break;
-    }
-    if (p.turnT) p.turnT--;
+    if (Input.hit('start')){ Audio.sfx('ok'); this.p.moving = false; Game.push(new MenuScene(this)); return; }
+    this.focus = this.nearby();
+    const tap = this.focus && Game.tapUI(), at = tap && this.view.toUI(this.focus.o.x, 1, this.focus.o.y, Game);
+    if (this.focus && (Input.hit('a') || (tap && Math.hypot(tap.x - at.x, tap.y - at.y) < 34))){ this.p.moving = false; this.interact(); return; }
+    this.move();
+    if (this.busy) return;
+    const foe = this.grace > 0 ? (this.grace--, null) : this.foes.update();
+    if (foe) this.encounter(foe);
   }
-  startMove(nx, ny){
-    const p = this.p;
-    // ognuno prende il posto di chi lo precede
-    let px = p.x, py = p.y;
-    for (const f of this.followers){
-      const ox = f.x, oy = f.y;
-      if (ox !== px || oy !== py){ f.dir = px > ox ? 3 : px < ox ? 2 : py > oy ? 0 : 1; }
-      f.fx = ox; f.fy = oy; f.x = px; f.y = py;
-      px = ox; py = oy;
-    }
-    p.fx = p.x; p.fy = p.y; p.x = nx; p.y = ny; p.moving = true;
-    p.speed = Input.held.b && G.s.items.scarpe ? 2 : 1;
+  // ---------- movimento libero ----------
+  solid(px, py){
+    for (const [x, y] of [[px - R, py - R], [px + R, py - R], [px - R, py + R], [px + R, py + R]]) if (!this.passable(Math.round(x / T), Math.round(y / T))) return true;
+    return false;
   }
-  stepMove(){
-    const p = this.p, sp = p.speed;
-    const tx = p.x * T, ty = p.y * T;
-    p.px += Math.sign(tx - p.px) * sp; p.py += Math.sign(ty - p.py) * sp;
-    p.anim += sp;
-    for (const f of this.followers){ f.px += Math.sign(f.x * T - f.px) * sp; f.py += Math.sign(f.y * T - f.py) * sp; }
-    if (p.px === tx && p.py === ty){
-      p.moving = false;
-      for (const f of this.followers){ f.px = f.x * T; f.py = f.y * T; }
-      G.s.x = p.x; G.s.y = p.y; G.s.dir = p.dir; G.s.steps++;
+  move(){
+    const p = this.p, ax = Input.axis();
+    if (this.release){ if (ax.len < 0.2) this.release = false; else { p.moving = false; p.v = 0; return; } }   // appena respinti da una porta
+    const go = ax.len > 0.15;
+    p.run = go && !!G.s.items.scarpe && (ax.analog ? ax.len > 0.9 || Input.held.b : Input.held.b);
+    const top = go ? (p.run ? 2.05 : ax.analog ? 0.45 + 0.75 * Math.min(1, ax.len / 0.9) : 1.2) : 0;
+    p.v += (top - p.v) * (go ? 0.25 : 0.4);
+    if (go){ const a = Math.atan2(ax.y, ax.x); let d = a - p.a; d = Math.atan2(Math.sin(d), Math.cos(d)); p.a += d * 0.35; p.dir = dirOf(a); p.vx = ax.x / ax.len; p.vy = ax.y / ax.len; }
+    p.moving = go || p.v > 0.12;
+    if (!p.moving){ p.v = 0; return; }
+    const ox = p.px, oy = p.py, dx = p.vx * p.v, dy = p.vy * p.v;
+    const okX = !dx || !this.solid(p.px + dx, p.py); if (okX) p.px += dx;
+    const okY = !dy || !this.solid(p.px, p.py + dy); if (okY) p.py += dy;
+    // contro uno spigolo si scivola verso il varco invece di fermarsi
+    const cx = Math.round(p.px / T), cy = Math.round(p.py / T), k = Math.min(1, p.v);
+    if (!okX && Math.abs(dx) > Math.abs(dy) && this.passable(cx + Math.sign(dx), cy)){ const n = p.py + Math.sign(cy * T - p.py) * Math.min(k, Math.abs(cy * T - p.py)); if (!this.solid(p.px, n)) p.py = n; }
+    if (!okY && Math.abs(dy) > Math.abs(dx) && this.passable(cx, cy + Math.sign(dy))){ const n = p.px + Math.sign(cx * T - p.px) * Math.min(k, Math.abs(cx * T - p.px)); if (!this.solid(n, p.py)) p.px = n; }
+    const step = Math.hypot(p.px - ox, p.py - oy);
+    if (step < 0.05){ if (go && this.t % 24 === 0 && !this.focus) Audio.sfx('bump'); p.moving = false; return; }
+    // passi: suono e polvere nella vista 3D
+    p.dist = (p.dist || 0) + step;
+    if (p.dist > (p.run ? 15 : 11)){ p.dist = 0; p.foot = (p.foot || 0) + 1; Audio.sfx(this.tile(p.x, p.y) === ',' || this.tile(p.x, p.y) === '.' ? 'grass' : 'step'); }
+    // i compagni ripercorrono la scia di Ste
+    this.trail.unshift({ x:p.px, y:p.py, d:step }); if (this.trail.length > 160) this.trail.length = 160;
+    let acc = 0, i = 0;
+    this.followers.forEach((f, n)=>{
+      const want = (n + 1) * GAP;
+      while (i < this.trail.length - 1 && acc + this.trail[i].d < want) acc += this.trail[i++].d;
+      const q = this.trail[i], fx = q.x - f.px, fy = q.y - f.py;
+      if (Math.hypot(fx, fy) > 0.15){ f.a = Math.atan2(fy, fx); f.px += fx * 0.5; f.py += fy * 0.5; }
+    });
+    const nx = Math.round(p.px / T), ny = Math.round(p.py / T);
+    if (nx !== p.x || ny !== p.y){
+      p.fx = p.x; p.fy = p.y; p.x = nx; p.y = ny;
+      G.s.x = nx; G.s.y = ny; G.s.dir = p.dir; G.s.steps++;
       this.arrive();
     }
   }
@@ -119,8 +136,7 @@ export class WorldScene {
 
   // ---------- caselle con effetti ----------
   async arrive(){
-    const s = G.s, p = this.p, key = p.x + ',' + p.y;
-    if (this.grace > 0) this.grace--;
+    const p = this.p, key = p.x + ',' + p.y;
     const trig = this.trigAt(p.x, p.y, ['portal', 'door_event', 'event', 'shop', 'inn', 'heal']);
     if (trig && key !== this.lastTrig){
       this.lastTrig = key;
@@ -131,12 +147,6 @@ export class WorldScene {
       if (trig.type === 'heal') return this.lock(async ()=>{ fullHeal(); Audio.sfx('heal'); await say('Una luce calda vi avvolge. La squadra è di nuovo in forze.'); });
     }
     if (!trig) this.lastTrig = null;
-    // incontri casuali nell'erba alta
-    if (this.tile(p.x, p.y) === ',' && this.grace === 0){
-      const zone = this.zoneAt(p.x, p.y);
-      const z = ZONES[zone];
-      if (z && Math.random() < z.rate) return this.encounter(zone);
-    }
   }
   zoneAt(x, y){
     const m = this.map;
@@ -145,8 +155,8 @@ export class WorldScene {
     return r?.zone;
   }
   async lock(fn){
-    this.busy = true;
-    try { await fn(); }
+    this.busy = true; this.p.moving = false; this.p.v = 0;
+    try { await fn(); if (Game.scenes.includes(this)) saveGame(true); }
     catch (e){ if (e?.message !== 'abort') console.error(e); }
     finally { this.busy = false; Input.consume(); }
   }
@@ -155,8 +165,8 @@ export class WorldScene {
     const p = this.p;
     if (p.fx === undefined) return;
     this.lastTrig = p.fx + ',' + p.fy;
-    p.x = p.fx; p.y = p.fy; p.px = p.x * T; p.py = p.y * T; p.dir = (p.dir === 0 ? 1 : p.dir === 1 ? 0 : p.dir === 2 ? 3 : 2);
-    for (const f of this.followers){ f.x = p.x; f.y = p.y; f.px = p.px; f.py = p.py; }
+    p.x = p.fx; p.y = p.fy; p.px = p.x * T; p.py = p.y * T; p.a += Math.PI; p.dir = dirOf(p.a); p.v = 0; this.release = true;
+    this.trail = []; for (const f of this.followers){ f.px = p.px; f.py = p.py; }
     G.s.x = p.x; G.s.y = p.y;
   }
   portal(t){
@@ -209,12 +219,14 @@ export class WorldScene {
       }
     }
   }
-  async encounter(zone){
-    const z = ZONES[zone];
-    const n = z.min + Math.floor(Math.random() * (z.max - z.min + 1));
-    const ids = Array.from({ length:n }, ()=>z.monsters[Math.floor(Math.random() * z.monsters.length)]);
-    await this.lock(async ()=>{ await battle(ids, { bg:zone }); });
-    this.grace = 3;
+  async encounter(foe){
+    Input.rumble(120, 0.8);
+    await this.lock(async ()=>{
+      const r = await battle(foe.ids, { bg:foe.zone, advantage:foe.adv });
+      if (r === 'win') this.foes.remove(foe);
+      this.foes.calm();
+    });
+    this.grace = 50;
   }
   inn(t){
     return this.lock(async ()=>{
@@ -231,15 +243,28 @@ export class WorldScene {
   }
 
   // ---------- tasto A ----------
+  // chi o cosa si può usare da qui: il più vicino davanti a Ste (o quasi accanto)
+  nearby(){
+    const p = this.p, px = p.px / T, py = p.py / T; let best = null, bv = 1e9;
+    const see = (o, kind)=>{
+      const dx = o.x - px, dy = o.y - py, d = Math.hypot(dx, dy);
+      let max = 1.45;
+      if (d > max && d < 2.35){ const mx = Math.round(px + dx / 2), my = Math.round(py + dy / 2); if (this.tile(mx, my) === 'K') max = 2.35; }   // attraverso il bancone
+      if (d > max) return;
+      const f = Math.cos(Math.atan2(dy, dx) - p.a);
+      if (f < (d < 1.15 ? -0.2 : 0.35)) return;
+      const v = d - f * 0.6; if (v < bv){ bv = v; best = { o, kind }; }
+    };
+    for (const n of this.npcs) if (!(n.hideFlag && G.s.flags[n.hideFlag])) see(n, 'npc');
+    for (const t of this.map.triggers || []) if (t.type === 'chest' && !G.s.chests[t.id]) see(t, 'chest');
+    return best;
+  }
   interact(){
-    const p = this.p, [dx, dy] = DIRS[p.dir], fx = p.x + dx, fy = p.y + dy;
-    const npc = this.npcAt(fx, fy);
-    if (npc){ npc.dir = [1, 0, 3, 2][p.dir]; return this.lock(()=>npc.type === 'quest' ? this.quest(npc.quest) : this.talk(npc.npc)); }
-    const ch = this.chestAt(fx, fy);
-    if (ch) return this.lock(()=>this.openChest(ch));
-    // banconi: parlare attraverso il bancone
-    const behind = this.npcAt(fx + dx, fy + dy);
-    if (behind && 'K'.includes(this.tile(fx, fy))) return this.lock(()=>this.talk(behind.npc));
+    const { o, kind } = this.focus, p = this.p, a = Math.atan2(o.y - p.py / T, o.x - p.px / T);
+    p.a = a; p.dir = dirOf(a);
+    if (kind === 'chest') return this.lock(()=>this.openChest(o));
+    o.dir = dirOf(a + Math.PI);
+    return this.lock(()=>o.type === 'quest' ? this.quest(o.quest) : this.talk(o.npc));
   }
   async talk(id){
     const v = (NPCS[id] || []).find(v=>hasFlags(G.s, v.if));
@@ -318,7 +343,7 @@ export class WorldScene {
       }
     }
     // cartello col nome del luogo
-    if (this.banner && this.banner.t > 0){
+    if (this.banner && this.banner.t > 0 && !this.busy){
       // cinematic location card: serif title between two fading rules
       const k = Math.min(1, this.banner.t / 30, (150 - this.banner.t) / 20 + 0.001);
       c.globalAlpha = Math.max(0, k);
@@ -343,6 +368,46 @@ export class WorldScene {
       c.fillStyle = '#ff6a90'; c.beginPath(); c.arc(11, 11, 2, 0, Math.PI * 2); c.fill();
       text(c, label, 15, 7.3, { size:7, weight:800, color:'#ffe8c0' });
     }
+    if (!this.busy){
+      this.drawMini(c);
+      if (this.focus){
+        const f = this.focus, q = this.view.toUI(f.o.x, f.kind === 'npc' ? 1.75 : 1.05, f.o.y, Game), lab = f.kind === 'npc' ? 'Parla' : 'Apri';
+        c.font = font(7, 800); const w = c.measureText(lab).width + 20, y = q.y - 13 + Math.sin(this.t / 12) * 0.8;
+        box(c, q.x - w / 2, y, w, 12, { r:6, alpha:0.8 });
+        c.fillStyle = '#d84a62'; c.beginPath(); c.arc(q.x - w / 2 + 7, y + 6, 4.2, 0, Math.PI * 2); c.fill();
+        text(c, 'A', q.x - w / 2 + 7, y + 2.6, { size:6, weight:900, align:'center' }); text(c, lab, q.x - w / 2 + 14, y + 2.3, { size:7, weight:800 });
+      }
+      for (const f of this.foes.list) if (f.state === 'alert' || f.state === 'chase'){
+        const q = this.view.toUI(f.x, 1.7, f.y, Game); text(c, f.scared ? '…' : '!', q.x, q.y - 12, { size:f.state === 'alert' ? 14 : 9, weight:900, align:'center', color:f.scared ? '#c8d8ff' : '#ff5a4a' });
+      }
+    }
     Toast.draw(c);
+  }
+  // ---------- minimappa: disegnata una volta per mappa, poi si sposta sotto Ste ----------
+  drawMini(c){
+    const m = this.map; if (!Opt.minimap || m.indoor || m.tiles[0].length < 16) return;
+    const Z = 2.2, H = m.tiles.length, W = m.tiles[0].length;
+    if (!this.mini){
+      const K = 4, cv = this.mini = document.createElement('canvas'); cv.width = W * K; cv.height = H * K; const g = cv.getContext('2d');
+      const col = ch=>ch === ',' ? '#5f9a4a' : ch === '.' ? '#8abf62' : '~=S'.includes(ch) ? (ch === '~' ? '#4a90d0' : '#d8c08a') : ch === '^' ? '#5c5a7c' : 'Tb'.includes(ch) ? '#3f7a3c' : '#W'.includes(ch) ? '#b5564a' : ch === 'D' ? '#6a3a20' : BLOCKED.has(ch) ? '#8a7a88' : '#d8c8a4';
+      m.tiles.forEach((r, y)=>[...r].forEach((ch, x)=>{ g.fillStyle = col(ch); g.fillRect(x * K, y * K, K, K); }));
+    }
+    const w = 58, h = 42, x = VW - w - 5, y = 5, px = this.p.px / T + 0.5, py = this.p.py / T + 0.5;
+    const cam = (v, half, size)=>size * Z <= half * 2 ? size / 2 : Math.max(half / Z, Math.min(size - half / Z, v));
+    const cx = cam(px, w / 2, W), cy = cam(py, h / 2, H), at = (tx, ty)=>[x + w / 2 + (tx + 0.5 - cx) * Z, y + h / 2 + (ty + 0.5 - cy) * Z];
+    c.save(); c.globalAlpha = 0.88; c.beginPath(); c.roundRect(x, y, w, h, 6); c.save(); c.clip();
+    c.fillStyle = '#1c2040'; c.fillRect(x, y, w, h); c.imageSmoothingEnabled = false;
+    c.drawImage(this.mini, x + w / 2 - cx * Z, y + h / 2 - cy * Z, W * Z, H * Z);
+    const dot = (tx, ty, r, color)=>{ const [a, b] = at(tx, ty); c.fillStyle = color; c.beginPath(); c.arc(a, b, r, 0, Math.PI * 2); c.fill(); };
+    for (const t of m.triggers || []) if (['shop', 'inn'].includes(t.type) || (m.id === 'world' && t.type === 'portal')) dot(t.x, t.y, 1.6, '#fff4c8');
+    for (const n of this.npcs) if (!(n.hideFlag && G.s.flags[n.hideFlag])) dot(n.x, n.y, 1.1, n.type === 'quest' ? '#ffd84a' : '#ffffff');
+    for (const f of this.foes.list) dot(f.x, f.y, 1.4, '#ff4a3a');
+    if (this.goal){
+      const [a, b] = at(this.goal.x, this.goal.y), k = 1 + Math.sin(this.t / 10) * 0.25;
+      c.fillStyle = '#ff4a80'; c.strokeStyle = '#fff'; c.lineWidth = 0.6; c.beginPath(); c.arc(Math.max(x + 4, Math.min(x + w - 4, a)), Math.max(y + 4, Math.min(y + h - 4, b)), 2.2 * k, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
+    const [a, b] = at(px - 0.5, py - 0.5); c.translate(a, b); c.rotate(this.p.a); c.fillStyle = '#ffffff'; c.strokeStyle = '#2a2050'; c.lineWidth = 0.7;
+    c.beginPath(); c.moveTo(3.6, 0); c.lineTo(-2.4, -2.5); c.lineTo(-1.2, 0); c.lineTo(-2.4, 2.5); c.closePath(); c.fill(); c.stroke();
+    c.restore(); c.beginPath(); c.roundRect(x, y, w, h, 6); c.strokeStyle = 'rgba(255,240,210,0.75)'; c.lineWidth = 0.9; c.stroke(); c.restore();
   }
 }

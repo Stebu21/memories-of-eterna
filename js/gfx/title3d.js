@@ -20,7 +20,7 @@ export class TitleView {
     const S = this.scene = Gfx.scene('#f0a070');
     S.fog = new THREE.Fog(0x9a6a9a, 30, 95);
     S.environmentIntensity = 0.25;
-    S.add(skyDome('#1c1650', '#e89068', true));
+    S.add(skyDome('#1c1650', '#e89068', true, { color:'#ffb070', clouds:1, dir:[-26, 7, -70] }));
     S.add(new THREE.HemisphereLight(0xb090e0, 0x40283a, 0.9));
     const sun = new THREE.DirectionalLight(0xff9a58, 3.2);
     sun.position.set(-14, 9, -30); sun.target.position.set(0, 0, -2);
@@ -34,7 +34,8 @@ export class TitleView {
 
     this.mountain(); this.lake(); this.party(); this.clock();
     this.camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 300);
-    this.post = { bloom:0.85, threshold:0.72, exposure:1.02, vignette:0.5, tilt:0, sat:1.15, tint:0xfff0f0 };
+    this.post = { bloom:0.85, threshold:0.72, exposure:1.02, vignette:0.5, sat:1.15, tint:0xfff0f0 };
+    this.air = { mist:0.35, mistC:0xc890a8, mistH:1.1, sun:0xff9a58, sunDir:new THREE.Vector3(-26, 7, -70).normalize(), sunLight:sun, shafts:0.003, shaftTop:4, rim:0xffa878, rimI:0.9 };
     this.embers = new Particles(200); S.add(this.embers.points);
     this.motes = new Particles(160); S.add(this.motes.points);
     this.lanterns = [];

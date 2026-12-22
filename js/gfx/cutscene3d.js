@@ -2,7 +2,7 @@
 // church of Daverio next to Villa Morotti, and the end-credits backdrop. Each view reads the
 // state of its cutscene (focus, answers, hug, stage, walk) and stages the characters to match.
 import { THREE, Gfx, mat, hash3, glow, heartTex, petalTex, canvasTex, Particles } from './gfx.js';
-import { textures, geos, windMat, instances, building } from './env3d.js';
+import { textures, surface, geos, windMat, instances, building } from './env3d.js';
 import { heroModel, makeHuman, npcModel, npcLook, animateHuman, ETERNA_LOOK } from './models.js';
 import { skyDome } from './battle3d.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -27,15 +27,14 @@ export class CampfireView {
   constructor(sc){
     this.sc = sc;
     const S = this.scene = Gfx.scene('#0c1030');
-    S.fog = new THREE.Fog(0x141236, 10, 34);
+    S.fog = new THREE.Fog(0x141236, 13, 40);
     S.environmentIntensity = 0.08;
     S.add(skyDome('#070a24', '#2c2458', true));
-    S.add(new THREE.HemisphereLight(0x4a50a0, 0x100c14, 0.45));
-    const moon = new THREE.DirectionalLight(0x8a9cff, 0.55); moon.position.set(8, 12, -10); S.add(moon);
+    S.add(new THREE.HemisphereLight(0x6a74c8, 0x241c30, 1.25));
+    const moon = new THREE.DirectionalLight(0x9aacff, 1.5); moon.position.set(8, 12, -10); S.add(moon);
     const mg = glow('#e8ecff', 5, 0.9); mg.position.set(14, 16, -40); S.add(mg);
     const T = textures();
-    const gt = T.grass.clone(); gt.needsUpdate = true; gt.repeat.set(16, 16);
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ color:'#3a5a38', map:gt, roughness:1 }));
+        const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ color:'#3a5a38', ...surface('grass', 30, 30), roughness:1 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
     const dirt = new THREE.Mesh(new THREE.CircleGeometry(3.2, 40), new THREE.MeshStandardMaterial({ color:'#6a5040', map:T.dirt, roughness:1 }));
     dirt.rotation.x = -Math.PI / 2; dirt.position.y = 0.01; dirt.receiveShadow = true; S.add(dirt);
@@ -55,7 +54,7 @@ export class CampfireView {
     this.fireL = new THREE.PointLight(0xff8a3a, 7, 14, 1.6); this.fireL.position.set(0, 0.9, 0);
     this.fireL.castShadow = Gfx.Q.shadow >= 2048; if (this.fireL.castShadow){ this.fireL.shadow.mapSize.set(512, 512); this.fireL.shadow.bias = -0.003; }
     S.add(this.fireL);
-    this.fireGlow = glow('#ff9a40', 2.6, 0.4); this.fireGlow.position.y = 0.6; S.add(this.fireGlow);
+    this.fireGlow = glow('#ff9a40', 2.2, 0.28); this.fireGlow.position.y = 0.6; S.add(this.fireGlow);
     this.flames = new Particles(400); S.add(this.flames.points);
     this.sparks = new Particles(200); S.add(this.sparks.points);
     // logs to sit on, and the party
@@ -70,8 +69,9 @@ export class CampfireView {
     // little Edo sits next to his mum
     { const a = SEATS.elly + 0.28; this.edo = edoModel(); this.edo.position.set(Math.sin(a) * 2.0, 0, Math.cos(a) * 2.0); this.edo.rotation.y = a + Math.PI; S.add(this.edo); }
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
+    this.air = { mist:0.14, mistC:0x38306a, mistH:0.4, rim:0xff9a50, rimI:0.5, lamps:[this.fireL], halo:0.006 };
     this.camPos = V(0, 4.2, 7.2); this.camLook = V(0, 0.7, -0.6);
-    this.post = { bloom:0.95, threshold:0.65, exposure:1.15, vignette:0.55, tilt:0, sat:1.08, tint:0xfff0e8 };
+    this.post = { bloom:0.95, threshold:0.65, exposure:1.15, vignette:0.55, sat:1.08, tint:0xfff0e8 };
   }
   update(dt, t){
     const sc = this.sc;
@@ -232,8 +232,9 @@ export class WeddingView {
     this.petals = new Particles(500, { tex:petalTex, additive:false }); S.add(this.petals.points);
     this.motes = new Particles(300); S.add(this.motes.points);
     this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
+    this.air = { rim:0xffe0b0, rimI:0.35, lamps:[this.altarL], halo:0.01, sun:0xffe0b0, sunDir:sun.position.clone().normalize() };
     this.camPos = V(0, 2.2, 8.2); this.camLook = V(0, 1.4, -6);
-    this.post = { bloom:0.45, threshold:0.85, exposure:0.95, vignette:0.5, tilt:0, sat:1.12, tint:0xfff2e6 };
+    this.post = { bloom:0.45, threshold:0.85, exposure:0.95, vignette:0.5, sat:1.12, tint:0xfff2e6 };
   }
   update(dt, t){
     const sc = this.sc, st = sc.stage, k = Math.min(1, sc.walk);
@@ -325,11 +326,9 @@ export class VillaView {
     S.add(sun, sun.target);
     const T = textures();
     // gravel terrace and the lawn
-    const gt = T.dirt.clone(); gt.needsUpdate = true; gt.repeat.set(10, 10);
-    const terrace = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), new THREE.MeshStandardMaterial({ color:'#cfc4b0', map:gt, roughness:1 }));
+        const terrace = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), new THREE.MeshStandardMaterial({ color:'#cfc4b0', ...surface('dirt', 10, 6), roughness:1 }));
     terrace.rotation.x = -Math.PI / 2; terrace.receiveShadow = true; S.add(terrace);
-    const lt = T.grass.clone(); lt.needsUpdate = true; lt.repeat.set(20, 20);
-    const lawn = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshStandardMaterial({ color:'#4a7a3a', map:lt, roughness:1 }));
+        const lawn = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshStandardMaterial({ color:'#4a7a3a', ...surface('grass', 40, 40), roughness:1 }));
     lawn.rotation.x = -Math.PI / 2; lawn.position.y = -0.02; lawn.receiveShadow = true; S.add(lawn);
     // stone balustrade with an ivy hedge behind
     const stone = mat('#bdb3a2', { rough:0.85 });
@@ -387,7 +386,8 @@ export class VillaView {
     this.sparkL = new THREE.PointLight(0xfff0c0, 3, 6, 1.6); this.sparkL.position.set(0.7, 1.4, -1.8); S.add(this.sparkL);
     this.motes = new Particles(200); S.add(this.motes.points);
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
-    this.post = { bloom:0.9, threshold:0.65, exposure:1.0, vignette:0.55, tilt:0, sat:1.15, tint:0xfff4ec };
+    this.air = { mist:0.12, mistC:0x8a80b0, rim:0xffb080, rimI:0.6, sun:0xff9a60, sunDir:sun.position.clone().normalize() };
+    this.post = { bloom:0.9, threshold:0.65, exposure:1.0, vignette:0.55, sat:1.15, tint:0xfff4ec };
   }
   update(dt, t){
     for (const p of this.fountains) for (let i = 0; i < 5; i++)

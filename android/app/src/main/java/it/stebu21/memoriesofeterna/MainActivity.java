@@ -2,6 +2,7 @@ package it.stebu21.memoriesofeterna;
 
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
 import android.view.WindowManager;
 import android.webkit.WebView;
 
@@ -24,6 +25,7 @@ public class MainActivity extends BridgeActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         immersive();
+        smoothest();
         WebView web = getBridge().getWebView();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -41,6 +43,18 @@ public class MainActivity extends BridgeActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) immersive();
+    }
+
+    /** Asks for the fastest refresh rate (90/120 Hz) the panel offers at its current resolution. */
+    private void smoothest() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || getDisplay() == null) return;
+        Display.Mode now = getDisplay().getMode(), best = now;
+        for (Display.Mode m : getDisplay().getSupportedModes())
+            if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight()
+                && m.getRefreshRate() > best.getRefreshRate()) best = m;
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.preferredDisplayModeId = best.getModeId();
+        getWindow().setAttributes(p);
     }
 
     private void immersive() {
