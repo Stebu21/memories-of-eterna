@@ -18,7 +18,7 @@ import { registerKill } from '../data/quests.js';
 
 const rand = (a, b)=>a + Math.random() * (b - a);
 // i boss hanno il doppio della vita dell'originale: senza la barra ATB i turni passano più in fretta
-const BOSS_HP = 2.3;
+const BOSS_HP = 3.4, BOSS_DMG = 1.7, BOSS_PACE = 0.5;   // vita, colpi e frequenza dei turni: misurati con battaglie simulate
 // finestre del tempismo, in fotogrammi attorno all'impatto
 const PERFECT = 4, GOOD = 10;
 const TIMING = { perfect:{ mult:1.5, label:'Perfetto!', color:'#ffe070' }, good:{ mult:1.22, label:'Bene!', color:'#9ff0ff' } };
@@ -54,12 +54,13 @@ function damage(user, t, move){
     dmg = (user.st.mag * mult(user, 'atk') * 2.2 + (move.power || 0) * 1.8) * v * em - t.st.spr * 1.2;
   }
   dmg *= user.ally ? 1.45 : 0.55;           // a favore della squadra, come nell'originale
+  if (user.def?.boss) dmg *= BOSS_DMG;
   if (t.defend) dmg *= 0.5;
   if (t.broken) dmg *= 1.5;
   return { dmg:Math.max(1, Math.round(dmg)), crit, em };
 }
 
-class BattleScene {
+export class BattleScene {
   constructor(ids, opt){
     this.opt = opt;
     this.t = 0; this.fx = []; this.pops = []; this.msg = null; this.flash = 0; this.shake = 0;
@@ -85,7 +86,7 @@ class BattleScene {
     for (const u of [...this.allies, ...this.enemies]) u.av = this.delay(u) * rand(0.75, 1.05) * (opt.advantage === u.ally ? 0.25 : 1);
   }
   // ---------- linea dei turni: chi è più veloce torna prima ----------
-  delay(u){ return 100 / Math.sqrt(Math.max(1, u.st.spd)); }
+  delay(u){ return 100 / Math.sqrt(Math.max(1, u.st.spd)) * (u.def?.boss ? BOSS_PACE : 1); }
   order(n=8){
     const L = this.alive([...this.allies, ...this.enemies]).map(u=>({ u, av:u.av })), out = [];
     while (out.length < n && L.length){ L.sort((a, b)=>a.av - b.av); out.push(L[0].u); L[0].av += this.delay(L[0].u); }

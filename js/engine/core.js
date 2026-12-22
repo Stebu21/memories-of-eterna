@@ -236,7 +236,10 @@ class ChoiceScene {
     c.font = font(8);
     const w = this.opt.w || Math.max(90, ...this.options.map(o=>c.measureText(o.label).width + 30 + (o.right ? c.measureText(o.right).width + 10 : 0)), this.title ? c.measureText(this.title).width + 20 : 0);
     const h = rows * 12 + 10 + (this.title ? 13 : 0);
-    const x = this.opt.x ?? (VW - w - 6), y = this.opt.y ?? Math.max(4, 118 - h);
+    const x = this.opt.x ?? (VW - w - 6);
+    // never under the description bar at the bottom
+    const lines = Math.max(0, ...this.options.map(o=>o.desc ? wrap(c, o.desc, VW - 28).length : 0));
+    const y = Math.max(4, Math.min(this.opt.y ?? Math.max(4, 118 - h), lines ? VH - 18 - lines * 10 - h : VH));
     if (this.sel < this.scroll) this.scroll = this.sel;
     if (this.sel >= this.scroll + rows) this.scroll = this.sel - rows + 1;
     box(c, x, y, w, h);
