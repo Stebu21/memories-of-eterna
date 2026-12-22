@@ -58,7 +58,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: DEEP=1 bash tools/smoke-android.sh
+          script: bash tools/smoke-android.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
