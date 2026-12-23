@@ -1,0 +1,282 @@
+// Musica generativa ed effetti sintetizzati: nessun file esterno.
+let A,
+  M,
+  SF,
+  MU,
+  rev,
+  on = true,
+  cur = null,
+  timer,
+  step = 0,
+  combat = 0;
+const Z = {
+  varese: [57, [0, 2, 3, 5, 7, 9, 10], 84, 'pluck'],
+  accademia: [60, [0, 2, 4, 6, 7, 9, 11], 66, 'bell'],
+  vedano: [52, [0, 2, 3, 5, 7, 8, 10], 76, 'flute'],
+  castiglione: [50, [0, 2, 3, 5, 7, 9, 10], 88, 'pluck'],
+  jerago: [55, [0, 2, 3, 5, 7, 8, 10], 80, 'flute'],
+  samarate: [50, [0, 1, 3, 5, 7, 8, 10], 84, 'low'],
+  sacromonte: [48, [0, 2, 3, 5, 7, 8, 11], 60, 'clock'],
+  finale: [45, [0, 1, 3, 6, 7, 8, 11], 72, 'low'],
+  daverio: [60, [0, 2, 4, 5, 7, 9, 11], 80, 'pluck'],
+  titolo: [57, [0, 2, 3, 5, 7, 8, 10], 58, 'bell'],
+  falo: [55, [0, 2, 4, 5, 7, 9, 10], 62, 'liuto'],
+  nozze: [62, [0, 2, 4, 5, 7, 9, 11], 76, 'nozze'],
+  festa: [60, [0, 2, 4, 5, 7, 9, 11], 104, 'liuto'],
+};
+const CH = [
+  [0, 2, 4],
+  [5, 7, 9],
+  [3, 5, 7],
+  [4, 6, 8],
+  [0, 2, 4],
+  [2, 4, 6],
+  [3, 5, 7],
+  [4, 6, 8],
+];
+export function start() {
+  if (A) {
+    A.resume?.();
+    return;
+  }
+  try {
+    A = new (window.AudioContext || window.webkitAudioContext)();
+  } catch {
+    return;
+  }
+  M = A.createDynamicsCompressor();
+  M.connect(A.destination);
+  SF = A.createGain();
+  MU = A.createGain();
+  SF.connect(M);
+  MU.connect(M);
+  setVol(vol.m, vol.s);
+  rev = A.createConvolver();
+  const n = A.sampleRate * 2.4,
+    b = A.createBuffer(2, n, A.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  }
+  rev.buffer = b;
+  const g = A.createGain();
+  g.gain.value = 0.5;
+  rev.connect(g);
+  g.connect(MU);
+  if (cur) loop();
+}
+export const vol = { m: 0.5, s: 0.7 };
+export function setVol(m, s) {
+  vol.m = m;
+  vol.s = s;
+  if (MU) {
+    MU.gain.value = m * 0.8;
+    SF.gain.value = s;
+  }
+}
+const f = n => 440 * 2 ** ((n - 69) / 12);
+function tone(t, n, d, v, type = 'triangle', wet = 1, at = 0.01, cut = 2400) {
+  const o = A.createOscillator(),
+    g = A.createGain(),
+    l = A.createBiquadFilter();
+  l.type = 'lowpass';
+  l.frequency.value = cut;
+  o.type = type;
+  o.frequency.value = f(n);
+  o.connect(l);
+  l.connect(g);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + at);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  g.connect(MU);
+  if (wet) g.connect(rev);
+  o.start(t);
+  o.stop(t + d + 0.05);
+}
+let nb;
+function nz(t, d, v, fr, q = 1, type = 'bandpass', out = SF, to) {
+  if (!nb) {
+    nb = A.createBuffer(1, A.sampleRate, A.sampleRate);
+    const x = nb.getChannelData(0);
+    for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+  }
+  const s = A.createBufferSource();
+  s.buffer = nb;
+  s.loop = true;
+  const l = A.createBiquadFilter();
+  l.type = type;
+  l.frequency.setValueAtTime(fr, t);
+  if (to) l.frequency.exponentialRampToValueAtTime(to, t + d);
+  l.Q.value = q;
+  const g = A.createGain();
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  s.connect(l);
+  l.connect(g);
+  g.connect(out);
+  s.start(t, Math.random());
+  s.stop(t + d);
+}
+export function music(z) {
+  if (cur === z) return;
+  cur = z;
+  step = 0;
+  if (A) loop();
+}
+export function setCombat(v) {
+  combat = v;
+}
+function loop() {
+  clearTimeout(timer);
+  let next = A.currentTime + 0.1;
+  const tick = () => {
+    if (!cur) return;
+    const [root, sc, bpm, ins] = Z[cur],
+      q = 60 / (bpm * (combat ? 1.35 : 1)) / 2;
+    const deg = d => root + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+    while (next < A.currentTime + 0.4) {
+      const s = step % 16,
+        bar = (step / 16) | 0,
+        c = CH[(bar >> 0) % 8];
+      const t = next;
+      if (s === 0) {
+        for (const d of c) {
+          tone(t, deg(d) - 12, q * 17, 0.045, 'sawtooth', 1, 1.1, 520);
+          tone(t, deg(d), q * 17, 0.03, 'triangle', 1, 1.4, 900);
+        }
+        tone(t, deg(c[0]) - 24, q * 14, 0.13, 'sine', 0, 0.05);
+      }
+      const mel = [0, , 2, , 4, 3, , 1, 2, , , 0, , 1, , ,][(s + ((bar * 5) & 7)) % 16];
+      if (mel !== undefined && (bar % 4 !== 3 || s < 8) && Math.random() < 0.82) {
+        const n = deg(c[mel % 3] + (mel > 2 ? 7 : 0) + (bar % 8 > 3 ? 2 : 0)) + 12;
+        if (ins === 'bell') {
+          tone(t, n, 2.4, 0.05, 'sine');
+          tone(t, n + 19, 1.2, 0.014, 'sine');
+        } else if (ins === 'flute') tone(t, n, q * 3, 0.05, 'sine', 1, 0.09);
+        else if (ins === 'liuto') {
+          tone(t, n - 12, 0.7, 0.07, 'triangle', 1, 0.003, 2000);
+          tone(t, n, 0.35, 0.02, 'sawtooth', 1, 0.003, 1800);
+        } else if (ins === 'nozze') {
+          tone(t, n, 1.6, 0.05, 'sine');
+          tone(t, n + 7, 1.6, 0.02, 'triangle', 1, 0.02, 1500);
+        } else if (ins === 'low') tone(t, n - 12, 1.3, 0.055, 'triangle', 1, 0.02, 1100);
+        else tone(t, n, 0.9, 0.06, 'triangle', 1, 0.004, 2600);
+      }
+      if ((ins === 'liuto' || ins === 'nozze') && s % 2 === 0) tone(t, deg(c[[0, 1, 2, 1][(s / 2) % 4]]) - (ins === 'liuto' ? 12 : 0), 0.8, 0.035, 'triangle', 1, 0.004, 1700);
+      if (ins === 'clock' && s % 2 === 0) nz(t, 0.03, 0.06, s % 4 ? 3800 : 2600, 9, 'bandpass', MU);
+      if (ins === 'low' && s % 8 === 0) nz(t, 0.35, 0.12, 130, 2, 'lowpass', MU);
+      if (combat) {
+        if (s % 4 === 0) {
+          nz(t, 0.22, 0.5, 150, 1, 'lowpass', MU, 50);
+          tone(t, deg(c[0]) - 24, 0.25, 0.16, 'sawtooth', 0, 0.005, 420);
+        }
+        if (s % 4 === 2) nz(t, 0.09, 0.1, 2600, 1, 'bandpass', MU);
+        if (s % 2) tone(t, deg(c[0]) - 12, 0.14, 0.05, 'square', 0, 0.005, 700);
+        if (combat > 1 && s % 8 === 6) for (const d of c) tone(t, deg(d), 0.4, 0.045, 'sawtooth', 1, 0.01, 1500);
+      }
+      next += q;
+      step++;
+    }
+    timer = setTimeout(tick, 120);
+  };
+  tick();
+}
+const sw = (a, b, d, v, type = 'sine') => {
+  const t = A.currentTime,
+    o = A.createOscillator(),
+    g = A.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(a, t);
+  o.frequency.exponentialRampToValueAtTime(b, t + d);
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g);
+  g.connect(SF);
+  o.start();
+  o.stop(t + d);
+};
+const arp = (n, v, g = 0.09, type = 'triangle') => n.forEach((x, i) => setTimeout(() => sw(f(x), f(x), 0.5, v, type), i * g * 1000));
+const FX = {
+  swing: t => nz(t, 0.16, 0.3, 900, 1.2, 'bandpass', SF, 2600),
+  hit: t => {
+    nz(t, 0.12, 0.6, 1500, 0.8, 'bandpass', SF, 300);
+    sw(180, 60, 0.14, 0.4, 'triangle');
+  },
+  crit: t => {
+    nz(t, 0.2, 0.7, 2600, 0.7, 'bandpass', SF, 300);
+    sw(320, 60, 0.22, 0.45, 'square');
+  },
+  hurt: t => {
+    sw(200, 80, 0.2, 0.35, 'sawtooth');
+    nz(t, 0.12, 0.3, 500);
+  },
+  block: t => {
+    sw(1900, 1500, 0.25, 0.16, 'square');
+    nz(t, 0.08, 0.5, 4000);
+  },
+  roll: t => nz(t, 0.25, 0.25, 400, 1, 'bandpass', SF, 900),
+  cast: t => {
+    sw(300, 900, 0.3, 0.16);
+    nz(t, 0.3, 0.12, 1500, 3, 'bandpass', SF, 5000);
+  },
+  boom: t => {
+    nz(t, 0.7, 0.9, 300, 0.7, 'lowpass', SF, 50);
+    sw(110, 30, 0.6, 0.6);
+  },
+  ice: t => {
+    nz(t, 0.4, 0.3, 5000, 3);
+    arp([84, 91, 96], 0.07, 0.04, 'sine');
+  },
+  heal: () => arp([72, 76, 79, 84], 0.1, 0.07, 'sine'),
+  pick: () => arp([79, 84], 0.12, 0.06),
+  coin: () => arp([88, 93], 0.08, 0.05, 'square'),
+  lvl: () => arp([60, 64, 67, 72, 76, 79], 0.15, 0.09),
+  quest: () => arp([67, 71, 74], 0.13, 0.12),
+  bad: () => arp([55, 51], 0.16, 0.16, 'sawtooth'),
+  ui: () => sw(700, 760, 0.05, 0.06),
+  dice: t => {
+    for (let i = 0; i < 6; i++) nz(t + i * 0.07 + Math.random() * 0.02, 0.03, 0.4, 1800 + Math.random() * 1500, 6);
+  },
+  die: t => {
+    sw(160, 40, 0.5, 0.3, 'sawtooth');
+    nz(t, 0.5, 0.3, 900, 1, 'bandpass', SF, 100);
+  },
+  seal: t => {
+    sw(60, 240, 1.4, 0.3);
+    arp([57, 64, 69, 76, 81], 0.12, 0.16, 'sine');
+  },
+  tuono: t => {
+    nz(t, 0.35, 0.8, 3500, 0.6, 'bandpass', SF, 200);
+    sw(90, 40, 0.4, 0.4, 'sawtooth');
+  },
+  lama: t => {
+    nz(t, 0.22, 0.4, 5200, 2, 'bandpass', SF, 1800);
+    sw(2400, 1500, 0.3, 0.08, 'triangle');
+  },
+  incudine: t => {
+    for (const k of [1, 2.76, 5.4]) sw(620 * k, 610 * k, 0.6, 0.16 / k, 'triangle');
+    nz(t, 0.06, 0.4, 3000);
+  },
+  liuto: () => arp([62, 66, 69, 74, 78], 0.13, 0.05),
+  fata: () => arp([81, 86, 90, 93, 98], 0.06, 0.05, 'sine'),
+  raggio: t => {
+    sw(500, 1600, 0.4, 0.16, 'triangle');
+    nz(t, 0.4, 0.3, 2500, 2, 'bandpass', SF, 6000);
+  },
+  onda: t => nz(t, 0.7, 0.5, 500, 0.8, 'lowpass', SF, 1600),
+  cambio: () => arp([72, 79], 0.09, 0.05, 'sine'),
+  limite: t => {
+    sw(120, 900, 0.7, 0.25, 'sawtooth');
+    nz(t, 0.8, 0.35, 400, 1, 'bandpass', SF, 5000);
+    arp([60, 67, 72, 79], 0.12, 0.08);
+  },
+  bell: () => {
+    for (const k of [1, 2.4, 3.1]) sw(150 * k, 148 * k, 2.4, 0.16 / k);
+  },
+};
+export const sfx = n => {
+  if (A && FX[n])
+    try {
+      FX[n](A.currentTime);
+    } catch {}
+};

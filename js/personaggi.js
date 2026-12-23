@@ -1,0 +1,55 @@
+// Volti della provincia: aspetto, nome e qualifica di chi parla.
+import { HEROES } from './data.js';
+const H = k => HEROES[k].look;
+const EDO = { hair: '#5a3a22', coat: '#7fc0e8', trim: '#ffffff', pants: '#3f5a8a', drago: 1, h: 0.5, bimbo: 1, skin: '#edbf9f', skirt: 0 };
+export const SPOSO = { ...H('ste'), coat: '#23253c', trim: '#e8e2d0', cape: 0, weapon: 0, medal: 0, skirt: 0, frac: 1, beard: 3, pants: '#4a4c58', fiore: '#fff4e0' };
+export const SPOSA = { ...H('sofy'), coat: '#fbf7ee', trim: '#f0e2c0', skirt: 0.93, gonna: 1.5, velo: 1, weapon: 0, bouquet: 1, belt: '#f0e2c0', hs: 'lunghi', bareSh: 1 };
+const elegante = (l, o) => ({ ...l, weapon: 0, cape: 0, strap: 0, borsa: 0, apron: 0, pauldron: 0, quiver: 0, ...o });
+export const FESTA = {
+  riki: elegante(H('riki'), { bare: 0, coat: '#2a2c36', trim: '#c8443a', frac: 1, skirt: 0, pants: '#2a2c36', fiore: '#e0584a' }),
+  fabri: elegante(H('fabri'), { coat: '#2c4434', trim: '#e6c15a', frac: 1, skirt: 0, pants: '#26342c', fiore: '#f0d060', hat: 0 }),
+  mirko: elegante(H('mirko'), { coat: '#4a3a30', trim: '#9ab84a', frac: 1, skirt: 0, pants: '#3a3028', fiore: '#c8f07a', hat: 0, hs: 'stempiato' }),
+  pasq: elegante(H('pasq'), { coat: '#5a4030', trim: '#d9a83c', croce: 0, frac: 1, skirt: 0, sleeve: 0, pants: '#3c2f28', fiore: '#ffc070' }),
+  elly: elegante(H('elly'), { coat: '#5aa88a', trim: '#e8f4ea', skirt: 0.84, bimboInBraccio: 1 }),
+  vero: elegante(H('vero'), { coat: '#8a5ab0', trim: '#f0d8ff', skirt: 0.86 }),
+};
+export const LOOKS = {
+  ...Object.fromEntries(Object.keys(HEROES).map(k => [k, H(k)])),
+  edo: EDO,
+  cid: { skin: '#e0b898', hair: '#e8e4dc', beard: 1, beardL: 1, hs: 'corti', coat: '#5a4a1e', trim: '#e8c860', cape: '#3a2f58', skirt: 0.82, weapon: 'bastone', wg: '#ffe9a0', h: 1.02 },
+  eterna: { coat: '#3a1a5a', trim: '#f1c40f', skirt: 0.84, fem: 1, hair: '#d8d0ea', hs: 'lunghi', skin: '#d8c8dc', eyes: '#ffd86a', hat: 'strega', cape: '#1a0b2a', weapon: 'clessidra', wg: '#ffd86a', orologio: 1, h: 1.12, bulk: 0.95 },
+  martina: { skin: '#e8b898', hair: '#6a3f22', fem: 1, hs: 'raccolti', coat: '#7a4ab8', trim: '#e8d8ff', skirt: 0.84, h: 0.95, bulk: 0.9 },
+  alessia: { skin: '#edc2a4', hair: '#d9a85a', fem: 1, hs: 'lunghi', coat: '#c84a7a', trim: '#ffd8e4', skirt: 0.84, h: 0.96, bulk: 0.9 },
+  bottegaio: { coat: '#c9883c', trim: '#5a3a20', hair: '#5a3a22', beard: 3, apron: '#efe2c4', bulk: 1.2, skirt: 0 },
+  oste: { coat: '#b06a4a', trim: '#efe2c4', hair: '#8a4a22', fem: 1, hs: 'raccolti', apron: '#f4ecd8', skirt: 0.78, bulk: 1.15 },
+  sacerdote: { coat: '#1f1c22', trim: '#e8e2d4', hair: '#b8b2a8', skirt: 0.86, hs: 'stempiato' },
+  bibliotecaria: { coat: '#5e4a8a', trim: '#d8c8f0', hair: '#8a8a92', fem: 1, hs: 'raccolti', skirt: 0.8, hat: 'occhialini' },
+  allievo: { coat: '#34507a', trim: '#d9b45a', hair: '#6a4a2a', cape: '#1d1e58', skirt: 0.6, h: 0.94 },
+  allieva: { coat: '#34507a', trim: '#d9b45a', hair: '#c07a3a', fem: 1, hs: 'treccia', cape: '#1d1e58', skirt: 0.76, h: 0.92, bulk: 0.9 },
+  guardia: { coat: '#6a2a2a', trim: '#d9b45a', metal: '#9aa7b8', plate: 1, hat: 'elmo', weapon: 'alabarda', h: 1.03 },
+  sagrestano: { coat: '#5a4c40', trim: '#8a7a66', hair: '#e0dcd4', hs: 'stempiato', beard: 1, skirt: 0.8, h: 0.93, lanterna: 1 },
+  giardiniere: { coat: '#5d8a4a', trim: '#d8c88a', hair: '#a8a49a', beard: 3, hat: 'paglia', apron: '#7a6a44', skirt: 0 },
+  bimba: { coat: '#d98ec0', trim: '#fff0fa', hair: '#7a4a24', fem: 1, hs: 'treccia', skirt: 0.7, h: 0.64, bimbo: 1 },
+  bimba2: { coat: '#f1c84a', trim: '#fff8e0', hair: '#3a2418', fem: 1, hs: 'treccia', skirt: 0.7, h: 0.64, bimbo: 1 },
+  bambino: { coat: '#d9a05a', trim: '#5a3a24', hair: '#5a3a22', h: 0.66, bimbo: 1, skirt: 0 },
+  custode: { coat: '#4a78b8', trim: '#f0f0f0', hair: '#4a3a2a', hat: 'berretto', skirt: 0, beard: 3 },
+  anziano: { coat: '#7a7468', trim: '#b8b0a0', hair: '#ece8e0', beard: 1, beardL: 0.8, h: 0.92, hat: 'berretto', skirt: 0 },
+  pittore: { coat: '#6a5aa0', trim: '#e8c860', hair: '#2a2420', beard: 3, hat: 'basco', apron: '#efe6d2', skirt: 0 },
+  dama: { coat: '#a83a5a', trim: '#f0d890', hair: '#4a2a1a', fem: 1, hs: 'raccolti', skirt: 0.88, gonna: 1.15, cape: '#5a1a34' },
+  castellano: { coat: '#3f4a5e', trim: '#d9b45a', hair: '#9a9a9a', beard: 1, cape: '#5a2a2a', skirt: 0.7, metal: '#9aa7b8', pauldron: 1 },
+  contadina: { coat: '#a07a4a', trim: '#efe2c4', hair: '#8a4a22', fem: 1, hs: 'treccia', hat: 'paglia', apron: '#c85a3a', skirt: 0.78 },
+  meccanico: { coat: '#3f5a78', trim: '#e0a03a', hair: '#2a2420', beard: 3, hat: 'occhiali', bare: 1, skirt: 0, bulk: 1.1, weapon: 'chiave' },
+  pilota: { coat: '#6a4a2c', trim: '#e8d8b0', hair: '#d8d4cc', beard: 1, beardL: 0.3, hat: 'occhiali', skirt: 0.36 },
+  nonna: { coat: '#a88ab0', trim: '#f4ecf4', hair: '#ece8ea', fem: 1, hs: 'raccolti', skirt: 0.84, h: 0.88, hat: 'occhialini' },
+  passante1: { coat: '#7a5a8a', trim: '#e0d0b0', hair: '#4a2e1e', fem: 1, hs: 'raccolti', skirt: 0.8 },
+  passante2: { coat: '#4a6a5a', trim: '#d0c090', hair: '#2a2018', beard: 3, skirt: 0.4 },
+  passante3: { coat: '#8a5a3a', trim: '#e8d8b0', hair: '#a87a4a', hat: 'berretto', skirt: 0 },
+};
+// Nome nei dialoghi -> [aspetto, qualifica, ritratto]
+const pg = (l, t, img) => ({ l, t, img });
+export const VOCI = {
+  Ste: pg('ste', 'mago, promesso sposo', 'ste'), Riki: pg('riki', 'samurai', 'riki'), Fabri: pg('fabri', 'bardo', 'fabri'), Pasq: pg('pasq', 'fabbro templare', 'pasq'),
+  Elly: pg('elly', 'curatrice', 'elly'), Gnagno: pg('mirko', 'botanico', 'mirko'), Vero: pg('vero', 'fata dei sogni', 'vero'), Sofia: pg('sofy', 'fata della luce', 'sofy'),
+  'Rettore Cid': pg('cid', 'Accademia del Sacro Monte', 'cid'), Eterna: pg('eterna', 'Strega del Tempo', 'eterna'), Martina: pg('martina', 'testimone della sposa', 'martina'), Alessia: pg('alessia', 'testimone della sposa', 'alessia'),
+  '???': pg('', ''), 'Cavaliere Senza Tempo': pg('', ''), 'Drago d’Acciaio': pg('', ''),
+};

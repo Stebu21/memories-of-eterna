@@ -1,0 +1,239 @@
+// Giocatore automatico per tools/playtest.mjs: segue l'obiettivo del gioco, combatte, schiva e parla.
+const G = window.ETERNA;
+const { HEROES } = await import('../js/data.js');
+const DT = 1 / 30;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+export const bot = { abilita: 0.6, sconfitte: 0, diario: [] };
+let griglia = null,
+  via = null,
+  ingressi = 0,
+  boss = null,
+  inizio = 0;
+const attesa = { via: 0, usa: 0, schiva: 0, abilita: 0, colpo: 0, pozione: 0 };
+
+/* ---------- Strada ---------- */
+// caselle da un metro in cui si puo' camminare
+function mappa() {
+  const W = G.world;
+  if (griglia?.n === ingressi) return griglia;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const s of W.shapes) {
+    const [ax, az, bx, bz, r] = s.length < 5 ? [s[0], s[1], s[0], s[1], s[2]] : s;
+    x0 = Math.min(x0, ax - r, bx - r);
+    x1 = Math.max(x1, ax + r, bx + r);
+    z0 = Math.min(z0, az - r, bz - r);
+    z1 = Math.max(z1, az + r, bz + r);
+  }
+  const w = Math.ceil(x1 - x0) + 1,
+    h = Math.ceil(z1 - z0) + 1,
+    libera = new Uint8Array(w * h);
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const x = x0 + i,
+        z = z0 + j;
+      if (W.sdf(x, z) < -0.7 && !W.cols.some(c => !c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.75)) libera[j * w + i] = 1;
+    }
+  return (griglia = { n: ingressi, x0, z0, w, h, libera });
+}
+function casella(g, x, z) {
+  let best = -1,
+    bd = 1e9;
+  const cx = Math.round(x - g.x0),
+    cz = Math.round(z - g.z0);
+  for (let j = Math.max(0, cz - 13); j <= Math.min(g.h - 1, cz + 13); j++)
+    for (let i = Math.max(0, cx - 13); i <= Math.min(g.w - 1, cx + 13); i++) {
+      const d = Math.hypot(i - cx, j - cz);
+      if (g.libera[j * g.w + i] && d < bd) [best, bd] = [j * g.w + i, d];
+    }
+  return best;
+}
+function strada(x, z) {
+  const g = mappa(),
+    da = casella(g, G.P.p.x, G.P.p.z),
+    a = casella(g, x, z);
+  if (da < 0 || a < 0) return null;
+  const poi = new Int32Array(g.w * g.h).fill(-1),
+    coda = [a];
+  poi[a] = a;
+  for (let k = 0; k < coda.length && poi[da] < 0; k++) {
+    const c = coda[k],
+      i = c % g.w,
+      j = (c / g.w) | 0;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const n = (j + dj) * g.w + i + di;
+      if (i + di < 0 || i + di >= g.w || j + dj < 0 || j + dj >= g.h || !g.libera[n] || poi[n] >= 0) continue;
+      poi[n] = c;
+      coda.push(n);
+    }
+  }
+  if (poi[da] < 0) return null;
+  const L = [];
+  for (let c = da; c !== a; ) {
+    c = poi[c];
+    L.push([g.x0 + (c % g.w), g.z0 + ((c / g.w) | 0)]);
+  }
+  return L;
+}
+function verso(x, z) {
+  const a = Math.atan2(x - G.P.p.x, z - G.P.p.z),
+    s = Math.sin(G.yaw),
+    c = Math.cos(G.yaw),
+    dx = Math.sin(a),
+    dz = Math.cos(a);
+  G.mob = { x: dx * c - dz * s, y: dx * s + dz * c };
+  G.keys.ShiftLeft = 1;
+}
+function fermo() {
+  G.mob = { x: 0, y: 0 };
+  G.keys.ShiftLeft = 0;
+}
+
+/* ---------- Battaglia ---------- */
+function schiva(x, z) {
+  verso(x, z);
+  G.dodge();
+}
+// vero se ha reagito a un colpo in arrivo
+function pericolo(foes) {
+  const p = G.P.p;
+  if (attesa.schiva > 0) return false;
+  for (const z of G.zonesFx) {
+    if (z.team !== 1 || !z.dmg || (z.fired && !z.live)) continue;
+    const dx = p.x - z.x,
+      dz = p.z - z.z,
+      s = Math.sin(z.ry || 0),
+      c = Math.cos(z.ry || 0),
+      dentro = z.shape ? Math.abs(dx * s + dz * c) < z.r + 0.5 && Math.abs(dx * c - dz * s) < z.w + 0.5 : Math.hypot(dx, dz) < z.r + 0.5;
+    if (!dentro || z.delay - z.t > 0.55) continue;
+    attesa.schiva = 0.35;
+    if (Math.random() > bot.abilita) return false;
+    const a = z.shape ? z.ry + Math.PI / 2 : Math.atan2(dx, dz);
+    schiva(p.x + Math.sin(a), p.z + Math.cos(a));
+    return true;
+  }
+  for (const f of foes) {
+    if (f.st !== 'wind' || f.k < 0.7 || dist(f.p, p) > f.D.rg + 1) continue;
+    attesa.schiva = 0.4;
+    if (Math.random() > bot.abilita) return false;
+    const a = Math.atan2(p.x - f.p.x, p.z - f.p.z) + 1;
+    schiva(p.x + Math.sin(a), p.z + Math.cos(a));
+    return true;
+  }
+  return false;
+}
+function combatti(foes) {
+  const P = G.P,
+    S = G.S,
+    H = HEROES[P.h],
+    e = foes.sort((a, b) => dist(a.p, P.p) - dist(b.p, P.p))[0];
+  G.lock = e;
+  if (P.hp < P.max * 0.45 && S.pot > 0 && attesa.pozione <= 0) {
+    G.potion();
+    attesa.pozione = 2;
+  }
+  if (Math.random() < DT * (P.hp < P.max * 0.25 && !S.pot ? 1 : 0.03)) G.cambia();
+  if (pericolo(foes)) return;
+  if (S.lim >= 100) G.limit();
+  if (attesa.abilita <= 0) {
+    attesa.abilita = 0.5 + Math.random() * 0.5;
+    const i = [3, 2, 1, 0].find(i => G.rank(P.h, H.ab[i]) && !(P.cd[i] > 0) && P.vig > H.ab[i][2]);
+    if (i !== undefined) G.ability(i);
+  }
+  const d = dist(e.p, P.p) - e.r;
+  if (d > (H.ranged ? 11 : 1.9)) verso(e.p.x, e.p.z);
+  else if (H.ranged && d < 4) verso(P.p.x * 2 - e.p.x, P.p.z * 2 - e.p.z);
+  else fermo();
+  if (d < (H.ranged ? 14 : 2.6) && attesa.colpo <= 0) {
+    attesa.colpo = 0.16;
+    G.attack();
+  }
+}
+
+/* ---------- Crescita ---------- */
+function cresci() {
+  const S = G.S;
+  while (S.pts > 0) S.attr[['pot', 'tem', 'arc', 'tem'][S.pts-- % 4]]++;
+  while (S.sp > 0) {
+    const a = ['vigore', 'scorza', 'flusso'].find(k => (S.sk[k] || 0) < 3);
+    if (!a) break;
+    S.sk[a] = (S.sk[a] || 0) + 1;
+    S.sp--;
+  }
+  const v = i => i?.dmg || i?.arm || i?.val || 0;
+  for (const i of [...S.inv]) if (v(i) > v(S.eq[i.slot])) G.equip(i);
+}
+
+function meta() {
+  const o = G.STORY.objective();
+  if (o?.p) return o.p;
+  // le campane di Castiglione non hanno una freccia: qui si suonano nell'ordine giusto
+  const st = G.STORY.st;
+  if (G.zoneId === 'castiglione' && st?.pts && st.n < 4) return [st.pts[st.n].x, st.pts[st.n].z];
+  return null;
+}
+
+function turno() {
+  const S = G.S,
+    P = G.P,
+    UI = G.UI;
+  if (!S || !P) return;
+  for (const k in attesa) attesa[k] -= DT;
+  if (G.mode === 'dead') {
+    bot.sconfitte++;
+    bot.diario.push(`  sconfitta a ${G.zoneId}, livello ${S.lvl}`);
+    G.mode = 'load';
+    setTimeout(() => document.querySelector('.end button')?.click(), 30);
+    return;
+  }
+  if (UI.open === 'viaggio') {
+    const b = document.querySelector(`[data-z=${G.STORY.meta()}]`);
+    return b && !b.disabled ? b.click() : UI.closeAll();
+  }
+  if (UI.open) return document.querySelector('.pan .x')?.click();
+  if (G.mode !== 'play') return fermo();
+  cresci();
+  if (G.bossE !== boss) {
+    if (boss) bot.diario.push(`  ${boss.n}: ${Math.round(S.t - inizio)} s, vita ${Math.round((P.hp / P.max) * 100)}%`);
+    boss = G.bossE;
+    inizio = S.t;
+  }
+  const foes = G.foes().filter(e => e.aggro && dist(e.p, P.p) < 22);
+  if (foes.length) return combatti(foes);
+  G.lock = null;
+  const t = meta();
+  if (!t) return fermo();
+  if (G.cur && Math.hypot(t[0] - P.p.x, t[1] - P.p.z) < 5 && attesa.usa <= 0) {
+    attesa.usa = 0.8;
+    fermo();
+    return G.use();
+  }
+  if (attesa.via <= 0) {
+    attesa.via = 1.2;
+    via = strada(t[0], t[1]);
+  }
+  if (!via?.length) return verso(t[0], t[1]);
+  while (via.length > 1 && Math.hypot(via[0][0] - P.p.x, via[0][1] - P.p.z) < 1.1) via.shift();
+  verso(...via[Math.min(1, via.length - 1)]);
+}
+
+const entra = G.enter.bind(G);
+G.enter = (id, o) => {
+  ingressi++;
+  via = null;
+  attesa.via = 0;
+  bot.diario.push(`${id}: livello ${G.S.lvl}, minuto ${(G.S.t / 60).toFixed(1)}`);
+  return entra(id, o);
+};
+
+// gioca per un po' di secondi veri, fermandosi alla fine della storia
+export async function gioca(secondi) {
+  const fine = performance.now() + secondi * 1000,
+    finita = () => G.S.flags.game_done && G.mode === 'play';
+  for (let n = 0; performance.now() < fine && !finita(); n++) {
+    turno();
+    G.frame(DT);
+    if (G.mode !== 'play' || n % 12 === 0) await new Promise(r => setTimeout(r, G.mode === 'play' ? 0 : 2));
+  }
+  return finita();
+}

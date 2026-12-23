@@ -1,0 +1,1001 @@
+// La trama in gioco: abitanti, missioni, prove dei quattro Sigilli, scene e capi.
+import { THREE, TAU, lerp, sleep, esc } from './core.js';
+import { G } from './game.js';
+import { UI, D } from './ui.js';
+import { HEROES, FOES, GROUPS, OGG, RICORDI, genItem } from './data.js';
+import { LOOKS, VOCI, FESTA, SPOSO } from './personaggi.js';
+import { NPCS, EVENTS, TESTIMONI, missionText, nextGoal } from './trama.js';
+import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
+import { matrimonio, titoliDiCoda } from './scene.js';
+import { glow } from './gfx.js';
+import * as snd from './audio.js';
+
+const S = () => G.S,
+  F = () => G.S.flags,
+  near = (x, z, r) => Math.hypot(G.P.p.x - x, G.P.p.z - z) < r,
+  mid = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)],
+  attesa = ms => sleep(G.fast ? 1 : ms);
+
+export const SIG = {
+  alba: ['Alba', '#ffb07a', 'vedano', 'lazzaretto'],
+  meriggio: ['Meriggio', '#ffd84a', 'castiglione', 'collegiata'],
+  vespro: ['Vespro', '#ff7a5a', 'jerago', 'castello'],
+  notte: ['Notte', '#8aa0ff', 'samarate', 'officina'],
+};
+const COL = { vedano: '#ffb07a', castiglione: '#ffd84a', jerago: '#ff7a5a', samarate: '#ffe07a', sacromonte: '#c08aff' };
+// evento dell'arena, capo, chi ci aspetta dentro
+const ARENA = {
+  vedano: { ev: 'lazzaretto', capo: 'boss_golem', con: [] },
+  castiglione: { ev: 'collegiata', capo: 'boss_cardinale', con: ['pasq', 'fabri', 'elly'] },
+  jerago: { ev: 'castello', capo: 'boss_cavaliere', con: ['vero', 'mirko'] },
+  samarate: { ev: 'officina', capo: 'boss_drago_acciaio', con: ['sofy'] },
+  sacromonte: { ev: 'finale', capo: 'boss_eterna', con: [], tutti: 1 },
+};
+const fatto = z => F()[{ vedano: 'sigillo_alba', castiglione: 'sigillo_meriggio', jerago: 'sigillo_vespro', samarate: 'sigillo_notte', sacromonte: 'eterna_vinta' }[z]];
+
+/* ---------- Chi abita dove: [id in NPCS, aspetto, nome, x, z, verso, missione] ---------- */
+const PAESI = {
+  varese: [
+    ['varese_guardia', 'guardia', 'Guardia', 5, 31, 0.4],
+    ['varese_mercante', 'passante3', 'Mercante', 13, 9, -2, 0, 'bottega'],
+    ['varese_bimba', 'bimba', 'Bimba', 12, -15, -0.5, 'varese_corvi'],
+    ['varese_casa', 'anziano', 'Cittadino', -13, -10, 1],
+    ['varese_casa2', 'passante1', 'Cittadina', -10, 13, 2.4],
+    ['abitante', 'passante2', 'Abitante', 5, -9, 2.8],
+    ['varese_giardiniere', 'giardiniere', 'Giardiniere', -66, 16, 1.4, 'varese_lumache'],
+  ],
+  accademia: [
+    ['rettore_cid', 'cid', 'Rettore Cid', 0, -23.4, 0],
+    ['accademia_bibliotecaria', 'bibliotecaria', 'Bibliotecaria', 7.2, -13, -1.4],
+    ['accademia_allievo', 'allievo', 'Allievo', -3.4, 4.4, 1.2],
+    ['accademia_allieva', 'allieva', 'Allieva', 3.5, -5, -1.3],
+  ],
+  vedano: [
+    ['vedano_custode', 'sagrestano', 'Vecchio Sagrestano', 8, -15, 0],
+    ['vedano_cittadino', 'passante2', 'Cittadino', -9, 6, 1.6],
+    ['vedano_parco', 'custode', 'Custode del parco', 22, -6, -1.2, 'vedano_gundam'],
+    ['vedano_anziano', 'anziano', 'Anziano', -14, -13, 0.8, 'vedano_lupi'],
+    ['bottegaio', 'bottegaio', 'Bottegaio', 17, 9, -2, 0, 'bottega'],
+  ],
+  castiglione: [
+    ['castiglione_palazzo', 'castellano', 'Custode del Palazzo', -14, -13, 0.8],
+    ['castiglione_pittore', 'pittore', 'Pittore', -18, 3, 1.4, 'castiglione_spettri'],
+    ['castiglione_dama', 'dama', 'Dama', 12, 15, -2.4, 'castiglione_reliquia'],
+    ['sacerdote', 'sacerdote', 'Sacerdote', -6, -17, 0.2, 0, 'ristoro'],
+    ['bottegaio', 'bottegaio', 'Bottegaio', 18, 5, -1.8, 0, 'bottega'],
+  ],
+  jerago: [
+    ['jerago_castellano', 'castellano', 'Castellano', 8, -15, -0.2],
+    ['jerago_bambino', 'bambino', 'Bambino', 4, 8, 2.6],
+    ['jerago_contadina', 'contadina', 'Contadina', -18, 3, 1.4, 'jerago_cinghiali'],
+    ['abitante2', 'passante1', 'Abitante', -12, -13, 0.8],
+    ['bottegaio', 'bottegaio', 'Bottegaio', 18, 7, -1.8, 0, 'bottega'],
+  ],
+  samarate: [
+    ['samarate_meccanico', 'meccanico', 'Meccanico', -18, 2, 1.4, 'samarate_automi'],
+    ['samarate_nonna', 'nonna', 'Nonna del parco', 11, 16, -2.5],
+    ['samarate_pilota', 'pilota', 'Vecchio Pilota', -11, -14, 0.8],
+    ['oste', 'oste', 'Oste', -9, 12, 2.2, 0, 'ristoro'],
+    ['bottegaio', 'bottegaio', 'Bottegaio', 18, 7, -1.8, 0, 'bottega'],
+  ],
+  sacromonte: [['bottegaio', 'bottegaio', 'Bottegaio', 10, 5, -1.8, 0, 'bottega']],
+  daverio: [
+    ['daverio_cid', 'cid', 'Rettore Cid', 5, -15, 0],
+    ['daverio_martina', 'martina', 'Martina', -7, -12, 0.6],
+    ['daverio_alessia', 'alessia', 'Alessia', -4.6, -12.6, 0.2],
+    ['daverio_bimba', 'bimba2', 'Bimba', 7, 11, -2.4],
+    ['daverio_giardiniere', 'giardiniere', 'Giardiniere', -62, 14, 1.2],
+    ['abitante', 'passante3', 'Abitante', -12, 8, 1.6],
+  ],
+};
+// [luogo del Sigillo nel paese, chi dà le indicazioni]
+const GUIDE = { vedano: 'vedano_custode', castiglione: 'pasq', jerago: 'jerago_castellano', samarate: 'sofy' };
+const CARRO = { varese: [-13, 20], sacromonte: [-9.5, 8], daverio: [-13, 14] },
+  AVVISI = { varese: [9, 21], sacromonte: [-3, 13], daverio: [12, 14] },
+  EDICOLA = { varese: [-19, 13], vedano: [-3, -22], castiglione: [-1, -22], jerago: [-1, -22], samarate: [2, -22], sacromonte: [9, -8], daverio: [16, 4] };
+// Taglie: il mostro solitario di ogni luogo
+const TAGLIA = {
+  varese: 'Si aggira oltre il secondo prato, dietro le cascine.',
+  vedano: 'Visto nella radura a ovest, oltre il bosco dei funghi.',
+  castiglione: 'Si è staccato dalla Collegiata e ora veglia sulla radura a est.',
+  jerago: 'Ha travolto tre steccati e un trattore. Sta nella radura a ovest.',
+  samarate: 'Dà ordini agli altri automi dalla piazzola a est.',
+  sacromonte: 'Dorme in fondo alla terrazza a ovest. Si consiglia di non svegliarla.',
+};
+
+/* ---------- Le prove che sciolgono il velo di Eterna davanti a ogni arena ---------- */
+const PROVE = {
+  vedano: {
+    t: 'Le ore ferme dell’Olona',
+    d: st => `Rimettete in moto i tre orologi fermi: ${st.n} su 3`,
+    apre: ['Il velo si scioglie', 'La strada per il Lazzaretto è libera'],
+    su(W, st) {
+      const { A, B, n1 } = W.S;
+      st.n = 0;
+      punti(W, st, 'orologio', [[A[0] + 11, A[1] - 11], [B[0] - 13, B[1] + 6], [n1[0], n1[1] - 3]], '#ffc58a', () => 'Rimetti in moto l’orologio', p => {
+        ok(st, p, '#ffc58a');
+        snd.sfx('bell');
+        UI.toast(`Orologi in moto: ${++st.n} su 3`);
+        if (st.n === 3) STORY.apri('vedano');
+      });
+    },
+  },
+  castiglione: {
+    t: 'Le quattro campane',
+    d: st => `Suonate le campane del borgo nell’ordine delle Ore: ${st.n} su 4`,
+    apre: ['Le campane rispondono', 'Il portone della Collegiata è libero'],
+    su(W, st) {
+      const { A, B } = W.S,
+        N = ['del gallo', 'della tavola imbandita', 'del primo lume', 'della civetta'];
+      st.n = 0;
+      punti(W, st, 'orologio', [[B[0] - 12, B[1] + 9], [A[0] + 12, A[1] + 9], [A[0] - 13, A[1] - 6], [B[0] + 11, B[1] - 11]], '#ffd84a', i => 'Suona la campana ' + N[i], p => {
+        snd.sfx('bell');
+        if (p.i === st.n) {
+          ok(st, p, '#ffd84a', 1);
+          UI.toast(['Alba', 'Meriggio', 'Vespro', 'Notte'][st.n] + '. Il suono resta sospeso.');
+          if (++st.n === 4) STORY.apri('castiglione');
+        } else {
+          st.n = 0;
+          for (const q of st.pts) {
+            q.fatto = 0;
+            q.gl.scale.setScalar(1.4);
+          }
+          snd.sfx('bad');
+          UI.toast('Non è la sua ora: le campane tacciono di nuovo');
+        }
+      });
+      const l = mid(W.S.hub, A, 0.62);
+      st.tavola = [l[0] + 3.6, l[1]];
+      G.thing('board', l[0] + 3.6, l[1], { ry: 0.4, cr: 1.1, label: 'Leggi la tavola', fn: () => (st.letta = 1) && UI.talk(null, async d => { await d.say('', '«Quattro campane per quattro Ore. Prima l’Alba, poi il Meriggio, poi il Vespro, infine la Notte. Chi sbaglia ora, ricominci la giornata.»'); await d.say('', 'Sotto, un’altra mano ha inciso un gallo, una tavola imbandita, un lume e una civetta.'); }) });
+    },
+  },
+  jerago: {
+    t: 'I rovi di Gnagno',
+    d: st => (st.T > 0 ? `Tagliate gli altri rovi: ${st.n} su 4, restano ${Math.ceil(st.T)} secondi` : 'Tagliate i quattro rovi prima che ricrescano'),
+    apre: ['I rovi si ritirano', 'Il portone del castello è spalancato'],
+    su(W, st) {
+      const { A, B } = W.S;
+      st.n = st.T = 0;
+      punti(W, st, 'rovo', [[A[0] + 13, A[1] + 5], [A[0] - 13, A[1] - 6], [B[0] + 13, B[1] + 5], [B[0] - 12, B[1] - 8]], '#b06aff', () => 'Taglia il rovo', p => {
+        ok(st, p, '#8ad04a');
+        p.m.visible = false;
+        snd.sfx('lama');
+        if (!st.n++) {
+          st.T = 90;
+          UI.toast('I rovi ricrescono in fretta: 90 secondi');
+        } else UI.toast(`Rovi tagliati: ${st.n} su 4`);
+        if (st.n === 4) {
+          st.T = 0;
+          STORY.apri('jerago');
+        }
+      });
+    },
+    tick(dt, st) {
+      if (!(st.T > 0)) return;
+      st.T -= dt;
+      if (st.T > 0) return;
+      st.n = 0;
+      for (const p of st.pts) {
+        p.fatto = 0;
+        p.m.visible = true;
+        p.gl.scale.setScalar(1.4);
+      }
+      snd.sfx('bad');
+      UI.toast('I rovi sono ricresciuti. Ricominciate.');
+    },
+  },
+  samarate: {
+    t: 'Le turbine impazzite',
+    d: st => `Spegnete le tre turbine che alimentano il drago: ${st.n} su 3`,
+    apre: ['Le turbine tacciono', 'La pista è libera'],
+    su(W, st) {
+      const { A, B, n1 } = W.S;
+      st.n = 0;
+      punti(W, st, 'turbina', [[A[0] + 13, A[1] - 9], [B[0] - 14, B[1] + 6], [n1[0], n1[1] - 3]], '#ff8a4a', () => 'Spegni la turbina', p => {
+        if (G.fight > 0) return UI.toast('Prima gli automi');
+        ok(st, p, '#ff8a4a');
+        snd.sfx('incudine');
+        UI.toast(`Turbine spente: ${++st.n} su 3`);
+        if (st.n === 3) STORY.apri('samarate');
+        else G.group(['automa', 'vespa', 'falco_acciaio'].slice(0, 1 + st.n), [G.P.p.x, G.P.p.z], 7, { aggro: 1 });
+      });
+    },
+  },
+  sacromonte: {
+    t: 'La barriera di Eterna',
+    d: st => `Posate i Sigilli nelle quattro cappelle illuminate di viola: ${st.n} su 4`,
+    apre: ['La barriera cede', 'Il Santuario vi aspetta'],
+    su(W, st) {
+      const L = [
+        ['Alba', 'Riki', 'L’Alba. Quella che non arriva da tre giorni. Ancora un poco, e te la restituiamo.'],
+        ['Meriggio', 'Pasq', 'Il Meriggio. Il filo d’oro che manca è nelle fedi. Reggerà lo stesso.'],
+        ['Vespro', 'Gnagno', 'Il Vespro. L’ora giusta per annaffiare. Lo dico sempre.'],
+        ['Notte', 'Sofia', 'La Notte. Dopo la notte viene il sabato, Ste.'],
+      ];
+      st.n = 0;
+      const P = W.S.cap.slice(0, 4).map(([x, z, a]) => [x + Math.sin(a) * 5.2, z + Math.cos(a) * 5.2]);
+      punti(W, st, 'inginocchiatoio', P, '#c08aff', () => `Posa il Sigillo ${L[st.n][0] === 'Notte' ? 'della Notte' : L[st.n][0] === 'Alba' ? 'dell’Alba' : 'del ' + L[st.n][0]}`, async p => {
+        if (G.fight > 0) return UI.toast('Non mentre combattete');
+        const [n, chi, t] = L[st.n],
+          c = Object.values(SIG)[st.n][1];
+        ok(st, p, c, 1);
+        st.n++;
+        snd.sfx('seal');
+        const m = sigillo(p.x, p.z, c, 1.95);
+        G.world.anims.push((d, t) => (m.rotation.y = t));
+        await UI.talk(null, async d => {
+          await d.say('', `Il Sigillo ${n === 'Notte' ? 'della' : n === 'Alba' ? 'dell’' : 'del'}${n === 'Alba' ? '' : ' '}${n} si accende nella cappella. In alto, una lancetta trema.`);
+          await d.say(chi, t);
+        });
+        if (st.n === 4) STORY.apri('sacromonte');
+      });
+    },
+  },
+};
+function punti(W, st, k, L, c, lab, fn) {
+  st.pts = L.map(([x, z], i) => {
+    const p = W.solve(new THREE.Vector3(x, 0, z), 1.3),
+      o = G.thing(k, p.x, p.z, { r: 3.4, cr: 1.1, glow: c, gs: 1.4, gy: k === 'orologio' ? 3.7 : 1.8, ry: Math.atan2(G.world.S.A[0] - p.x, G.world.S.A[1] - p.z), fn: q => fn(q), show: () => !o?.fatto });
+    o.i = i;
+    Object.defineProperty(o, 'label', { get: () => lab(i) });
+    return o;
+  });
+}
+const ok = (st, p, c, su) => {
+  p.fatto = 1;
+  G.fx.emit(p.x, G.world.height(p.x, p.z) + 2, p.z, c, { n: 50, sp: 4, up: 3, life: 1.2, g: 0 });
+  if (su) p.gl.scale.setScalar(2.4);
+};
+export const sigillo = (x, z, c, y = 1.5) => G.world.obj(x, z, k => k.cyl(0.42, 0.42, 0.1, 0, 0, 0, { c: '#d9a83c', rx: 1.57, mid: 1, s: 24 }).cyl(0.31, 0.31, 0.14, 0, 0, 0, { c, rx: 1.57, mid: 1, s: 24, e: 1.5 }).tor(0.5, 0.045, 0, 0, 0, { c: '#ffe9a0', s: 24, e: 0.5 }), 0, { y });
+
+/* ---------- Voci nei dialoghi ---------- */
+const chiE = who => Object.keys(HEROES).find(h => HEROES[h].n === who || (h === 'mirko' && who === 'Gnagno'));
+
+export const STORY = {
+  trig: [],
+  st: {},
+  boss: null,
+  cast(w) {
+    const v = VOCI[w];
+    return v ? { n: w, t: v.t, img: v.img } : { n: w, t: '' };
+  },
+  actor(w) {
+    if (!w) return null;
+    if (G.talkE?.n === w) return G.talkE;
+    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio'].includes(w) && this.boss) return this.boss;
+    const h = chiE(w);
+    if (h && G.P?.h === h) return G.P;
+    return G.ents.find(e => (h ? e.h === h || e.id === h : e.n === w) && e.team === 0) || null;
+  },
+
+  /* ---------- Allestimento dei luoghi ---------- */
+  zone(id) {
+    const W = G.world,
+      s = S();
+    this.trig = [];
+    this.st = {};
+    this.boss = null;
+    // una scena interrotta da una sconfitta non deve bloccare quella nuova
+    this.win = null;
+    this.occupato = 0;
+    s.seen[id] = 1;
+    for (const r of PAESI[id] || []) this.abitante(r);
+    if (id === 'accademia') {
+      G.thing(null, 0, 19.6, { m: new THREE.Object3D(), r: 3, label: 'Esci in città', glow: '#ffd08a', gs: 1.6, gy: 2.6, fn: () => G.enter('varese', { at: [0, -50, 0] }) });
+      return;
+    }
+    const f = F();
+    if (id === 'varese') G.thing(null, 0, -58.6, { m: new THREE.Object3D(), r: 3.6, label: 'Entra nell’Accademia', glow: '#ffd08a', gs: 1.8, gy: 2.6, fn: () => G.enter('accademia') });
+    if (id === 'castiglione' && !f.pasq_join) this.amico('castiglione_pasq_npc', 'pasq', 7, -14, -0.1);
+    if (id === 'samarate' && !f.sofy_join) this.amico('samarate_sofy_npc', 'sofy', 7, -14, -0.1);
+    const c = CARRO[id] || [-16, 14],
+      b = AVVISI[id] || [-7, 20],
+      e = EDICOLA[id];
+    this.carro = c;
+    G.thing('cart', c[0], c[1], { cr: 2.2, r: 4.6, ry: Math.atan2(-c[0], -c[1]) + 1.2, label: 'Parti col carro', glow: '#ffe0a0', gs: 1.2, gy: 3.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : UI.travel(true)) });
+    this.edicola(e[0], e[1]);
+    if (id === 'daverio') return this.daverio(W, f);
+    const g = GROUPS[id],
+      { A, B, n1, n2, hub } = W.S;
+    // avvisi e taglia
+    const tg = s.side[id] || 0;
+    G.thing('board', b[0], b[1], { ry: Math.atan2(-b[0], -b[1]), cr: 1.2, label: 'Leggi gli avvisi', fn: () => this.avvisi(id, g.elite) });
+    const m1 = id === 'varese' ? [44, 3] : mid([0, -26], A, 0.5);
+    G.group(g.r, m1, 2);
+    G.group(g.A, A, 6);
+    G.group(g.B, B, 7);
+    G.group(g.r, mid(A, B, 0.52), 1.6);
+    G.group([g.A[0]], n1, 2);
+    if (tg < 2) G.foe(g.elite[0], n2[0], n2[1], { elite: 1, n: g.elite[1], tag: 'taglia' });
+    else G.group([g.r[0]], n2, 2);
+    const off = (p, x, z) => [p[0] + x, p[1] + z];
+    const Q = {
+      varese: [[off(n1, 0, -3), 1, 'etere'], [off(n2, 2, -3), 2, 'coda_fenice'], [off(B, 13, -8), 1, 'granpozione'], [[-86, 24], 0, 'granpozione']],
+      vedano: [[[24, 3], 0, 'vernice'], [off(n1, 4, 2), 1, 'vernice'], [off(n2, -2, -3), 2, 'vernice'], [off(B, 13, -9), 1, 'etere']],
+      castiglione: [[off(n1, -2, -3), 1, 'granpozione'], [off(n2, 3, -3), 2, 'reliquia'], [off(A, 4, -15), 1, 'etere']],
+      jerago: [[off(n1, 3, -3), 1, 'etere'], [off(n2, -3, -2), 2, 'elisir'], [off(B, 3, 15), 1, 'granpozione']],
+      samarate: [[off(n1, -4, 2), 1, 'granpozione'], [off(n2, 3, -3), 2, 'coda_fenice'], [off(B, 14, -9), 1, 'elisir']],
+      sacromonte: [[off(n1, 2, -2), 2, 'elisir'], [off(n2, -2, -2), 3, 'granpozione'], [off(B, 6, 12), 2, 'etere']],
+    }[id];
+    Q.forEach(([p, r, it], i) => this.forziere(id + i, p[0], p[1], r, it));
+    if (!ARENA[id]) return;
+    // velo, prova e arena
+    const gt = W.S.gate,
+      a = W.S.gateA,
+      sh = mid(gt, B, 0.24),
+      done = fatto(id),
+      aperto = done || s.q[id] >= 1;
+    G.gateV = { x: gt[0], z: gt[1], a, open: aperto, v: W.veil(gt[0], gt[1], a, 11, COL[id]) };
+    G.gateV.v.visible = !aperto;
+    this.edicola(sh[0] + Math.cos(a) * 3.4, sh[1] - Math.sin(a) * 3.4);
+    if (!aperto) PROVE[id].su(W, this.st);
+    this.arena(id);
+  },
+  abitante([id, l, n, x, z, ry, q, r]) {
+    const p = G.world.solve(new THREE.Vector3(x, 0, z), 0.7),
+      o = {};
+    if (q) o.mark = q;
+    const e = G.npc(id, p.x, p.z, ry, LOOKS[l], n, () => this.parla(e, id, q, r), o);
+    if (q) {
+      // segno luminoso sopra chi ha una missione aperta
+      e.segno = G.inter[G.inter.length - 1];
+      const gl = (e.segno.gl = marca());
+      gl.position.set(p.x, p.y + 2.35 * (LOOKS[l].h || 1) + 0.25, p.z);
+      G.scene.add(gl);
+      this.segna(e, q);
+    }
+    return e;
+  },
+  segna(e, q) {
+    const s = questState(S(), q),
+      r = questReadyToComplete(S(), q);
+    e.segno.gl.material.color.set(!s ? '#ffd24a' : r ? '#8aff9a' : s.done ? '#000000' : '#6a6a78');
+  },
+  amico(id, h, x, z, ry) {
+    const p = G.world.solve(new THREE.Vector3(x, 0, z), 0.7),
+      e = G.npc(h, p.x, p.z, ry, LOOKS[h], HEROES[h].n, () => this.parla(e, id));
+    return e;
+  },
+  righe(id) {
+    const f = F(),
+      v = (NPCS[id] || []).find(v => !v.if || ((v.if.has || []).every(k => f[k]) && !(v.if.not || []).some(k => f[k])));
+    return v ? v.lines : [];
+  },
+  async parla(e, id, q, r) {
+    const s = S();
+    await UI.talk(e, async d => {
+      if (q) return this.missione(d, e, id, q);
+      for (const t of this.righe(id)) await d.say(e.n, t);
+      s.flags['v_' + id] = 1;
+      s.flags['v_' + e.id] = 1;
+    });
+    if (r === 'bottega') await UI.shop(e.n);
+    if (r === 'ristoro') this.ristora();
+  },
+  async missione(d, e, id, q) {
+    const Q = QUESTS[q],
+      s = S(),
+      st = questState(s, q),
+      dì = async L => {
+        for (const [n, t] of L) await d.say(n, t);
+      };
+    if (!st) {
+      await dì(Q.offer);
+      if (await d.ask([`Ci pensiamo noi. (${Q.name})`, 'Adesso non possiamo.'])) {
+        for (const t of this.righe(id)) await d.say(e.n, t);
+        return;
+      }
+      questAccept(s, q);
+      snd.sfx('quest');
+      await dì(Q.accepted);
+      UI.toast('Nuova missione: ' + Q.name, '#ffd24a');
+    } else if (st.done) {
+      await dì(Q.after);
+      if (F().eterna_vinta) for (const t of this.righe(id)) await d.say(e.n, t);
+    } else if (questReadyToComplete(s, q)) {
+      await dì(Q.complete);
+      st.done = true;
+      if (Q.kind === 'item') s.items[Q.item] -= Q.need;
+      snd.sfx('seal');
+      G.gainXp(70 + s.lvl * 22);
+      G.gainMoney(Q.reward.gold);
+      this.dai(Q.reward.item, Q.reward.qty);
+      UI.banner(Q.name, 'Missione completata');
+    } else {
+      await dì(Q.progress);
+      UI.toast(questProgressText(s, q));
+    }
+    this.segna(e, q);
+  },
+  dai(it, n = 1) {
+    const s = S();
+    if (RICORDI[it]) {
+      s.flags['r_' + it] = 1;
+      UI.toast(RICORDI[it][0], '#ffd76a');
+    } else if (it === 'pozione') {
+      s.pot = Math.min(12, s.pot + n);
+      UI.toast(`+${n} pozioni`, '#7aff9a');
+    } else {
+      s.items[it] = (s.items[it] || 0) + n;
+      UI.toast(OGG[it].n + (n > 1 ? ` ×${n}` : ''), OGG[it].c);
+    }
+    UI.dirty = 1;
+  },
+  forziere(k, x, z, rar, it) {
+    const s = S(),
+      W = G.world,
+      p = W.solve(new THREE.Vector3(x, 0, z), 1);
+    if (s.got[k]) return;
+    G.thing('chest', p.x, p.z, {
+      label: 'Apri il forziere',
+      glow: '#ffd76a',
+      gs: 1.5,
+      gy: 0.8,
+      ry: Math.atan2(-p.x, -p.z),
+      fn: t => {
+        if (G.fight > 0) return UI.toast('Non mentre combattete');
+        s.got[k] = 1;
+        G.unthing(t);
+        snd.sfx('quest');
+        G.fx.emit(p.x, W.height(p.x, p.z) + 0.8, p.z, '#ffd76a', { n: 60, sp: 3, up: 5, life: 1.2 });
+        G.gainItem(genItem(['arma', 'armatura', 'amuleto'][(Math.random() * 3) | 0], s.lvl + 1, rar, G.zoneId));
+        G.gainMoney(20 + s.lvl * 12);
+        this.dai(it);
+        for (const e of G.ents) if (e.segno) this.segna(e, PAESI[G.zoneId].find(r => r[0] === e.id)[6]);
+      },
+    });
+  },
+  edicola(x, z) {
+    const p = G.world.solve(new THREE.Vector3(x, 0, z), 1);
+    G.thing('edicola', p.x, p.z, {
+      cr: 1.1,
+      r: 3,
+      ry: Math.atan2(-p.x, -p.z),
+      label: 'Riposate all’edicola',
+      glow: '#fff0b0',
+      gs: 1.8,
+      gy: 2,
+      fn: () => {
+        if (G.fight > 0) return UI.toast('Non mentre combattete');
+        const P = G.P;
+        S().check = { z: G.zoneId, p: [P.p.x, P.p.z] };
+        this.ristora();
+        G.save();
+      },
+    });
+  },
+  ristora() {
+    const s = S();
+    for (const e of [G.P, ...G.compagni()]) {
+      if (e.st === 'die') e.st = 'idle';
+      e.hp = e.max;
+      G.fx.emit(e.p.x, e.p.y + 1, e.p.z, '#ffe9a0', { n: 34, sp: 2, up: 3, g: -2, life: 1.2 });
+    }
+    G.P.vig = 999;
+    if (s.pot < 4) s.pot = 4;
+    UI.dirty = 1;
+    snd.sfx('heal');
+  },
+  avvisi(id, el) {
+    const s = S();
+    return UI.talk(null, async d => {
+      if (s.side[id] === 2) {
+        s.side[id] = 3;
+        await d.say('', `Taglia riscossa: ${el[1]}.`);
+        G.gainMoney(90 + s.lvl * 30);
+        G.gainXp(60 + s.lvl * 14);
+        G.gainItem(genItem('arma', s.lvl + 1, 2, id));
+        return;
+      }
+      if (s.side[id] === 3) return d.say('', 'Restano solo avvisi vecchi. Portano tutti la data di venerdì.');
+      s.side[id] = 1;
+      await d.say('', `«Taglia: ${el[1]}. ${TAGLIA[id]} La ricompensa si ritira qui.»`);
+    });
+  },
+  // la prova e' superata: il velo cade
+  apri(id) {
+    const s = S();
+    s.q[id] = 1;
+    const g = G.gateV;
+    g.open = true;
+    g.v.visible = false;
+    G.fx.emit(g.x, G.world.height(g.x, g.z) + 2, g.z, COL[id], { n: 160, sp: 7, up: 4, life: 1.8, g: 0, size: 0.2 });
+    snd.sfx('seal');
+    G.shake = 0.5;
+    G.gainXp(50 + s.lvl * 12);
+    UI.banner(...PROVE[id].apre);
+    G.save(true);
+  },
+  arena(id) {
+    const A = G.world.S.arena,
+      a = ARENA[id];
+    if (fatto(id))
+      this.trig.push({
+        x: A[0],
+        z: A[1],
+        r: A[2] - 9,
+        f: () => UI.talk(null, async d => {
+          for (const st of EVENTS[a.ev].doneSteps) for (const [n, t] of st.d) await d.say(n, t);
+        }),
+      });
+    else this.trig.push({ x: A[0], z: A[1], r: A[2] - 9, f: () => this.evento(a) });
+  },
+
+  /* ---------- Daverio ---------- */
+  daverio(W, f) {
+    const { chiesa: c, villa: v } = W.S;
+    this.forziere('dav0', -88, 22, 2, 'granpozione');
+    G.thing(null, v[0], v[1], { m: new THREE.Object3D(), r: 5, label: 'Villa Morotti', glow: '#ffe0b0', gs: 1.4, gy: 2.4, fn: () => UI.talk(null, async d => { for (const [n, t] of EVENTS.villa_morotti.steps[0].d) await d.say(n, f.eterna_vinta ? t.replace(' che, col tempo fermo, zampilla sempre la stessa goccia', ' che finalmente zampilla gocce nuove') : t); }) });
+    G.thing(null, c[0], c[1], {
+      m: new THREE.Object3D(),
+      r: 4,
+      label: f.game_done ? 'Entrate in chiesa' : f.eterna_vinta ? 'Entrate in chiesa: è il giorno del Sì' : 'La chiesa di Daverio',
+      glow: '#fff0c0',
+      gs: 2.2,
+      gy: 2.6,
+      fn: async () => {
+        const N = EVENTS.nozze;
+        if (!f.eterna_vinta) return UI.talk(null, d => d.say('', N.lockedMsg));
+        if (f.game_done) {
+          let r = 1;
+          await UI.talk(null, async d => {
+            await d.say('', N.doneSteps[0].d[0][1]);
+            r = await d.ask(['Riviviamo la cerimonia.', 'Restiamo ancora un po’ sul sagrato.']);
+          });
+          if (r) return;
+        } else {
+          // Ste con i tre testimoni davanti alla porta
+          await UI.nero(1);
+          this.raduna(c[0], c[1] + 5, Math.PI, ['fabri', 'ste', 'riki', 'mirko'], { festa: 1 });
+          UI.apri();
+          G.wide = { x: c[0], z: c[1] + 3, a: 0.35, r: 9, h: 3, y: 1.8 };
+          await UI.nero(0);
+          for (const [n, t] of N.steps[0].d) await D.say(n, t);
+          UI.endTalk();
+        }
+        await this.nozze();
+      },
+    });
+  },
+  async nozze() {
+    await matrimonio();
+    F().game_done = 1;
+    S().zone = 'daverio';
+    G.save(true);
+    await titoliDiCoda();
+    await G.enter('daverio', { at: [0, -12, 0] });
+    UI.banner('Il Giorno del Sì', 'La provincia è vostra: il tempo scorre di nuovo');
+  },
+
+  /* ---------- Scene ---------- */
+  // mette gli amici in fila verso ry; chi non e' in campo compare per la scena
+  raduna(x, z, ry, L, o = {}) {
+    const n = L.length,
+      P = G.P,
+      ux = Math.cos(ry),
+      uz = -Math.sin(ry),
+      fx = Math.sin(ry),
+      fz = Math.cos(ry);
+    if (o.festa) {
+      for (const e of G.compagni()) G.drop(e);
+      G.ents = G.ents.filter(e => !e.comp);
+    }
+    L.forEach((h, i) => {
+      const q = i - (n - 1) / 2,
+        cer = o.cerchio && (i * TAU) / n,
+        px = o.cerchio ? x + Math.sin(cer) * o.cerchio : x + ux * q * 1.45 - fx * q * q * 0.12,
+        pz = o.cerchio ? z + Math.cos(cer) * o.cerchio : z + uz * q * 1.45 - fz * q * q * 0.12;
+      let e = P.h === h ? P : G.compagni().find(e => e.h === h);
+      if (e === P && o.festa) {
+        G.scene.remove(P.rig.group);
+        P.rig.dispose();
+        P.rig = G.build(h === 'ste' ? SPOSO : FESTA[h]);
+        G.scene.add(P.rig.group);
+      }
+      e ||= G.compagno(h, 0, 0, { x: px, z: pz, ally: 1, look: o.festa && (h === 'ste' ? SPOSO : FESTA[h]) });
+      e.p.set(px, G.world.height(px, pz), pz);
+      e.v.set(0, 0, 0);
+      e.yaw = o.cerchio ? cer + Math.PI : ry;
+      e.sp = 0;
+      if (e.st !== 'die' || e === P) e.st = 'idle';
+      if (e.st === 'die') {
+        e.st = 'idle';
+        e.hp = e.max * 0.5;
+      }
+    });
+    G.camSnap = 1;
+  },
+  async dì(L) {
+    for (const [n, t] of L) await D.say(n, t);
+  },
+  ordine: l => ['pasq', 'elly', 'fabri', 'riki', 'ste', 'sofy', 'mirko', 'vero'].filter(h => l.includes(h)),
+
+  // evento dell'arena: scena, capo, scena, ricompensa
+  async evento(a) {
+    const W = G.world,
+      s = S(),
+      f = F(),
+      A = W.S.arena,
+      ga = W.S.gateA,
+      ux = Math.sin(ga),
+      uz = Math.cos(ga),
+      E = EVENTS[a.ev],
+      dr = a.capo === 'boss_drago_acciaio' ? 9.5 : 6.5,
+      amici = this.ordine([...new Set([...s.party, ...a.con])]);
+    if (this.occupato) return;
+    this.occupato = 1;
+    try {
+      G.mode = 'talk';
+      G.peace = true;
+      await UI.nero(1);
+      for (const x of G.foes()) x.aggro = 0;
+      G.ents = G.ents.filter(e => !((e.id === 'pasq' || e.id === 'sofy') && e.npc) || (G.drop(e), false));
+      G.gateV.inside = 1;
+      G.gateV.open = false;
+      G.gateV.v.visible = true;
+      const b = (this.boss = G.foe(a.capo, A[0] - ux * dr, A[1] - uz * dr, { ry: ga }));
+      b.yaw = ga;
+      b.aggro = 0;
+      G.fuoco = b;
+      s.check = { z: G.zoneId, p: [G.gateV.x + ux * 7, G.gateV.z + uz * 7] };
+      this.raduna(A[0] + ux * 3.5, A[1] + uz * 3.5, ga + Math.PI, amici);
+      snd.music(a.tutti ? 'finale' : G.zoneId);
+      if (!f['vista_' + a.ev]) {
+        UI.apri();
+        G.wide = { x: A[0], z: A[1], a: ga + 0.55, r: 11, h: 3.6, y: 1.9 };
+        await UI.nero(0);
+        await this.dì(E.steps[0].d);
+        f['vista_' + a.ev] = 1;
+        UI.endTalk();
+        await UI.nero(1);
+      }
+      // restano in campo la squadra e chi era qui ad aspettarci; nella battaglia finale, tutti
+      if (!a.tutti) {
+        const via = G.compagni().filter(e => e.ally && !a.con.includes(e.h));
+        via.forEach(e => G.drop(e));
+        G.ents = G.ents.filter(e => !via.includes(e));
+      }
+      G.yaw = ga;
+      G.pitch = 0.22;
+      G.camSnap = 1;
+      G.mode = 'play';
+      await UI.nero(0);
+      await this.lotta(b);
+      await attesa(2600);
+      G.mode = 'talk';
+      await UI.nero(1);
+      this.boss = null;
+      this.raduna(A[0], A[1], ga + Math.PI, amici, { cerchio: Math.max(1.9, amici.length * 0.42) });
+      const k = Object.values(SIG).find(q => q[3] === a.ev);
+      let m;
+      if (k) {
+        m = sigillo(A[0], A[1], k[1], 1.25);
+        G.world.anims.push((d, t) => (m.rotation.y = t));
+      } else {
+        // Eterna, sull'ultimo gradino
+        this.boss = G.npc('eterna', A[0] - ux * 5, A[1] - uz * 5, ga, LOOKS.eterna, 'Eterna', null, { libero: 1, st: 'sit', fisso: 1 });
+        G.world.obj(A[0] - ux * 5.35, A[1] - uz * 5.35, q => q.box(2.4, 0.5, 0.9, 0, 0, 0, { c: '#cfc2ac', p: 1 }), ga);
+        for (const e of [G.P, ...G.compagni()]) e.yaw = Math.atan2(this.boss.p.x - e.p.x, this.boss.p.z - e.p.z);
+      }
+      G.fuoco = this.boss || { p: new THREE.Vector3(A[0], 0, A[1]) };
+      UI.apri();
+      G.wide = { x: A[0], z: A[1], a: ga + 0.4, r: 8, h: 2.8, y: 1.2 };
+      await UI.nero(0);
+      await this.passi(E.steps.slice(2));
+    } finally {
+      this.occupato = 0;
+      G.fuoco = null;
+      G.peace = false;
+    }
+  },
+  lotta(b) {
+    return new Promise(r => {
+      G.peace = false;
+      G.fuoco = null;
+      b.aggro = 1;
+      b.cdT = 1.6;
+      G.bossE = b;
+      this.win = r;
+      G.fx.emit(b.p.x, b.p.y + 2, b.p.z, b.D.c, { n: 120, sp: 7, up: 3, life: 1.6, g: 0, size: 0.2 });
+      snd.sfx('boom');
+      G.shake = 0.6;
+      UI.banner(b.n);
+    });
+  },
+  // i passi che seguono la battaglia, nell'ordine scritto nella trama
+  async passi(L) {
+    const f = F();
+    // a meta' di questi passi non si salva: ripartire da li' lascerebbe la trama incompiuta
+    G.noSave = true;
+    for (let i = 0; i < L.length; i++) {
+      const p = L[i];
+      if (p.d) await this.dì(p.d);
+      else if (p.flag) {
+        f[p.flag] = 1;
+        snd.sfx('quest');
+      } else if (p.join) G.recluta(p.join);
+      else if (p.item) this.dai(p.item, p.qty);
+      else if (p.heal) this.ristora();
+      else if (p.scene === 'falo') {
+        UI.endTalk();
+        await this.falo();
+      } else if (p.ask) await this.testimoni();
+      else if (p.endScene) {
+        // le conquiste valgono gia' prima di tornare in paese
+        for (const q of L.slice(i)) if (q.flag) f[q.flag] = 1;
+        UI.endTalk();
+        G.fuoco = null;
+        G.peace = false;
+        G.noSave = false;
+        await G.enter('samarate', { at: [0, 14, Math.PI] });
+        return this.saluto();
+      } else if (p.warp) {
+        UI.endTalk();
+        G.fuoco = null;
+        G.peace = false;
+        await G.enter('daverio', { at: [0, 16, Math.PI] });
+        UI.apri();
+        G.wide = { x: 0, z: -6, a: 0.3, r: 24, h: 7, y: 5 };
+      }
+    }
+    UI.endTalk();
+    if (G.gateV) {
+      G.gateV.open = true;
+      G.gateV.inside = 0;
+      G.gateV.v.visible = false;
+    }
+    G.spawnComps();
+    G.mode = 'play';
+    G.noSave = false;
+    G.save(true);
+    this.saluto();
+  },
+  saluto() {
+    const f = F(),
+      m = this.meta();
+    if (f.eterna_vinta) UI.banner('Sabato', 'Entrate in chiesa: vi aspettano');
+    else if (m) UI.banner(this.luoghi[m][2], f.testimoni_ok ? 'L’ultima salita. Partite col carro.' : 'La prossima meta. Partite col carro.');
+  },
+  async falo() {
+    await G.enter('falo', {
+      musica: 'falo',
+      scena: () => {
+        const R = 4.1,
+          L = ['ste', 'sofy', 'riki', 'pasq', 'vero', 'mirko', 'elly', 'fabri'];
+        L.forEach((h, i) => {
+          const a = Math.PI + ((i + 0.5) * TAU) / 8,
+            x = Math.sin(a) * R,
+            z = Math.cos(a) * R;
+          let e = G.P;
+          if (h === G.P.h) e.p.set(x, 0, z);
+          else e = G.compagno(h, 0, 0, { x, z, ally: 1 });
+          e.p.set(x, G.world.height(x, z), z);
+          e.yaw = a + Math.PI;
+          e.st0 = h === 'fabri' ? 'play' : 'sit';
+          e.st = 'sit';
+          e.dy = h === 'fabri' ? 0 : 0.14;
+          e.lato = i % 2 ? 0.55 : -0.55;
+          if (h === 'fabri') {
+            e.p.x *= 1.2;
+            e.p.z *= 1.2;
+          }
+        });
+        G.fuoco = { p: new THREE.Vector3() };
+      },
+    });
+    UI.apri();
+    G.wide = { x: 0, z: 0, a: 0.5, r: 9.5, h: 3.2, y: 1 };
+  },
+  async testimoni() {
+    const T = TESTIMONI,
+      L = [...T.order];
+    let first = 1;
+    while (L.length) {
+      G.talkE = this.actor('Ste');
+      await D.say('', first ? T.intro : T.next);
+      first = 0;
+      G.talkE = this.actor('Ste');
+      const i = L.length > 1 ? await D.ask(L.map(h => HEROES[h].n)) : 0,
+        h = L.splice(i, 1)[0];
+      await this.dì(T.ask[h]);
+      snd.sfx('quest');
+      const e = this.actor(HEROES[h].n);
+      G.fx.emit(e.p.x, e.p.y + 1.2, e.p.z, '#ffd76a', { n: 40, sp: 2, up: 3, g: -1, life: 1.4 });
+      F()['si_' + h] = 1;
+    }
+    await this.dì(T.done.slice(0, 3));
+    // l'abbraccio
+    await UI.nero(1);
+    const P = ['ste', 'riki', 'fabri', 'mirko'].map(h => this.actor(HEROES[h].n)),
+      cx = 2.9,
+      cz = 2.9;
+    P.forEach((e, i) => {
+      const a = (i * TAU) / 4 + 0.4;
+      e.p.set(cx + Math.sin(a) * 0.52, 0, cz + Math.cos(a) * 0.52);
+      e.p.y = G.world.height(e.p.x, e.p.z);
+      e.yaw = a + Math.PI;
+      e.st0 = e.st = 'abbraccio';
+      e.dy = 0;
+    });
+    G.talkE = null;
+    G.wide = { x: cx, z: cz, a: 0.6, r: 4.2, h: 1.9, y: 1.1 };
+    await UI.nero(0);
+    await this.dì(T.done.slice(3));
+  },
+  async intro() {
+    const E = EVENTS.intro,
+      P = G.P;
+    if (this.occupato) return;
+    this.occupato = 1;
+    G.mode = 'talk';
+    this.raduna(0, -17.6, Math.PI, ['ste', 'riki']);
+    const c = this.actor('Rettore Cid');
+    G.fuoco = c;
+    UI.apri();
+    G.wide = { x: 0, z: -19, a: 0.5, r: 9, h: 3.4, y: 1.7 };
+    await this.dì(E.steps[0].d);
+    this.dai('anello');
+    F().intro_done = 1;
+    G.fuoco = null;
+    UI.endTalk();
+    this.occupato = 0;
+    P.yaw = 0;
+    G.yaw = Math.PI;
+    G.mode = 'play';
+    G.camSnap = 1;
+    G.save(true);
+    UI.banner('I Sigilli delle Ore', document.body.classList.contains('touch') ? 'Trascina a sinistra per muoverti, a destra per guardare. Esci in città.' : 'WASD per muoverti, mouse per guardare, E per parlare. Esci in città.');
+  },
+  enter(id) {
+    const f = F();
+    if (id === 'accademia' && !f.intro_done) return this.intro();
+    if (id === 'varese' && !f.t_lotta) {
+      f.t_lotta = 1;
+      setTimeout(() => UI.toast('Clic per colpire, Spazio per schivare, T per guidare Riki'), G.fast ? 1 : 5200);
+    }
+  },
+
+  /* ---------- Aggiornamenti ---------- */
+  kill(e) {
+    const s = S(),
+      id = G.zoneId;
+    for (const k of registerKill(s, e.id)) {
+      UI.toast(`${k.name}: ${k.count} su ${k.need}`, '#ffd24a');
+      if (k.count >= k.need) UI.toast('Tornate da ' + QUESTS[k.id].giver, '#8aff9a');
+      for (const x of G.ents) if (x.segno) this.segna(x, k.id === x.segno.mark ? k.id : x.segno.mark);
+    }
+    if (e.tag === 'taglia') {
+      s.side[id] = 2;
+      UI.banner(e.n, 'Ritirate la taglia alla bacheca della piazza');
+    }
+    if (!e.boss) return;
+    if (G.cadute) G.cadute[id] = 0;
+    if (e.id === 'boss_eterna') {
+      const P = G.P;
+      P.hp = Math.min(P.max, P.hp + P.max * 0.5);
+      for (const c of G.compagni()) c.hp = c.st === 'die' ? c.hp : Math.min(c.max, c.hp + c.max * 0.5);
+      G.later(1.6, () => {
+        const b = G.foe('boss_eterna2', e.p.x, e.p.z, { ry: e.yaw });
+        b.aggro = 1;
+        b.cdT = 2;
+        G.bossE = b;
+        this.boss = b;
+        G.fx.emit(b.p.x, b.p.y + 2, b.p.z, '#ff6a9a', { n: 200, sp: 9, up: 5, life: 2, g: 0, size: 0.24 });
+        snd.sfx('boom');
+        snd.sfx('bell');
+        G.shake = 1;
+        UI.banner(b.n, 'La clessidra gira al contrario');
+      });
+      return;
+    }
+    snd.setCombat(0);
+    const w = this.win;
+    this.win = null;
+    w?.();
+  },
+  tick(dt) {
+    if (G.mode !== 'play' || UI.open || this.occupato) return;
+    for (const t of [...this.trig])
+      if (near(t.x, t.z, t.r) && G.P.hp > 0 && !(G.gateV && !G.gateV.open)) {
+        this.trig = this.trig.filter(x => x !== t);
+        Promise.resolve(t.f()).catch(e => {
+          console.error(e);
+          UI.endTalk();
+          G.mode = 'play';
+        });
+      }
+    const id = G.zoneId;
+    if (PROVE[id]?.tick && this.st.pts) PROVE[id].tick(dt, this.st);
+  },
+
+  /* ---------- Obiettivi, diario, mappa ---------- */
+  meta() {
+    const g = nextGoal(F());
+    return g === 'accademia' ? 'varese' : g;
+  },
+  objective() {
+    if (!S()) return null;
+    const f = F(),
+      id = G.zoneId,
+      W = G.world,
+      m = this.meta();
+    if (G.bossE) return { t: G.bossE.n, d: 'Osservate i segni rossi a terra e schivate.' };
+    if (id === 'accademia') return f.intro_done ? { t: 'I Sigilli delle Ore', d: 'Uscite in città', p: [0, 19] } : { t: 'Accademia', d: 'Parlate col Rettore Cid', p: [0, -23.4] };
+    if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
+    const L = this.luoghi[m];
+    if (id !== m) return { t: `Verso ${L[2]}`, d: 'Partite col carro', p: this.carro, y: 4.6 };
+    if (id === 'daverio') return { t: 'Il Giorno del Sì', d: 'Entrate in chiesa', p: W.S.chiesa, y: 4 };
+    const gd = GUIDE[id],
+      g = gd && !f['v_' + gd] && !S().q[id] && G.ents.find(e => e.id === gd);
+    if (g) return { t: L[2], d: `Parlate con ${{ vedano_custode: 'il Vecchio Sagrestano', jerago_castellano: 'il Castellano' }[gd] || g.n}`, p: [g.p.x, g.p.z] };
+    const pr = PROVE[id],
+      st = this.st;
+    if (pr && !S().q[id] && st.pts) {
+      const P = G.P.p,
+        l = st.pts.filter(p => !p.fatto).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)),
+        // le campane non hanno una freccia: l'ordine va trovato
+        q = id === 'castiglione' ? !st.letta && { x: st.tavola[0], z: st.tavola[1] } : l[0];
+      return { t: pr.t, d: pr.d(st), p: q && [q.x, q.z], y: 4.4 };
+    }
+    if (pr) return { t: { vedano: 'La Chiesa del Lazzaretto', castiglione: 'La Collegiata', jerago: 'Il Castello di Jerago', samarate: 'La pista delle officine', sacromonte: 'Il Santuario' }[id], d: 'Entrate', p: W.S.arena };
+    return null;
+  },
+  sigilliHTML() {
+    const f = F();
+    return Object.entries(SIG)
+      .map(([k, v]) => `<i class="${f['sigillo_' + k] ? 'on' : ''}" style="--c:${v[1]}" title="Sigillo ${k === 'alba' ? 'dell’Alba' : k === 'notte' ? 'della Notte' : 'del ' + v[0]}"></i>`)
+      .join('');
+  },
+  journal() {
+    const s = S(),
+      f = F(),
+      q = Object.keys(QUESTS).filter(k => questState(s, k)),
+      r = Object.keys(RICORDI).filter(k => f['r_' + k]),
+      si = ['riki', 'fabri', 'mirko'].filter(h => f['si_' + h]);
+    return `<div class="two"><div><h3>La vigilia</h3><p>${esc(missionText(f))}</p><h3>I Sigilli delle Ore</h3>${Object.entries(SIG)
+      .map(([k, v]) => `<div class="it"><i style="background:${f['sigillo_' + k] ? v[1] : 'transparent'}"></i><div><b>${v[0]}</b><small>${f['sigillo_' + k] ? 'Recuperato' : `${this.luoghi[v[2]][2]}, ancora da recuperare`}</small></div></div>`)
+      .join('')}${r.length ? `<h3>Ricordi</h3>${r.map(k => `<div class="it"><i style="background:#e6c15a"></i><div><b>${RICORDI[k][0]}</b><small>${RICORDI[k][1]}</small></div></div>`).join('')}` : ''}${si.length ? `<h3>Testimoni dello sposo</h3><p>${si.map(h => HEROES[h].n).join(', ')}. Hanno detto sì.</p>` : ''}</div><div><h3>Missioni dei paesi</h3>${
+      q.length
+        ? q.map(k => `<div class="it"><i style="background:${questState(s, k).done ? '#7fc27a' : '#ffd24a'}"></i><div><b>${QUESTS[k].name}, ${QUESTS[k].town}</b><small>${questState(s, k).done ? 'Completata' : `${QUESTS[k].desc} <b>${questProgressText(s, k)}</b>`}</small></div></div>`).join('')
+        : '<p class="muted">Nessuna, per ora. Gli abitanti con una luce dorata sopra la testa hanno bisogno di voi.</p>'
+    }</div></div>`;
+  },
+  luoghi: {
+    sacromonte: [30, 13, 'Sacro Monte', f => (f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
+    varese: [45, 26, 'Varese', () => 'La città giardino'],
+    vedano: [65, 38, 'Vedano Olona', f => (f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
+    castiglione: [69, 57, 'Castiglione Olona', f => (f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
+    jerago: [53, 72, 'Jerago', f => (f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
+    samarate: [36, 88, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
+    daverio: [31, 51, 'Daverio', f => (f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
+  },
+  // perche' non si puo' ancora andare in un luogo; vuoto se si puo'
+  puoi(k) {
+    const f = F();
+    if (k === 'castiglione' && !f.sigillo_alba) return 'Prima Vedano Olona';
+    if (k === 'jerago' && !f.sigillo_meriggio) return 'Prima Castiglione Olona';
+    if (k === 'samarate' && !f.sigillo_vespro) return 'Prima Jerago';
+    if (k === 'sacromonte' && !f.testimoni_ok) return 'Chiuso dalla barriera';
+    return '';
+  },
+  mappaSVG() {
+    const L = Object.fromEntries(Object.entries(this.luoghi).map(([k, p]) => [k, [p[0] * 10, p[1] * 6.2]])),
+      via = (a, b, c = 0) => `<path d="M${L[a]} Q${(L[a][0] + L[b][0]) / 2 + c},${(L[a][1] + L[b][1]) / 2 + c * 0.4} ${L[b]}"/>`;
+    let monti = '',
+      alberi = '';
+    for (let i = 0; i < 26; i++) {
+      const x = 40 + i * 38 + ((i * 37) % 17),
+        y = 62 + ((i * 53) % 40),
+        h = 34 + ((i * 29) % 34);
+      monti += `<path d="M${x - h * 0.9},${y} L${x},${y - h} L${x + h * 0.9},${y}M${x},${y - h} l${h * 0.16},${h * 0.5} l${h * 0.12},${-h * 0.14}"/>`;
+    }
+    for (let i = 0; i < 60; i++) {
+      const x = 50 + ((Math.sin(i * 12.9898) * 43758.5) % 1 + 1) % 1 * 900,
+        y = 130 + ((Math.sin(i * 78.233) * 24634.6) % 1 + 1) % 1 * 450;
+      if (Object.values(L).some(p => Math.hypot(p[0] - x, p[1] - y) < 74) || (x < 250 && y > 200 && y < 330)) continue;
+      alberi += `<path d="M${x},${y} v-9 M${x - 8},${y - 8} a8,10 0 1 1 16,0z"/>`;
+    }
+    return `<svg viewBox="0 0 1000 620" role="img" aria-label="Mappa della provincia di Varese"><defs><radialGradient id="pg" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#f1e0b2"/><stop offset=".7" stop-color="#dcc48c"/><stop offset="1" stop-color="#b8965a"/></radialGradient></defs><rect width="1000" height="620" fill="url(#pg)"/><g fill="#8fb0b8" stroke="#3f5a68" stroke-width="2.4"><path d="M0,120 C60,170 40,250 78,310 S60,430 40,520 L0,560z"/><path d="M118,262 C150,226 214,232 246,252 S262,300 226,310 S96,310 118,262z"/><path d="M150,346 q26,-12 44,4 q-6,18 -30,16 z"/></g><path d="M640,96 C600,190 720,214 726,300 S770,420 720,500 S740,590 716,620" fill="none" stroke="#5a8494" stroke-width="7" stroke-linecap="round"/><g fill="#d3b980" stroke="#6a4a2c" stroke-width="2.4" stroke-linejoin="round">${monti}</g><g fill="#a3a062" stroke="#5a5030" stroke-width="1.8">${alberi}</g><g fill="none" stroke="#7a3a20" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round">${via('sacromonte', 'varese', 20)}${via('varese', 'vedano', 20)}${via('vedano', 'castiglione', -14)}${via('castiglione', 'jerago', 20)}${via('jerago', 'samarate', 16)}${via('varese', 'daverio', -22)}${via('daverio', 'samarate', -20)}</g><g font-family="Cinzel,serif" font-size="17" fill="#3f5a68" font-style="italic"><text x="140" y="283">Lago di Varese</text><text x="10" y="420" transform="rotate(-78 22 420)">Lago Maggiore</text><text x="742" y="470" transform="rotate(72 742 470)">Olona</text></g><g transform="translate(905 545)" stroke="#5a1c12" stroke-width="2.4" fill="#ecd9a4"><circle r="38"/><path d="M0,-32 L7,0 L0,32 L-7,0z" fill="#8e2f1e"/><path d="M-32,0 L0,-6 L32,0 L0,6z"/><text y="-42" text-anchor="middle" font-family="Cinzel,serif" font-size="17" fill="#5a1c12" stroke="none">N</text></g></svg>`;
+  },
+};
+const marca = () => glow('#ffd24a', 0.62, 1);
