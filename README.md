@@ -4,7 +4,7 @@ Dedicated to Riki, Fabri and Gnagno. The game is how Ste asks them to be his bes
 
 Play online: https://stebu21.github.io/memories-of-eterna/
 
-A multi-platform 3D RPG that runs in the browser. It is a remake of "The Menace of Eterna" (Stebu21/RPG, Stebu21/RPG_GBA) with a new story: on the eve of his wedding to Sofia, Ste reunites the group of friends, then asks Fabri, Riki and Gnagno (Mirko) to be his best men.
+A third-person 3D action RPG that runs in the browser, in Italian. Version 4 keeps the plot and dialogues of the previous turn-based version and rebuilds everything else: free camera, real-time combat, open towns and countryside, a cel-shaded look with ink outlines. The previous version is on the branch `versione-3-a-turni`.
 
 ## Plot
 
@@ -19,101 +19,72 @@ Once everyone is together, the group gathers around a campfire. Ste asks Riki, F
 
 ## Platforms
 
-The game is written in plain ES modules on top of [Three.js](https://threejs.org) r187 (WebGL 2). There is no build step. Three.js is vendored in `vendor/three/`, so the game needs no CDN or npm install.
+Plain ES modules on top of [Three.js](https://threejs.org) r187 (WebGL 2), vendored in `vendor/three/`. No build step, CDN or npm install.
 
-- **Browser** (desktop or mobile, any browser with WebGL 2): serve the folder and open `index.html`.
-- **PWA**: it can be installed on Windows, macOS, Linux, Android and iOS (Share → Add to Home Screen), and works offline thanks to the service worker.
-- **Input**: keyboard, on-screen touch controls and gamepads all work.
+- **Browser**, desktop or mobile. Serve the folder and open `index.html`.
+- **PWA**: installable, and playable offline after the first visit.
 
 ```sh
 npm start          # node tools/serve.mjs 8080 → http://localhost:8080
 ```
 
-### Graphics quality
-
-| Preset | Pixel ratio | Shadows | Post-processing |
-|---|---|---|---|
-| `ultra` (default in the Android app) | up to 3× | 4096 px | everything below plus ambient occlusion, full-resolution bloom |
-| `alta` (high, default on desktop) | up to 2× | 2048 px soft shadows | MSAA 4×, sun shafts, depth-aware bokeh, bloom, colour grade |
-| `media` (medium, default on touch devices) | up to 1.25× | 1024 px | MSAA 2×, haze and lamp halos, bloom at half resolution, colour grade |
-| `bassa` (low) | 0.85× | off | off |
-
-The resolution also adapts while playing: it drops when frames take too long and comes back when there is room.
-
-To change the preset, use Menu → Opzioni → Grafica or the title menu. You can also add `?q=ultra|alta|media|bassa` to the URL. The choice is saved in `localStorage`.
+Graphics quality can be changed in Menu → Opzioni.
 
 ## Controls
 
-| Action | Keyboard | Touch | Gamepad |
-|---|---|---|---|
-| Move (any direction) | Arrow keys / WASD | floating stick | stick / D-pad |
-| Confirm / talk / timed hit and parry | Z, Space, Enter, J | A, or tap the thing itself | A |
-| Cancel / run (hold) / fast-forward battles (hold) | X, Backspace, Shift, K | B; push the stick fully to run | B |
-| Menu / auto-battle on and off | Esc, M, C, Tab | MENU | Start |
+| Action | Keyboard and mouse | Touch |
+|---|---|---|
+| Move, run | WASD, Shift | drag on the left half |
+| Camera | mouse, wheel to zoom | drag on the right half |
+| Attack (three-hit combo) | left click, F | Colpo |
+| Block; at the last instant it stuns | right click, Q | Para |
+| Dodge | Space | Schiva |
+| Abilities | 1 2 3 4 | the four icons |
+| Limit move, when the hourglass is full | G | Limite |
+| Switch hero | T | Cambia |
+| Potion | R | flask icon |
+| Lock on an enemy | Tab | Mira |
+| Talk, use | E | tap the prompt |
+| Party, bag, abilities, journal, map | C, I, K, J, M | Menu |
 
 ## Features
 
-- **Exploration**:
-  - free analog movement with corner sliding, followers retracing the hero's steps
-  - enemies roam the tall grass in view: they notice, chase and lose track of the party; touching one from behind gives the initiative, being caught from behind gives it away, and weak ones run off
-  - minimap, goal arrow and context prompts
-  - the camera leads the walk and moves in close during conversations
-  - NPCs, quests, chests, shops and inns
-- **Battles**:
-  - turn line ordered by speed, shown on screen
-  - a ring closes on the target: press A at the right moment to hit harder, or to parry; a perfect parry answers with a counter-attack
-  - guard gauges: weaknesses and perfect hits wear them down until the enemy breaks, loses its turn and takes more damage; weaknesses are discovered by trying
-  - Ste+Riki combo moves, Limit moves with a cut-in when HP is low, status effects
-  - auto-battle, fast-forward, and an option that does the timing for you
-  - Eterna gets a second phase
-- **Saves**: a manual slot plus an autosave on every map change, battle and event.
-- **Sound**: music and effects synthesised with Web Audio (pads, arpeggios, drums, convolution reverb, one sound per element).
-- **Menu**: party, items, equipment, abilities, quests, save (localStorage) and options.
-- **3D graphics, all generated in code** (no model or texture files):
-  - chibi characters and 13 monster families built from primitives, with procedural animation;
-  - towns built from the tile maps: Lombard houses with terracotta roofs, the Daverio church, Villa Morotti, castles and hangars;
-  - dense instanced grass that bends in the wind and parts around the hero;
-  - a water shader with wave trains, caustics, Fresnel reflections and shoreline foam;
-  - golden-hour, day, night and indoor lighting moods with drifting cloud shadows, ground mist and rim light;
-  - image-based lighting and soft shadows;
-  - ray-marched sun shafts, analytic lamp halos, bokeh depth of field, bloom and colour grading;
-  - GPU particles (petals, fireflies, embers) and a different spell effect for each element;
-  - 3D portraits in the dialogue boxes;
-  - battle arenas for each zone with a cinematic camera.
-- **Story scenes in 3D**:
-  - the title on Lake Varese under the Sacro Monte;
-  - the campfire at Samarate;
-  - the ceremony in the church of Daverio;
-  - the end credits.
-
+- **Eight playable heroes**, each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight.
+- **Six boss fights** with attacks marked on the ground, and 18 other enemies.
+- **Seven places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
+- **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of version 3 do not carry over.
+- **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
 
 ## Structure
 
 ```
-index.html, style.css, manifest.webmanifest, sw.js
-js/engine/   core (loop, scenes, UI, dialog), input, audio, tiles, state, options
-js/gfx/      gfx (renderer, post-processing, particles, portraits), env3d (terrain, buildings, vegetation, water,
-             lighting), atmos (fog, light shafts, bokeh), models (characters, monsters), spells, world3d, battle3d, title3d, cutscene3d, portraits
-js/scenes/   title, world, foes, battle, menu, shop, cutscenes (campfire, wedding, credits)
-js/data/     story, maps, characters, abilities, items, equipment, monsters, quests
-vendor/three Three.js r187 and the addons used (MIT)
-fonts/       Nunito and Cinzel (SIL Open Font License 1.1)
-tools/       serve.mjs, playtest.mjs (automated full run), icons.mjs
+index.html, manifest.webmanifest, sw.js
+css/gioco.css   interface
+js/main.js      start-up
+js/game.js      game loop, combat, camera, saves
+js/abilita.js   abilities and limit moves
+js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
+js/models.js, js/creature.js   characters and enemies
+js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
+js/storia.js    how the plot unfolds in the world
+js/scene.js     title, opening, wedding, credits
+js/ui.js, js/audio.js, js/data.js
+tools/          serve.mjs, playtest.mjs and its bot.js
 ```
+
+When a file is added or changed, raise the version in `CACHE` and update `FILES` in `sw.js`.
 
 ## Tests
 
-`tools/playtest.mjs` uses Playwright to play through the whole story automatically, following the in-game goal arrow, and saves screenshots along the way:
+`tools/playtest.mjs` uses Playwright to play the whole story by itself, from the Academy to the wedding, and saves a picture of each place. It works without a graphics card.
 
 ```sh
-node tools/serve.mjs 8123 &
-node tools/playtest.mjs http://127.0.0.1:8123/ shots
+npm install --no-save playwright
+npm test
 ```
-
-The playtest launches Chromium with software WebGL (SwiftShader), so it also runs on machines without a GPU. It uses the `bassa` preset unless `Q=alta` is set.
 
 ## Credits and licences
 
 - [Three.js](https://github.com/mrdoob/three.js): MIT licence, see `vendor/three/LICENSE`.
-- Fonts [Nunito](https://github.com/googlefonts/nunito) and [Cinzel](https://github.com/NDISCOVER/Cinzel): SIL Open Font License 1.1, see `fonts/`.
-
+- Fonts [Alegreya](https://github.com/huertatipografica/Alegreya) and [Cinzel](https://github.com/NDISCOVER/Cinzel): SIL Open Font License 1.1, see `fonts/`.

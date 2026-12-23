@@ -2,34 +2,20 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Memories of Eterna — I Sigilli delle Ore</title>
-<meta name="claude:search" content="A 3D adventure role-playing game in Italian played in the browser with keyboard or touch controls. A band of friends gathers across lake towns, hills and castles to recover four time seals from a witch who froze the clock, with turn-based battles and story scenes. Stylised low-poly 3D world at dusk with a glowing frozen clock over a mountain sanctuary, JRPG style.">
-<meta name="description" content="Un gioco di ruolo d’avventura in italiano nella provincia di Varese: quattro sigilli, una strega che ha fermato il tempo e una compagnia di amici.">
+<title>Memories of Eterna: I Sigilli delle Ore</title>
+<meta name="description" content="Gioco di ruolo d'azione 3D in italiano nella provincia di Varese: quattro Sigilli, una strega del tempo e una compagnia di amici.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#1c1848">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css">
-<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-<script type="importmap">
-{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
-</script>
+<link rel="stylesheet" href="css/gioco.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 </head>
 <body>
-<div id="stage"><canvas id="gl"></canvas><canvas id="screen" aria-label="Memories of Eterna — I Sigilli delle Ore"></canvas></div>
-<div id="touch" aria-hidden="true">
-  <div class="stick"><div class="base"><i></i><i></i><i></i><i></i><div class="knob"></div></div></div>
-  <div class="ab">
-    <div data-btn="b" class="btn b">B</div>
-    <div data-btn="a" class="btn a">A</div>
-  </div>
-  <div data-btn="start" class="btn start">MENU</div>
-</div>
-<noscript>Questo gioco ha bisogno di JavaScript.</noscript>
+<canvas id="c"></canvas><div id="ui"></div><div id="joy"><i></i></div>
+<div id="boot"><img src="img/lago.jpg" alt=""><p>Sono le sei di venerdì sera…</p></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
