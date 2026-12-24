@@ -1,6 +1,6 @@
 // Procedural 3D models: chibi characters built from the same "look" data as the 2D sprites
 // (height, build, hair, beard, outfit and accessories) with a procedural walk/cast/attack rig,
-// and the thirteen monster families coloured from each monster's palette.
+// and the fourteen monster families coloured from each monster's palette.
 import { THREE, mat } from './gfx.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -13,7 +13,7 @@ const OUTFIT = {
   smith:    { body:'#eeeeee', trim:'#cf2a2a', legs:'#626a7c' },
   fairy:    { body:'#f5d24a', trim:'#ffffff', legs:'#f5d24a' },
   healer:   { body:'#f7f7f7', trim:'#58b8e8', legs:'#e6e8f0' },
-  botanist: { body:'#6a9838', trim:'#a07040', legs:'#6a4830' },
+  sapper:   { body:'#66743e', trim:'#ff8a1e', legs:'#5a5440' },
   npc:      { body:'#8888c0', trim:'#f0f0f0', legs:'#4a4456' },
   robe:     { body:'#f6eee0', trim:'#f2cc48', legs:'#f6eee0' },
   suit:     { body:'#262e5c', trim:'#ffffff', legs:'#1e2444' },
@@ -147,7 +147,7 @@ export function makeHuman(look, opt={}){
   const lock = (pts, r, flat=0.62)=>prep(lockGeo(pts, r, flat));
   const on = (az, el, k=1.04)=>[Math.sin(az) * Math.cos(el) * HR * k, 0.24 + Math.sin(el) * HR * k * 0.97, Math.cos(az) * Math.cos(el) * HR * k];   // a point on the skull: azimuth 0 = front
   if (!look.bald){
-    if (look.baldTop){
+    if (look.baldTop || look.outfit === 'sapper'){
       // receding hair: sides and back only
       prep(G.sph(HR * 1.05, 28, 12, Math.PI * 0.5 + 0.95, Math.PI * 2 - 1.9, Math.PI * 0.3, Math.PI * 0.34).translate(0, 0.24, -0.006));
       for (let i = 0; i < 9; i++){ const a = 1.05 + i / 8 * (Math.PI * 2 - 2.1); lock([on(a, 0.35, 1.05), on(a, 0.0, 1.12), on(a + 0.05, -0.32, 1.06)], 0.05); }
@@ -221,13 +221,48 @@ export function makeHuman(look, opt={}){
     mesh(G.box(0.045, 0.14, 0.02), mat('#e03838'), 0, 0.2, bodyR * 0.8, torso);
     mesh(G.box(0.14, 0.045, 0.02), mat('#e03838'), 0, 0.2, bodyR * 0.8, torso);
   }
-  if (t === 'botanist'){
-    const hat = new THREE.Group(); hat.position.set(0, 0.42, -0.01); head.add(hat);
-    mesh(G.cyl(0.4, 0.4, 0.025, 28), mat('#e6c35e', { rough:0.9 }), 0, 0, 0, hat);
-    mesh(G.cyl(0.18, 0.21, 0.12, 22), mat('#e6c35e', { rough:0.9 }), 0, 0.07, 0, hat);
-    mesh(G.cyl(0.212, 0.212, 0.035, 22), mat('#7a5030'), 0, 0.03, 0, hat);
-    const bag = mesh(G.box(0.14, 0.13, 0.06), mat('#8a5a32'), bodyR + 0.02, 0.0, 0.05, torso); bag.rotation.y = 0.4;
-    const strap = mesh(G.box(0.025, 0.4, 0.02), mat('#6a4226'), 0, 0.16, bodyR * 0.83, torso); strap.rotation.z = 0.7;
+  if (t === 'sapper'){
+    // field engineer: helmet with goggles and a head lamp, high-visibility vest, tool belt, map tube and spade
+    const olive = mat('#56632f', { rough:0.55 }), strapM = mat('#3a3526', { rough:0.8 }), steel = mat('#b8c0c8', { metal:0.85, rough:0.3 });
+    const hel = new THREE.Group(); hel.position.set(0, 0.29, -0.01); hel.rotation.x = -0.1; head.add(hel);
+    mesh(G.sph(0.3, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), olive, 0, 0, 0, hel).scale.set(1, 0.86, 1.04);
+    mesh(G.cyl(0.312, 0.335, 0.035, 28), olive, 0, 0.005, 0, hel).scale.z = 1.06;
+    const band = mesh(G.tor(0.297, 0.016, 6, 30), strapM, 0, 0.06, 0, hel); band.rotation.x = Math.PI / 2; band.scale.y = 1.04;
+    for (const sx of [-1, 1]){
+      const lens = mesh(G.cyl(0.062, 0.062, 0.05, 16), strapM, sx * 0.075, 0.085, 0.292, hel); lens.rotation.x = Math.PI / 2 - 0.25;
+      const gl = mesh(G.cyl(0.048, 0.048, 0.056, 16), mat('#7ec8e8', { rough:0.08, metal:0.3, emissive:'#205070', ei:0.5 }), sx * 0.075, 0.086, 0.295, hel); gl.rotation.x = Math.PI / 2 - 0.25;
+      const sp = mesh(G.box(0.016, 0.2, 0.012), strapM, sx * 0.235, -0.12, 0.08, hel); sp.rotation.set(0.15, 0, sx * -0.12);
+    }
+    const lampB = mesh(G.cyl(0.045, 0.052, 0.05, 14), steel, 0, 0.19, 0.245, hel); lampB.rotation.x = Math.PI / 2 - 0.6;
+    const lampL = mesh(G.sph(0.036, 12, 8), mat('#fff6d8', { emissive:'#ffe8a0', ei:2.6 }), 0, 0.203, 0.268, hel); lampL.castShadow = false;
+    // vest: two orange panels, reflective stripes
+    const vest = mesh(G.cap(bodyR * 1.06, 0.1, 6, 18), mTrim, 0, 0.165, 0, torso); vest.scale.z = 0.84;
+    const refl = mat('#f4f6ea', { rough:0.3, emissive:'#c8d0b8', ei:0.35 });
+    mesh(G.box(0.045, 0.27, 0.03), mBody, 0, 0.16, bodyR * 0.87, torso);
+    const st = mesh(G.tor(bodyR * 1.075, 0.013, 6, 28), refl, 0, 0.15, 0, torso); st.rotation.x = Math.PI / 2; st.scale.y = 0.86;
+    for (const sx of [-1, 1]) mesh(G.box(0.03, 0.15, 0.014), refl, sx * 0.082, 0.235, bodyR * 0.83, torso);
+    const belt = mesh(G.tor(bodyR * 1.0, 0.024, 6, 26), strapM, 0, 0.035, 0, torso); belt.rotation.x = Math.PI / 2; belt.scale.y = 0.88;
+    mesh(G.box(0.08, 0.09, 0.05), mat('#8a5a32'), -bodyR * 0.75, 0.0, bodyR * 0.62, torso).rotation.y = -0.6;
+    mesh(G.box(0.07, 0.08, 0.05), mat('#8a5a32'), bodyR * 0.8, 0.0, bodyR * 0.55, torso).rotation.y = 0.7;
+    const tube = new THREE.Group(); tube.position.set(0, 0.2, -bodyR - 0.04); tube.rotation.z = 0.75; torso.add(tube);
+    mesh(G.cyl(0.045, 0.045, 0.42, 14), mat('#d8c89a', { rough:0.8 }), 0, 0, 0, tube);
+    for (const y of [-0.21, 0.21]) mesh(G.cyl(0.05, 0.05, 0.04, 14), mat('#7a5030'), 0, y, 0, tube);
+    const spade = new THREE.Group(); spade.position.set(0, -0.23, 0.03); armR.add(spade);
+    mesh(G.cyl(0.016, 0.016, 0.44, 8), mat('#7a4a28'), 0, 0.12, 0, spade);
+    mesh(G.box(0.1, 0.02, 0.02), mat('#7a4a28'), 0, -0.1, 0, spade);
+    const bl = mesh(G.sph(0.085, 14, 10), steel, 0, 0.41, 0, spade); bl.scale.set(0.95, 1.25, 0.22);
+  }
+  if (look.wrench){
+    // Vero the mechanic: a spanner as long as her forearm, a belt of tools and a smear of grease
+    const steel = mat('#c4ccd6', { metal:0.9, rough:0.22 }), wr = new THREE.Group(); wr.position.set(0, -0.22, 0.03); armR.add(wr);
+    mesh(G.box(0.034, 0.34, 0.02), steel, 0, 0.12, 0, wr);
+    mesh(G.tor(0.044, 0.018, 8, 16), steel, 0, -0.08, 0, wr);
+    const jaw = mesh(G.tor(0.052, 0.02, 8, 16, Math.PI * 1.45), steel, 0, 0.335, 0, wr); jaw.rotation.z = Math.PI * 0.78;
+    const belt = mesh(G.tor(bodyR * 1.04, 0.022, 6, 26), mat('#6a4226', { rough:0.8 }), 0, 0.04, 0, torso); belt.rotation.x = Math.PI / 2; belt.scale.y = 0.88;
+    mesh(G.box(0.09, 0.09, 0.05), mat('#8a5a32'), -bodyR * 0.7, 0.0, bodyR * 0.72, torso).rotation.y = -0.6;
+    mesh(G.cyl(0.011, 0.011, 0.1, 6), mat('#d84a3a'), -bodyR * 0.82, 0.07, bodyR * 0.72, torso);
+    mesh(G.cyl(0.011, 0.011, 0.09, 6), mat('#3a7ad8'), -bodyR * 0.62, 0.065, bodyR * 0.84, torso);
+    const gr = mesh(G.sph(0.026, 8, 6), mat('#4a4046', { transparent:true, opacity:0.55, rough:1 }), 0.135, 0.12, 0.2, head); gr.scale.set(1.3, 0.5, 0.3); gr.castShadow = false;
   }
   if (t === 'robe'){
     mesh(G.box(0.05, 0.42, 0.02), mTrim, 0, 0.05, bodyR * 0.95, torso);
@@ -323,7 +358,7 @@ export function makeHuman(look, opt={}){
 
 export function heroModel(id, opt){ return makeHuman(CHARACTERS[id].look, opt); }
 
-// pose: 'idle' | 'walk' | 'run' | 'cast' | 'act' | 'hit' | 'down' | 'sit' | 'hug' | 'wave'
+// pose: 'idle' | 'walk' | 'run' | 'cast' | 'act' | 'hit' | 'down' | 'sit' | 'hug' | 'wave' | 'type'
 export function animateHuman(m, t, pose='idle', phase=0, k=1){
   const u = m.userData; if (u.kind !== 'human') return;
   const { legL, legR, armL, armR, torso, head, body } = u;
@@ -364,6 +399,9 @@ export function animateHuman(m, t, pose='idle', phase=0, k=1){
     torso.rotation.x = 0.12;
   } else if (pose === 'wave'){
     armR.rotation.x = -2.6; armR.rotation.z = -0.3 + Math.sin(t * 9) * 0.35;
+  } else if (pose === 'type'){
+    armL.rotation.set(-1.15 + Math.sin(t * 17) * 0.07, 0, 0.12); armR.rotation.set(-1.15 + Math.sin(t * 19 + 1) * 0.07, 0, -0.12);
+    torso.rotation.x = 0.08; head.rotation.x = 0.06 + Math.sin(t * 0.9) * 0.05; head.rotation.y = Math.sin(t * 0.6 + phase) * 0.12;
   } else if (pose === 'kneel'){
     legL.rotation.x = -1.5; legR.rotation.x = 0.2; body.position.y = -0.14;
   }
@@ -385,6 +423,17 @@ const NPC_LOOKS = {
   daverio_martina: { outfit:'gown', body:'#7a4ab8', hair:'#1e140e', longHair:true, h:'tall', build:'slim' },
   daverio_alessia: { outfit:'gown', body:'#c84a7a', hair:'#24160e', longHair:true, h:'short', build:'wide' },
   edo:         { outfit:'kid', hair:'#5a3a22', eyes:'#3a2a1a', h:'baby' },
+  // Ste's parents
+  ste_piera:         { outfit:'npc', body:'#c8605a', hair:'#7a5238', bun:true, h:'mid' },
+  ste_sergio:        { outfit:'npc', body:'#4a6a8a', hair:'#8a8784', beard:1, h:'tall', build:'slim' },
+  smoke_zio:         { outfit:'npc', body:'#4f7a52', hair:'#a8a4a0', beard:2, h:'tall', build:'wide' },
+  jerago_pacco:      { outfit:'npc', body:'#c86a8a', hair:'#8a5a3a', bun:true, h:'mid' },
+  gallarate_garzone: { outfit:'npc', body:'#3a5a8a', hair:'#7a4a28', h:'mid', build:'slim' },
+  gallarate_bimbo:   { outfit:'kid', hair:'#6a4226', eyes:'#3a2a1a', h:'short' },
+  gallarate_sarta:   { outfit:'npc', body:'#c84a7a', hair:'#5a2a1a', longHair:true, h:'mid' },
+  gallarate_tarme:   { outfit:'suit', hair:'#8a8a8a', beard:1, h:'short', build:'wide' },
+  gallarate_autista: { outfit:'npc', body:'#5a7a9a', hair:'#3a2a20', beard:1, h:'tall' },
+  gallarate_sacrestano: { outfit:'robe', body:'#4a4458', hair:'#d0d0d0', h:'mid', baldTop:true },
   bottegaio:   { outfit:'npc', body:'#c9883c', hair:'#202020', build:'wide' },
 };
 function nhash(s){ let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; }
@@ -392,6 +441,8 @@ export function npcLook(npc, color){
   if (NPC_LOOKS[npc]) return NPC_LOOKS[npc];
   if (npc === 'castiglione_pasq_npc') return CHARACTERS.pasq.look;
   if (npc === 'samarate_sofy_npc') return CHARACTERS.sofy.look;
+  if (npc === 'mappa_ste') return CHARACTERS.ste.look;
+  if (npc === 'mappa_gnagno') return CHARACTERS.mirko.look;
   const h = nhash(npc);
   const hairs = ['#402818', '#202020', '#a06030', '#e0c060', '#d0d0d0', '#803020'];
   return { outfit:'npc', body:color || '#8888c0', hair:hairs[Math.floor(h * hairs.length)], h:['short', 'mid', 'tall'][Math.floor(h * 7) % 3],
@@ -597,6 +648,56 @@ const BUILD = {
     for (const [x, z] of [[-0.35, 0.35], [0.35, 0.35], [-0.35, -0.35], [0.35, -0.35]]) mesh(G.cap(0.13, 0.4, 4, 10), dk, x, 0.4, z, g);
     A.push((t)=>{ for (const [p, sx] of ws) p.rotation.z = sx * (Math.sin(t * 2.5) * 0.35); neck.rotation.x = Math.sin(t * 1.2) * 0.1; tail.rotation.y = Math.sin(t * 1.8) * 0.4; });
     return 2.6;
+  },
+  truck(g, P, A){
+    // Vero's tow truck: cab with a grille full of teeth, headlight eyes, a crane with a swinging hook
+    const red = mat(P.a, { rough:0.35, metal:0.35 }), dk = mat(P.b, { rough:0.55, metal:0.4 }), lamp = new THREE.MeshStandardMaterial({ color:P.c, emissive:P.c, emissiveIntensity:2.4 });
+    const chrome = mat('#dfe4ea', { metal:0.95, rough:0.18 }), glass = mat('#20303c', { rough:0.08, metal:0.4 }), cream = mat('#f4ead2', { rough:0.5 });
+    const top = new THREE.Group(); g.add(top);
+    mesh(G.box(1.0, 0.16, 2.3), dk, 0, 0.42, -0.1, top);                                  // frame
+    mesh(G.box(1.04, 0.42, 0.62), red, 0, 0.7, 0.78, top);                               // bonnet
+    mesh(G.box(1.06, 0.92, 0.72), red, 0, 0.94, 0.14, top);                              // cab
+    mesh(G.box(1.1, 0.1, 0.78), cream, 0, 1.44, 0.14, top);
+    mesh(G.box(0.88, 0.36, 0.04), glass, 0, 1.16, 0.51, top);
+    for (const sx of [-1, 1]) mesh(G.box(0.03, 0.34, 0.42), glass, sx * 0.535, 1.16, 0.16, top);
+    mesh(G.box(1.08, 0.07, 2.2), cream, 0, 0.62, -0.05, top);                            // stripe
+    mesh(G.box(1.02, 0.12, 1.0), dk, 0, 0.6, -0.78, top);                                // flat bed
+    for (const sx of [-1, 1]) mesh(G.box(0.05, 0.22, 1.0), red, sx * 0.5, 0.76, -0.78, top);
+    mesh(G.box(1.16, 0.14, 0.12), chrome, 0, 0.42, 1.12, top);                           // bumper
+    // the grille opens like a mouth
+    const jaw = new THREE.Group(); jaw.position.set(0, 0.68, 1.1); top.add(jaw);
+    mesh(G.box(0.62, 0.3, 0.02), mat('#14161a'), 0, 0, 0, jaw);
+    const teeth = [];
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]){ const c = mesh(G.cone(0.045, 0.15, 6), chrome, -0.25 + i * 0.1, s * 0.09, 0.02, jaw); c.rotation.x = s > 0 ? Math.PI : 0; teeth.push([c, s]); }
+    for (const sx of [-1, 1]){
+      const l = mesh(G.sph(0.115, 16, 12), lamp, sx * 0.4, 0.8, 1.08, top); l.scale.z = 0.55; l.castShadow = false;
+      const br = mesh(G.box(0.28, 0.05, 0.05), dk, sx * 0.4, 0.94, 1.13, top); br.rotation.z = sx * 0.32;      // angry brows
+      const ex = mesh(G.cyl(0.05, 0.05, 0.85, 10), chrome, sx * 0.6, 1.25, -0.3, top); void ex;
+      mesh(G.box(0.05, 0.12, 0.1), red, sx * 0.62, 1.12, 0.52, top);
+    }
+    const bea = [mesh(G.sph(0.08, 12, 8), new THREE.MeshStandardMaterial({ color:'#ff9a20', emissive:'#ff8a10', emissiveIntensity:2 }), -0.3, 1.54, 0.14, top), mesh(G.sph(0.08, 12, 8), new THREE.MeshStandardMaterial({ color:'#ff9a20', emissive:'#ff8a10', emissiveIntensity:2 }), 0.3, 1.54, 0.14, top)];
+    // crane, cable and hook
+    const boom = new THREE.Group(); boom.position.set(0, 0.72, -0.55); boom.rotation.x = -0.75; top.add(boom);
+    for (const sx of [-1, 1]) mesh(G.box(0.07, 1.35, 0.08), mat(P.c, { rough:0.5 }), sx * 0.14, 0.62, 0, boom);
+    for (let i = 0; i < 4; i++) mesh(G.box(0.26, 0.04, 0.05), mat(P.c, { rough:0.5 }), 0, 0.2 + i * 0.32, 0, boom);
+    const cable = new THREE.Group(); cable.position.set(0, 1.62, -1.44); top.add(cable);
+    mesh(G.cyl(0.012, 0.012, 0.5, 6), dk, 0, -0.25, 0, cable);
+    const hook = mesh(G.tor(0.09, 0.028, 8, 16, Math.PI * 1.5), chrome, 0, -0.58, 0, cable); hook.rotation.set(0, Math.PI / 2, Math.PI * 0.75);
+    const wheels = [];
+    for (const [sx, z] of [[-1, 0.78], [1, 0.78], [-1, -0.75], [1, -0.75]]){
+      const w = new THREE.Group(); w.position.set(sx * 0.5, 0.26, z); g.add(w);
+      const ty = mesh(G.cyl(0.26, 0.26, 0.2, 20), mat('#1c1c20', { rough:0.9 }), 0, 0, 0, w); ty.rotation.z = Math.PI / 2;
+      const hb = mesh(G.cyl(0.13, 0.13, 0.215, 8), chrome, 0, 0, 0, w); hb.rotation.z = Math.PI / 2; wheels.push(w);
+    }
+    // parked (t = 0) it is only a truck: lamps low, mouth shut
+    A.push((t)=>{
+      const live = t !== 0, k = live ? Math.sin(t * 26) * 0.012 : 0;
+      top.position.y = k; top.rotation.x = live ? Math.sin(t * 2.2) * 0.02 : 0; jaw.scale.y = live ? 1.05 + Math.max(0, Math.sin(t * 2.6)) * 0.5 : 0.6;
+      cable.rotation.x = live ? Math.sin(t * 1.9) * 0.4 : 0; cable.rotation.z = live ? Math.sin(t * 1.4) * 0.25 : 0;
+      lamp.emissiveIntensity = live ? 2.2 + Math.sin(t * 9) * 0.6 : 0.4;
+      bea.forEach((b, i)=>b.material.emissiveIntensity = live && Math.sin(t * 8 + i * Math.PI) > 0 ? 3.5 : 0.3);
+    });
+    return 1.8;
   },
   witch(g, P, A){
     const h = makeHuman({ outfit:'robe', body:P.a, hair:'#e6dcf0', longHair:true, h:'tall' });

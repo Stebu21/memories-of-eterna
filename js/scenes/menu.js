@@ -11,6 +11,7 @@ import { ITEMS } from '../data/items.js';
 import { EQUIP, SLOTS_EQ, SLOT_NAMES, canEquip } from '../data/equipment.js';
 import { QUESTS, questProgressText } from '../data/quests.js';
 import { missionText } from '../data/story.js';
+import { provinceMap } from './mappa.js';
 import { Opt, applyOptions, stepVolume, percent } from '../engine/options.js';
 
 function fmtTime(sec){ const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return `${h}:${String(m).padStart(2, '0')}`; }
@@ -20,6 +21,7 @@ export class MenuScene {
   enter(){ this.start(); }
   async start(){
     for (;;){
+      const hasMap = !!G.s.items.mappa;
       const r = await choose('Menu', [
         { label:'Squadra', desc:'Statistiche e formazione: chi combatte e chi aspetta in riserva.' },
         { label:'Oggetti', desc:'Usa pozioni e altri oggetti; guarda gli oggetti chiave della trama.' },
@@ -28,9 +30,11 @@ export class MenuScene {
         { label:'Missioni', desc:'La missione principale e le missioni dei paesi.' },
         { label:'Salva', desc:'Salva la partita su questo dispositivo.' },
         { label:'Opzioni', desc:'Musica, qualità grafica, comandi.' },
+        ...(hasMap ? [{ label:'Mappa', desc:'La mappa di Ste e Gnagno: scegli un paese già visitato e Vero vi porta col Bisonte.', color:'#f8e0a0' }] : []),
         { label:'Chiudi' },
-      ], { x:VW - 104, y:6, w:98, rows:8 });
-      if (r < 0 || r === 7) break;
+      ], { x:VW - 104, y:6, w:98, rows:hasMap ? 9 : 8 });
+      if (r < 0 || r === (hasMap ? 8 : 7)) break;
+      if (r === 7){ const to = await provinceMap(this.world); if (to){ Game.pop(this); this.world.travel(to); return; } }
       if (r === 0) await this.party();
       if (r === 1) await this.items();
       if (r === 2) await this.equip();
@@ -55,7 +59,8 @@ export class MenuScene {
       text(c, 'HP', 120, y, { size:7, color:'#f8d048' }); bar(c, 134, y + 3, 50, 3, cs.hp / st.hp, '#58d868'); text(c, `${cs.hp}/${st.hp}`, 206, y + 8, { size:6.5, align:'right' });
       text(c, 'MP', 120, y + 16, { size:7, color:'#78b8f8' }); bar(c, 134, y + 19, 50, 3, cs.mp / st.mp, '#58a8f8'); text(c, `${cs.mp}/${st.mp}`, 206, y + 24, { size:6.5, align:'right' });
     });
-    if (s.reserve.length) text(c, `In riserva: ${s.reserve.map(id=>CHARACTERS[id].name).join(', ')}`, 12, 156, { size:6.5, color:'#c8d0f0' });
+    const wait = [s.reserve.length && `In riserva: ${s.reserve.map(id=>CHARACTERS[id].name).join(', ')}`, s.away?.length && `Al PC: ${s.away.map(id=>CHARACTERS[id].name).join(', ')}`].filter(Boolean).join('   ');
+    if (wait) text(c, wait, 12, 156, { size:6.5, color:'#c8d0f0' });
     text(c, `Monete ${s.gold}   Tempo ${fmtTime(s.playSec)}`, 12, 165, { size:6.5, color:'#f8e0a0' });
   }
 
@@ -78,7 +83,8 @@ export class MenuScene {
                    ['', d.desc]]);
       } else {
         if (!s.reserve.length){ await say('Non c’è nessuno in riserva: la squadra è al completo.'); continue; }
-        const out = await this.pickChar('Chi esce?', s.party.filter(id=>id !== 'ste'));
+        // the one who leads the group stays: Ste, or Vero while he is at the PC
+        const out = await this.pickChar('Chi esce?', s.party.slice(1));
         if (!out) continue;
         const inn = await this.pickChar('Chi entra?', s.reserve);
         if (!inn) continue;

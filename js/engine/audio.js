@@ -207,6 +207,8 @@ export const Audio = {
       case 'door': N(0.12, 0.3, 'lowpass', 900, 200); W('sine', 120, 70, 0.14, 0.35, 0.08); break;
       case 'chest': N(0.1, 0.2, 'lowpass', 1500, 400); this.jingle('item'); break;
       case 'encounter': W('sawtooth', 110, 1200, 0.45, 0.13); N(0.5, 0.3, 'bandpass', 400, 6000, 0, 1.2); W('sine', 70, 40, 0.6, 0.6, 0.1); break;
+      case 'motor': for (let i = 0; i < 16; i++) W('sawtooth', 62 + (i % 2) * 14 + i * 2.5, 40, 0.09, 0.16, i * 0.07); N(1.1, 0.25, 'lowpass', 260, 520); W('square', 330, 328, 0.16, 0.06, 1.15); W('square', 415, 412, 0.16, 0.05, 1.15); break;
+      case 'key': N(0.03, 0.12, 'bandpass', 2600 + Math.random() * 1200, 1800, 0, 2); break;
       case 'bump': W('sine', 110, 70, 0.08, 0.3); break;
       case 'step': N(0.05, 0.05 + Math.random() * 0.02, 'lowpass', 900 + Math.random() * 500, 300); break;
       case 'grass': N(0.09, 0.05, 'bandpass', 3000 + Math.random() * 1500, 5000, 0, 0.8); break;
