@@ -50,6 +50,9 @@ assert.ok(snaps[16] && snaps[16].pozioni > snaps[14].pozioni && snaps[16].gold <
 assert.equal(snaps[18]?.map, 3, 'non si torna a Vedano dopo il Lazzaretto');
 assert.ok(snaps[19] && snaps[19].nparty === 4 && (snaps[19].joined & 0xFC), 'a Castiglione non si unisce nessuno');
 assert.ok(snaps[20] && snaps[20].flags0 & 0x40, 'Jerago non completato (Sigillo del Vespro)');
+assert.ok(snaps[36] && snaps[36].hero !== snaps[20].hero && snaps[36].nparty === 4, 'Ste e Gnagno non restano al PC');
+assert.ok(snaps[41] && snaps[41].hero === snaps[20].hero, 'Ste e Gnagno non tornano dopo la mappa');
+assert.ok(snaps[44] && snaps[44].map !== snaps[41].map, 'la mappa finita non porta in un altro paese');
 assert.equal(snaps[23]?.quest, 1, 'la missione dei lupi non è stata accettata');
 assert.ok(snaps[24]?.chests, 'il forziere del parco non si apre');
 assert.equal(snaps[25]?.map, 0, 'non si arriva sulla mappa del mondo');

@@ -19,6 +19,9 @@ export const BATTLE_BACKS = [
     mid:['#5c6470', '#747c88', '#9098a0', '#444c58'], midKind:'hangars', ground:['#8c8c84', '#9c9c94', '#b0b0a8', '#70706c'], plat:['#c0c0b8', '#a8a8a0', '#8c8c84', '#6c6c68'] },
   { name:'sacromonte', sky:['#0c1030', '#18204c', '#2c2c68', '#484080'], clouds:false, stars:true, far:['#1c2040', '#283058', '#141830'], farKind:'mountains',
     mid:['#282848', '#383860', '#4c4c78', '#1c1c34'], midKind:'shrine', ground:['#383458', '#443c68', '#544c78', '#2c2848'], plat:['#6c6098', '#584c84', '#443c6c', '#302a50'] },
+  // the yard of the old cotton mill at sunset
+  { name:'gallarate', sky:['#8c5890', '#c07890', '#f0a080', '#f8d0a0'], clouds:true, far:['#684858', '#7c5868', '#543848'], farKind:'city',
+    mid:['#8c4838', '#a85c44', '#c87c5c', '#5c2c24'], midKind:'hangars', ground:['#98906c', '#a8a07c', '#bcb48c', '#787050'], plat:['#c8bc98', '#b0a480', '#908464', '#706448'] },
 ];
 
 export function paintBattleBack(b, bi){

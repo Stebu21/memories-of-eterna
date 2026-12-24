@@ -1231,10 +1231,10 @@ export function drawPortrait(canvas, character){
     // mantellina e tracolla del liuto
     x.fillStyle = col(character.color, -0.45); rr(x, cx-shW/2, 97, shW, 16, 8); x.fill();
     x.strokeStyle = '#3a2618'; x.lineWidth = 5; x.beginPath(); x.moveTo(cx-shW/2+10, 100); x.lineTo(cx+shW/2-14, S); x.stroke();
-  } else if (outfit === 'botanist'){
-    // grembiule verde con un rametto nel taschino
-    x.fillStyle = '#3f8a48'; rr(x, cx-28, 106, 56, 42, 6); x.fill();
-    x.fillStyle = '#5fbf4a'; x.beginPath(); x.ellipse(cx+16, 112, 4, 9, 0.4, 0, Math.PI * 2); x.fill(); x.beginPath(); x.ellipse(cx+22, 110, 3, 7, -0.3, 0, Math.PI * 2); x.fill();
+  } else if (outfit === 'sapper'){
+    // geniere: gilet arancione con le strisce riflettenti
+    x.fillStyle = '#f07818'; rr(x, cx-34, 98, 25, 52, 5); x.fill(); rr(x, cx+9, 98, 25, 52, 5); x.fill();
+    x.fillStyle = '#f4f6ea'; x.fillRect(cx-34, 122, 25, 7); x.fillRect(cx+9, 122, 25, 7);
   }
 
   // collo
@@ -1294,10 +1294,12 @@ export function drawPortrait(canvas, character){
   } else if (outfit === 'bard'){
     x.fillStyle = '#7a1f2b'; x.beginPath(); x.ellipse(cx+6, headCy-headR+2, headR+4, 13, -0.15, 0, Math.PI * 2); x.fill();
     x.fillStyle = '#f5f0e0'; x.beginPath(); x.ellipse(cx+headR, headCy-headR-10, 5, 22, 0.9, 0, Math.PI * 2); x.fill();
-  } else if (outfit === 'botanist'){
-    x.fillStyle = '#e2c27a'; x.beginPath(); x.ellipse(cx, headCy-headR+10, headR+26, 10, 0, 0, Math.PI * 2); x.fill();
-    rr(x, cx-headR+6, headCy-headR-16, (headR-6)*2, 26, 8); x.fill();
-    x.fillStyle = '#2f7a3a'; x.fillRect(cx-headR+6, headCy-headR+2, (headR-6)*2, 6);
+  } else if (outfit === 'sapper'){
+    // elmetto verde con gli occhialoni e la lampada accesa
+    x.fillStyle = '#56632f'; x.beginPath(); x.arc(cx, headCy-6, headR+7, Math.PI, 0); x.closePath(); x.fill();
+    x.fillStyle = '#434d24'; rr(x, cx-headR-12, headCy-10, (headR+12)*2, 7, 3); x.fill();
+    for (const s of [-1, 1]){ circ(x, cx+s*13, headCy-20, 9, '#2c2a20'); circ(x, cx+s*13, headCy-20, 6, '#7ec8e8'); }
+    circ(x, cx, headCy-headR-2, 8, '#c8ccd0'); circ(x, cx, headCy-headR-2, 5, '#fff2b0');
   }
 
   // barba
@@ -1640,6 +1642,30 @@ const MDRAW = {
     x.beginPath(); x.moveTo(54*u, 20*u); x.quadraticCurveTo(60*u, 10*u, 66*u, 9*u); x.stroke();
     // riflesso d'ala
     ell(x, 56*u, 58*u, 9*u, 13*u, 'rgba(255,255,255,.14)');
+  },
+  truck(x, p, S){
+    // il Bisonte, il carro attrezzi di Vero: muso con i denti, fari accesi, gru e gancio
+    const u = S/100;
+    shadow(x, S, 0.42);
+    x.strokeStyle = p.c; x.lineWidth = 5*u; x.lineCap = 'round';                       // la gru
+    x.beginPath(); x.moveTo(70*u, 58*u); x.lineTo(90*u, 16*u); x.stroke(); x.beginPath(); x.moveTo(78*u, 60*u); x.lineTo(90*u, 16*u); x.stroke();
+    x.strokeStyle = '#3a3f4a'; x.lineWidth = 2*u; x.beginPath(); x.moveTo(90*u, 16*u); x.lineTo(91*u, 40*u); x.stroke();
+    x.strokeStyle = '#d8dce4'; x.lineWidth = 3.4*u; x.beginPath(); x.arc(89*u, 45*u, 5*u, -Math.PI*0.4, Math.PI); x.stroke();
+    x.fillStyle = col(p.b, 0.05); rr(x, 56*u, 60*u, 38*u, 12*u, 3*u); x.fill();       // pianale
+    x.fillStyle = col(p.a, -0.12); rr(x, 58*u, 54*u, 35*u, 9*u, 2*u); x.fill();
+    for (const cx of [22, 62, 84]){ circ(x, cx*u, 82*u, 11*u, '#1c1c20'); circ(x, cx*u, 82*u, 5*u, '#c8ccd4'); }
+    x.fillStyle = lg(x, 0, 24*u, 0, 74*u, [[0, col(p.a, 0.18)], [1, col(p.a, -0.18)]]);   // cabina e cofano
+    rr(x, 26*u, 24*u, 34*u, 50*u, 6*u); x.fill(); rr(x, 6*u, 48*u, 46*u, 27*u, 6*u); x.fill();
+    x.fillStyle = '#f4ead2'; rr(x, 24*u, 21*u, 38*u, 6*u, 3*u); x.fill(); x.fillRect(6*u, 56*u, 54*u, 3*u);
+    x.fillStyle = '#20303c'; rr(x, 30*u, 30*u, 12*u, 16*u, 2*u); x.fill(); rr(x, 45*u, 30*u, 11*u, 16*u, 2*u); x.fill();
+    circ(x, 34*u, 18*u, 4*u, '#ff9a20'); circ(x, 52*u, 18*u, 4*u, '#ff9a20');
+    x.fillStyle = '#14161a'; rr(x, 14*u, 60*u, 28*u, 13*u, 2*u); x.fill();               // la bocca nella griglia
+    x.fillStyle = '#eef0f4';
+    for (let i = 0; i < 5; i++){ const tx = 15 + i*5.4; x.beginPath(); x.moveTo(tx*u, 60*u); x.lineTo((tx+5)*u, 60*u); x.lineTo((tx+2.5)*u, 66*u); x.fill(); x.beginPath(); x.moveTo(tx*u, 73*u); x.lineTo((tx+5)*u, 73*u); x.lineTo((tx+2.5)*u, 67*u); x.fill(); }
+    x.save(); x.shadowColor = p.c; x.shadowBlur = 8*u; circ(x, 12*u, 54*u, 5.5*u, p.c); circ(x, 45*u, 54*u, 5.5*u, p.c); x.restore();
+    circ(x, 13*u, 55*u, 2*u, '#3a2010'); circ(x, 44*u, 55*u, 2*u, '#3a2010');
+    x.strokeStyle = '#2a1a18'; x.lineWidth = 3*u; x.beginPath(); x.moveTo(6*u, 46*u); x.lineTo(18*u, 50*u); x.moveTo(51*u, 46*u); x.lineTo(39*u, 50*u); x.stroke();
+    x.fillStyle = '#d0d6e0'; rr(x, 3*u, 75*u, 52*u, 6*u, 3*u); x.fill();
   },
   dragon(x, p, S){
     const u = S/100;

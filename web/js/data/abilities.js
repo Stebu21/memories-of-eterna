@@ -98,19 +98,19 @@ export const ABILITIES = {
   grazia_eterna:   { name:'Grazia Eterna', mp:48, type:'healall', power:280, target:'allies', desc:'Una cascata di luce risana tutti.' },
   mani_guaritrici: { name:'LIMITE: Mani della Guaritrice', mp:0, type:'healall', power:400, revive:true, target:'allies', limit:true, desc:'Elly posa le mani sulla squadra: nessuna ferita resiste.' },
 
-  // ------- MIRKO (Botanico) -------
-  frustata_liana:  { name:'Frustata di Liana', mp:2, type:'phys', power:14, element:'terra', target:'enemy', desc:'Una liana schiocca come una frusta.' },
-  spore_velenose:  { name:'Spore Velenose', mp:6, type:'mag', power:12, element:'terra', target:'enemy', status:{id:'veleno', chance:0.85}, desc:'Una nuvola di spore che avvelena.' },
-  erba_medica:     { name:'Erba Medica', mp:6, type:'heal', power:60, target:'ally', desc:'Un impacco d’erbe del castello.' },
-  radici:          { name:'Radici Serpeggianti', mp:12, type:'mag', power:30, element:'terra', target:'enemies', desc:'Radici emergono dal suolo e stringono i nemici.' },
-  fungo_soporifero:{ name:'Fungo Soporifero', mp:9, type:'status', power:0, element:'terra', target:'enemy', status:{id:'sonno', chance:0.7}, desc:'Un fungo del sottobosco: basta annusarlo.' },
-  infuso_linfa:    { name:'Infuso di Linfa', mp:18, type:'healall', power:70, target:'allies', desc:'Un sorso a testa: la linfa scorre di nuovo.' },
-  rovo_gigante:    { name:'Rovo Gigante', mp:22, type:'mag', power:66, element:'terra', target:'enemy', desc:'Un rovo alto come il mastio.' },
-  polline_tempesta:{ name:'Tempesta di Polline', mp:28, type:'mag', power:62, element:'vento', target:'enemies', status:{id:'veleno', chance:0.4}, desc:'Nubi di polline urticante.' },
-  quercia_millenaria:{ name:'Quercia Millenaria', mp:40, type:'mag', power:118, element:'terra', target:'enemy', desc:'Una quercia cresce in un istante, sopra il nemico.' },
-  giardino_primordiale:{ name:'LIMITE: Giardino Primordiale', mp:0, type:'mag', power:112, element:'terra', target:'enemies', limit:true, desc:'Mirko semina il campo di battaglia: la foresta si riprende tutto.' },
+  // ------- MIRKO (Geniere) -------
+  colpo_vanghetta: { name:'Colpo di Vanghetta', mp:2, type:'phys', power:14, element:'terra', target:'enemy', desc:'La vanghetta da campo: scava, spiana e all’occorrenza convince.' },
+  fumogeno_acido:  { name:'Fumogeno Acido', mp:6, type:'mag', power:12, element:'terra', target:'enemy', status:{id:'veleno', chance:0.85}, desc:'Un fumogeno di sua invenzione. Non chiedete la ricetta: avvelena.' },
+  kit_campo:       { name:'Kit da Campo', mp:6, type:'heal', power:60, target:'ally', desc:'Garza, nastro americano e tanta sicurezza.' },
+  campo_minato:    { name:'Campo Minato', mp:12, type:'mag', power:30, element:'terra', target:'enemies', desc:'Il terreno sotto i nemici era già stato preparato.' },
+  granata_stordente:{ name:'Granata Stordente', mp:9, type:'status', power:0, element:'terra', target:'enemy', status:{id:'sonno', chance:0.7}, desc:'Un lampo, un botto e il nemico va a dormire.' },
+  rancio_genio:    { name:'Rancio del Genio', mp:18, type:'healall', power:70, target:'allies', desc:'Una gavetta a testa: si riparte tutti.' },
+  carica_cava:     { name:'Carica Cava', mp:22, type:'mag', power:66, element:'terra', target:'enemy', desc:'Apre un varco. In qualunque cosa.' },
+  cortina_fumogena:{ name:'Cortina Fumogena', mp:28, type:'mag', power:62, element:'vento', target:'enemies', status:{id:'veleno', chance:0.4}, desc:'Una muraglia di fumo urticante spinta dal vento.' },
+  ponte_bailey:    { name:'Ponte Bailey', mp:40, type:'mag', power:118, element:'terra', target:'enemy', desc:'Un ponte intero montato in quattro minuti. Sopra il nemico.' },
+  grande_demolizione:{ name:'LIMITE: Grande Demolizione', mp:0, type:'mag', power:112, element:'terra', target:'enemies', limit:true, desc:'Mirko conta all’indietro da tre. Al due sono già tutti a terra.' },
 
-  // ------- VERO (Fata dei Sogni) -------
+  // ------- VERO (Fata Meccanica) -------
   scintilla_lunare:{ name:'Scintilla Lunare', mp:3, type:'mag', power:14, element:'neutro', target:'enemy', desc:'Un bagliore d’argento dalla punta della bacchetta.' },
   sonno_fatato:    { name:'Sonno Fatato', mp:7, type:'status', power:0, element:'neutro', target:'enemy', status:{id:'sonno', chance:0.75}, desc:'Polvere dei sogni: il nemico crolla addormentato.' },
   rugiada:         { name:'Rugiada del Mattino', mp:12, type:'healall', power:40, target:'allies', desc:'Gocce fatate ristorano la squadra.' },

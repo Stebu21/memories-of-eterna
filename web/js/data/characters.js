@@ -2,7 +2,7 @@
 // learnset: abilità apprese a livelli fissi (stile Pokémon). limit: mossa Limite (HP < 30%).
 // look: aspetto per gli sprite — h: tall|mid|short, build: slim|wide,
 //       beard: 0|1|2, bald, baldTop (stempiato), longHair, tattoo, hair/eyes: colori,
-//       outfit: mage|samurai|bard|smith|fairy|healer|botanist (abito e oggetti caratteristici).
+//       outfit: mage|samurai|bard|smith|fairy|healer|sapper (abito e oggetti caratteristici).
 
 export const CHARACTERS = {
   ste: {
@@ -86,22 +86,22 @@ export const CHARACTERS = {
     limit:'mani_guaritrici',
   },
   mirko: {
-    name:'Gnagno', className:'Botanico', color:'#c0392b',
-    look:{ h:'mid', build:'wide', hair:'#1a1a1a', eyes:'#1a1a2a', beard:2, baldTop:true, outfit:'botanist' },
-    desc:'Mirko, per tutti Gnagno. Somiglia a Fabri, ma stempiato e con la barba ben più lunga; cappello di paglia, borsa piena di semi e falcetto alla cintura. Botanico del Castello di Jerago, cura il giardino del mastio e conosce ogni erba della brughiera. Cuore d’oro: quello l’ha già dato a Vero. Quando si arrabbia, fanno paura anche le ortiche.',
+    name:'Gnagno', className:'Geniere', color:'#c0392b',
+    look:{ h:'mid', build:'wide', hair:'#1a1a1a', eyes:'#1a1a2a', beard:2, baldTop:true, outfit:'sapper' },
+    desc:'Mirko, per tutti Gnagno. Somiglia a Fabri, ma stempiato e con la barba ben più lunga; elmetto con la lampada, gilet arancione e vanghetta sempre in mano. Geniere: ponti, strade, mine e barricate, dove c’è lui si passa sempre (e dove non vuole, non passa nessuno). Cuore d’oro: quello l’ha già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
     base:{ hp:70, mp:22, atk:11, def:10, mag:12, spr:9, spd:7 },
     growth:{ hp:11.4, mp:3.2, atk:2.0, def:1.9, mag:2.4, spr:1.6, spd:1.2 },
     learnset:[
-      { lv:1,  ab:'frustata_liana' }, { lv:6,  ab:'spore_velenose' }, { lv:11, ab:'erba_medica' },
-      { lv:17, ab:'radici' }, { lv:24, ab:'fungo_soporifero' }, { lv:31, ab:'infuso_linfa' },
-      { lv:40, ab:'rovo_gigante' }, { lv:52, ab:'polline_tempesta' }, { lv:66, ab:'quercia_millenaria' },
+      { lv:1,  ab:'colpo_vanghetta' }, { lv:6,  ab:'fumogeno_acido' }, { lv:11, ab:'kit_campo' },
+      { lv:17, ab:'campo_minato' }, { lv:24, ab:'granata_stordente' }, { lv:31, ab:'rancio_genio' },
+      { lv:40, ab:'carica_cava' }, { lv:52, ab:'cortina_fumogena' }, { lv:66, ab:'ponte_bailey' },
     ],
-    limit:'giardino_primordiale',
+    limit:'grande_demolizione',
   },
   vero: {
-    name:'Vero', className:'Fata dei Sogni', color:'#9b59b6',
-    look:{ h:'short', build:'wide', hair:'#0a0a0a', eyes:'#2a1a10', longHair:true, outfit:'fairy' },
-    desc:'Veronica, per tutti Vero: un metro e cinquantacinque, morbida e solare, lunghi capelli neri e ali viola come l’ora del tramonto. Fata dei Sogni del Castello di Jerago e compagna di Mirko, il suo Gnagno: la sua polvere addormenta i fantasmi del mastio, e i suoi sogni aprono porte che le chiavi non conoscono.',
+    name:'Vero', className:'Fata Meccanica', color:'#9b59b6',
+    look:{ h:'short', build:'wide', hair:'#0a0a0a', eyes:'#2a1a10', longHair:true, outfit:'fairy', wrench:true },
+    desc:'Veronica, per tutti Vero: un metro e cinquantacinque, morbida e solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirko, il suo Gnagno, e titolare dell’officina meccanica di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
     base:{ hp:46, mp:32, atk:6, def:7, mag:15, spr:12, spd:10 },
     growth:{ hp:7.6, mp:4.6, atk:1.0, def:1.4, mag:2.9, spr:2.4, spd:1.6 },
     learnset:[

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const DATA = ['abilities', 'characters', 'equipment', 'items', 'maps', 'monsters', 'quests', 'story'];
+const DATA = ['abilities', 'characters', 'equipment', 'items', 'maps', 'mappa', 'monsters', 'quests', 'story'];
 const OUT = new URL('../web/js/data/', import.meta.url).pathname;
 const src = process.argv[2];
 // the local branch web, or the remote one in a clone that only checked out gba

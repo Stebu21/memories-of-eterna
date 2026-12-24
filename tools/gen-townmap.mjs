@@ -20,7 +20,7 @@ const K = {
 };
 const TOWN_IDS = MAP_IDS.filter(id=>HAND_MAPS[id].town && !HAND_MAPS[id].indoor && id !== 'accademia');
 const EVENT_NAMES = { lazzaretto:'Chiesa del Lazzaretto', collegiata:'Collegiata', castello:'Castello di Jerago', officina:'Officine' };
-const poiName = to=>/^negozio/.test(to) ? 'Negozio' : /^locanda/.test(to) ? 'Locanda' : /^chiesa/.test(to) ? 'Chiesa' : to === 'accademia' ? 'Accademia del Sacro Monte' : to === 'world' ? 'Uscita verso la provincia' : null;
+const poiName = to=>/^negozio/.test(to) ? 'Negozio' : /^locanda/.test(to) ? 'Locanda' : /^chiesa/.test(to) ? 'Chiesa' : to === 'officina_vero' ? 'Officina di Vero' : to === 'smoke_one' ? 'Smoke One' : to === 'casa_genitori' ? 'Casa di Piera e Sergio' : to === 'cotonificio' ? 'Verso il cotonificio' : to === 'accademia' ? 'Accademia del Sacro Monte' : to === 'world' ? 'Uscita verso la provincia' : null;
 
 // cornice di legno attorno a un rettangolo utile
 function framed(img, x0, y0, w, h){
@@ -67,7 +67,7 @@ function provinceView(){
   const pins = [];
   for (const t of W.triggers || []){
     if (t.type !== 'portal' || !(t.to.map in MAP)) continue;
-    pins.push({ x:X0 + t.x * 4 + 2, y:t.y * 4 + 2, name:HAND_MAPS[t.to.map].name, map:t.to.map, cx:t.x, cy:t.y });
+    pins.push({ x:X0 + t.x * 4 + 2, y:t.y * 4 + 2, name:HAND_MAPS[t.to.map].name, map:t.to.map, tx:t.to.x, ty:t.to.y, cx:t.x, cy:t.y });
     const X = X0 + t.x * 4 + 2, Y = t.y * 4 + 2;
     if (t.to.map === 'sacromonte'){
       for (let j = -4; j <= 3; j++) for (let i = -4; i <= 3; i++) set(X + i, Y + j, i === -4 || i === 3 || j === -4 || j === 3 ? K.ol : (i + j) % 2 ? K.shrine : K.wall);
@@ -130,7 +130,7 @@ export function genTownMap(){
   views.forEach((v, i)=>{
     c += cArray('u16', `VIEW_TILES_${i}`, v.v.tiles, 16) + cArray('u16', `VIEW_MAP_${i}`, v.v.map);
     c += cArray('u16', `VIEW_PAL_${i}`, v.v.pals.flatMap(p=>{ const o = [...p]; while (o.length < 16) o.push(0); return o; }));
-    c += `static const MapPin VIEW_PINS_${i}[] = {\n${v.pins.map(p=>`  { ${p.x}, ${p.y}, ${cstr(p.name)} }`).join(',\n')}\n};\n`;
+    c += `static const MapPin VIEW_PINS_${i}[] = {\n${v.pins.map(p=>`  { ${p.x}, ${p.y}, ${cstr(p.name)}, ${p.map ? `${MAP[p.map]}, ${p.tx}, ${p.ty}` : '255, 0, 0'} }`).join(',\n')}\n};\n`;
   });
   c += `const MapView VIEWS[] = {\n${views.map((v, i)=>`  { ${cstr(i ? HAND_MAPS[v.id].name : 'Provincia di Varese')}, VIEW_TILES_${i}, ${v.v.ntiles}, VIEW_MAP_${i}, VIEW_PAL_${i}, ${v.v.pals.length}, ${v.ox}, ${v.oy}, ${v.scale}, VIEW_PINS_${i}, ${v.pins.length} }`).join(',\n')}\n};\nconst u8 NUM_VIEWS = ${views.length};\n`;
   c += `const u8 WORLD_POS[][2] = {\n${MAP_IDS.map(id=>`  { ${(wpos[id] || [255, 255]).join(', ')} }`).join(',\n')}\n};\n`;

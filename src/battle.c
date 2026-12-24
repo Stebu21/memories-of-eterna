@@ -339,8 +339,8 @@ static int heroCommand(int k, Action *a){
     const char *opts[7]; int code[7], n = 0;
     opts[n] = "Attacca"; code[n++] = 0;
     opts[n] = "Abilità"; code[n++] = 1;
-    int duo = (u->id == CH_STE || u->id == CH_RIKI);
-    for (int i = 0; i < nal; i++) if ((al[i].id == CH_STE || al[i].id == CH_RIKI) && al[i].id != u->id && !al[i].alive) duo = 0;
+    int duo = 0;                             // combo: servono Ste e Riki in squadra e in piedi
+    if (u->id == CH_STE || u->id == CH_RIKI) for (int i = 0; i < nal; i++) if ((al[i].id == CH_STE || al[i].id == CH_RIKI) && al[i].id != u->id && al[i].alive) duo = 1;
     if (duo){ opts[n] = "Combo"; code[n++] = 2; }
     if (CHARS[u->id].limit != 255 && u->hp * 10 < u->maxhp * 3){ opts[n] = "LIMITE!"; code[n++] = 6; }
     opts[n] = "Oggetti"; code[n++] = 3;

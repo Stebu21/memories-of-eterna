@@ -11,7 +11,7 @@ typedef struct {
   u32 tomes[4];                  // abilità imparate dai tomi (bit per abilità)
   u8 status;                     // 1 veleno, 2 sonno (solo in battaglia, azzerato dopo)
 } Member;
-#define SAVE_VERSION 4   // 2: ruoli nuovi (le abilità imparate dai tomi cambiano posto: i salvataggi della 1 non valgono)
+#define SAVE_VERSION 5   // 2: ruoli nuovi (le abilità imparate dai tomi cambiano posto: i salvataggi della 1 non valgono)
 typedef struct {
   u32 magic;
   u8 version, hero, map, x, y, dir;
@@ -23,7 +23,9 @@ typedef struct {
   u8 flags[16];
   u8 chests[4];
   u8 quest[16], qcount[16];      // stato missione: 0 no, 1 accettata, 2 conclusa
-  u8 visited;                    // paesi visitati (per il viaggio rapido): bit per mappa-paese
+  u8 visited[8];                 // luoghi visitati (per i viaggi sulla mappa): bit per mappa
+  u8 away;                       // capitolo della mappa: maschera di chi è al PC (0 = nessuno)
+  u8 before[MAX_PARTY], nbefore, heroBefore;   // la formazione da ritrovare al ritorno
   u8 mounts, mount;              // cavalcature trovate (bit 1 asino, bit 2 cavallo) e quella in sella (0 = a piedi)
   u32 steps, frames;
   u16 sum;
@@ -40,6 +42,10 @@ int gainExp(int id, int amount, u8 *learned, int *nlearned);   // livelli guadag
 int knowsAbility(int id, int ab);
 int abilityList(int id, u8 *out);   // abilità conosciute (esclusa la Limite)
 void joinParty(int id);
+void worldBounce(void);            // un passo indietro
+void setAway(int lead, int mask);  // chi è al PC esce di squadra e non si può scegliere
+void comeBack(void);
+int visited(int map);
 void fullHeal(void);
 void addItem(int it, int n);
 int sigilli(void);

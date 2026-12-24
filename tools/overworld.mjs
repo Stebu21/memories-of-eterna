@@ -56,7 +56,7 @@ def('bl', ['#90b8ff', '#6088e8', '#4060c0', '#2c4088']);             // coperte,
 def('bo', ['#e05050', '#4878e0', '#50b060', '#f0c040', '#a060d0']);  // dorsi dei libri
 
 // ---------- quali caratteri bloccano (come il gioco) ----------
-export const BLOCKED = new Set(['d', '~', '^', 'T', '#', 'C', 'W', 'M', 'K', 'l', 'Z', 'O', 'H', 'P', ' ', 'G', 'Q', 'E', 'b', 'm', 'U']);
+export const BLOCKED = new Set(['d', '~', '^', 'T', '#', 'C', 'W', 'M', 'K', 'l', 'Z', 'O', 'H', 'P', ' ', 'G', 'Q', 'E', 'b', 'm', 'U', 'X', 'V', 'f']);
 const BUILD = new Set(['#', 'D', 'C', 'd']);
 
 // motivo periodico deterministico
@@ -246,7 +246,7 @@ export function paintMap(id, m, frame=0, info={}){
     const castle = !church && towers.length >= 2;
     if (castle){ x0 = Math.min(x0, ...towers.map(t=>t[0])); x1 = Math.max(x1, ...towers.map(t=>t[0])); }
     const doors = cells.filter(([x, y])=>at(x, y) === 'D' || at(x, y) === 'd').map(([x, y])=>({ x, y, to:info.portals?.[x + ',' + y] }));
-    const kind = church ? 'church' : castle ? 'castle' : doors.some(d=>/^negozio/.test(d.to || '')) ? 'shop' : doors.some(d=>/^locanda/.test(d.to || '')) ? 'inn' : (x1 - x0 + 1) >= 7 ? 'palazzo' : 'house';
+    const kind = church ? 'church' : castle ? 'castle' : doors.some(d=>/^negozio|^smoke_one|^officina_vero/.test(d.to || '')) ? 'shop' : doors.some(d=>/^locanda/.test(d.to || '')) ? 'inn' : (x1 - x0 + 1) >= 7 ? 'palazzo' : 'house';
     const b = { x0, y0, x1, y1, doors, kind, towers, seed:x0 * 31 + y0 * 17 + id.length };
     add(y1, ()=>drawBuilding(b));
     if (!castle) for (const t of towers) add(t[1] - 0.5, ()=>drawTower(t[0], t[1], church ? 'campanile' : 'civica'));
@@ -676,7 +676,7 @@ export function paintMap(id, m, frame=0, info={}){
 
   // ================= interni =================
   function paintIndoor(){
-    const kind = /^chiesa/.test(id) ? 'church' : /^negozio/.test(id) ? 'shop' : /^locanda/.test(id) ? 'inn' : id === 'accademia' ? 'academy' : 'house';
+    const kind = /^chiesa/.test(id) ? 'church' : /^negozio|^smoke_one|^officina_vero/.test(id) ? 'shop' : /^locanda/.test(id) ? 'inn' : id === 'accademia' ? 'academy' : 'house';
     const wall = c=>c === '#' || c === 'M' || c === '';
     const floorPx = (x, y)=>{
       const lx = x & 15, ly = y & 15;
@@ -733,7 +733,7 @@ export function paintMap(id, m, frame=0, info={}){
     const done = new Set();
     for (let cy = 0; cy < Hc; cy++) for (let cx = 0; cx < Wc; cx++){
       const c = at(cx, cy);
-      if (!'ZlOKHRD'.includes(c) || done.has(cx + ',' + cy)) continue;
+      if (!'ZlOKHRDXVf'.includes(c) || done.has(cx + ',' + cy)) continue;
       let w = 1, h = 1; while (at(cx + w, cy) === c) w++; while (at(cx, cy + h) === c) h++;
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) done.add((cx + i) + ',' + (cy + j));
       const X = cx * 16, Y = cy * 16, Wp = w * 16, Hp = h * 16;
@@ -777,13 +777,37 @@ export function paintMap(id, m, frame=0, info={}){
           p(X + x, Y + y, col);
         }
         if (kind === 'shop') for (let y = -5; y < 2; y++) for (let x = 3; x < 12; x++) p(X + x, Y + y, y === -5 || x === 3 || x === 11 ? C.ol1 : y < -2 ? C.mt0 : C.mt1);
-        else for (let y = -3; y < 2; y++) for (let x = 20; x < 26; x++) p(X + x, Y + y, x === 20 || x === 25 || y === -3 ? C.wd5 : C.wd1);   // boccale
+        else if (Wp > 28) for (let y = -3; y < 2; y++) for (let x = 20; x < 26; x++) p(X + x, Y + y, x === 20 || x === 25 || y === -3 ? C.wd5 : C.wd1);   // boccale
       } else if (c === 'H'){
         // altare con candele e croce sulla parete
         for (let y = 0; y < Hp - 2; y++) for (let x = 1; x < Wp - 1; x++) p(X + x, Y + y, y === 0 || x === 1 || x === Wp - 2 ? C.st4 : y < 3 ? C.wi0 : (x > Wp / 2 - 4 && x < Wp / 2 + 3 && y < 9) ? C.cp1 : C.st1);
         for (const cx2 of [4, Wp - 5]){ for (let y = -6; y < 0; y++) p(X + cx2, Y + y, C.wi0); p(X + cx2, Y - 8, C.li0); p(X + cx2, Y - 7, C.li1); }
         for (let y = -14; y < -2; y++) p(X + Wp / 2 - 1, Y + y, C.li1), p(X + Wp / 2, Y + y, C.li2);
         for (let x = -4; x < 4; x++) p(X + Wp / 2 + x, Y - 10, C.li1);
+      } else if (c === 'X'){
+        // la scrivania col PC: monitor con la mappa, tastiera, tazze
+        for (let y = 2; y < Hp; y++) for (let x = 0; x < Wp; x++) if (y < 9 || x < 3 || x > Wp - 4) p(X + x, Y + y, y === 2 ? C.ol1 : y < 5 ? C.wd1 : y < 9 ? C.wd3 : C.wd4);
+        for (let y = -13; y < 3; y++) for (let x = 5; x < 21; x++) p(X + x, Y + y, x === 5 || x === 20 || y === -13 || y === 2 ? C.ol1 : x < 7 || x > 18 || y < -11 || y > 0 ? C.wi1 : (x + y * 2) % 7 === 0 ? C.fl0 : (x * 3 + y) % 8 === 0 ? C.mt1 : C.wi0);
+        for (let y = -8; y < 3; y++) for (let x = 23; x < 29; x++) p(X + x, Y + y, x === 23 || x === 28 || y === -8 ? C.ol1 : y === -5 ? C.mt2 : C.wi1);
+        for (let x = 7; x < 19; x++) p(X + x, Y + 4, x % 2 ? C.wi1 : C.mt1), p(X + x, Y + 5, C.mt1);
+        for (const [tx, tc] of [[1, C.fl0], [24, C.r_blue1]]) for (let y = 3; y < 6; y++) for (let x = 0; x < 3; x++) p(X + tx + x, Y + y, tc);
+      } else if (c === 'V'){
+        // un'auto verde sul ponte sollevatore, vista dall'alto
+        for (let y = 0; y < Hp; y++) for (const x of [0, 1, 2, Wp - 3, Wp - 2, Wp - 1]) if (y > 6 && y < Hp - 8) p(X + x, Y + y, x === 0 || x === Wp - 1 ? C.ol1 : C.li1);
+        const cy2 = Hp / 2, cx2 = Wp / 2;
+        for (let y = -2; y < Hp - 2; y++) for (let x = 3; x < Wp - 3; x++){
+          const dy = Math.abs(y - cy2 + 2) / (Hp / 2), hw = dy > 0.96 ? 0 : dy > 0.85 ? 8 : 11, dx = Math.abs(x + 0.5 - cx2); if (dx > hw) continue;
+          const glass = (y > Hp * 0.22 && y < Hp * 0.34) || (y > Hp * 0.66 && y < Hp * 0.76);
+          p(X + x, Y + y, dx > hw - 1.2 || dy > 0.93 ? C.ol1 : glass && dx < 8 ? C.r_blue3 : dx > hw - 3 ? C.r_teal3 : x < cx2 - 3 ? C.r_teal0 : C.r_teal1);
+        }
+        for (const x of [-7, 5]) for (let k = 0; k < 3; k++) p(X + cx2 + x + k, Y + Hp - 6, C.li0);
+      } else if (c === 'f'){
+        // il camino di mattoni col fuoco acceso
+        for (let y = -14; y < 13; y++) for (let x = 1; x < Wp - 1; x++){
+          const mouth = y > -3 && y < 11 && x > 7 && x < Wp - 8;
+          p(X + x, Y + y, x === 1 || x === Wp - 2 || y === -14 || y === 12 ? C.ol1 : y > -6 && y < -3 ? C.wd2 : mouth ? C.ol1 : (y + 14) % 4 === 0 || ((x + ((y + 14) >> 2) * 4) % 8) === 0 ? C.r_red3 : C.r_red2);
+        }
+        for (let x = 10; x < Wp - 10; x++){ const fh = 3 + ((x * 5) % 7); for (let y = 0; y < fh; y++) p(X + x, Y + 9 - y, y < 2 ? C.li0 : y < fh - 1 ? C.li1 : C.fl0); p(X + x, Y + 10, C.wd4); }
       } else if (c === 'R' || c === 'D'){
         // tappeto dell'ingresso
         for (let y = 2; y < Hp - 2; y++) for (let x = 1; x < Wp - 1; x++) p(X + x, Y + y, y === 2 || y === Hp - 3 || x === 1 || x === Wp - 2 ? C.cp3 : (y === 3 || y === Hp - 4 || x === 2 || x === Wp - 3) ? C.li1 : ((x + y) % 4 === 0 ? C.cp0 : C.cp1));

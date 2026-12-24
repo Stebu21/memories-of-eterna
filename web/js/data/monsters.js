@@ -117,6 +117,37 @@ export const MONSTERS = {
             {name:'Ora ferma', type:'status', power:0, element:'neutro', target:'enemy', status:{id:'sonno', chance:0.6}, w:1} ],
   },
 
+  // ----- Gallarate: il vecchio cotonificio e la brughiera arrotolata (lv 20-24) -----
+  tarma: {
+    name:'Tarma del Cotonificio', sprite:'bug', pal:{ a:'#d8c8a8', b:'#8a7a5a', c:'#5a4632' },
+    level:20, hp:132, atk:26, def:13, mag:12, spr:11, spd:17, exp:132, gold:72,
+    weak:['fuoco','vento'], resist:[],
+    moves:[ {name:'Morso di stoffa', type:'phys', power:21, element:'neutro', target:'enemy', w:3},
+            {name:'Polvere d’ali', type:'mag', power:12, element:'vento', target:'enemies', status:{id:'sonno', chance:0.2}, w:1} ],
+  },
+  spoletta: {
+    name:'Spoletta Stregata', sprite:'ghost', pal:{ a:'#e8d8f0', b:'#8a5ab0', c:'#ff9ac0' },
+    level:21, hp:140, atk:18, def:14, mag:24, spr:16, spd:12, exp:138, gold:76,
+    weak:['sacro','fuoco'], resist:['neutro','oscurita'],
+    moves:[ {name:'Filo tagliente', type:'mag', power:18, element:'neutro', target:'enemy', w:3},
+            {name:'Groviglio', type:'mag', power:14, element:'oscurita', target:'enemies', w:1} ],
+  },
+  volpe_latta: {
+    name:'Volpe di Latta', sprite:'beast', pal:{ a:'#c07848', b:'#7a4a34', c:'#d8dce0' },
+    level:22, hp:158, atk:28, def:18, mag:8, spr:10, spd:15, exp:144, gold:80,
+    weak:['tuono','acqua'], resist:['terra'],
+    moves:[ {name:'Zanne di latta', type:'phys', power:23, element:'neutro', target:'enemy', w:3},
+            {name:'Coda di lamiera', type:'phys', power:16, element:'neutro', target:'enemies', w:1} ],
+  },
+  boss_bisonte: {
+    name:'Bisonte, Carro Attrezzi', sprite:'truck', pal:{ a:'#c8422e', b:'#3a3f4a', c:'#ffd24a' }, boss:true,
+    level:23, hp:1250, atk:32, def:23, mag:18, spr:16, spd:12, exp:1350, gold:950,
+    weak:['tuono','acqua'], resist:['neutro','fuoco'],
+    moves:[ {name:'Paraurti', type:'phys', power:28, element:'neutro', target:'enemy', w:3},
+            {name:'Gancio della gru', type:'phys', power:36, element:'terra', target:'enemy', w:1},
+            {name:'Scarico nero', type:'mag', power:18, element:'oscurita', target:'enemies', status:{id:'veleno', chance:0.3}, w:2} ],
+  },
+
   // ----- Zona 5: brughiera di Samarate (lv 21-27) -----
   automa: {
     name:'Automa della Cava', sprite:'golem', pal:{ a:'#7f8c8d', b:'#4d5656', c:'#e74c3c' },
@@ -174,7 +205,7 @@ export const MONSTERS = {
   boss_eterna: {
     name:'Eterna, Strega del Tempo', sprite:'witch', pal:{ a:'#4a235a', b:'#1a0b25', c:'#f1c40f' }, boss:true, final:true,
     level:38, hp:4200, atk:46, def:30, mag:52, spr:34, spd:18, exp:0, gold:0,
-    weak:[], resist:['fuoco','ghiaccio','tuono','oscurita'],
+    weak:['sacro'], resist:['fuoco','ghiaccio','tuono','oscurita'],
     moves:[ {name:'Frecce del Tempo', type:'mag', power:34, element:'neutro', target:'enemy', w:3},
             {name:'Maelstrom delle Ere', type:'mag', power:26, element:'oscurita', target:'enemies', w:2},
             {name:'Clessidra Infranta', type:'mag', power:48, element:'neutro', target:'enemy', w:1},
@@ -193,6 +224,7 @@ export const ZONES = {
   vedano:      { monsters:['lupo','fungo','bandito'], min:1, max:2, rate:0.08 },
   castiglione: { monsters:['spettro','gargoyle','serpe'], min:1, max:2, rate:0.08 },
   jerago:      { monsters:['cavaliere','arpia','cinghiale'], min:1, max:3, rate:0.08 },
+  gallarate:   { monsters:['tarma','spoletta','volpe_latta'], min:1, max:3, rate:0.08 },
   samarate:    { monsters:['automa','falco_acciaio','vespa'], min:1, max:3, rate:0.09 },
   sacromonte:  { monsters:['guardiano','anima','chimera'], min:1, max:3, rate:0.10 },
 };

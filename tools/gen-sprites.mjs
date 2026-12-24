@@ -108,7 +108,7 @@ export async function genSprites(){
     // full-screen pictures (title and story scenes), painted by tools/art/scenes.js
     const A = await import('/tools/art/scenes.js');
     res.pics = {};
-    for (const k of ['title', 'falo', 'chiesa', 'villa']){
+    for (const k of ['title', 'falo', 'chiesa', 'villa', 'pc', 'pc_err', 'pc_ok']){
       const T = document.createElement('canvas'); T.width = 240; T.height = 160; const g = T.getContext('2d');
       A[k](g); res.pics[k] = [...g.getImageData(0, 0, 240, 160).data];
     }
@@ -142,7 +142,7 @@ export async function genSprites(){
     console.log(`${key}:`, r.ntiles, 'tile,', r.pals.length, 'tavolozze');
   };
   pic('title', 'TITLE');
-  const SC = ['falo', 'chiesa', 'villa'];
+  const SC = ['falo', 'chiesa', 'villa', 'pc', 'pc_err', 'pc_ok'];
   SC.forEach(k=>pic(k, 'SCENE_' + k.toUpperCase()));
   c += `const BgImage SCENE_IMAGES[] = { ${SC.map(k=>{ const N = 'SCENE_' + k.toUpperCase(); return `{ ${N}_TILES, ${N}_NTILES, ${N}_NPAL, ${N}_MAP, ${N}_PAL }`; }).join(', ')} };\n`;
   return { c, preview };
