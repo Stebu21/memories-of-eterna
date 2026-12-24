@@ -6,6 +6,14 @@ import { SHOP_IDS, LOOK_LIST } from './gen-maps.mjs';
 
 // full-screen pictures, in the order of SCENE_IMAGES[] (tools/gen-sprites.mjs)
 const SCENES = ['falo', 'chiesa', 'villa'];
+const QUIZZES = [];
+// on the GBA the road is traced stake by stake: three questions, asked in front of the map
+const SBAGLIATO = [['PC', 'La strada fa una curva di troppo e torna indietro.'], ['Gnagno', 'No, no: di lì si arrotola. Riprova, Ste.']];
+const TRACE = [
+  { q:'Si parte dall’officina di Vero. Quale palina si tocca per prima?', ok:1, options:[{ label:'La brughiera', reply:SBAGLIATO }, { label:'La piazza', reply:[['Ste', 'La piazza di Gallarate: è a due passi. Tracciata!']] }, { label:'Il cotonificio', reply:SBAGLIATO }] },
+  { q:'E dalla piazza?', ok:0, options:[{ label:'Il cotonificio', reply:[['Gnagno', 'Cotonificio. Il Bisonte ha lasciato pure le tracce.']] }, { label:'La brughiera', reply:SBAGLIATO }, { label:'Samarate', reply:[['Gnagno', 'E la palina della brughiera chi la tocca, mia suocera?'], ['Ste', 'Giusto. Tutte e tre, prima.']] }] },
+  { q:'Ultimo tratto: dal cotonificio a Samarate, passando per...', ok:2, options:[{ label:'L’officina di Vero', reply:SBAGLIATO }, { label:'La Somalia', reply:[['Gnagno', 'Ste. Le coordinate.'], ['Ste', 'È un attimo invertirle, eh?']] }, { label:'La brughiera', reply:[['Ste', 'Il ponte, la brughiera, i campi... e Samarate. Ci siamo!']] }] },
+];
 // end credits of the GBA version (as in the web version, with the dedication to the three witnesses)
 const CREDITS = [
   'MEMORIES OF ETERNA', 'I Sigilli delle Ore', '',
@@ -15,6 +23,7 @@ const CREDITS = [
   'Il più piccolo degli invitati', 'Edo e il suo draghetto blu', '',
   'Le fedi', 'Pasq', 'Celebrante', 'Rettore Cid', '',
   'La chiesa', 'Daverio, vicino a Villa Morotti', 'La festa', 'Villa Morotti, sotto le lucine', '',
+  'Officina e carro attrezzi', 'Vero, Gallarate', 'La mappa della brughiera', 'Ste e Gnagno, in PHP e QGIS', '© OpenStreetMap contributors'.replace('©', '(c)'), '',
   'Questa avventura è dedicata a', 'Riki, Fabri e Gnagno', 'Compagni di ogni avventura,', 'e ora i miei testimoni.', 'Grazie per aver detto sì. - Ste', '',
   'E vissero felici, in un tempo che scorre.',
 ];
@@ -42,7 +51,7 @@ export function genData(){
   const emask = arr=>(arr || []).reduce((a, e)=>a | (1 << (ELEM[e] ?? 0)), 0);
   c += `const Monster MONSTERS[] = {\n${MON_IDS.map(id=>{ const m = MONSTERS[id];
     return `  { ${cstr(m.name)}, ${m.level}, ${m.hp}, ${m.atk}, ${m.def}, ${m.mag}, ${m.spr}, ${m.spd}, ${m.exp}, ${m.gold}, ${emask(m.weak)}, ${emask(m.resist)}, MOVES_${cname(id)}, ${m.moves.length}, ${id.startsWith('boss') ? 1 : 0}, MON_GFX_${cname(id)}, MON_PAL_${cname(id)} }`; }).join(',\n')}\n};\nconst u8 NUM_MONSTERS = ${MON_IDS.length};\n`;
-  const BACK = { varese:0, vedano:1, castiglione:2, jerago:3, samarate:4, sacromonte:5 };
+  const BACK = { varese:0, vedano:1, castiglione:2, jerago:3, samarate:4, sacromonte:5, gallarate:6 };
   c += ZONE_IDS.map(z=>`static const u8 ZMON_${cname(z)}[] = { ${ZONES[z].monsters.map(m=>MON[m]).join(',')} };\n`).join('');
   c += `const Zone ZONES[] = {\n${ZONE_IDS.map(z=>`  { ZMON_${cname(z)}, ${ZONES[z].monsters.length}, ${ZONES[z].min}, ${ZONES[z].max}, ${Math.round(ZONES[z].rate * 256)}, ${BACK[z] ?? 0} }`).join(',\n')}\n};\nconst u8 NUM_ZONES = ${ZONE_IDS.length};\n`;
   // --- oggetti ---
@@ -79,13 +88,20 @@ export function genData(){
       if (s.endScene) return `  { 9, 0, 0, NULL }`;
       if (s.warp) return `  { 10, ${MAP[s.warp.map]}, ${s.warp.x | (s.warp.y << 6) | ((s.warp.dir ?? 0) << 12)}, NULL }`;
       if (s.wedding) return `  { 11, 0, 0, NULL }`;
+      if (s.away) return `  { 12, ${CHAR[s.lead]}, ${s.away.reduce((a, id)=>a | (1 << CHAR[id]), 0)}, NULL }`;
+      if (s.back) return `  { 13, 0, 0, NULL }`;
+      if (s.quiz) return `  { 14, ${QUIZZES.push(s.quiz) - 1}, 0, NULL }`;
+      if (s.pc) return `  { 15, ${s.pc === 'traccia' ? 1 : 0}, 0, NULL }`;
       return `  { 5, 0, 0, NULL }`;
     });
     return pre + `static const Step ${name}[] = {\n${body.join(',\n') || '  {5,0,0,NULL}'}\n};\n`;
   };
   EVENT_IDS.forEach((id, i)=>{ c += steps(EVENTS[id].steps, `ES_${i}`); c += steps(EVENTS[id].doneSteps || [], `ED_${i}`); });
   c += `const Event EVENTS[] = {\n${EVENT_IDS.map((id, i)=>{ const e = EVENTS[id];
-    return `  { ${e.map ? MAP[e.map] : 255}, ${e.when === 'enter' ? 1 : 0}, ${flagList(e.if?.has)}, ${flagList(e.if?.not)}, ES_${i}, ${e.steps.length}, ED_${i}, ${(e.doneSteps || []).length} }`; }).join(',\n')}\n};\nconst u8 NUM_EVENTS = ${EVENT_IDS.length};\n`;
+    return `  { ${e.map ? MAP[e.map] : 255}, ${e.when === 'enter' ? 1 : 0}, ${flagList(e.if?.has)}, ${flagList(e.if?.not)}, ES_${i}, ${e.steps.length}, ED_${i}, ${(e.doneSteps || []).length}, ${e.need ? FLAG[e.need] : 255}, ${e.need ? cstr(e.lockedMsg) : 'NULL'} }`; }).join(',\n')}\n};\nconst u8 NUM_EVENTS = ${EVENT_IDS.length};\n`;
+  const trace = QUIZZES.length; QUIZZES.push(...TRACE);
+  QUIZZES.forEach((q, i)=>q.options.forEach((o, k)=>{ c += lines(o.reply, `QZ_${i}_${k}`); }));
+  c += `const Quiz QUIZZES[] = {\n${QUIZZES.map((q, i)=>`  { ${cstr(q.q)}, { ${q.options.map(o=>cstr(o.label)).join(', ')} }, { ${q.options.map((_, k)=>`QZ_${i}_${k}`).join(', ')} }, { ${q.options.map(o=>o.reply.length).join(', ')} }, ${q.options.length}, ${q.ok} }`).join(',\n')}\n};\nconst u8 TRACE_QUIZ = ${trace};\n`;
   // --- the witnesses' question and the ceremony ---
   const T = TESTIMONI;
   T.order.forEach((id, i)=>{ c += lines(T.ask[id], `TESTI_ASK_${i}`); });
@@ -106,6 +122,11 @@ export function genData(){
     ['sigillo_alba', 'vedano', t=>t.event === 'lazzaretto', 'Chiesa del Lazzaretto'],
     ['sigillo_meriggio', 'castiglione', t=>t.event === 'collegiata', 'Collegiata'],
     ['sigillo_vespro', 'jerago', t=>t.event === 'castello', 'Castello di Jerago'],
+    ['mappa_inizio', 'officina_vero', t=>t.event === 'mappa', 'Officina di Vero, Gallarate'],
+    ['punto_piazza', 'gallarate', t=>t.event === 'punto_piazza', 'Palina in piazza a Gallarate'],
+    ['punto_brughiera', 'world', t=>t.event === 'punto_brughiera', 'Palina nella brughiera'],
+    ['bisonte_ok', 'cotonificio', t=>t.event === 'bisonte', 'Vecchio Cotonificio'],
+    ['mappa_ok', 'officina_vero', t=>t.event === 'mappa_finale', 'Officina: il PC'],
     ['sigillo_notte', 'samarate', t=>t.event === 'officina', 'Officine di Samarate'],
     ['game_done', 'sacromonte', t=>t.event === 'finale', 'Santuario: Eterna'],
   ];

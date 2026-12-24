@@ -1,6 +1,7 @@
 // Full-screen 240x160 pictures of the GBA version, painted on a canvas in the browser and then
 // reduced to GBA tiles by tools/gen-sprites.mjs: title, the campfire at Samarate, the church of
 // Daverio and the party in the park of Villa Morotti.
+import { MAPPA } from '/js/data/mappa.js';
 let seed = 7;
 const rnd = ()=>((seed = (seed * 16807) % 2147483647) / 2147483647);
 const lin = (g, y0, y1, stops)=>{ const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([k, c])=>gr.addColorStop(k, c)); return gr; };
@@ -54,7 +55,7 @@ export function title(g){
   person(g, 36, 142, '#6a3a9a', '#1a1410', 20);           // Ste, purple robe
   person(g, 48, 142, '#c83a3a', '#1a1410', 16);           // Riki, red
   person(g, 60, 142, '#3a8a4a', '#1a1410', 18, '#2a6a3a'); // Fabri, green hat
-  person(g, 72, 142, '#5a8a3a', '#1a1410', 18, '#d8c070'); // Gnagno, straw hat
+  person(g, 72, 142, '#e07820', '#1a1410', 18, '#56632f'); // Gnagno, helmet and orange vest
   goldText(g, 'I Sigilli', 120, 40, 26);
   goldText(g, 'delle Ore', 120, 66, 26);
   smallText(g, 'MEMORIES OF ETERNA', 120, 12, '#e8dcff', 9, false);
@@ -166,3 +167,32 @@ export function villa(g){
   for (const x of [52, 188]) for (let i = 0; i < 20; i++){ g.fillStyle = rnd() < 0.5 ? '#fff8d0' : '#ffd060'; g.fillRect(x + (rnd() - 0.5) * 10 | 0, 104 + rnd() * 30 | 0, 1, 1); }
   smallText(g, 'Villa Morotti, sotto le lucine', 120, 12, '#fff0d0', 9);
 }
+
+// ---------------- the PC in Vero's workshop: the real street map (js/data/mappa.js) on an old desktop ----------------
+function desktop(g, route, curl){
+  g.fillStyle = '#26324a'; g.fillRect(0, 0, 240, 160); g.fillStyle = '#e8ecf4'; g.fillRect(2, 11, 236, 147);
+  g.font = 'bold 8px sans-serif'; g.textAlign = 'left'; g.fillStyle = '#ffffff'; g.fillText('mappa_brughiera - QGIS', 6, 9);
+  ['#f06050', '#f0c040', '#50c870'].forEach((c, i)=>{ g.fillStyle = c; g.fillRect(212 + i * 8, 3, 5, 5); });
+  const X = 48, Y = 13, W = 188, k = W / MAPPA.w, H = 121;
+  g.fillStyle = '#101820'; g.fillRect(4, 13, 41, 121);
+  for (let i = 0; i < 13; i++){ g.fillStyle = curl && i > 9 ? '#ff7060' : i === 0 ? '#ffffff' : '#70e090'; g.fillRect(7, 18 + i * 9, 14 + (i * 37) % 20, 3); }
+  g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.fillStyle = '#f0ece0'; g.fillRect(X, Y, W, H);
+  g.fillStyle = '#c0d8a0'; g.beginPath(); g.ellipse(X + 60, Y + 92, 28, 22, 0, 0, 7); g.fill();
+  const line = (p, c, w)=>{ g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](X + p[i] * k, Y + p[i + 1] * k); g.stroke(); };
+  for (const [kind, c, w] of [['rail', '#a0a0a8', 1], ['residential', '#d8d0c0', 1], ['unclassified', '#d0c8b8', 1], ['tertiary', '#c8c0b0', 1.4], ['secondary', '#e8d070', 2], ['primary', '#e8b050', 2.2], ['trunk', '#e09060', 2.6], ['motorway', '#d86878', 2.8]]) (MAPPA.roads[kind] || []).forEach(p=>line(p, c, w));
+  const id = n=>MAPPA.nodes.findIndex(q=>q.id === n);
+  for (let i = 1; i < route.length; i++){ const a = id(route[i - 1]), b = id(route[i]), e = MAPPA.edges.find(q=>(q.a === a && q.b === b) || (q.a === b && q.b === a)); if (e){ line(e.p, '#ffffff', 4.4); line(e.p, '#e02848', 2.6); } }
+  if (curl){ const n = MAPPA.nodes[id('bivio')], p = []; for (let a = 0; a < 60; a++){ const an = a * 0.42, r = 10 + a * 3.2; p.push(n.x + Math.cos(an) * r, n.y - Math.sin(an) * r * 0.75); } line(p, '#ffffff', 4.4); line(p, '#e02848', 2.6); }
+  for (const n of MAPPA.nodes){
+    if (!n.kind) continue;
+    const x = X + n.x * k, y = Y + Math.max(5, n.y * k);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); g.fillStyle = n.kind === 'start' ? '#3070d0' : n.kind === 'goal' ? '#e02848' : '#f08020'; g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill();
+    g.font = 'bold 8px sans-serif'; const lab = n.label.replace('Officina di ', ''), w = g.measureText(lab).width, left = n.id === 'brughiera'; const lx = left ? x - w - 7 : x + 7, ly = n.id === 'cotonificio' ? y - 6 : y + 3;
+    g.fillStyle = '#ffffff'; g.fillRect(lx - 1, ly - 7, w + 2, 9); g.fillStyle = '#202838'; g.fillText(lab, lx, ly);
+  }
+  g.restore();
+  g.fillStyle = '#404c68'; g.font = '7px sans-serif'; g.textAlign = 'right'; g.fillText('(c) OpenStreetMap contributors', 236, 142); g.textAlign = 'center';
+}
+export const pc = g=>desktop(g, [], false);
+export const pc_err = g=>desktop(g, ['officina', 'mornera', 'cotonificio', 'raccordo', 'svincolo', 'verghera', 'bivio'], true);
+export const pc_ok = g=>desktop(g, ['officina', 'piazza', 'cotonificio', 'ovest', 'ponte', 'brughiera', 'campi', 'bivio', 'samarate'], false);

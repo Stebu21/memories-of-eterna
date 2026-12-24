@@ -117,6 +117,12 @@ void worldDrawActors(void){
     int open = (G.chests[t->a >> 3] >> (t->a & 7)) & 1;
     oamSet(o++, t->x * 16 - camX, t->y * 16 - camY, OBJ_SQUARE, OBJ_SIZE(1), (open ? 16 : 12) | OBJ_PAL(0) | OBJ_PRIO(1));
   }
+  // le paline da piantare: una stella che pulsa sulla casella
+  for (int i = 0; i < curMap->ntrig && o < 60; i++){
+    const Trigger *t = &curMap->trig[i];
+    if (t->type != T_EVENT || !t->mark || !condOk(t->has, t->not)) continue;
+    oamSet(o++, t->x * 16 + 4 - camX, t->y * 16 + 4 - ((frameCount >> 3) & 3) - camY, OBJ_SQUARE, OBJ_SIZE(0), ((frameCount >> 4) & 1 ? 2 : 11) | OBJ_PAL(0) | OBJ_PRIO(1));
+  }
   while (o < 60) oamBuf[o++].a0 = OBJ_HIDE;
   drawMounts();
 }
@@ -134,7 +140,7 @@ static void updateCamera(void){
 
 // ---------- caselle ----------
 static const Trigger *triggerAt(int x, int y){
-  for (int i = 0; i < curMap->ntrig; i++){ const Trigger *t = &curMap->trig[i]; if (t->x == x && t->y == y && (t->hide == 255 || !flagGet(t->hide))) return t; }
+  for (int i = 0; i < curMap->ntrig; i++){ const Trigger *t = &curMap->trig[i]; if (t->x == x && t->y == y && condOk(t->has, t->not)) return t; }
   return 0;
 }
 static int attrAt(int x, int y){ if (x < 0 || y < 0 || x >= curMap->w || y >= curMap->h) return MA_BLOCK; return curMap->attr[y * curMap->w + x]; }
@@ -152,7 +158,7 @@ static void loadNpcs(void){
   for (int i = 0; i < curMap->ntrig && nNpc < MAX_NPC; i++){
     const Trigger *t = &curMap->trig[i];
     if (t->type != T_NPC && t->type != T_QUEST) continue;
-    if (t->hide != 255 && flagGet(t->hide)) continue;
+    if (!condOk(t->has, t->not)) continue;
     Actor *a = &npcs[nNpc]; *a = (Actor){ t->x * 16, t->y * 16, DIR_DOWN, t->look, 0, 0, 2 + nNpc, 0, t, 255 };
     loadActorPal(a->slot, a->look); nNpc++;
   }
@@ -174,7 +180,7 @@ void worldLoad(int map, int x, int y, int dir){
   loadMapGfx(); loadMountGfx();
   player = (Actor){ x * 16, y * 16, dir, G.hero, 0, 0, 0, 0, 0, 255 };
   loadActorPal(0, G.hero);
-  int partner = G.hero == CH_STE ? CH_RIKI : CH_STE;
+  int partner = G.away ? G.party[1] : G.hero == CH_STE ? CH_RIKI : CH_STE;
   // il compagno parte dietro al giocatore, se c'è posto
   int bx = x, by = y;
   if (dir == DIR_DOWN && passable(x, y - 1)) by = y - 1; else if (dir == DIR_UP && passable(x, y + 1)) by = y + 1;
@@ -185,7 +191,7 @@ void worldLoad(int map, int x, int y, int dir){
   drawnMX = -99; updateCamera(); drawView(1);
   frameHook = mapAnim;
   musicPlay(mapMusic());
-  if (curMap->flags & MF_TOWN) G.visited |= 1 << (map & 7);
+  G.visited[map >> 3] |= 1 << (map & 7);
   worldDrawActors();
   REG_DISPCNT = MAP_DISPCNT;
 }
@@ -261,6 +267,7 @@ static void drawCompass(void){
 
 // ---------- movimento ----------
 static const s8 DX[4] = { 0, 0, -1, 1 }, DY[4] = { 1, -1, 0, 0 };
+void worldBounce(void){ player.px -= DX[player.dir] * 16; player.py -= DY[player.dir] * 16; G.x = player.px >> 4; G.y = player.py >> 4; }
 static void stepFinished(void){
   G.x = player.px >> 4; G.y = player.py >> 4; G.steps++;
   const Trigger *t = triggerAt(G.x, G.y);
@@ -268,8 +275,12 @@ static void stepFinished(void){
     if (t->type == T_PORTAL){
       if (t->need && sigilli() < t->need){
         say("", "Una barriera di luce sbarra la strada. Servono i Quattro Sigilli delle Ore.");
-        // un passo indietro
-        player.px -= DX[player.dir] * 16; player.py -= DY[player.dir] * 16; G.x = player.px >> 4; G.y = player.py >> 4;
+        worldBounce();
+        return;
+      }
+      if (t->needFlag != 255 && !flagGet(t->needFlag)){
+        say("", t->msg);
+        worldBounce();
         return;
       }
       worldWarp(t->a, t->b & 255, t->b >> 8);

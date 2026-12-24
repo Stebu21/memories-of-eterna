@@ -62,6 +62,24 @@ void joinParty(int id){
   Stats s = statsOf(id); m->hp = s.hp; m->mp = s.mp;
   if (G.nparty < MAX_PARTY) G.party[G.nparty++] = id;
 }
+// the map chapter: some friends stay at the PC and `lead` walks in front
+void setAway(int lead, int mask){
+  G.away = mask; G.heroBefore = G.hero; G.nbefore = G.nparty;
+  for (int i = 0; i < MAX_PARTY; i++) G.before[i] = G.party[i];
+  int n = 0; G.party[n++] = lead;
+  for (int i = 0; i < G.nbefore; i++) if (G.before[i] != lead && !((mask >> G.before[i]) & 1)) G.party[n++] = G.before[i];
+  for (int i = 0; i < 8 && n < MAX_PARTY; i++){ int in = !((G.joined >> i) & 1) || ((mask >> i) & 1); for (int k = 0; k < n; k++) in |= G.party[k] == i; if (!in) G.party[n++] = i; }
+  G.nparty = n; G.hero = lead;
+}
+void comeBack(void){
+  if (!G.away) return;
+  int sum = 0, n = 0; for (int i = 0; i < 8; i++) if (((G.joined >> i) & 1) && !((G.away >> i) & 1)){ sum += G.ch[i].level; n++; }
+  int lv = n ? sum / n : 1;
+  for (int i = 0; i < 8; i++) if (((G.away >> i) & 1) && G.ch[i].level < lv){ G.ch[i].level = lv; G.ch[i].exp = 0; }
+  for (int i = 0; i < MAX_PARTY; i++) G.party[i] = G.before[i];
+  G.nparty = G.nbefore; G.hero = G.heroBefore; G.away = 0;
+}
+int visited(int map){ return (G.visited[map >> 3] >> (map & 7)) & 1; }
 void fullHeal(void){ for (int i = 0; i < 8; i++) if (G.joined & (1 << i)){ Stats s = statsOf(i); G.ch[i].hp = s.hp; G.ch[i].mp = s.mp; G.ch[i].status = 0; } }
 void addItem(int it, int n){ if (it < 128){ int v = G.inv[it] + n; G.inv[it] = v > 99 ? 99 : v < 0 ? 0 : v; } }
 

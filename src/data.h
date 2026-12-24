@@ -7,14 +7,17 @@ extern const u8 FONT_W[256];            // larghezza di ogni glifo
 extern const u16 FONT_ROWS[256][9];     // 9 righe, bit 0 = colonna di sinistra
 
 // ---------- mappe ----------
-enum { T_PORTAL = 1, T_NPC, T_QUEST, T_CHEST, T_DOOREV, T_EVENT, T_SHOP, T_INN, T_HEAL, T_MOUNT };   // T_MOUNT: a = cavalcatura (1 asino, 2 cavallo)
+enum { T_PORTAL = 1, T_NPC, T_QUEST, T_CHEST, T_DOOREV, T_EVENT, T_SHOP, T_INN, T_HEAL, T_MOUNT, T_NONE };   // T_MOUNT: a = cavalcatura (1 asino, 2 cavallo)
 typedef struct {
   u8 type, x, y, look;      // look: aspetto dello sprite (NPC, quest)
   u16 a, b;                 // PORTAL: a = mappa, b = x | y << 8; NPC: a = npc; QUEST: a = missione;
                             // CHEST: a = forziere (flag), b = oggetto | qty << 8; DOOREV/EVENT: a = evento;
                             // SHOP: a = negozio; INN: a = prezzo
   u8 need;                  // PORTAL: sigilli necessari
-  u8 hide;                  // flag che nasconde il trigger (0xFF = nessuno)
+  u8 needFlag;              // PORTAL: flag necessario per passare (0xFF = nessuno), altrimenti `msg`
+  u8 mark;                  // EVENT: 1 = segnalino luminoso sulla casella (le paline della mappa)
+  const u8 *has, *not;      // il trigger esiste solo con questi flag (come condOk)
+  const char *msg;          // PORTAL: perché non si passa; HEAL: il testo del ristoro
 } Trigger;
 enum { MA_BLOCK = 1, MA_GRASS = 2, MA_WATER = 4 };
 enum { MF_TOWN = 1, MF_INDOOR = 2, MF_WORLD = 4 };
@@ -36,7 +39,7 @@ extern const u16 MOUNT_GFX[];          // [cavalcatura 0..1][passo 0..1][8 tile 
 extern const u16 MOUNT_PAL[][16];
 // mappa consultabile (menu START): immagine della provincia, casella del mondo di ogni luogo, paesi
 // vista 0 = provincia, 1.. = piante dei paesi; pin in pixel dello schermo
-typedef struct { u8 x, y; const char *name; } MapPin;
+typedef struct { u8 x, y; const char *name; u8 map, tx, ty; } MapPin;   // map, tx, ty: dove si arriva col Bisonte (255 = no)
 typedef struct { const char *name; const u16 *tiles; u16 ntiles; const u16 *map; const u16 *pal; u8 npal, ox, oy, scale; const MapPin *pins; u8 npins; } MapView;
 extern const MapView VIEWS[]; extern const u8 NUM_VIEWS;
 extern const u8 WORLD_POS[][2];         // casella della mappa del mondo di ogni luogo (255 = sconosciuta)
@@ -99,18 +102,22 @@ typedef struct { const char *who; const char *text; } Line;
 typedef struct { const u8 *has, *not; const Line *lines; u8 n; } NpcVariant;   // has/not: flag terminati da 0xFF
 typedef struct { const NpcVariant *v; u8 n; } Npc;
 extern const Npc NPCS[];
-enum { S_DLG, S_FLAG, S_JOIN, S_BATTLE, S_ITEM, S_HEAL, S_ENDING, S_SCENE, S_ASK, S_ENDSCENE, S_WARP, S_WEDDING };
+enum { S_DLG, S_FLAG, S_JOIN, S_BATTLE, S_ITEM, S_HEAL, S_ENDING, S_SCENE, S_ASK, S_ENDSCENE, S_WARP, S_WEDDING, S_AWAY, S_BACK, S_QUIZ, S_PC };   // S_AWAY: a = chi guida, b = maschera di chi resta al PC
+// a question that comes back until the right answer; every option has its own reply
+typedef struct { const char *q; const char *opt[3]; const Line *reply[3]; u8 nreply[3], n, ok; } Quiz;
+extern const Quiz QUIZZES[];
+extern const u8 TRACE_QUIZ;                // il primo dei tre quiz della strada tracciata al PC
 // full-screen picture (title, campfire, church, villa): tiles, palettes from BG palette 8, 32x20 map
 typedef struct { const u16 *tiles; u16 ntiles; u8 npal; const u16 *map, *pal; } BgImage;
 extern const BgImage SCENE_IMAGES[];
-enum { SCENE_FALO, SCENE_CHIESA, SCENE_VILLA };
+enum { SCENE_FALO, SCENE_CHIESA, SCENE_VILLA, SCENE_PC, SCENE_PC_ERR, SCENE_PC_OK };
 // Ste asks Riki, Fabri and Gnagno, in the order the player picks, to be his best men
 typedef struct { const char *intro, *next; u8 who[3]; const Line *ask[3]; u8 nask[3]; const Line *done; u8 ndone; } Testimoni;
 extern const Testimoni TESTI;
 extern const Line WEDDING_LINES[]; extern const u8 NUM_WEDDING_LINES;
 extern const char *const CREDITS[]; extern const u8 NUM_CREDITS;
 typedef struct { u8 op, a; u16 b; const Line *lines; } Step;
-typedef struct { u8 map, enter; const u8 *has, *not; const Step *steps; u8 n; const Step *done; u8 ndone; } Event;
+typedef struct { u8 map, enter; const u8 *has, *not; const Step *steps; u8 n; const Step *done; u8 ndone, need; const char *locked; } Event;   // need: flag senza cui l'evento non parte (255 = nessuno), con il testo `locked`
 extern const Event EVENTS[];
 extern const u8 NUM_EVENTS;
 enum { Q_KILL, Q_ITEM };

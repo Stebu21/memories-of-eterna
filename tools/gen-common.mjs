@@ -56,7 +56,7 @@ const flagSet = new Set(['intro_done']);
 const addFlags = c=>{ for (const f of [...(c?.has || []), ...(c?.not || [])]) flagSet.add(f); };
 for (const e of Object.values(EVENTS)){ addFlags(e.if); for (const s of [...e.steps, ...(e.doneSteps || [])]) if (s.flag) flagSet.add(s.flag); }
 for (const vs of Object.values(NPCS)) for (const v of vs) addFlags(v.if);
-for (const m of Object.values(HAND_MAPS)) for (const t of m.triggers || []) if (t.hideFlag) flagSet.add(t.hideFlag);
+for (const m of Object.values(HAND_MAPS)) for (const t of m.triggers || []){ for (const f of [t.hideFlag, t.showFlag, t.needFlag]) if (f) flagSet.add(f); addFlags(t.if); }
 for (const s of ['sigillo_alba', 'sigillo_meriggio', 'sigillo_vespro', 'sigillo_notte', 'game_done']) flagSet.add(s);
 export const FLAGS = [...flagSet];
 export const FLAG = ids(FLAGS);

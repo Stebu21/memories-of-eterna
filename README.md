@@ -12,9 +12,12 @@ web game (branch `web`) and the Android app (branch `apk`), as a real Game Boy A
 
 Eterna, the Witch of Time, has frozen Varese on the eve of a wedding: the clocks stop at six, and Ste is
 supposed to marry Sofia "tomorrow". Ste and Riki gather their friends across the province (Vedano Olona,
-Castiglione Olona, Jerago, Samarate), take back the Seals of the Hours and, around a campfire at Samarate,
-Ste asks Riki, Fabri and Gnagno to be his best men: the player chooses whom to ask first. With their yes the
-barrier of the Sacro Monte breaks; once Eterna is defeated, time flows again, and the story ends with the wedding
+Castiglione Olona, Jerago, Gallarate, Samarate) and take back the Seals of the Hours. The road to Samarate is
+lost, so in Vero's garage in Gallarate Ste and Gnagno, who already did it at university, trace a map at the PC:
+they leave the party while Vero leads the others to plant three survey stakes and to stop the Bisonte, her
+enchanted tow truck. Around a campfire at Samarate, Ste asks Riki, Fabri and Gnagno to be his best men: the
+player chooses whom to ask first. With their yes the barrier of the Sacro Monte breaks; once Eterna is defeated,
+time flows again, and the story ends with the wedding
 in the church of Daverio, next to Villa Morotti, with the end credits over the party at the villa.
 
 ## Play
@@ -28,20 +31,20 @@ Open `memories-of-eterna.gba` in any GBA emulator (mGBA, for example, or an emul
 | **B** | cancel |
 | **SELECT** | mount or dismount (the donkey at Castiglione, the horse in the castle of Jerago) |
 | **START** | menu: party, items, equipment, quests, map, save |
-| **L / R** | on the map: R switches between the town plan and the province |
+| **L / R** | on the map: R switches between the town plan and the province; once the map is finished, **A** on a town already visited goes there |
 
 Saving (START > Salva) writes to the cartridge SRAM; **Continua** on the title screen resumes.
 Saves from older versions of the ROM are ignored.
 
 ## What's in it
 
-- The Academy, Varese, Vedano Olona, Castiglione Olona, Jerago, Samarate, Daverio with Villa Morotti, the
-  interiors and the Sacro Monte, plus the province map.
+- The Academy, Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, Daverio with Villa Morotti, the
+  interiors (Vero's garage, the *Smoke One* shop in Jerago, the house of Ste's parents in Vedano) and the Sacro Monte, plus the province map.
 - Timed battles: press A when the brackets close on the target to hit harder or to parry; weaknesses and
   perfect hits wear down the guard shown under each enemy until it breaks and loses a turn; hold B to fast-forward.
 - Turn-based battles with monsters and bosses, skills, Ste + Riki combos, Limit moves, status effects and
   weaknesses, levels, allies joining the party, shops, inns, quests and chests.
-- Full-screen story pictures (title, the campfire, the church, the villa), painted in `tools/art/scenes.js`.
+- Full-screen story pictures (title, the campfire, the church, the villa, the map on the PC), painted in `tools/art/scenes.js`.
 - Original two-voice music and sound effects on the GBA sound channels.
 
 ## Build
@@ -83,6 +86,11 @@ battles, shop, save and load, the four bosses, the allies, a quest, a chest, the
 the best men, the Sacro Monte, the wedding and the end credits. With a GDB-enabled mGBA (`MGBA`, `GDB`
 environment variables) it stops at each checkpoint and rebuilds the screens in `build/snap/`.
 Without GDB the test ROM still plays through in mGBA and can be watched.
+
+## Map data
+
+The streets on the PC (`web/js/data/mappa.js`) come from the branch `web`: © OpenStreetMap contributors,
+[Open Database License](https://www.openstreetmap.org/copyright).
 
 ## Real hardware
 

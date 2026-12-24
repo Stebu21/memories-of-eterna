@@ -50,6 +50,39 @@ static void askTestimoni(void){
   sayLines(TESTI.done, TESTI.ndone);
 }
 
+// a question that comes back until the right answer
+static void quiz(int id){
+  const Quiz *q = &QUIZZES[id]; const char *names[3]; u8 left[3]; int n = q->n;
+  for (int i = 0; i < n; i++) left[i] = i;
+  for (;;){
+    int wmax = 0; for (int i = 0; i < n; i++){ names[i] = q->opt[left[i]]; int tw = textWidth(names[i]); if (tw > wmax) wmax = tw; }
+    say("", q->q);
+    int w = (wmax + 28 + 7) / 8 + 1; if (w > 30) w = 30;
+    int c = menuChoose((30 - w) / 2, 3, w, names, n, 0, 0);
+    if (c < 0) c = 0;
+    int k = left[c];
+    sfx(k == q->ok ? SFX_OK : SFX_CANCEL);
+    sayLines(q->reply[k], q->nreply[k]);
+    if (k == q->ok) return;
+    for (int i = c; i < n - 1; i++) left[i] = left[i + 1];
+    n--;
+  }
+}
+// the PC in Vero's workshop: the first run fails, then the road is traced stake by stake
+static void pcScene(int trace){
+  scene(SCENE_PC);
+  if (!trace){
+    say("PC", "php mappa.php: 3162 strade, 16 incroci. Cerco il percorso...");
+    sfx(SFX_CANCEL); scene(SCENE_PC_ERR);
+    say("PC", "ERRORE riga 73: la strada torna su sé stessa.");
+  } else {
+    for (int i = 0; i < 3; i++) quiz(TRACE_QUIZ + i);
+    sfx(SFX_LEVEL); scene(SCENE_PC_OK);
+    say("PC", "9,1 km tracciati. Errori: 0. MAPPA PRONTA.");
+  }
+  endScene();
+}
+
 // the ceremony in the church of Daverio
 static void wedding(void){
   scene(SCENE_CHIESA);
@@ -100,7 +133,7 @@ static void runSteps(const Step *s, int n){
       case S_BATTLE: {
         u8 m = s->b;
         // il boss della zona: sfondo della mappa in cui ci si trova
-        int bd = G.map == MAP_VEDANO ? 1 : G.map == MAP_CASTIGLIONE ? 2 : G.map == MAP_JERAGO ? 3 : G.map == MAP_SAMARATE ? 4 : G.map == MAP_SACROMONTE ? 5 : battleBackdrop();
+        int bd = G.map == MAP_VEDANO ? 1 : G.map == MAP_CASTIGLIONE ? 2 : G.map == MAP_JERAGO ? 3 : G.map == MAP_SAMARATE ? 4 : G.map == MAP_SACROMONTE ? 5 : G.map == MAP_COTONIFICIO ? 6 : battleBackdrop();
         int r = battleRun(&m, 1, 1, bd);
         worldRedraw();
         if (r != 1){ gameOver(); return; }
@@ -114,12 +147,19 @@ static void runSteps(const Step *s, int n){
       case S_ENDSCENE: endScene(); break;
       case S_WARP: fadeOut(20); winCloseAll(); oamHideAll(); worldLoad(s->a, s->b & 63, (s->b >> 6) & 63, s->b >> 12); worldRedraw(); break;
       case S_WEDDING: wedding(); break;
+      case S_AWAY: setAway(s->a, s->b); worldLoad(G.map, G.x, G.y, G.dir); worldRedraw(); break;
+      case S_BACK: comeBack(); worldLoad(G.map, G.x, G.y, G.dir); worldRedraw(); break;
+      case S_QUIZ: quiz(s->a); break;
+      case S_PC: pcScene(s->a); break;
     }
   }
 }
 void runEvent(int ev){
   const Event *e = &EVENTS[ev];
-  if (condOk(e->has, e->not)) runSteps(e->steps, e->n);
+  if (condOk(e->has, e->not)){
+    if (e->need != 255 && !flagGet(e->need)){ say("", e->locked); worldBounce(); return; }
+    runSteps(e->steps, e->n);
+  }
   else if (e->ndone) runSteps(e->done, e->ndone);
 }
 void scriptEnterEvents(void){
@@ -206,7 +246,7 @@ void scriptTrigger(const Trigger *t){
       break;
     }
     case T_DOOREV: case T_EVENT: runEvent(t->a); break;
-    case T_SHOP: say("Bottegaio", "Benvenuti! Date un'occhiata alla merce."); shop(t->a); break;
+    case T_SHOP: if (G.map == MAP_SMOKE_ONE) say("Smoke One", "Quaderni, caramelle, manuali: guardate pure!"); else say("Bottegaio", "Benvenuti! Date un'occhiata alla merce."); shop(t->a); break;
     case T_INN: {
       static const char *const YN[] = { "Riposare", "No, grazie" };
       char n[12]; buf[0] = 0; cat(buf, "Un letto caldo e una zuppa: "); cat(buf, fmtNum(n, t->a)); cat(buf, " oro a testa... anzi, per tutti!");
@@ -227,6 +267,6 @@ void scriptTrigger(const Trigger *t){
       worldRedraw();
       break;
     }
-    case T_HEAL: fullHeal(); sfx(SFX_HEAL); say("", "Una luce calda vi avvolge. HP e MP completamente ripristinati!"); break;
+    case T_HEAL: fullHeal(); sfx(SFX_HEAL); say("", t->msg ? t->msg : "Una luce calda vi avvolge. HP e MP completamente ripristinati!"); break;
   }
 }

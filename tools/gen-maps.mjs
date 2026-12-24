@@ -4,7 +4,7 @@ import { BG_PALS } from './tiles.mjs';
 import { paintMap, BLOCKED } from './overworld.mjs';
 import { convertLayers } from './gba-convert.mjs';
 import { characterFrames, characterPalette } from './chars.mjs';
-import { HAND_MAPS, MAP_IDS, MAP, NPC, QUEST, EVENT, FLAG, ITEM, ZONE, CHARACTERS, CHAR_IDS, QUESTS, SHOPS, INN_PRICES, cstr } from './gen-common.mjs';
+import { HAND_MAPS, MAP_IDS, MAP, NPC, QUEST, EVENT, FLAG, ITEM, ZONE, CHARACTERS, CHAR_IDS, QUESTS, SHOPS, INN_PRICES, cstr, flagList } from './gen-common.mjs';
 
 export const MUSIC = { title:0, world:1, town:2, dungeon:3, battle:4, boss:5, victory:6, ending:7 };
 export const SHOP_IDS = Object.keys(SHOPS);
@@ -13,9 +13,18 @@ export const SHOP_IDS = Object.keys(SHOPS);
 const HAIR = ['#2b1d14', '#4a3020', '#1a1a1a', '#6b4a2a', '#b08050', '#8a8a8a', '#3a2418'];
 const h01 = (s, k)=>{ let h = 2166136261; for (const ch of s + ':' + k) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 export const LOOK_LIST = CHAR_IDS.map(id=>({ key:id, look:CHARACTERS[id].look, color:CHARACTERS[id].color }));
+// Ste and Gnagno at the PC, and the people whose look matters
+const SAME = { mappa_ste:'ste', mappa_gnagno:'mirko' };
+const LOOKS = {
+  ste_piera:{ color:'#c8605a', hair:'#7a5238', female:true, longHair:true }, ste_sergio:{ color:'#4a6a8a', hair:'#8a8784', beard:1 },
+  smoke_zio:{ color:'#4f7a52', hair:'#a8a4a0', beard:1 }, jerago_pacco:{ color:'#c86a8a', hair:'#8a5a3a', female:true, longHair:true },
+  gallarate_garzone:{ color:'#3a5a8a', hair:'#7a4a28' },
+};
 export function lookFor(key, color){
+  key = SAME[key] || key;
   let i = LOOK_LIST.findIndex(l=>l.key === key);
   if (i >= 0) return i;
+  if (LOOKS[key]){ LOOK_LIST.push({ key, color:LOOKS[key].color, look:{ skin:'#f8c898', pants:'#3a4060', ...LOOKS[key] } }); return LOOK_LIST.length - 1; }
   const female = h01(key, 'f') > 0.55;
   LOOK_LIST.push({ key, color:color || '#b08968', look:{ hair:HAIR[(h01(key, 'h') * HAIR.length) | 0], longHair:female, female, beard:!female && h01(key, 'b') > 0.7 ? 1 : 0,
     skin:['#f8c898', '#f0b888', '#d8a070', '#b88058'][(h01(key, 's') * 4) | 0], pants:['#3a4060', '#4a3828', '#303030', '#506070'][(h01(key, 'p') * 4) | 0] } });
@@ -50,7 +59,7 @@ export function genMaps(){
     // trigger
     const trig = [];
     for (const t of m.triggers || []){
-      const e = { type:0, x:t.x, y:t.y, look:0, a:0, b:0, need:0, hide:t.hideFlag ? FLAG[t.hideFlag] : 255 };
+      const e = { type:0, x:t.x, y:t.y, look:0, a:0, b:0, need:0, needFlag:t.needFlag ? FLAG[t.needFlag] : 255, mark:t.mark && t.type === 'event' ? 1 : 0, has:[...(t.if?.has || []), ...(t.showFlag ? [t.showFlag] : [])], not:[...(t.if?.not || []), ...(t.hideFlag ? [t.hideFlag] : [])], msg:t.needFlag ? t.lockedMsg : t.msg };
       if (t.type === 'portal'){ if (!(t.to.map in MAP)) continue; Object.assign(e, { type:1, a:MAP[t.to.map], b:t.to.x | (t.to.y << 8), need:t.needSigilli || 0 }); }
       else if (t.type === 'npc'){ if (!(t.npc in NPC)) continue; Object.assign(e, { type:2, a:NPC[t.npc], look:lookFor(t.npc, t.sprite) }); }
       else if (t.type === 'quest'){ Object.assign(e, { type:3, a:QUEST[t.quest], look:lookFor(t.quest, t.sprite) }); }
@@ -64,15 +73,15 @@ export function genMaps(){
       trig.push(e);
     }
     // cavalcature da trovare, come nella versione web: l'asino a Castiglione, il cavallo nel castello di Jerago
-    if (id === 'castiglione') trig.push({ type:10, x:22, y:5, look:0, a:1, b:0, need:0, hide:255 });
-    if (id === 'jerago') trig.push({ type:10, x:11, y:5, look:0, a:2, b:0, need:0, hide:255 });
+    if (id === 'castiglione') trig.push({ type:10, x:22, y:5, look:0, a:1, b:0, need:0, needFlag:255 });
+    if (id === 'jerago') trig.push({ type:10, x:11, y:5, look:0, a:2, b:0, need:0, needFlag:255 });
     const n = id.toUpperCase(), hasTop = r.maps[1].some(v=>v);
     if (zones) c += cArray('u8', `ZONES_${n}`, zones);
     c += cArray('u16', `TILES_${n}`, r.tiles, 16);
     c += cArray('u16', `BG_${n}`, r.maps[0], 16) + (hasTop ? cArray('u16', `TOP_${n}`, r.maps[1], 16) : '');
     c += cArray('u16', `PAL_${n}`, r.pals.flatMap(p=>{ const o = [...p]; while (o.length < 16) o.push(0); return o; }), 16);
     c += cArray('u8', `ATTR_${n}`, attr) + (r.anim.length ? cArray('u16', `ANIM_${n}`, r.anim) : '');
-    c += `static const Trigger TRIG_${n}[] = {\n${trig.map(t=>`  {${t.type},${t.x},${t.y},${t.look},${t.a},${t.b},${t.need},${t.hide}}`).join(',\n') || '  {0}'}\n};\n`;
+    c += `static const Trigger TRIG_${n}[] = {\n${trig.map(t=>`  {${t.type},${t.x},${t.y},${t.look},${t.a},${t.b},${t.need},${t.needFlag},${t.mark || 0},${t.has?.length ? flagList(t.has) : 'NULL'},${t.not?.length ? flagList(t.not) : 'NULL'},${t.msg ? cstr(t.msg) : 'NULL'}}`).join(',\n') || '  {0}'}\n};\n`;
     const indoor = !!m.indoor || id === 'accademia';
     const flags = (m.town ? 1 : 0) | (indoor ? 2 : 0) | (id === 'world' ? 4 : 0);
     const zone = m.zone ? ZONE[m.zone] ?? 255 : 255;

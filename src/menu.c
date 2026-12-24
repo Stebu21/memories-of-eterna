@@ -13,7 +13,7 @@ static int waitAB(void){ for (;;){ frame(); if (keysHit & KEY_A) return 1; if (k
 // scelta di un membro della squadra (tutti quelli arrivati): -1 annullato
 static int pickMember(const char *title, int onlyAlive){
   const char *names[8]; static char nb[8][40]; int ids[8], n = 0;
-  for (int i = 0; i < 8; i++) if (G.joined & (1 << i)){
+  for (int i = 0; i < 8; i++) if ((G.joined & (1 << i)) && !((G.away >> i) & 1)){   // chi è al PC non si può scegliere
     Stats s = statsOf(i); nb[n][0] = 0; cat(nb[n], CHARS[i].name); cat(nb[n], "  HP "); catn(nb[n], G.ch[i].hp); cat(nb[n], "/"); catn(nb[n], s.hp);
     names[n] = nb[n]; ids[n++] = i;
   }
@@ -54,9 +54,9 @@ static void teamMenu(void){
     int c = menuChoose(8, 4, 14, OPTS, 3, 0, 1);
     if (c < 0 || c == 2) return;
     if (c == 0){ int id = pickMember("Di chi vuoi vedere lo stato?", 0); if (id >= 0) showMember(id); continue; }
-    // chi combatte: Ste e Riki restano sempre, gli altri due posti si scelgono
-    int id = pickMember("Chi entra in squadra? (max 4, Ste e Riki fissi)", 0);
-    if (id < 0 || id == CH_STE || id == CH_RIKI) continue;
+    // chi combatte: Ste e Riki restano sempre, gli altri due posti si scelgono (con Ste al PC: Vero e Riki)
+    int id = pickMember(G.away ? "Chi entra in squadra? (Vero e Riki fissi)" : "Chi entra in squadra? (max 4, Ste e Riki fissi)", 0);
+    if (id < 0 || id == CH_STE || id == CH_RIKI || (G.away && id == G.hero)) continue;
     int in = -1; for (int k = 0; k < G.nparty; k++) if (G.party[k] == id) in = k;
     if (in >= 0){ for (int k = in; k < G.nparty - 1; k++) G.party[k] = G.party[k + 1]; G.nparty--; say("", "Esce dalla squadra: resta ad aspettare."); }
     else if (G.nparty < MAX_PARTY){ G.party[G.nparty++] = id; say("", "Entra in squadra!"); }
@@ -162,7 +162,9 @@ static void loadView(int v){
   for (int i = 0; i < 32 * 20; i++) sb[i] = mv->map[i];
   setScroll(1, 0, 0);
 }
-static void townMap(void){
+// ritorna 1 se si è scelto di partire col Bisonte per un altro paese
+static int townMap(void){
+  const MapPin *ride = 0;
   fadeOut(10);
   frameHook = 0;                            // niente animazione dell'acqua: scriverebbe sui tile della mappa
   REG_DISPCNT &= ~DCNT_BG(2);
@@ -197,6 +199,7 @@ static void townMap(void){
       char b[64]; b[0] = 0;
       if (goal){ strcat(b, "Meta: "); strcat(b, goal->label); } else strcat(b, "La provincia è di nuovo in pace.");
       winText(w, 4, 12, b, TC_TEXT);
+      if (!v && G.inv[IT_MAPPA] && pin->map != 255 && visited(pin->map) && pin->map != G.map) winText(w, 176, 1, "A: parti", TC_GOLD);
       winText(w, 196, 12, v ? "R: mondo" : home ? "R: paese" : "", TC_GRAY);
     }
     // segnalini: tu (stella che lampeggia), la meta (punto esclamativo che saltella), il cursore sul luogo
@@ -208,13 +211,16 @@ static void townMap(void){
     if (keysRep & (KEY_RIGHT | KEY_DOWN)){ sel = (sel + 1) % mv->npins; sfx(SFX_CURSOR); }
     if (keysRep & (KEY_LEFT | KEY_UP)){ sel = (sel + mv->npins - 1) % mv->npins; sfx(SFX_CURSOR); }
     if ((keysHit & (KEY_R | KEY_L)) && home){ v = v ? 0 : home; reload = 1; sfx(SFX_OK); }
+    if ((keysHit & KEY_A) && !v && G.inv[IT_MAPPA] && pin->map != 255 && visited(pin->map) && pin->map != G.map){ sfx(SFX_OK); ride = pin; break; }
     if (keysHit & (KEY_A | KEY_B)){ sfx(SFX_CANCEL); break; }
   }
   fadeOut(10);
   if (w) winClose(w);
   oamHideAll();
+  if (ride){ winCloseAll(); worldWarp(ride->map, ride->tx, ride->ty); return 1; }
   worldRestoreGfx();
   fadeIn(10);
+  return 0;
 }
 
 void pauseMenu(void){
@@ -223,7 +229,7 @@ void pauseMenu(void){
   for (;;){
     int c = menuChoose(20, 0, 10, OPTS, 7, 0, 1);
     if (c < 0 || c == 6) break;
-    if (c == 5){ townMap(); continue; }
+    if (c == 5){ if (townMap()) break; continue; }
     if (c == 0) teamMenu();
     else if (c == 1) itemsMenu();
     else if (c == 2) equipMenu();

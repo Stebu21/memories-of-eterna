@@ -58,6 +58,17 @@ static const TStep SCRIPT[] = {
   WARP(MAP_CASTIGLIONE, 22, 4), HOLD(KEY_UP, 18), W(30), MASH, W(30), SNAP(19),
   // Jerago e Samarate, poi il Sacro Monte: Eterna e il finale (che nella ROM di prova si ferma)
   LEVEL(30), WARP(MAP_JERAGO, 9, 4), HOLD(KEY_UP, 18), W(30), MASH, W(30), SNAP(20),
+  // Gallarate: the first map goes wrong, Ste and Gnagno stay at the PC, the others plant the stakes and stop the Bisonte
+  WARP(MAP_JERAGO, 21, 9), HOLD(KEY_UP, 34), W(60), SNAP(35),      // Smoke One
+  WARP(MAP_OFFICINA_VERO, 11, 4), HOLD(KEY_UP, 18), W(30), MASH, W(30), SNAP(36),
+  P(KEY_START), W(24), P(KEY_A), W(20), P(KEY_DOWN), P(KEY_A), W(120), SNAP(37), P(KEY_B), W(20), P(KEY_B), W(20), P(KEY_B), W(20), P(KEY_B), W(30),   // the party without Ste and Gnagno
+  WARP(MAP_GALLARATE, 15, 11), W(120), SNAP(38), HOLD(KEY_UP, 34), W(30), MASH, W(30),
+  WARP(MAP_WORLD, 14, 35), HOLD(KEY_DOWN, 18), W(30), MASH, W(30), SNAP(39),
+  WARP(MAP_COTONIFICIO, 11, 6), HOLD(KEY_UP, 18), W(30), MASH, W(30), SNAP(40),
+  WARP(MAP_OFFICINA_VERO, 11, 4), HOLD(KEY_UP, 18), W(30), MASH, W(30), SNAP(41),
+  // the finished map: a journey to another town already visited
+  P(KEY_START), W(24), P(KEY_DOWN), P(KEY_DOWN), P(KEY_DOWN), P(KEY_DOWN), P(KEY_DOWN), P(KEY_A), W(50), P(KEY_R), W(30), P(KEY_LEFT), W(60), SNAP(43), P(KEY_A), W(160), SNAP(44),
+  WARP(MAP_CASA_GENITORI, 5, 3), HOLD(KEY_UP, 2), W(20), SNAP(42), P(KEY_A), W(30), MASH, W(20),
   WARP(MAP_SAMARATE, 18, 5), HOLD(KEY_UP, 18), W(30), MASH, W(30), SNAP(21),
   LEVEL(45), WARP(MAP_SACROMONTE, 8, 4), HOLD(KEY_UP, 36), W(30), SNAP(22), MASH,
   // Eterna defeated: the story moves to Daverio; into the church for the wedding, the credits (snap 99) end the run
@@ -74,7 +85,7 @@ void autotestKeys(u16 *held){
     // un tocco di A ogni volta che un testo o un menu aspetta; fine quando il mondo è fermo da un po'
     static u32 t0; if (!t0) t0 = frameCount;
     *held = (testWaiting + 1 >= frameCount && (frameCount & 7) < 2) ? KEY_A : 0;
-    if ((testWorldIdle + 1 >= frameCount && frameCount - t0 > 30 && testWaiting + 20 < frameCount) || frameCount - t0 > 60 * 90){ t0 = 0; i++; if (i < sizeof SCRIPT / sizeof SCRIPT[0]) left = SCRIPT[i].frames; }
+    if ((testWorldIdle + 1 >= frameCount && frameCount - t0 > 30 && testWaiting + 20 < frameCount) || frameCount - t0 > 60 * 300){ t0 = 0; i++; if (i < sizeof SCRIPT / sizeof SCRIPT[0]) left = SCRIPT[i].frames; }
     return;
   }
   if (left == s->frames){

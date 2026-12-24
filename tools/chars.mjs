@@ -204,14 +204,15 @@ function decorate(img, look, dir, y0){
     for (let y = 5; y < 23; y++) px(sx, y, C.X);
     px(sx, 4, C.HL); px(sx, 3, C.HL); px(sx - 1, 4, C.AC); px(sx + 1, 4, C.AC);
   }
-  if (look.outfit === 'botanist'){
-    // cappello di paglia a tesa larga con nastro verde, grembiule verde, borsa con un germoglio
-    for (let x = 0; x < 16; x++) if (!side || (x > 0 && x < 15)) { px(x, 3, C.X); if (x > 0 && x < 15) px(x, 4, x < 4 ? C.X : C.HD); }
-    for (let y = -2; y < 3; y++) for (let x = 4; x < 12; x++) px(x, y, y === 2 ? C.AC : y === -2 && (x === 4 || x === 11) ? 0 : x < 6 ? C.WH : C.X);
-    if (!up) for (let y = 15; y < 21; y++) for (let x = side ? 5 : 5; x < (side ? 10 : 11); x++){ const c = get(x, y); if (c && c !== C.SK && c !== C.SKD) px(x, y, (x + y) % 5 ? C.AC : C.PAD); }
-    const bx = side ? 10 : up ? 11 : 2;
-    for (let y = 17; y < 20; y++) for (let x = bx; x < bx + 3; x++) px(x, y, y === 17 ? C.HD : C.X);
-    px(bx + 1, 16, C.AC); px(bx + 1, 15, C.AC); px(bx + 2, 15, C.AC);
+  if (look.outfit === 'sapper'){
+    // geniere: elmetto con la lampada, gilet arancione a strisce chiare, vanghetta in mano
+    for (let y = -2; y < 4; y++) for (let x = side ? 3 : 3; x < 13; x++) if (!(y === -2 && (x < 5 || x > 10)) && !(y === -1 && (x < 4 || x > 11))) px(x, y, y === 3 ? C.OL : x < 6 ? C.SL : x > 10 ? C.SHD : C.SH);
+    for (let x = 2; x < 14; x++) px(x, 4, C.SHD);
+    if (!up){ const lx = side ? 4 : 7; px(lx, 0, C.WH); px(lx + 1, 0, C.WH); px(lx, 1, C.X); px(lx + 1, 1, C.X); }
+    for (let y = 14; y < 20; y++) for (let x = 5; x < (side ? 10 : 11); x++){ const c = get(x, y); if (c && c !== C.SK && c !== C.SKD && c !== C.OL) px(x, y, y === 17 ? C.WH : !up && !side && (x === 7 || x === 8) ? C.SH : C.AC); }
+    const hx = side ? 3 : up ? 2 : 13;
+    for (let y = 13; y < 20; y++) px(hx, y, C.HD);
+    for (const [x, y] of [[hx - 1, 20], [hx, 20], [hx + 1, 20], [hx - 1, 21], [hx, 21], [hx + 1, 21], [hx, 22]]) px(x, y, y === 20 ? C.WH : C.X);
   }
 }
 
@@ -250,7 +251,7 @@ const OUTFIT = {
   smith:    ()=>({ shirt:'#8a919b', ac:'#c02828', x:'#7a4a2a' }),
   bard:     c=>({ shirt:c, ac:'#b02838', x:'#c07838' }),
   healer:   ()=>({ shirt:'#f0eee6', ac:'#d83030', x:'#c8a068' }),
-  botanist: ()=>({ shirt:'#c0392b', ac:'#3f9a48', x:'#e8c878' }),
+  sapper:   ()=>({ shirt:'#66743e', ac:'#f07818', x:'#a8b0b8' }),
 };
 export function characterPalette(look, color){
   const of = OUTFIT[look.outfit]?.(color);
