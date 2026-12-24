@@ -2,7 +2,9 @@
 
 Dedicated to Riki, Fabri and Gnagno. The game is how Ste asks them to be his best men: the title screen and the opening stay on the adventure, the ask comes once the friends are reunited, and the story ends with the wedding.
 
-Play online: https://stebu21.github.io/memories-of-eterna/
+This is the turn-based version (branch `web`). Play online: https://claude.ai/artifact/2LdXBibExjN7qngCktaZUs
+
+The branch `main`, published at https://stebu21.github.io/memories-of-eterna/, holds version 4, an action RPG with the same plot.
 
 A multi-platform 3D RPG that runs in the browser. It is a remake of "The Menace of Eterna" (Stebu21/RPG, Stebu21/RPG_GBA) with a new story: on the eve of his wedding to Sofia, Ste reunites the group of friends, then asks Fabri, Riki and Gnagno (Mirko) to be his best men.
 
