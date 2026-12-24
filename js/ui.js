@@ -2,7 +2,7 @@
 import { THREE, clamp, esc, sleep } from './core.js';
 import { G } from './game.js';
 import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem } from './data.js';
-import { STORY } from './storia.js';
+import { STORY, paeseDi } from './storia.js';
 import * as snd from './audio.js';
 const R = document.getElementById('ui'),
   $ = (h, p = R) => {
@@ -36,13 +36,13 @@ const IC = {
   raggio: '<circle cx="21" cy="11" r="6"/><path d="M15 17L9 38M27 17l6 21M21 18v20"/>',
   cerchio: '<ellipse cx="21" cy="28" rx="17" ry="8"/><path d="M21 4v18M14 10l7-6 7 6"/>',
   giudizio: '<path d="M21 3v28M13 11h16M8 38h26M12 33h18"/>',
-  liana: '<path d="M5 36c10 2 6-14 16-14s6 14 14 8-2-22-14-24"/><path d="M21 6c4-4 8-2 9 1-4 2-7 2-9-1zM14 24c-5-1-7-5-5-8 4 1 6 4 5 8z"/>',
-  spore: '<path d="M6 20c0-9 7-14 15-14s15 5 15 14z"/><path d="M17 20v16h8V20"/><circle cx="15" cy="13" r="1.6"/><circle cx="25" cy="11" r="1.6"/>',
-  radici: '<path d="M21 4v13M21 17c-3 7-13 4-15 19M21 17c3 7 13 4 15 19M21 17v21M14 27c0 5-1 8-3 11M28 27c0 5 1 8 3 11"/>',
-  rovo: '<path d="M21 39C10 30 32 24 21 14c-4-4-2-8 0-10"/><path d="M17 31l-8-2M24 25l9-3M20 16l-8-4M22 10l7-4M19 35l8 3"/>',
+  granata: '<circle cx="19" cy="25" r="12"/><path d="M15 14v-4h9v4M24 10c4-5 8-3 8 1M35 8l3-3M36 13h4M31 5l0-3M13 22c1-3 3-5 6-5"/>',
+  mine: '<path d="M6 32c0-7 6-11 15-11s15 4 15 11zM4 32h34M4 37h34"/><circle cx="21" cy="17" r="3.4"/><path d="M21 13V8M12 12L9 8M30 12l3-4"/>',
+  carica: '<path d="M8 18h7v20H8zM17 18h8v20h-8zM27 18h7v20h-7zM6 27h30M21 18c0-8 8-3 9-11"/><path d="M33 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
+  ponte: '<path d="M3 28h36M5 28V13M37 28V13M5 14c8 12 24 12 32 0M13 28v-7M21 28v-5M29 28v-7M8 28v9M34 28v9"/>',
   sonno: '<path d="M5 24c5-8 27-8 32 0"/><path d="M9 27l-3 5M16 29l-2 6M26 29l2 6M33 27l3 5M26 5h8l-8 8h8M14 8h6l-6 6h6"/>',
   rugiada: '<path d="M21 4c8 11 12 16 12 22a12 12 0 0 1-24 0c0-6 4-11 12-22z"/><path d="M15 27a6 6 0 0 0 6 6"/>',
-  petali: '<circle cx="21" cy="21" r="4"/><path d="M21 17c-6-6-4-13 0-13s6 7 0 13zM25 21c6-6 13-4 13 0s-7 6-13 0zM21 25c6 6 4 13 0 13s-6-7 0-13zM17 21c-6 6-13 4-13 0s7-6 13 0z"/>',
+  petali: '<path d="M21 13l7 4v8l-7 4-7-4v-8z"/><circle cx="21" cy="21" r="3"/><path d="M21 8c-3-5 3-7 6-3M34 21c5-3 7 3 3 6M21 34c3 5-3 7-6 3M8 21c-5 3-7-3-3-6"/>',
   onda: '<path d="M3 31c10 0 8-22 21-22 9 0 12 9 7 13-4 3-8-1-6-4M3 37c6 0 6-3 12-3s6 3 12 3 6-3 12-3"/>',
   abbaglio: '<circle cx="21" cy="21" r="7"/><path d="M21 3v7M21 32v7M3 21h7M32 21h7M8 8l5 5M29 29l5 5M34 8l-5 5M13 29l-5 5"/>',
   petaliluce: '<path d="M21 38C9 31 7 17 21 5c14 12 12 26 0 33z"/><path d="M21 15v13M15 21h12"/>',
@@ -561,13 +561,15 @@ export const UI = {
         const io = this.sq && S.party.includes(this.sq) ? this.sq : S.who,
           H = HEROES[io],
           t = G.stats(io),
-          camp = h => (h === S.who ? 'Guida' : S.team.includes(h) ? 'In campo' : 'In attesa');
+          camp = h => (h === S.who ? 'Guida' : S.team.includes(h) ? 'In campo' : 'In attesa'),
+          // Ste e Gnagno al PC: si vedono, ma non si possono scegliere
+          via = S.via?.h || [];
         const b = this.shell(
           id,
           'Squadra',
           `<div class="two"><div><p class="muted">Tu guidi un eroe, altri due lo seguono. In battaglia premi T per passare da uno all'altro.</p>${ORDER.filter(h => S.party.includes(h))
             .map(h => `<button class="er ${h === io ? 'on' : ''}" data-h="${h}"><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${camp(h)}</em></button>`)
-            .join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Abilità</h3>${H.ab
+            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa nell’officina di Vero</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Abilità</h3>${H.ab
             .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[5]}`}</b><small>${a[4]}</small></div></div>`)
             .join('')}<div class="it">${this.ic('lim')}<div><b>${H.lim[0]}, mossa limite</b><small>${H.lim[1]}</small></div></div><p style="margin-top:12px"><button class="btn s" data-g="${io}" ${io === S.who ? 'disabled' : ''}>Guida ${H.n}</button> <button class="btn s" data-f="${io}" ${io === S.who ? 'disabled' : ''}>${S.team.includes(io) ? 'Lascia riposare' : 'Porta in campo'}</button></p></div></div>`,
         );
@@ -724,18 +726,21 @@ export const UI = {
   },
   travel(go) {
     const S = G.S,
-      F = S.flags;
+      F = S.flags,
+      carro = go;
+    // con la mappa di Ste e Gnagno il Bisonte arriva dovunque
+    go ||= !!F.mappa_ok && G.mode === 'play' && !(G.fight > 0) && !G.bossE;
     const b = this.shell(
-      go ? 'viaggio' : 'mappa',
+      carro ? 'viaggio' : 'mappa',
       go ? 'Dove si va?' : 'La provincia',
       `<div class="world">${STORY.mappaSVG()}${Object.entries(STORY.luoghi)
         .map(([k, p]) => {
           const m = STORY.puoi(k),
-            qui = k === G.zoneId || (k === 'varese' && G.zoneId === 'accademia');
+            qui = k === paeseDi(G.zoneId);
           return `<button data-z="${k}" class="${STORY.meta() === k ? 'ok' : ''}" style="left:${p[0]}%;top:${p[1]}%" ${go && !m && !qui ? '' : 'disabled'}>${p[2]}<small>${qui ? 'Siete qui' : m || p[3](F)}</small></button>`;
         })
-        .join('')}</div><p class="muted" style="margin-top:8px">${go ? 'Il carro parte subito.' : 'Per viaggiare raggiungete il carro in piazza.'}</p>`,
-      !go,
+        .join('')}</div><p class="muted" style="margin-top:8px">${carro && !F.mappa_ok ? 'Il carro parte subito.' : go ? 'Toccate un paese: Vero vi porta col Bisonte.' : F.mappa_ok ? 'Finché combattete il Bisonte non parte.' : 'Per viaggiare raggiungete il carro in piazza.'}</p>`,
+      !carro,
     );
     this.on(b, 'z', z => {
       this.closeAll();

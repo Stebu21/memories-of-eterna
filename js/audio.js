@@ -15,6 +15,9 @@ const Z = {
   vedano: [52, [0, 2, 3, 5, 7, 8, 10], 76, 'flute'],
   castiglione: [50, [0, 2, 3, 5, 7, 9, 10], 88, 'pluck'],
   jerago: [55, [0, 2, 3, 5, 7, 8, 10], 80, 'flute'],
+  gallarate: [53, [0, 2, 4, 5, 7, 9, 10], 92, 'pluck'],
+  officina: [58, [0, 2, 3, 5, 7, 9, 10], 96, 'liuto'],
+  casa_ste: [60, [0, 2, 4, 5, 7, 9, 11], 64, 'liuto'],
   samarate: [50, [0, 1, 3, 5, 7, 8, 10], 84, 'low'],
   sacromonte: [48, [0, 2, 3, 5, 7, 8, 11], 60, 'clock'],
   finale: [45, [0, 1, 3, 6, 7, 8, 11], 72, 'low'],
@@ -256,6 +259,16 @@ const FX = {
   incudine: t => {
     for (const k of [1, 2.76, 5.4]) sw(620 * k, 610 * k, 0.6, 0.16 / k, 'triangle');
     nz(t, 0.06, 0.4, 3000);
+  },
+  ferro: t => {
+    for (const k of [1, 2.76]) sw(980 * k, 960 * k, 0.16, 0.06 / k, 'triangle');
+    nz(t, 0.1, 0.22, 3600, 3);
+  },
+  tasto: t => nz(t, 0.025, 0.16, 2600 + Math.random() * 900, 5),
+  motore: t => {
+    sw(46, 88, 0.9, 0.4, 'sawtooth');
+    sw(92, 60, 1.3, 0.18, 'square');
+    nz(t, 1.2, 0.3, 180, 1, 'lowpass', SF, 90);
   },
   liuto: () => arp([62, 66, 69, 74, 78], 0.13, 0.05),
   fata: () => arp([81, 86, 90, 93, 98], 0.06, 0.05, 'sine'),

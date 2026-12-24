@@ -8,18 +8,18 @@ const elegante = (l, o) => ({ ...l, weapon: 0, cape: 0, strap: 0, borsa: 0, apro
 export const FESTA = {
   riki: elegante(H('riki'), { bare: 0, coat: '#2a2c36', trim: '#c8443a', frac: 1, skirt: 0, pants: '#2a2c36', fiore: '#e0584a' }),
   fabri: elegante(H('fabri'), { coat: '#2c4434', trim: '#e6c15a', frac: 1, skirt: 0, pants: '#26342c', fiore: '#f0d060', hat: 0 }),
-  mirko: elegante(H('mirko'), { coat: '#4a3a30', trim: '#9ab84a', frac: 1, skirt: 0, pants: '#3a3028', fiore: '#c8f07a', hat: 0, hs: 'stempiato' }),
+  mirko: elegante(H('mirko'), { coat: '#4a3a30', trim: '#f07a1c', frac: 1, skirt: 0, pants: '#3a3028', fiore: '#ffb060', hat: 0, hs: 'stempiato', gilet: 0 }),
   pasq: elegante(H('pasq'), { coat: '#5a4030', trim: '#d9a83c', croce: 0, frac: 1, skirt: 0, sleeve: 0, pants: '#3c2f28', fiore: '#ffc070' }),
   elly: elegante(H('elly'), { coat: '#5aa88a', trim: '#e8f4ea', skirt: 0.84, bimboInBraccio: 1 }),
-  vero: elegante(H('vero'), { coat: '#8a5ab0', trim: '#f0d8ff', skirt: 0.86 }),
+  vero: elegante(H('vero'), { coat: '#8a5ab0', trim: '#f0d8ff', skirt: 0.86, cintura: 0 }),
 };
 export const LOOKS = {
   ...Object.fromEntries(Object.keys(HEROES).map(k => [k, H(k)])),
   edo: EDO,
   cid: { skin: '#e0b898', hair: '#e8e4dc', beard: 1, beardL: 1, hs: 'corti', coat: '#5a4a1e', trim: '#e8c860', cape: '#3a2f58', skirt: 0.82, weapon: 'bastone', wg: '#ffe9a0', h: 1.02 },
   eterna: { coat: '#3a1a5a', trim: '#f1c40f', skirt: 0.84, fem: 1, hair: '#d8d0ea', hs: 'lunghi', skin: '#d8c8dc', eyes: '#ffd86a', hat: 'strega', cape: '#1a0b2a', weapon: 'clessidra', wg: '#ffd86a', orologio: 1, h: 1.12, bulk: 0.95 },
-  martina: { skin: '#e8b898', hair: '#6a3f22', fem: 1, hs: 'raccolti', coat: '#7a4ab8', trim: '#e8d8ff', skirt: 0.84, h: 0.95, bulk: 0.9 },
-  alessia: { skin: '#edc2a4', hair: '#d9a85a', fem: 1, hs: 'lunghi', coat: '#c84a7a', trim: '#ffd8e4', skirt: 0.84, h: 0.96, bulk: 0.9 },
+  martina: { skin: '#e8b898', hair: '#1c1310', fem: 1, hs: 'lunghi', coat: '#7a4ab8', trim: '#e8d8ff', skirt: 0.86, h: 1.05, bulk: 0.84 },
+  alessia: { skin: '#edc2a4', hair: '#17100e', fem: 1, hs: 'raccolti', coat: '#c84a7a', trim: '#ffd8e4', skirt: 0.84, h: 0.92, bulk: 1.12 },
   bottegaio: { coat: '#c9883c', trim: '#5a3a20', hair: '#5a3a22', beard: 3, apron: '#efe2c4', bulk: 1.2, skirt: 0 },
   oste: { coat: '#b06a4a', trim: '#efe2c4', hair: '#8a4a22', fem: 1, hs: 'raccolti', apron: '#f4ecd8', skirt: 0.78, bulk: 1.15 },
   sacerdote: { coat: '#1f1c22', trim: '#e8e2d4', hair: '#b8b2a8', skirt: 0.86, hs: 'stempiato' },
@@ -44,12 +44,23 @@ export const LOOKS = {
   passante1: { coat: '#7a5a8a', trim: '#e0d0b0', hair: '#4a2e1e', fem: 1, hs: 'raccolti', skirt: 0.8 },
   passante2: { coat: '#4a6a5a', trim: '#d0c090', hair: '#2a2018', beard: 3, skirt: 0.4 },
   passante3: { coat: '#8a5a3a', trim: '#e8d8b0', hair: '#a87a4a', hat: 'berretto', skirt: 0 },
+  piera: { skin: '#e4b492', coat: '#5f86b0', trim: '#f4ecd8', hair: '#8a5f3c', eyes: '#5a3a22', eyeE: 0, fem: 1, hs: 'raccolti', apron: '#f4e6d0', skirt: 0.76, h: 0.94, bulk: 1.02 },
+  sergio: { skin: '#d8a482', coat: '#6b7f58', trim: '#efe4c8', hair: '#b4aea6', eyes: '#4a3a2a', eyeE: 0, hs: 'stempiato', beard: 3, skirt: 0, pants: '#4a4438', h: 1.02, bulk: 1.08 },
+  zio: { coat: '#2f4f7a', trim: '#e8d8b0', hair: '#7a746c', hs: 'stempiato', beard: 1, beardL: 0.2, hat: 'occhialini', apron: '#c8a878', skirt: 0, bulk: 1.18 },
+  zia: { coat: '#a8483a', trim: '#f0e0c0', hair: '#4a2c1c', fem: 1, hs: 'raccolti', apron: '#efe2c4', skirt: 0.76, h: 0.92, bulk: 1.08 },
+  garzone: { coat: '#4a5f8a', trim: '#e07a2a', hair: '#8a4a22', hat: 'berretto', skirt: 0, bare: 1, h: 0.96, weapon: 'chiave' },
+  sarto: { coat: '#3a3a52', trim: '#e8d8a8', hair: '#2a2420', hs: 'stempiato', beard: 3, hat: 'occhialini', apron: '#d8d0e4', skirt: 0 },
+  commessa: { coat: '#8a5a9a', trim: '#f4e4f8', hair: '#6a3a1e', fem: 1, hs: 'chignon', skirt: 0.78, h: 0.96 },
+  autista: { coat: '#5a4a34', trim: '#d0a860', hair: '#3a2a1e', beard: 1, beardL: 0.3, hat: 'berretto', skirt: 0, bulk: 1.15 },
+  bisonte: { kind: 'truck', coat: '#e0a020', trim: '#23262c', eyes: '#fff0c0', h: 1.15 },
 };
 // Nome nei dialoghi -> [aspetto, qualifica, ritratto]
 const pg = (l, t, img) => ({ l, t, img });
 export const VOCI = {
   Ste: pg('ste', 'mago, promesso sposo', 'ste'), Riki: pg('riki', 'samurai', 'riki'), Fabri: pg('fabri', 'bardo', 'fabri'), Pasq: pg('pasq', 'fabbro templare', 'pasq'),
-  Elly: pg('elly', 'curatrice', 'elly'), Gnagno: pg('mirko', 'botanico', 'mirko'), Vero: pg('vero', 'fata dei sogni', 'vero'), Sofia: pg('sofy', 'fata della luce', 'sofy'),
+  Elly: pg('elly', 'curatrice', 'elly'), Gnagno: pg('mirko', 'geniere', 'mirko'), Vero: pg('vero', 'fata meccanica', 'vero'), Sofia: pg('sofy', 'fata della luce', 'sofy'),
   'Rettore Cid': pg('cid', 'Accademia del Sacro Monte', 'cid'), Eterna: pg('eterna', 'Strega del Tempo', 'eterna'), Martina: pg('martina', 'testimone della sposa', 'martina'), Alessia: pg('alessia', 'testimone della sposa', 'alessia'),
+  Piera: pg('piera', 'mamma di Ste', 'piera'), Sergio: pg('sergio', 'papà di Ste', 'sergio'), 'Zia di Mirko': pg('zia', 'cartoleria Smoke One', 'zia'), 'Zio di Mirko': pg('zio', 'cartoleria Smoke One', 'zio'),
+  Garzone: pg('garzone', 'officina di Vero'), Sarto: pg('sarto', 'sartoria di Gallarate'), Bisonte: pg('', ''),
   '???': pg('', ''), 'Cavaliere Senza Tempo': pg('', ''), 'Drago d’Acciaio': pg('', ''),
 };

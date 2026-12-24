@@ -13,6 +13,28 @@ const V = new THREE.Vector3(),
   V2 = new THREE.Vector3(),
   up = new THREE.Vector3(0, 1, 0),
   KEY = 'eterna3d.salvataggio';
+// salvataggi delle versioni precedenti: abilità di Gnagno rinominate e capitolo della mappa
+function migra(s) {
+  if (!s?.flags) return s;
+  const f = s.flags;
+  for (const [a, b] of [['liana', 'granata'], ['spore', 'mine'], ['radici', 'carica'], ['rovo', 'ponte']])
+    if (s.sk?.['mirko.' + a]) {
+      s.sk['mirko.' + b] = s.sk['mirko.' + a];
+      delete s.sk['mirko.' + a];
+    }
+  if (f.sigillo_vespro && !f.mappa_ok && !f.mappa_inizio) {
+    // chi aveva già liberato Samarate c'è arrivato: la mappa, per lui, è cosa fatta
+    if (f.sigillo_notte) {
+      for (const k of ['mappa_prova', 'mappa_inizio', 'punto_piazza', 'punto_brughiera', 'punto_cotonificio', 'bisonte_ok', 'mappa_ok', 'r_mappa']) f[k] = 1;
+      s.q.gallarate = 1;
+    } else if (s.zone === 'samarate') {
+      s.zone = 'jerago';
+      s.check = null;
+    }
+  }
+  return s;
+}
+
 export const G = (window.ETERNA = {
   S: null,
   ents: [],
@@ -332,7 +354,7 @@ export const G = (window.ETERNA = {
       vig: 84 + A.arc * 4 + sum('vig'),
       dmg: (S.eq.arma?.dmg || 8) * (1 + A.pot * 0.05) * H.dm,
       base: 1 + 0.08 * P('vigore'),
-      abil: 1 + A.arc * 0.04 + sum('abil') / 100,
+      abil: 1 + A.arc * 0.04 + sum('abil') / 100 + (S.items.compasso_zii ? 0.04 : 0),
       arm: sum('arm') + A.tem,
       crit: 5 + A.des * 1.6 + sum('crit') + (S.items.campana ? 3 : 0),
       spd: 5.5 * H.spd * (1 + A.des * 0.008 + 0.04 * P('lesto')),
@@ -512,7 +534,7 @@ export const G = (window.ETERNA = {
     return ['alba', 'meriggio', 'vespro', 'notte'].filter(k => F['sigillo_' + k]).length;
   },
   zlvl() {
-    const base = { varese: 0, vedano: 0, castiglione: 1, jerago: 2, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
+    const base = { varese: 0, vedano: 0, castiglione: 1, jerago: 2, gallarate: 2.5, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
     return 1 + Math.max(base, this.zoneId === 'varese' ? this.sigilli() * 0.6 : 0) * 1.6;
   },
   save(q) {
@@ -528,7 +550,7 @@ export const G = (window.ETERNA = {
   },
   saved() {
     try {
-      return JSON.parse(localStorage.getItem(KEY));
+      return migra(JSON.parse(localStorage.getItem(KEY)));
     } catch {
       return null;
     }
@@ -539,7 +561,7 @@ export const G = (window.ETERNA = {
   fromCode(c) {
     const s = JSON.parse(decodeURIComponent(escape(atob(c.trim()))));
     if (s.v !== 1 || !HEROES[s.who] || !s.flags || !ZONES[s.zone]) throw 0;
-    return s;
+    return migra(s);
   },
 
   /* ---------- Caricamento zona ---------- */
@@ -2020,9 +2042,10 @@ export const G = (window.ETERNA = {
         // chi parla, di tre quarti
         const s = e.rig.o.h || 1,
           drago = e.rig.o.kind === 'dragon',
-          h = drago ? 3.6 : s * (e.rig.o.golem ? 1.75 : 1.6) * (e.st0 === 'sit' ? 0.72 : 1),
+          camion = e.rig.o.kind === 'truck',
+          h = drago ? 3.6 : camion ? 1.7 * s : s * (e.rig.o.golem ? 1.75 : 1.6) * (e.st0 === 'sit' ? 0.72 : 1),
           a = e.yaw + (e.lato || 0.46),
-          Rg = drago ? 11 : 2.25 * Math.max(1, s * 1.05);
+          Rg = drago ? 11 : camion ? 7 * s : 2.25 * Math.max(1, s * 1.05);
         V.set(e.p.x + Math.sin(a) * Rg, e.p.y + h + 0.1, e.p.z + Math.cos(a) * Rg);
         V.y = Math.max(V.y, this.world.height(V.x, V.z) + 0.5);
         V2.set(e.p.x, e.p.y + h - 0.14, e.p.z);
