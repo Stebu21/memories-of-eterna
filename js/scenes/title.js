@@ -56,6 +56,6 @@ export class TitleScene {
       c.globalAlpha = 1;
     }
     text(c, 'Per Riki, Fabri e Gnagno: compagni di ogni avventura', VW / 2, VH - 9, { size:6, align:'center', color:'rgba(255,240,215,0.85)', weight:600 });
-    text(c, 'v3.0', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
+    text(c, 'v3.1', VW - 4, VH - 9, { size:6, align:'right', color:'rgba(255,255,255,0.6)' });
   }
 }

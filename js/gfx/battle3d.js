@@ -15,6 +15,7 @@ const ARENAS = {
   vedano:      { sky:['#4a90e0', '#e8ecd0'], ground:'#6aa048', fog:0xc6d8dc, props:'river', sun:0xffd0a0, tex:'grass' },
   castiglione: { sky:['#7a68c0', '#ffc8a0'], ground:'#c8b090', fog:0xf0c4a8, props:'borgo', sun:0xffb080, tex:'pave' },
   jerago:      { sky:['#c86a58', '#ffd890'], ground:'#a8a058', fog:0xf8c890, props:'hills', sun:0xff9a50, tex:'dirt' },
+  gallarate:   { sky:['#8a6a98', '#ffc898'], ground:'#a09a78', fog:0xe8c0a0, props:'mill', sun:0xffb070, tex:'pave' },
   samarate:    { sky:['#7a8aa8', '#e8d8c8'], ground:'#a8a8a0', fog:0xc8c0c0, props:'factory', sun:0xffd8b0, tex:'pave' },
   sacromonte:  { sky:['#140c38', '#7a3a8a'], ground:'#6a6080', fog:0x2a1a48, props:'mount', sun:0xa8a0ff, tex:'pave', night:true },
   vedano_in:   { sky:['#140c10', '#3a2a28'], ground:'#686060', fog:0x1a1214, props:'crypt', sun:0xffc890, tex:'pave', indoor:true },
@@ -109,7 +110,7 @@ export class BattleView {
       const rocks = ring(38, 9, 20, (x, z, i)=>({ x, z, s:1.6 + hash3(i, 3) * 1.6, sy:1.2 + hash3(i, 4) * (A.props === 'mount' ? 3.5 : 1.2), ry:hash3(i, 5) * 6, color:A.night ? '#9a90b8' : '#ffffff' }));
       S.add(instances(GE.rock, new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, roughness:0.95 }), rocks, { receive:true }));
     }
-    if (A.props !== 'factory'){
+    if (A.props !== 'factory' && A.props !== 'mill'){
       const trees = ring(46, 8, 22, (x, z, i)=>({ x, z, s:1.3 + hash3(i, 8) * 0.9, ry:hash3(i, 9) * 6, color:new THREE.Color().setHSL(0.28, 0.3, 0.6 + hash3(i, 1) * 0.2) }));
       S.add(instances(A.props === 'mount' ? GE.pine : GE.tree, windMat({}, 0.05), trees));
     }
@@ -122,9 +123,9 @@ export class BattleView {
       grass.push({ x, z, s:(0.7 + hash3(i, 3) * 0.6) * (1 - near * 0.35), sy:(0.8 + hash3(i, 4) * 0.6) * (1 - near * 0.7), ry:a * 7, color:new THREE.Color(A.tex === 'dirt' ? '#f0dc90' : '#ecf6c4').offsetHSL((hash3(i, 5) - 0.5) * 0.04, 0, (hash3(i, 6) - 0.5) * 0.12) });
     }
     if (A.tex === 'grass' || A.tex === 'dirt') S.add(instances(GE.grass, windMat({ side:THREE.DoubleSide, flatShading:false }, 0.16), grass, { shadow:false, receive:true }));
-    if (A.props === 'town' || A.props === 'borgo' || A.props === 'factory'){
+    if (A.props === 'town' || A.props === 'borgo' || A.props === 'factory' || A.props === 'mill'){
       [[-9, -9, 4, 2], [-3, -11, 3, 2], [4, -10, 5, 2], [10, -8, 3, 3]].forEach(([x, z, w, d], i)=>{
-        const b = building({ x0:x - w / 2 + 0.5, x1:x + w / 2 - 0.5, y0:z - d / 2 + 0.5, y1:z + d / 2 - 0.5, doors:[Math.round(x)], seed:i * 37 + 3, kind:A.props === 'factory' ? (i === 2 ? 'hangar' : 'house') : (i === 1 && A.props === 'borgo' ? 'church' : 'house') }, false);
+        const b = building({ x0:x - w / 2 + 0.5, x1:x + w / 2 - 0.5, y0:z - d / 2 + 0.5, y1:z + d / 2 - 0.5, doors:[Math.round(x)], seed:i * 37 + 3, kind:A.props === 'mill' ? 'mill' : A.props === 'factory' ? (i === 2 ? 'hangar' : 'house') : (i === 1 && A.props === 'borgo' ? 'church' : 'house') }, false);
         S.add(b);
       });
     }

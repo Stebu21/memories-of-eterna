@@ -31,11 +31,12 @@ const BG = {
   vedano:{ sky:['#88c0e8', '#d8f0e8'], far:'#3c7840', ground:['#78b050', '#5a9040'], plat:'#487830' },
   castiglione:{ sky:['#c8a8d0', '#f8e0c8'], far:'#907868', ground:['#c8b090', '#a89070'], plat:'#988060' },
   jerago:{ sky:['#f8a868', '#f8e0a0'], far:'#806050', ground:['#a8a058', '#888040'], plat:'#706830' },
+  gallarate:{ sky:['#c89a98', '#f0dcc0'], far:'#78685a', ground:['#a8a878', '#888858'], plat:'#706848' },
   samarate:{ sky:['#a0a8b8', '#e0e0e0'], far:'#686878', ground:['#a8a8a0', '#888880'], plat:'#707070' },
   sacromonte:{ sky:['#302058', '#a060a0'], far:'#402848', ground:['#706080', '#504060'], plat:'#403050', stars:true },
   vedano_in:{ sky:['#383040', '#585060'], far:'#282028', ground:['#686060', '#504848'], plat:'#403838', indoor:true },
 };
-const BG_OF_MAP = { vedano:'vedano_in', castiglione:'castiglione', jerago:'jerago', samarate:'samarate', sacromonte:'sacromonte' };
+const BG_OF_MAP = { vedano:'vedano_in', castiglione:'castiglione', jerago:'jerago', cotonificio:'gallarate', samarate:'samarate', sacromonte:'sacromonte' };
 
 function mult(u, k){ return u.buffs[k] ? u.buffs[k].mult : 1; }
 function elemMult(u, el){

@@ -1,12 +1,13 @@
 // Turns a tile map into a lit 3D diorama and keeps it in sync with the exploration scene:
 // terrain with baked contact shading, water, buildings, interiors, vegetation, props,
 // the party and the NPCs, chests, quest marks, the goal beacon, ambient particles
-// and a camera that follows Ste.
+// and a camera that follows the one who leads.
 import { THREE, Gfx, ATM, mat, hash3, glow, labelSprite, Particles, petalTex } from './gfx.js';
-import { textures, surface, chunked, geos, windMat, instances, waterMaterial, lightRig, MOODS, building, tower, lamp, bench, fountain, stall, well, statue, bridge, chest, miniTown } from './env3d.js';
+import { textures, surface, chunked, geos, windMat, instances, waterMaterial, lightRig, MOODS, building, tower, lamp, bench, fountain, stall, well, statue, bridge, chest, miniTown, palina, tavoloPC, liftCar, fireplace } from './env3d.js';
 import { heroModel, npcModel, animateHuman, makeMonster } from './models.js';
 import { flowerColumn } from './cutscene3d.js';
 import { G } from '../engine/state.js';
+import { MONSTERS } from '../data/monsters.js';
 import { questState, questReadyToComplete } from '../data/quests.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -243,9 +244,11 @@ export class WorldView {
       const B = { x0:Math.min(...xs), x1:Math.max(...xs), y0:Math.min(...ys), y1:Math.max(...ys), doors:cells.filter(([cx, cy])=>at(cx, cy) === 'D').map(c=>c[0]), seed:Math.floor(hash3(x, y, 5) * 1000) };
       const has = c=>cells.some(([cx, cy])=>at(cx, cy) === c);
       const evAt = id=>trig.some(t=>t.event === id && cells.some(([cx, cy])=>cx === t.x && cy === t.y));
-      B.kind = has('C') ? 'church' : evAt('castello') ? 'castle' : evAt('officina') ? 'hangar' : evAt('villa_morotti') ? 'villa' : (map.id === 'vedano' && B.x1 < 4) ? 'chapel' : 'house';
+      const leads = id=>trig.some(t=>t.to?.map === id && cells.some(([cx, cy])=>cx === t.x && cy === t.y));
+      B.kind = has('C') ? 'church' : leads('smoke_one') ? 'smoke' : leads('casa_genitori') ? 'villetta' : map.id === 'cotonificio' && B.y0 < 6 ? 'mill' : leads('officina_vero') ? 'garage' : evAt('castello') ? 'castle' : evAt('officina') ? 'hangar' : evAt('villa_morotti') ? 'villa' : (map.id === 'vedano' && B.x1 < 4) ? 'chapel' : 'house';
       const b = building(B, this.lit);
       S.add(b);
+      if (b.userData.smoke) this.anim.push(t=>b.userData.smoke.forEach((q, i)=>{ const k = (t * 0.16 + i / 5) % 1; q.position.set(q.userData.x + Math.sin(t * 0.7 + i) * 0.08 + k * 0.5, q.userData.y + k * 1.5, q.userData.z); q.scale.setScalar(0.28 + k * 0.75); q.material.opacity = 0.4 * Math.sin(k * Math.PI); }));
       if (b.userData.flag) this.anim.push(t=>{ b.userData.flag.rotation.y = Math.sin(t * 3) * 0.3; });
     }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
@@ -258,7 +261,7 @@ export class WorldView {
       else if (ch === 'U') S.add(well(x, y));
       else if (ch === 'G') S.add(statue(x, y));
       else if (ch === 'B'){ const horizRiver = at(x - 1, y) === '~' || at(x + 1, y) === '~'; S.add(bridge(x, y, !horizRiver)); }
-      else if ('123456S'.includes(ch) && ch) S.add(miniTown(x, y, ch, this.lit));
+      else if ('1234567S'.includes(ch) && ch) S.add(miniTown(x, y, ch, this.lit));
       else if (ch === 'A'){
         const g = new THREE.Group(); g.position.set(x, 0, y);
         const st = mat('#d8cfc0', { rough:0.9 });
@@ -309,6 +312,16 @@ export class WorldView {
       }
       else if (ch === 'Z'){
         B(0.95, 1.6, 0.4, woodD, x, 0.8, y - 0.25);
+        if (map.id === 'officina_vero'){
+          // tyres, oil cans and toolboxes instead of books
+          for (let r = 0; r < 3; r++){
+            const yy = 0.36 + r * 0.48;
+            if ((r + x) % 3 === 0) for (const k of [-0.24, 0.02, 0.28]){ const ty = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.055, 8, 16), mat('#1e1e22', { rough:0.95 })); ty.position.set(x + k, yy, y - 0.12); ty.rotation.y = 0.9; S.add(ty); }
+            else if ((r + x) % 3 === 1) for (let k = 0; k < 4; k++){ const can = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.24, 12), mat(['#e0b030', '#3a7ad8', '#c8322e', '#4a9a5a'][k], { metal:0.4, rough:0.4 })); can.position.set(x - 0.3 + k * 0.2, yy, y - 0.1); S.add(can); }
+            else { B(0.42, 0.22, 0.24, mat('#c8322e', { metal:0.3, rough:0.4 }), x - 0.18, yy - 0.02, y - 0.1); B(0.28, 0.16, 0.24, mat('#5a606a', { metal:0.5, rough:0.5 }), x + 0.24, yy - 0.05, y - 0.1); }
+          }
+          continue;
+        }
         const cols = ['#c04040', '#4060c0', '#40a060', '#d0a030', '#8040a0', '#e0e0d0'];
         for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) B(0.11, 0.3 + hash3(x, k, r) * 0.08, 0.26, mat(cols[(k + r + x) % 6]), x - 0.33 + k * 0.13, 0.35 + r * 0.48, y - 0.18);
       }
@@ -322,6 +335,9 @@ export class WorldView {
         this.lights.push(new THREE.Vector3(x, 1.4, y));
         if (at(x + 1, y) === 'H'){ const cr = mat('#f2cc48', { metal:0.85, rough:0.25, emissive:'#806010', ei:0.6 }); B(0.08, 0.9, 0.08, cr, x + 0.5, 1.5, y - 0.3); B(0.45, 0.08, 0.08, cr, x + 0.5, 1.7, y - 0.3); }
       }
+      else if (ch === 'X'){ if (at(x - 1, y) !== 'X') S.add(this.desk = tavoloPC(x + 0.5, y)); }
+      else if (ch === 'f'){ if (at(x - 1, y) !== 'f'){ const f = fireplace(x + 0.5, y); S.add(f); this.lights.push(new THREE.Vector3(x + 0.5, 0.7, y + 0.7)); this.anim.push(t=>f.userData.flames.forEach((q, i)=>{ const k = 1 + Math.sin(t * (9 + i * 2.3) + i) * 0.18; q.scale.set(1, k, 1); q.material.emissiveIntensity = 2 + Math.sin(t * 13 + i * 2) * 0.5; })); } }
+      else if (ch === 'V'){ if (at(x - 1, y) !== 'V' && at(x, y - 1) !== 'V') S.add(liftCar(x + 0.5, y + 1)); }
       else if (ch === 'R'){
         const r = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map:textures().rug, roughness:1 }));
         r.rotation.x = -Math.PI / 2; r.position.set(x, 0.01, y); r.receiveShadow = true; S.add(r);
@@ -334,7 +350,7 @@ export class WorldView {
   // ---------- dynamic actors ----------
   actors(){
     const S = this.scene;
-    this.player = heroModel('ste'); S.add(this.player);
+    this.leader = null;
     this.partyIds = [];
     this.followerModels = [];
     this.npcModels = new Map();
@@ -353,6 +369,15 @@ export class WorldView {
       const sp = glow('#ffe28a', 0.8, 0.5); sp.position.y = 0.6; c.add(sp);
       this.chests.push({ t, c, sp });
     }
+    // the stakes of the map chapter: a ring on the ground where one is needed, then the stake itself
+    this.stakes = (this.map.triggers || []).filter((t, i, L)=>t.mark && L.findIndex(q=>q.mark === t.mark) === i).map(t=>{ const g = palina(t.x, t.y); S.add(g); return { t, g }; });
+    // Vero's tow truck: possessed in the yard of the mill, then parked outside the workshop
+    if (this.map.id === 'cotonificio' || this.map.id === 'gallarate'){
+      const m = this.truck = makeMonster({ ...MONSTERS.boss_bisonte, boss:false });
+      m.scale.setScalar(this.map.id === 'gallarate' ? 0.8 : 1.05);
+      if (this.map.id === 'gallarate'){ m.position.set(21.2, 0, 5.1); m.rotation.y = -Math.PI / 2; } else m.position.set(11.5, 0, 2.3);
+      S.add(m);
+    }
     // goal beacon
     const gb = this.goalBeacon = new THREE.Group();
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), mat('#ff5a82', { emissive:'#ff3a6a', ei:2.4, rough:0.2 }));
@@ -365,6 +390,8 @@ export class WorldView {
     S.add(gb);
   }
   syncParty(){
+    const lead = G.s.party[0];
+    if (lead !== this.leader){ if (this.player) this.scene.remove(this.player); this.player = heroModel(lead); this.scene.add(this.player); this.leader = lead; }
     const ids = this.ws.followers.map(f=>f.id);
     if (ids.join() === this.partyIds.join()) return;
     for (const m of this.followerModels) this.scene.remove(m);
@@ -403,10 +430,10 @@ export class WorldView {
       let d = Math.PI / 2 - o.a - m.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
       m.rotation.y += d * Math.min(1, dt * 14);
       const walking = moving || moved > 0.001;
-      animateHuman(m, t + (id === 'ste' ? 0 : id.length), walking ? (p.run ? 'run' : 'walk') : 'idle', m.userData.phase);
+      animateHuman(m, t + (m === this.player ? 0 : id.length), walking ? (p.run ? 'run' : 'walk') : 'idle', m.userData.phase);
       return walking;
     };
-    const walking = place(this.player, p, p.moving, 'ste');
+    const walking = place(this.player, p, p.moving, this.leader);
     let ax = p.px, ay = p.py;
     ws.followers.forEach((f, i)=>{
       const m = this.followerModels[i]; if (!m) return;
@@ -422,13 +449,13 @@ export class WorldView {
     if (walking && ws.tile(p.x, p.y) === ',' && Math.random() < 0.3) this.fx.emit({ pos:new THREE.Vector3(p.px / T + (Math.random() - 0.5) * 0.4, 0.2, p.py / T + (Math.random() - 0.5) * 0.4), vel:new THREE.Vector3((Math.random() - 0.5) * 0.6, 0.9, (Math.random() - 0.5) * 0.6), color:'#9ad65a', size:0.14, life:0.6, grav:-3 });
     // NPCs
     for (const [n, o] of this.npcModels){
-      const hidden = n.hideFlag && s.flags[n.hideFlag];
+      const hidden = !ws.shown(n);
       o.m.visible = !hidden;
       if (hidden) continue;
       const target = [0, Math.PI, -Math.PI / 2, Math.PI / 2][n.dir] ?? 0;
       let d = target - o.m.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
       o.m.rotation.y += d * Math.min(1, dt * 6);
-      animateHuman(o.m, t + o.ph, 'idle');
+      animateHuman(o.m, t + o.ph, n.face ? 'type' : 'idle');
       if (o.mark){
         const st = questState(s, n.quest);
         const ex = !st, qq = st && !st.done && questReadyToComplete(s, n.quest);
@@ -437,6 +464,16 @@ export class WorldView {
         o.mark.ex.position.y = o.mark.q.position.y = bob;
       }
     }
+    for (const { t:q, g } of this.stakes){
+      const on = !!s.flags[q.mark], need = !on && q.if && ws.trigAt(q.x, q.y);
+      g.userData.stake.visible = on; g.userData.ring.visible = !!need;
+      g.userData.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.12); g.userData.lamp.material.emissiveIntensity = Math.sin(t * 5) > 0.6 ? 4 : 0.6;
+    }
+    if (this.truck){
+      this.truck.visible = this.map.id === 'gallarate' ? !!s.flags.bisonte_ok : !s.flags.bisonte_ok;
+      if (this.truck.visible) this.truck.userData.update(this.map.id === 'gallarate' ? 0 : t);
+    }
+    if (this.desk) this.desk.userData.screen.material.emissiveIntensity = s.flags.mappa_prova ? 1.5 + Math.sin(t * 7) * 0.15 : 0.15;
     // chests
     for (const c of this.chests){
       const open = !!s.chests[c.t.id];

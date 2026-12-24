@@ -50,7 +50,7 @@ export function newGame(){
     party: ['ste', 'riki'], reserve: [],
     chars: { ste:newChar('ste', 3), riki:newChar('riki', 3) },
     map: 'accademia', x: 9, y: 8, dir: 0,
-    flags: {}, chests: {}, quests: {},
+    flags: {}, chests: {}, quests: {}, visited: {},
     gold: 350,
     items: { pozione:8, etere:3, antidoto:2, coda_fenice:1, scarpe:1 },
     gear: {},
@@ -77,6 +77,29 @@ export function addCharacter(id){
   if (s.party.length < PARTY_MAX) s.party.push(id); else s.reserve.push(id);
 }
 
+// the map chapter: some friends stay at the PC. They leave party and reserve, so nobody can pick them.
+export function setAway(ids, lead){
+  const s = G.s;
+  s.away = ids; s.before = [...s.party];
+  const rest = [...s.party, ...s.reserve].filter(id=>!ids.includes(id) && id !== lead);
+  const order = [lead, ...rest];
+  s.party = order.slice(0, PARTY_MAX); s.reserve = order.slice(PARTY_MAX);
+}
+// everybody is back, in the formation they left; those who stayed behind catch up with the others
+export function comeBack(){
+  const s = G.s, away = s.away || [];
+  if (!away.length) return;
+  const here = [...s.party, ...s.reserve], avg = Math.round(here.reduce((a, id)=>a + s.chars[id].level, 0) / here.length);
+  for (const id of away) if (s.chars[id].level < avg){ s.chars[id].level = avg; s.chars[id].exp = 0; }
+  s.party = s.before || ['ste', ...here].slice(0, PARTY_MAX);
+  s.reserve = [...here, ...away].filter(id=>!s.party.includes(id));
+  delete s.away; delete s.before;
+}
+export const isAway = id=>!!G.s.away?.includes(id);
+
+// towns reached so far, for the journeys on the map
+export function visited(s, id){ return !!s.visited?.[id]; }
+
 export function fullHeal(){
   for (const cs of Object.values(G.s.chars)){ const st = statsOf(cs); cs.hp = st.hp; cs.mp = st.mp; }
 }
@@ -100,13 +123,25 @@ export function loadSave(){
   const m = readSave(SAVE_KEY), a = readSave(AUTO_KEY);
   return !a || (m && (m.savedAt || 0) >= (a.savedAt || 0)) ? m : a;   // the most recent one
 }
+// saves from before version 3.1: Gnagno's renamed abilities, and the map chapter for those already past it
+const OLD_TOMES = { spore_velenose:'fumogeno_acido', radici:'campo_minato' };
+const TOWN_FLAGS = { varese:'intro_done', vedano:'sigillo_alba', castiglione:'sigillo_meriggio', jerago:'sigillo_vespro', samarate:'sigillo_notte', sacromonte:'eterna_vinta', daverio:'eterna_vinta' };
+function migrate(s){
+  for (const cs of Object.values(s.chars)) if (cs.tomes) cs.tomes = cs.tomes.map(a=>OLD_TOMES[a] || a);
+  if (s.flags.sigillo_notte && !s.flags.mappa_ok){
+    for (const f of ['mappa_prova', 'mappa_inizio', 'punto_piazza', 'punto_brughiera', 'punto_cotonificio', 'bisonte_ok', 'mappa_ok']) s.flags[f] = true;
+    s.items.mappa = 1;
+  }
+  if (!s.visited){ s.visited = {}; for (const [m, f] of Object.entries(TOWN_FLAGS)) if (s.flags[f]) s.visited[m] = true; }
+  return s;
+}
 export function readSave(key){
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const s = JSON.parse(raw);
     if (s.version !== SAVE_VERSION || !s.chars || !s.party) return null;
-    return s;
+    return migrate(s);
   } catch { return null; }
 }
 export function hasSave(){ return !!loadSave(); }

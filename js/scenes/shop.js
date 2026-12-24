@@ -1,7 +1,7 @@
 // Bottega divisa per reparti (oggetti, armi, abiti, magie) come nell'originale, più la vendita.
 import { Game, VW, choose, say, text, box, Toast } from '../engine/core.js';
 import { Audio } from '../engine/audio.js';
-import { G, statsOf, knownAbilities } from '../engine/state.js';
+import { G, statsOf, knownAbilities, isAway } from '../engine/state.js';
 import { ITEMS, SHOPS } from '../data/items.js';
 import { EQUIP, TOMES, canEquip } from '../data/equipment.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -29,7 +29,7 @@ export class ShopScene {
           if (key === 'magie'){
             const t = TOMES[id]; const cs = s.chars[t.who];
             const know = cs && knownAbilities(cs).includes(t.ab);
-            return { name:t.name, price:t.price, desc:`Insegna subito l’abilità a ${CHARACTERS[t.who].name}.${cs ? '' : ' (Non è ancora in squadra.)'}`, disabled:!cs || know, right: know ? 'saputa' : t.price + ' m' };
+            return { name:t.name, price:t.price, desc:`Insegna subito l’abilità a ${CHARACTERS[t.who].name}.${!cs ? ' (Non è ancora in squadra.)' : isAway(t.who) ? ' (È al PC: torna più tardi.)' : ''}`, disabled:!cs || know || isAway(t.who), right: know ? 'saputa' : t.price + ' m' };
           }
           const e = EQUIP[id];
           const who = (e.who || Object.keys(s.chars)).filter(w=>s.chars[w]).map(w=>CHARACTERS[w].name).join(', ') || 'nessuno in squadra';
@@ -46,7 +46,7 @@ export class ShopScene {
         else {
           s.gear[id] = (s.gear[id] || 0) + 1;
           // proposta: indossarlo subito
-          const can = Object.keys(s.chars).filter(w=>canEquip(id, w));
+          const can = Object.keys(s.chars).filter(w=>canEquip(id, w) && !isAway(w));
           if (can.length){
             const e = EQUIP[id];
             const w = await choose('Indossarlo subito?', [...can.map(w=>({ label:CHARACTERS[w].name, right:EQUIP[s.chars[w].eq[e.slot]]?.name || '—' })), { label:'Più tardi' }], { x:VW - 200, y:6, w:194 });
