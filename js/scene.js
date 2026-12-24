@@ -212,11 +212,14 @@ export async function matrimonio() {
       T.martina = attore(LOOKS.martina, -3.9, -13.1, 0.55, { n: 'Martina' });
       T.alessia = attore(LOOKS.alessia, -5.1, -12.6, 0.6, { n: 'Alessia' });
       // prima fila
+      // i genitori dello sposo, in prima fila
+      attore({ ...LOOKS.piera, weapon: 0 }, -3.1, -10.3, Math.PI - 0.1, { n: 'Piera' });
+      attore({ ...LOOKS.sergio, weapon: 0 }, -4.4, -10.2, Math.PI - 0.1, { n: 'Sergio' });
       T.pasq = attore(FESTA.pasq, 3.1, -10.3, Math.PI + 0.1, { n: 'Pasq', h: 'pasq' });
       T.elly = attore(FESTA.elly, 4.4, -10.2, Math.PI + 0.1, { n: 'Elly', h: 'elly' });
       sposa = T.sofy = attore(SPOSA, 0, 19.4, Math.PI, { n: 'Sofia', h: 'sofy', st: 'hold', nascosto: 1 });
       // invitati nei banchi
-      const L = Object.keys(LOOKS).filter(k => !HEROES[k] && !['edo', 'cid', 'eterna', 'martina', 'alessia', 'sacerdote', 'guardia', 'bottegaio'].includes(k));
+      const L = Object.keys(LOOKS).filter(k => !HEROES[k] && !['edo', 'cid', 'eterna', 'martina', 'alessia', 'sacerdote', 'guardia', 'bottegaio', 'piera', 'sergio', 'bisonte'].includes(k));
       let n = 0;
       T.invitati = [];
       for (let i = 0; i < 5; i++)
@@ -357,6 +360,10 @@ async function sagrato(t) {
       attore(SPOSA, -0.55, -13, 0, { st: 'hold' });
       const L = [[FESTA.riki, 3], [LOOKS.martina, -3], [FESTA.vero, -3.6], [FESTA.mirko, 3.5], [{ ...FESTA.fabri, weapon: 'liuto' }, 4], [LOOKS.alessia, -4.2], [FESTA.elly, 4.2], [FESTA.pasq, -4.4], [LOOKS.bimba2, 2.6], [LOOKS.giardiniere, -2.8]];
       L.forEach(([l, x], i) => attore(l, x, -14 + i * 0.95, x > 0 ? -1.4 : 1.4, { st: i === 4 ? 'play' : i === 6 ? 0 : 'cheer' }));
+      attore(LOOKS.piera, -2.6, -4.4, 2.6, { st: 'cheer' });
+      attore(LOOKS.sergio, 2.5, -4.2, -2.6);
+      // l'auto degli sposi: il Bisonte, coi nastri bianchi sulla gru
+      attore({ ...LOOKS.bisonte, nozze: 1 }, 9.5, -3.5, -0.7);
       et = attore(LOOKS.eterna, -13.5, 3, 2.4);
       G.wide = null;
     },
@@ -390,8 +397,8 @@ const CODA = [
   ['Gli sposi'], ['Ste e Sofia', 1], ['Testimoni dello sposo'], ['Riki, Fabri, Gnagno', 1], ['Testimoni della sposa'], ['Vero, Martina, Alessia', 1],
   ['Il più piccolo degli invitati'], ['Edo, figlio di Fabri ed Elly, con il suo draghetto blu', 1], ['Le fedi, battute a mano'], ['Pasq', 1], ['Celebrante'], ['Rettore Cid', 1],
   ['La chiesa'], ['Daverio, accanto a Villa Morotti', 1], ['La festa'], ['Nel parco di Villa Morotti, sotto le lucine', 1], ['La marcia nuziale, scritta su un tovagliolo'], ['Fabri', 1],
-  ['I fiori, che non appassiscono'], ['Gnagno', 1], ['Ospite inattesa'], ['Eterna, che ha ricominciato a contare le ore', 1],
-  ['Con la partecipazione di'], ['Vedano Olona, Castiglione Olona, Jerago, Samarate, Varese, Daverio', 1], ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»'], [''],
+  ['L’arco di fiori, collaudato fino a duecento chili'], ['Gnagno', 1], ['L’auto degli sposi'], ['Il Bisonte, guidato da Vero', 1], ['In prima fila'], ['Piera e Sergio, i genitori dello sposo', 1], ['Ospite inattesa'], ['Eterna, che ha ricominciato a contare le ore', 1],
+  ['Con la partecipazione di'], ['Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, Varese, Daverio', 1], ['Forniture di cancelleria'], ['Smoke One, gli zii di Mirko', 1], ['La mappa, in PHP e QGIS'], ['Ste e Gnagno. Strade © OpenStreetMap contributors', 1], ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»'], [''],
   ['Questa avventura è dedicata a'], ['Riki, Fabri e Gnagno', 1], ['Compagni di ogni avventura, e ora i miei testimoni.'], ['Grazie per aver detto sì. Ste'], [''],
   ['E vissero felici, in un tempo che scorre.', 1], [''], ['Fine', 1],
 ];

@@ -12,8 +12,10 @@ On Friday evening, the eve of Ste and Sofia's wedding in the church of Daverio, 
 
 - **Riki**: Ste's oldest friend, with him from the start.
 - **Fabri and Elly**: they join at the Collegiata. Pasq, also met there, forges the rings.
-- **Vero and Gnagno (Mirko)**: they join at the Castello.
+- **Vero and Gnagno (Mirko)**, her husband and the engineer of the group: they join at the Castello.
 - **Sofia**: she joins at the Officina.
+
+Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to her mechanic's workshop in Gallarate, where Ste and Gnagno remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
 
 Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Gnagno, one at a time, to be his witnesses, and Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
 
@@ -49,11 +51,13 @@ Graphics quality can be changed in Menu → Opzioni.
 
 ## Features
 
-- **Eight playable heroes**, each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight.
-- **Six boss fights** with attacks marked on the ground, and 18 other enemies.
-- **Seven places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
+- **Eight playable heroes**, from Ste the mage to Gnagno the engineer (grenades, mines, charges and a falling bridge), each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight.
+- **Seven boss fights** with attacks marked on the ground, and 21 other enemies.
+- **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
+- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Gnagno's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
+- **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
-- **Saves**: automatic, manual, and a code to move a game to another device. Saves of version 3 do not carry over.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of version 4.0 still work; those of version 3 do not carry over.
 - **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
 
 ## Structure
@@ -65,15 +69,27 @@ js/main.js      start-up
 js/game.js      game loop, combat, camera, saves
 js/abilita.js   abilities and limit moves
 js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
+js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano
 js/models.js, js/creature.js   characters and enemies
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world
 js/scene.js     title, opening, wedding, credits
+js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets
 js/ui.js, js/audio.js, js/data.js
-tools/          serve.mjs, playtest.mjs and its bot.js
+tools/          serve.mjs, playtest.mjs and its bot.js, mappa/ (the map of the story, PHP and QGIS)
 ```
 
 When a file is added or changed, raise the version in `CACHE` and update `FILES` in `sw.js`.
+
+## The map
+
+The map on Vero's PC is real. `tools/mappa/mappa.php` reads the streets between Gallarate and Samarate, joins them into a graph, finds the roads between the junctions of the puzzle and writes both the data of the game and a layer for QGIS:
+
+```sh
+php tools/mappa/mappa.php        # strade.geojson → percorsi.geojson and js/mappa-dati.js
+```
+
+`strade.geojson` (streets) and `percorsi.geojson` (junctions and routes) are plain WGS 84 GeoJSON: drag them into QGIS to see or edit them. The place of the stakes and of the cotton mill belongs to the story.
 
 ## Tests
 
@@ -87,4 +103,5 @@ npm test
 ## Credits and licences
 
 - [Three.js](https://github.com/mrdoob/three.js): MIT licence, see `vendor/three/LICENSE`.
+- Street data in `tools/mappa/` and `js/mappa-dati.js`: © OpenStreetMap contributors, [Open Database License](https://www.openstreetmap.org/copyright), taken from the [Overture Maps](https://overturemaps.org) transportation theme.
 - Fonts [Alegreya](https://github.com/huertatipografica/Alegreya) and [Cinzel](https://github.com/NDISCOVER/Cinzel): SIL Open Font License 1.1, see `fonts/`.

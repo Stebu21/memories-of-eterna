@@ -3,6 +3,7 @@ import { THREE, TAU, clamp, lerp, smooth, fbm, rng, col } from './core.js';
 import { U, envMat, makeSky, makeLiquid, makeAmbient, glow, veilMat } from './gfx.js';
 import { Kit } from './models.js';
 import { ZONES, LAY, HOUSES, LAND, TREES, RUIN, casa, fiume, orologio, zoneLook } from './luoghi.js';
+import './paesi.js';
 
 const sdS = (s, x, z) => {
   if (s.length < 5) return Math.hypot(x - s[0], z - s[1]) - s[2];
@@ -42,6 +43,7 @@ export class World {
     if (this.ora) this.scene.remove(this.ora);
     this.g.traverse(o => {
       if (o.geometry && !o.isSprite) o.geometry.dispose();
+      if (o.userData.insegna) o.material.map.dispose();
       if (o.material && o.material !== envMat && !o.isSprite) o.material.dispose();
     });
     this.g = null;
@@ -102,7 +104,7 @@ export class World {
   camBlock(x, z, y) {
     const L = this.L,
       d = this.sdf(x, z);
-    if (L.inner) return d > L.inner || y > 8.6;
+    if (L.inner) return d > L.inner || y > (L.alto || 8.6);
     if (L.walls && L.walls !== 'pista' && this.arenaIn && this.arenaD(x, z) < -1.4) return true;
     return d > 2.2 && (this.sdm(x, z) < 0 || this.height(x, z) + 0.35 > y - 0.5);
   }
@@ -395,7 +397,7 @@ export class World {
       }
     }
     // erba e fiori lungo i sentieri
-    const fi = { samarate: ['#c87ab0', '#d89ac0'], sacromonte: ['#c8a0e8', '#f0e0f8'], daverio: ['#ffffff', '#f0a8c0', '#ffe070', '#e0463a'] }[id] || ['#ffffff', '#ffe070', '#e88aa0', '#d8504a'],
+    const fi = { gallarate: ['#c87ab0', '#e0a8cc', '#f4ecd8'], samarate: ['#c87ab0', '#d89ac0'], sacromonte: ['#c8a0e8', '#f0e0f8'], daverio: ['#ffffff', '#f0a8c0', '#ffe070', '#e0463a'] }[id] || ['#ffffff', '#ffe070', '#e88aa0', '#d8504a'],
       g1 = col(pal.ground),
       g2 = col(pal.ground2);
     for (let i = 0; i < 2600; i++) {
@@ -543,11 +545,28 @@ export const PROPS = {
     for (const s of [-1, 1]) k.cyl(0.66, 0.66, 0.05, 0, 3.7, s * 0.18, { c: '#f6e8c8', rx: 1.57, mid: 1, s: 24, e: 0.35 }).box(0.05, 0.5, 0.03, 0, 3.7, s * 0.22, { c: '#1a1412' }).box(0.07, 0.36, 0.03, 0, 3.34, s * 0.22, { c: '#1a1412' });
     k.cyl(0, 0.2, 0.5, 0, 4.45, 0, { c: '#b8863a', s: 6 });
   },
-  // groviglio di rovi
-  rovo: k => {
-    for (let i = 0; i < 9; i++) k.tor(0.7 + k.r() * 0.8, 0.09, (k.r() - 0.5) * 1.6, 0.5 + k.r() * 1.1, (k.r() - 0.5) * 1.2, { c: i % 2 ? '#3f5a2c' : '#54402c', arc: 3.4 + k.r() * 2, rz: k.r() * 6, ry: k.r() * 3, s: 12 });
-    for (let i = 0; i < 22; i++) k.cyl(0, 0.05, 0.26, (k.r() - 0.5) * 2.6, 0.2 + k.r() * 1.9, (k.r() - 0.5) * 1.9, { c: '#6a5038', s: 4, rx: k.r() * 6, rz: k.r() * 6 });
-    for (let i = 0; i < 7; i++) k.sph(0.15, (k.r() - 0.5) * 2.4, 0.5 + k.r() * 1.7, (k.r() - 0.5) * 1.7, { c: '#b06aff', e: 1, s: 7 });
+  // barricata del genio: travi incrociate, sacchi di sabbia e un cartello
+  barricata: k => {
+    for (const s of [-1, 1]) {
+      k.box(3.1, 0.2, 0.16, 0, 0.95, 0.1 * s, { c: s > 0 ? '#8a6238' : '#74502e', p: 2, rz: s * 0.5, mid: 1 }).box(0.18, 1.9, 0.18, s * 1.25, 0, 0, { c: '#5a3c22', p: 2 });
+      k.cyl(0, 0.09, 0.3, s * 1.25, 1.88, 0, { c: '#c9b48a', s: 4 });
+    }
+    k.box(3, 0.24, 0.12, 0, 1.45, 0.16, { c: '#f07a1c' });
+    for (let i = 0; i < 4; i++) k.box(0.3, 0.25, 0.13, -1.12 + i * 0.75, 1.445, 0.163, { c: '#f4f0e0', rz: 0.35, e: 0.2 });
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 5 - r; i++) k.sph(0.34, -1.24 + i * 0.62 + r * 0.31, 0.17 + r * 0.29, 0.55, { c: (i + r) % 2 ? '#b8a478' : '#a8946a', ky: 0.52, kz: 0.72, s: 10 });
+    for (const s of [-1, 1]) k.tor(0.35, 0.03, s * 0.8, 1.72, -0.05, { c: '#8a929a', ry: 1.2, s: 14, p: 4 });
+  },
+  // picchetto dei rilievi: la croce di gesso dove va piantata la palina
+  picchetto: k => {
+    for (const s of [-1, 1]) k.box(1.5, 0.03, 0.16, 0, 0.02, 0, { c: '#f4f0e0', ry: s * 0.785, e: 0.35 });
+    k.tor(0.85, 0.035, 0, 0.03, 0, { c: '#f07a1c', rx: 1.57, e: 0.8 }).cyl(0.03, 0.05, 0.6, 0, 0, 0, { c: '#8a6238', s: 6 }).box(0.3, 0.16, 0.02, 0.16, 0.44, 0, { c: '#f07a1c', e: 0.4 });
+  },
+  // palina da rilievo, a strisce bianche e rosse
+  palina: k => {
+    for (let i = 0; i < 6; i++) k.cyl(0.055, 0.055, 0.42, 0, i * 0.42, 0, { c: i % 2 ? '#f4f0e6' : '#d8382a', s: 10, e: 0.25 });
+    k.cyl(0, 0.075, 0.2, 0, 2.52, 0, { c: '#d9b04a', s: 10 }).tor(0.32, 0.05, 0, 0.05, 0, { c: '#8a929a', rx: 1.57, s: 16, p: 4 });
+    for (let i = 0; i < 3; i++) k.at(0, 0, 0, (i * TAU) / 3, () => k.cyl(0.025, 0.025, 1.1, 0, 0.42, 0.3, { c: '#6a4a2c', rx: -0.62, mid: 1, s: 6 }));
+    k.box(0.62, 0.36, 0.03, 0.35, 1.98, 0, { c: '#f07a1c', e: 0.45 }).box(0.16, 0.16, 0.05, 0.35, 2.08, 0, { c: '#fff4e0', rz: 0.785 });
   },
   turbina: k => {
     k.box(2.2, 0.5, 1.8, 0, 0, 0, { c: '#6a6460', p: 1 }).cyl(1.15, 1.15, 1.9, 0, 1.6, 0, { c: '#8a949a', rx: 1.57, mid: 1, p: 4, s: 18 }).cyl(0.96, 0.96, 1.94, 0, 1.6, 0, { c: '#ff7a3a', rx: 1.57, mid: 1, e: 1.6, s: 18 });

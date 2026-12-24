@@ -70,25 +70,25 @@ export const HEROES = {
     lim: ['Mani della Guaritrice', 'Nessuna ferita resiste: tutti si rialzano.'],
   },
   mirko: {
-    n: 'Gnagno', t: 'Botanico', c: '#b8d84a', hp: 1.16, dm: 1.02, spd: 0.97, reach: 3.1, slash: '#d8f08a', sup: 'veleno',
-    d: 'Mirko, per tutti Gnagno. Botanico del Castello di Jerago, cura il giardino del mastio e parla alle rose. Cuore d’oro, già dato a Vero. Quando si arrabbia, fanno paura anche le ortiche.',
-    look: { skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.8, hat: 'paglia', coat: '#a8432f', trim: '#7f9a44', bare: 0, apron: '#5f6f34', weapon: 'falcetto', borsa: '#6f5a34', bulk: 1.15, pants: '#4d4030', skirt: 0 },
+    n: 'Gnagno', t: 'Geniere', c: '#ff9a3a', hp: 1.16, dm: 1.02, spd: 0.97, reach: 3.1, slash: '#ffc07a', sup: 'mine',
+    d: 'Mirko, per tutti Gnagno: elmetto con la lampada, gilet arancione e vanghetta sempre in mano. Ponti, strade, mine e barricate: dove c’è lui si passa sempre. Cuore d’oro, già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
+    look: { skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.8, hat: 'elmetto', coat: '#5f6a44', trim: '#2f3424', bare: 0, gilet: '#f07a1c', weapon: 'vanga', borsa: '#6f5a34', bulk: 1.15, pants: '#4a4a36', skirt: 0 },
     ab: [
-      ['liana', 'Frustata di Liana', 16, 5, 'Una liana schiocca in tondo e tira i nemici verso di te.', 1],
-      ['spore', 'Spore Velenose', 22, 10, 'Una nuvola avvelena chi la respira.', 1],
-      ['radici', 'Radici Serpeggianti', 30, 13, 'Radici emergono dal suolo e bloccano i nemici.', 3],
-      ['rovo', 'Rovo Gigante', 42, 16, 'Un rovo alto come il mastio esplode sotto il bersaglio.', 5],
+      ['granata', 'Granata Stordente', 18, 7, 'Un lampo, un botto, e chi sta vicino al bersaglio resta stordito.', 1],
+      ['mine', 'Campo Minato', 24, 11, 'Cinque mine attorno al nemico: chi si muove se ne accorge.', 1],
+      ['carica', 'Carica Cava', 30, 12, 'Apre un varco in linea retta. In qualunque cosa.', 3],
+      ['ponte', 'Ponte Bailey', 42, 16, 'Un ponte intero montato in quattro minuti. Sopra il nemico.', 5],
     ],
-    lim: ['Giardino Primordiale', 'La foresta si riprende il campo di battaglia.'],
+    lim: ['Grande Demolizione', 'Mirko conta all’indietro da tre. Al due sono già tutti a terra.'],
   },
   vero: {
-    n: 'Vero', t: 'Fata dei Sogni', c: '#e08aff', hp: 0.95, dm: 1.02, spd: 1.03, ranged: '#e08aff', reach: 15, sup: 'cura',
-    d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Fata dei Sogni del Castello di Jerago: la sua polvere addormenta i fantasmi del mastio.',
-    look: { skin: '#d8a27e', hair: '#0e0b10', eyes: '#2a1a10', eyeE: 0, fem: 1, hs: 'lunghi', coat: '#6f3a96', trim: '#e8c8ff', skirt: 0.72, ali: '#c07aff', hat: 'diadema', weapon: 'bacchetta', wg: '#e08aff', h: 0.9, bulk: 1.08 },
+    n: 'Vero', t: 'Fata Meccanica', c: '#e08aff', hp: 0.95, dm: 1.02, spd: 1.03, ranged: '#e08aff', reach: 15, sup: 'cura',
+    d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirko, il suo Gnagno, e titolare dell’officina meccanica di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
+    look: { skin: '#d8a27e', hair: '#0e0b10', eyes: '#2a1a10', eyeE: 0, fem: 1, hs: 'lunghi', coat: '#6f3a96', trim: '#e8c8ff', skirt: 0.72, ali: '#c07aff', hat: 'diadema', weapon: 'inglese', wg: '#e08aff', cintura: '#7a5230', h: 0.9, bulk: 1.08 },
     ab: [
       ['sonno', 'Sonno Fatato', 22, 10, 'Polvere dei sogni: i nemici davanti crollano addormentati.', 1],
       ['rugiada', 'Rugiada del Mattino', 28, 13, 'Gocce fatate ristorano la squadra.', 1],
-      ['petali', 'Vortice di Petali', 32, 12, 'Un turbine risucchia e taglia i nemici.', 3],
+      ['petali', 'Turbine di Bulloni', 32, 12, 'Polvere di fata e una cassetta di bulloni: il turbine risucchia i nemici.', 3],
       ['onda', 'Onda dei Sogni', 44, 17, 'Il lago di Varese si alza come in un sogno.', 5],
     ],
     lim: ['Regno delle Fate', 'Il nemico non trova più l’uscita.'],
@@ -121,7 +121,7 @@ export const RAR = [
   ['Raro', '#6aa8f0'],
   ['Leggendario', '#f0a63c'],
 ];
-const LUOGO = { varese: 'di Varese', vedano: 'dell’Olona', castiglione: 'di Castiglione', jerago: 'di Jerago', samarate: 'delle Officine', sacromonte: 'del Sacro Monte', daverio: 'di Daverio' };
+const LUOGO = { varese: 'di Varese', vedano: 'dell’Olona', castiglione: 'di Castiglione', jerago: 'di Jerago', gallarate: 'di Gallarate', samarate: 'delle Officine', sacromonte: 'del Sacro Monte', daverio: 'di Daverio' };
 const ADJ = [['consunta', 'da viaggio', 'semplice'], ['lucente', 'fidata', 'ben battuta'], ['runica', 'del Capitano', 'cesellata'], ['dell’Alba', 'delle Ore', 'del Giorno del Sì']];
 const r = Math.random, pick = a => a[(r() * a.length) | 0];
 export function genItem(slot, lvl, rar, zone) {
@@ -156,12 +156,15 @@ export const OGG = {
   campana: { n: 'Campanella di Ambrogio', d: 'Finché la tenete, +3% ai colpi critici.', c: '#e6c15a' },
   vernice: { n: 'Vernice Speciale', d: 'Per il Colosso del parco di Vedano.', c: '#e0463a' },
   reliquia: { n: 'Reliquia del Cardinale', d: 'La dama di Castiglione la sta cercando.', c: '#c04a5a' },
+  pacco_smoke: { n: 'Pacco di Smoke One', d: 'Carta millimetrata, matite, squadre e compasso. Sul biglietto: «Per il nostro Mirko».', c: '#3a6fd0' },
+  compasso_zii: { n: 'Compasso degli Zii', d: 'Regalo di Smoke One: fa cerchi perfetti. Finché lo tenete, +4% ai danni delle abilità.', c: '#d8b45a' },
 };
 export const RICORDI = {
   anello: ['Anello di Fidanzamento', 'Ste lo tiene in tasca da venerdì. Tutti i venerdì.'],
   spartito: ['Spartito della Marcia Nuziale', 'Scritto da Fabri su un tovagliolo.'],
   fedi: ['Fedi Nuziali', 'Forgiate da Pasq con un filo d’oro del Sigillo del Meriggio.'],
-  bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Non appassisce.'],
+  bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
+  mappa: ['Mappa di Ste e Gnagno', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
 };
 
 /* ---------- Nemici ---------- */
@@ -179,6 +182,9 @@ export const FOES = {
   cavaliere: { n: 'Cavaliere Errante', m: { coat: '#2e4053', trim: '#cb4335', metal: '#8593a0', plate: 1, pauldron: 1, hat: 'elmo', cape: '#7a2a22', weapon: 'spada', off: 'scudo', sc: '#cb4335', bulk: 1.1, h: 1.04 }, hp: 90, d: 15, sp: 3.7, rg: 2.5, w: 0.6, cd: 1.8, xp: 27 },
   arpia: { n: 'Arpia delle Colline', m: { kind: 'bird', coat: '#af7ac5', trim: '#5a2a70', eyes: '#ffe060', h: 0.9 }, hp: 60, d: 13, sp: 5.4, rg: 11, w: 0.6, cd: 2.2, xp: 25, shot: '#d8a0ff', fl: 1 },
   cinghiale: { n: 'Cinghiale Corazzato', m: { kind: 'wolf', cinghiale: 1, coat: '#5a3418', trim: '#2a1a10', h: 1.12 }, hp: 96, d: 16, sp: 4.6, rg: 2.3, w: 0.65, cd: 2, xp: 27, r: 0.7, dash: 1 },
+  tarma: { n: 'Tarma del Cotonificio', m: { kind: 'moth', coat: '#c9b48a', trim: '#7a5c3a', eyes: '#ff7a4a', h: 1 }, hp: 64, d: 14, sp: 4.6, rg: 9, w: 0.6, cd: 2.2, xp: 27, shot: '#e8d8a8', fl: 1, c: '#e8d8a8' },
+  spoletta: { n: 'Spoletta Impazzita', m: { kind: 'spool', coat: '#b8433a', trim: '#8a5a34', eyes: '#ffe07a', h: 1 }, hp: 76, d: 16, sp: 4.8, rg: 2.4, w: 0.55, cd: 1.8, xp: 28, r: 0.6, dash: 1, c: '#ff9a7a' },
+  volpe_latta: { n: 'Volpe di Latta', m: { kind: 'wolf', latta: 1, coat: '#c4632a', trim: '#5a626a', eyes: '#8fe0ff', spike: '#9aa4ac', h: 0.92 }, hp: 72, d: 15, sp: 6.2, rg: 2.2, w: 0.42, cd: 1.6, xp: 28, dash: 1, c: '#8fe0ff' },
   automa: { n: 'Automa della Cava', m: { golem: 1, robot: 1, coat: '#7f8c8d', glowC: '#ff4a3a', h: 1.12 }, hp: 108, d: 17, sp: 2.9, rg: 2.8, w: 0.85, cd: 2.1, xp: 31, r: 0.8, slam: 2.8, c: '#ff6a4a' },
   falco_acciaio: { n: 'Falco d’Acciaio', m: { kind: 'bird', acciaio: 1, coat: '#aab7b8', trim: '#5a666a', eyes: '#5dcfff', h: 0.85 }, hp: 66, d: 15, sp: 6, rg: 2.8, w: 0.5, cd: 1.9, xp: 29, dash: 1, fl: 1, c: '#8fe0ff' },
   vespa: { n: 'Vespa Gigante', m: { kind: 'wasp', coat: '#f1c40f', trim: '#1c1710', h: 1 }, hp: 58, d: 14, sp: 5.2, rg: 2.3, w: 0.42, cd: 1.6, xp: 28, dash: 1, fl: 1, c: '#ffe060' },
@@ -189,6 +195,7 @@ export const FOES = {
   boss_golem: { n: 'Guardiano del Lazzaretto', ph: 'Il rintocco si fa più fitto', boss: 1, m: { golem: 1, statua: 1, coat: '#9a958a', glowC: '#7fd3ff', h: 2.35 }, hp: 560, d: 20, sp: 2.5, rg: 4.2, w: 1, cd: 1.8, xp: 170, r: 1.5, c: '#7fd3ff', pat: ['slam', 'lines', 'rain'] },
   boss_cardinale: { n: 'Ombra del Cardinale', ph: 'La processione avanza', boss: 1, m: { ghost: 1, coat: '#a01f22', trim: '#f1c40f', hat: 'cardinale', eyes: '#ffd23a', weapon: 'pastorale', wg: '#ffd23a', cape: '#701418', h: 1.8 }, hp: 640, d: 22, sp: 3.1, rg: 15, w: 0.8, cd: 1.3, xp: 210, r: 1, c: '#ff5a4a', fl: 1, pat: ['volley', 'blink', 'summon', 'spiral', 'rain'], sum: 'spettro' },
   boss_cavaliere: { n: 'Cavaliere Senza Tempo', ph: 'Ottocento anni di furia', boss: 1, m: { coat: '#1b2036', trim: '#a05ad0', metal: '#39415a', plate: 1, pauldron: 1, hat: 'cimiero', cape: '#5a2a80', weapon: 'spadone', wc: '#b89ae0', wg: '#a05ad0', eyes: '#c08aff', bulk: 1.25, h: 1.7, glowT: 1 }, hp: 760, d: 24, sp: 4.2, rg: 4.3, w: 0.7, cd: 1.25, xp: 260, r: 1, c: '#c08aff', pat: ['charge', 'spin', 'lines', 'summon', 'clock'], sum: 'cavaliere' },
+  boss_bisonte: { n: 'Il Bisonte', ph: 'Il motore va su di giri', boss: 1, m: { kind: 'truck', coat: '#e0a020', trim: '#23262c', eyes: '#ff4a2a', h: 1.5 }, hp: 830, d: 24, sp: 4, rg: 5.4, w: 0.8, cd: 1.35, xp: 290, r: 2.4, c: '#ffb03a', pat: ['charge', 'slam', 'volley', 'charge', 'lines', 'spin', 'rain'] },
   boss_drago_acciaio: { n: 'Drago d’Acciaio', ph: 'Turbine al massimo', boss: 1, m: { kind: 'dragon', coat: '#8a979c', trim: '#3a464e', h: 2.5 }, hp: 900, d: 25, sp: 3.4, rg: 6, w: 0.8, cd: 1.3, xp: 320, r: 2.6, c: '#ff7a3a', pat: ['breath', 'charge', 'rain', 'spin', 'volley', 'slam'] },
   boss_eterna: { n: 'Eterna, Strega del Tempo', boss: 1, m: { coat: '#3a1a5a', trim: '#f1c40f', skirt: 0.84, fem: 1, hair: '#d8d0ea', hs: 'lunghi', skin: '#d8c8dc', eyes: '#ffd86a', hat: 'strega', cape: '#1a0b2a', weapon: 'clessidra', wg: '#ffd86a', orologio: 1, h: 1.35, bulk: 0.95 }, hp: 820, d: 26, sp: 3.6, rg: 14, w: 0.7, cd: 1.1, xp: 200, r: 0.8, c: '#c08aff', fl: 1, float: 1, pat: ['clock', 'volley', 'blink', 'spiral', 'rain', 'summon'], sum: 'anima' },
   boss_eterna2: { n: 'Eterna Scatenata', ph: 'Compressione del Tempo', boss: 1, m: { coat: '#7a1a2c', trim: '#ffd86a', skirt: 0.86, fem: 1, hair: '#f4ecff', hs: 'lunghi', skin: '#e0c8d8', eyes: '#85e1ff', hat: 'strega', cape: '#2a0b1c', weapon: 'falce', wc: '#85c1e9', wg: '#85c1e9', orologio: 1, rings: 1, h: 2.1, bulk: 0.95 }, hp: 980, d: 28, sp: 4, rg: 6, w: 0.75, cd: 1, xp: 0, r: 1.1, c: '#ff6a9a', fl: 1, float: 1, pat: ['clock', 'charge', 'spiral', 'slam', 'rain', 'blink', 'spin', 'volley'] },
@@ -199,6 +206,7 @@ export const GROUPS = {
   vedano: { r: ['lupo', 'lupo'], A: ['lupo', 'bandito', 'bandito'], B: ['fungo', 'lupo', 'fungo', 'lupo'], elite: ['lupo', 'Il Capobranco'] },
   castiglione: { r: ['serpe'], A: ['spettro', 'serpe', 'spettro'], B: ['gargoyle', 'spettro', 'spettro', 'serpe'], elite: ['gargoyle', 'Il Doccione Maggiore'] },
   jerago: { r: ['cinghiale'], A: ['cinghiale', 'cinghiale', 'arpia'], B: ['cavaliere', 'arpia', 'cavaliere', 'cinghiale'], elite: ['cinghiale', 'Zanna di Ferro'] },
+  gallarate: { r: ['volpe_latta', 'tarma'], A: ['tarma', 'volpe_latta', 'tarma'], B: ['spoletta', 'tarma', 'spoletta', 'volpe_latta'], elite: ['spoletta', 'La Gran Spola'] },
   samarate: { r: ['vespa', 'vespa'], A: ['automa', 'vespa', 'vespa'], B: ['automa', 'falco_acciaio', 'falco_acciaio', 'automa'], elite: ['automa', 'Il Caporeparto'] },
   sacromonte: { r: ['chimera'], A: ['guardiano', 'anima', 'anima'], B: ['chimera', 'guardiano', 'anima', 'chimera'], elite: ['chimera', 'La Prima Chimera'] },
 };

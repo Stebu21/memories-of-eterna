@@ -64,6 +64,36 @@ export const ZONES = {
     ground2: '#94803e',
     climb: 11,
   }),
+  gallarate: Z('Gallarate', 'La città delle tessiture', {
+    sky: sera('#2a1f50', '#ec8058', '#5e4048', '#ffa468', '#86587a', 0.52),
+    fog: ['#a06a6a', 0.0056],
+    sun: ['#ffba8c', 2.7],
+    hemi: ['#a090d4', '#6a4a46', 1.6],
+    ground: '#6f7440',
+    ground2: '#86605e',
+    road: '#a59a8e',
+  }),
+  officina: Z('L’officina di Vero', 'Gallarate. Aperta anche di venerdì, soprattutto di venerdì', {
+    sky: sera('#2a1f50', '#ec8058', '#5e4048', '#ffa468', '#86587a', 0.5),
+    fog: ['#3c3440', 0.006],
+    sun: ['#ffd8a8', 1.9],
+    hemi: ['#b0a8e0', '#6a5048', 1.75],
+    ground: '#77736e',
+    ground2: '#6d6964',
+    road: '#7a7671',
+    inner: 1,
+  }),
+  casa_ste: Z('Casa di Piera e Sergio', 'Vedano Olona, via Monetti 22', {
+    sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
+    fog: ['#4a3630', 0.006],
+    sun: ['#ffcf98', 2],
+    hemi: ['#b8a4c8', '#8a5a3c', 1.7],
+    ground: '#9a6a42',
+    ground2: '#8f623c',
+    road: '#9a6a42',
+    inner: 1,
+    amb: 'ember',
+  }),
   samarate: Z('Samarate', 'Le officine e la brughiera', {
     sky: sera('#241c44', '#d8584a', '#5a3040', '#ff7a4a', '#6a4058', 0.5),
     fog: ['#8a5658', 0.006],
@@ -131,20 +161,20 @@ const DAY = {
   amb: 'motes',
   win: '#9fc4dc',
 };
-export const zoneLook = (id, day) => (day && !['falo', 'chiesa', 'lago', 'accademia'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day) => (day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
-function chain({ r = 29, m = 6, A, B, arena, n1, n2, w = 4.5, ...o }) {
+function chain({ r = 29, m = 6, A, B, arena, n1, n2, w = 4.5, oltre = [], posti = {}, ...o }) {
   const u = Math.hypot(B[0] - arena[0], B[1] - arena[1]),
     k = (arena[2] + 1) / u,
     h = [0, 0, r, m];
   return {
-    shapes: [h, [...A, 2], [...B, 2], [...arena, 3.5], [...n1, 1], [...n2, 1], link(h, A, w), link(A, B, w), link(B, arena, w), link(A, n1, 3), link(B, n2, 3)],
+    shapes: [h, [...A, 2], [...B, 2], [...arena, 3.5], [...n1, 1], [...n2, 1], link(h, A, w), link(A, B, w), link(B, arena, w), link(A, n1, 3), link(B, n2, 3), ...oltre],
     arena,
     paved: [0, 3],
     dirt: [3],
-    S: { spawn: [0, r - 5], hub: [0, 0], A, B, arena, n1, n2, gate: [lerp(arena[0], B[0], k), lerp(arena[1], B[1], k)], gateA: Math.atan2(B[0] - arena[0], B[1] - arena[1]) },
+    S: { spawn: [0, r - 5], hub: [0, 0], A, B, arena, n1, n2, gate: [lerp(arena[0], B[0], k), lerp(arena[1], B[1], k)], gateA: Math.atan2(B[0] - arena[0], B[1] - arena[1]), ...posti },
     city: [[0, 0, r, 2, 8.4]],
     ...o,
   };
@@ -189,6 +219,9 @@ export const LAY = {
     rise: colline(0.6, 9),
     river: { w: 6.5, p: [[-150, -10], [-90, -30], [-40, -50], [10, -46], [60, -54], [110, -40], [190, -60]] },
     walls: 'cappella',
+    // il giardino di via Monetti
+    oltre: [[21.5, 25, 7.6, 8], [15, 17.4, 21.5, 25, 2.4]],
+    posti: { casa: [21.5, 25] },
   }),
   castiglione: chain({
     A: [-16, -78, 20],
@@ -201,6 +234,9 @@ export const LAY = {
     walls: 'gotico',
   }),
   jerago: chain({ A: [16, -78, 21], B: [-30, -120, 20], arena: [4, -180, 24], n1: [56, -92, 9], n2: [-72, -130, 9], rise: colline(0.8, 10), walls: 'castello' }),
+  gallarate: chain({ A: [18, -80, 22], B: [-28, -122, 21], arena: [2, -186, 25], n1: [62, -94, 9], n2: [-72, -132, 9], rise: colline(0.3, 4), walls: 'cotonificio', posti: { piazza: [-21.5, -5], brughiera: [27, -89], officina: [27.4, -6] } }),
+  officina: { shapes: [[-6, 0, 6, 0, 6.6, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], pc: [7, -4] }, inner: 0.7, alto: 6, rise: () => 0 },
+  casa_ste: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   samarate: chain({ A: [-14, -80, 22], B: [30, -122, 22], arena: [0, -186, 26], n1: [-56, -94, 9], n2: [74, -130, 9], rise: colline(0.2, 3), walls: 'pista' }),
   sacromonte: chain({
     r: 17,
@@ -242,6 +278,7 @@ export const HOUSES = {
   vedano: HO(['#e6d3a8', '#d9b88a', '#efe4cc', '#cfa07a'], { tall: 0.95, legno: 0.4 }),
   castiglione: HO(['#d8b078', '#c98a5a', '#e0c498', '#b87850'], { cotto: 0.45, tall: 1.05 }),
   jerago: HO(['#d0b88a', '#b89a74', '#e0ccA0', '#c08a64'], { legno: 0.6, sasso: 0.4 }),
+  gallarate: HO(['#e6cfa0', '#d9a88a', '#efe2c6', '#c98a72', '#d8c8b0'], { cotto: 0.25, port: 0.4, tall: 1.2 }),
   samarate: HO(['#c8785a', '#b86a50', '#e0cca8', '#d8b890'], { cotto: 0.4, tall: 0.95 }),
   sacromonte: HO(['#efe2c8', '#e6d0a4', '#d8c0a0'], { sasso: 0.5, tall: 0.9 }),
   daverio: HO(['#f0dcae', '#f4e8d0', '#e8bc90', '#e0a888', '#dcd8b0'], { legno: 0.3, fiori: 1 }),
@@ -328,7 +365,7 @@ export const mount = (w, k, n, R0, R1, h, c, snow, cz = -70) => {
     });
   }
 };
-const alpi = (w, k, cz) => {
+export const alpi = (w, k, cz) => {
   mount(w, k, 20, 210, 260, 38, w.Z.day ? '#6f9458' : '#5a5468', 0, cz);
   mount(w, k, 22, 330, 430, 120, w.Z.day ? '#8aa0b8' : '#6a5a88', w.Z.day ? '#ffffff' : '#f0b8a8', cz);
 };
@@ -397,7 +434,7 @@ export function facciata(w, k, W, H, o = {}) {
   k.box(0.18, 2, 0.18, 0, H + W * 0.3, 0, { c: '#e6c15a' }).box(1.1, 0.18, 0.18, 0, H + W * 0.3 + 1.2, 0, { c: '#e6c15a' });
 }
 // giro di mura attorno all'arena, aperto sulla porta
-function recinto(w, k, f, n = 26, off = 2.6) {
+export function recinto(w, k, f, n = 26, off = 2.6) {
   const [ax, az, R] = w.arena,
     ga = w.S.gateA;
   for (let i = 0; i < n; i++) {
@@ -409,7 +446,7 @@ function recinto(w, k, f, n = 26, off = 2.6) {
     k.at(x, w.height(ax, az) - 0.5, z, a + Math.PI, () => f((TAU * (R + off)) / n + 0.35, i, q));
   }
 }
-const atGate = (w, k, d, f) => {
+export const atGate = (w, k, d, f) => {
   const [gx, gz] = w.S.gate,
     a = w.S.gateA;
   k.at(gx + Math.sin(a) * d, w.height(...w.arena) - 0.4, gz + Math.cos(a) * d, a, f);
@@ -419,16 +456,16 @@ export const aiuola = (w, k, x, z, a, b, c, ry = 0) =>
     k.box(a, 0.34, b, 0, 0, 0, { c: '#4f7a3a', p: 5 }).box(a - 0.5, 0.36, b - 0.5, 0, 0, 0, { c: '#5a4632' });
     for (let i = 0; i < a * b * 1.5; i++) k.sph(0.12 + w.r() * 0.07, (w.r() - 0.5) * (a - 0.8), 0.45 + w.r() * 0.12, (w.r() - 0.5) * (b - 0.8), { c: Array.isArray(c) ? w.r.pick(c) : c, s: 5 });
   });
-const siepe = (w, k, x, z, l, ry = 0, h = 1) => k.at(x, w.height(x, z) - 0.05, z, ry, () => k.box(l, h, 0.8, 0, 0, 0, { c: '#3f6a34', p: 5 }));
+export const siepe = (w, k, x, z, l, ry = 0, h = 1) => k.at(x, w.height(x, z) - 0.05, z, ry, () => k.box(l, h, 0.8, 0, 0, 0, { c: '#3f6a34', p: 5 }));
 const cono = (w, k, x, z) => k.at(x, w.height(x, z), z, 0, () => k.cyl(0.4, 0.3, 0.5, 0, 0, 0, { c: '#b0603f' }).cyl(0.05, 0.62, 2, 0, 0.45, 0, { c: '#3f6a34', p: 5, s: 9 }));
-const panca = (w, k, x, z, ry) => {
+export const panca = (w, k, x, z, ry) => {
   k.at(x, w.height(x, z), z, ry, () => {
     for (const s of [-1, 1]) k.box(0.1, 0.45, 0.5, s * 0.8, 0, 0, { c: '#2b2628' });
     k.box(2, 0.08, 0.55, 0, 0.45, 0, { c: '#7a5638', p: 2 }).box(2, 0.5, 0.07, 0, 0.62, -0.26, { c: '#7a5638', p: 2, rx: -0.15 });
   });
   w.prop(x, z, 0.8);
 };
-const fontana = (w, k, x, z, s = 1) => {
+export const fontana = (w, k, x, z, s = 1) => {
   k.at(x, w.height(x, z), z, 0, () =>
     k
       .cyl(4 * s, 4.2 * s, 0.75, 0, 0, 0, { c: '#d9ccb4', s: 20 })
@@ -442,7 +479,7 @@ const fontana = (w, k, x, z, s = 1) => {
   w.prop(x, z, 4.5 * s);
   w.fonti.push([x, w.height(x, z) + 3.9, z]);
 };
-const banco = (w, k, x, z, ry, c) => {
+export const banco = (w, k, x, z, ry, c) => {
   const r = w.r;
   k.at(x, w.height(x, z), z, ry, () => {
     k.box(3.4, 1, 1.3, 0, 0, 0, { c: '#7a5a3c', p: 2 });
@@ -797,8 +834,10 @@ export const LAND = {
       k.box(l, 8.4, 1.6, 0, 0, 0, { c: '#a89478', p: 1 }).box(l + 0.1, 0.5, 2.3, 0, 8, 0, { c: '#8f7d66', p: 1 });
       for (let j = 0; j < 3; j++) k.box(l / 5, 1.1, 0.7, (j - 1) * (l / 3), 8.5, 0.6, { c: '#a89478', p: 1 });
       if (i % 4 === 1) k.box(1.7, 4.4, 0.14, 0, 2.6, 0.9, { c: '#5a2a80' }).box(0.8, 0.8, 0.18, 0, 4.6, 0.92, { c: '#e6c15a', rz: 0.78 });
-      // rovi con le rose di Gnagno
-      for (let j = 0; j < 3; j++) k.tor(1 + w.r() * 1.1, 0.12, (w.r() - 0.5) * l, 0.6 + w.r() * 2.4, 0.9, { c: '#3f5a2c', arc: 3 + w.r() * 2, rz: w.r() * 6, s: 12 }).sph(0.2, (w.r() - 0.5) * l, 1 + w.r() * 4, 1.1, { c: '#d83a5a', s: 7 });
+      // le difese di Gnagno: sacchi di sabbia e travi puntellate
+      if (i % 2 === 0) {
+        for (let q = 0; q < 2; q++) for (let j = 0; j < 4 - q; j++) k.sph(0.42, -1.1 + j * 0.74 + q * 0.37, 0.55 + q * 0.34, 1.3, { c: (j + q) % 2 ? '#b8a478' : '#a08c62', ky: 0.5, kz: 0.75, s: 9 });
+      } else for (const s of [-1, 1]) k.box(0.24, 4.6, 0.24, s * l * 0.28, 0.2, 1.5, { c: '#74502e', p: 2, rx: -0.3 }).box(l * 0.7, 0.2, 0.16, 0, 1.9 + s * 0.8, 1.05, { c: '#8a6238', p: 2 });
     });
     const [x, z, R] = w.arena,
       y = w.height(x, z) - 0.6;
@@ -1202,7 +1241,7 @@ function raggio(w, x, y, z, s, c) {
 }
 
 /* ---------- Alberi e oggetti sparsi ---------- */
-const latif = (a, b, t = '#6a4a34') => (k, r) => {
+export const latif = (a, b, t = '#6a4a34') => (k, r) => {
   k.cyl(0.16, 0.3, 2.4, 0, 0, 0, { c: t, s: 7 });
   for (let i = 0; i < 5; i++) k.sph(1.1 + r() * 0.5, (r() - 0.5) * 1.9, 2.7 + r() * 1.6, (r() - 0.5) * 1.9, { c: i % 2 ? a : b, p: 5, ky: 0.8, s: 9 });
 };
@@ -1221,6 +1260,7 @@ export const TREES = {
   vedano: mix(pioppo, latif('#5f8440', '#789448'), latif('#6a8a48', '#4f7a40')),
   castiglione: mix(latif('#b08a3c', '#98803a'), cipresso, latif('#7a8a40', '#8f9444')),
   jerago: mix(latif('#a8743a', '#8a7a3a'), latif('#6f8040', '#7f8a44'), pino('#4f6a44', '#445e3c')),
+  gallarate: mix(erica, erica, pino('#56704a', '#4a6242'), latif('#8a9a58', '#7a8a4c', '#e4dcd0'), latif('#b0803c', '#9a7a3a')),
   samarate: mix(erica, erica, pino('#56704a', '#4a6242'), latif('#8a9a78', '#7a8a68', '#d8d0c4')),
   sacromonte: mix(pino('#44603f', '#38543a'), latif('#5a7444', '#6a8048'), cipresso),
   daverio: mix(latif('#6f9444', '#86a850'), latif('#e8a8bc', '#f0bcc8'), cipresso, latif('#5f8a44', '#789a4c')),
@@ -1240,6 +1280,7 @@ export const RUIN = {
   vedano: mix(masso('#7d8478'), legna, masso('#8a8276')),
   castiglione: mix(colonna, masso('#9a8468'), botte),
   jerago: mix(balla, legna, masso('#8a7a68'), botte),
+  gallarate: mix(balla, rottame, masso('#7a7470'), legna),
   samarate: mix(rottame, rottame, masso('#7a7470')),
   sacromonte: mix(colonna, masso('#6d6474')),
   daverio: masso('#9a9284'),

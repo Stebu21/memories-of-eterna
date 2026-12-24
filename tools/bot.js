@@ -4,6 +4,9 @@ const { HEROES } = await import('../js/data.js');
 const DT = 1 / 30;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
+// alle domande del capitolo della mappa risponde giusto, alle altre la prima voce
+G.pickOpt = o => Math.max(0, o.findIndex(t => /PHP|QGIS/.test(t)));
+
 export const bot = { abilita: 0.6, sconfitte: 0, diario: [] };
 let griglia = null,
   via = null,

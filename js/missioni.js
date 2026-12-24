@@ -134,6 +134,43 @@ export const QUESTS = {
     after:[ ['Contadina','I campi sono quieti. Ho persino rimesso lo spaventapasseri. Più che altro per compagnia.'] ],
   },
 
+  jerago_pacco: {
+    name:'Il pacco di Smoke One', town:'Jerago con Orago', giver:'Zia di Mirko',
+    kind:'item', item:'pacco_smoke', itemName:'Pacco di Smoke One', need:1,
+    desc:'Gli zii di Mirko, della cartoleria-tabaccheria Smoke One di Jerago, aspettano un pacco per il nipote. Il corriere l’ha perso nei prati fuori dal paese, a destra della strada: sarà in un forziere.',
+    reward:{ gold:180, item:'compasso_zii', qty:1 },
+    offer:[
+      ['Zia di Mirko','Benvenuti da Smoke One! Cartoleria, tabaccheria e, se capita, consigli di famiglia. Io e mio marito siamo gli zii di Mirko.'],
+      ['Zia di Mirko','Gli avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno con l’elmetto.'],
+      ['Zia di Mirko','Ma il corriere è scappato da un’arpia e l’ha lasciato nei prati fuori Jerago, chiuso in un forziere. Ce lo riportate?'],
+    ],
+    accepted:[ ['Zia di Mirko','Uscite dal paese e guardate a destra, nel primo prato. E se vedete il corriere, ditegli che può tornare.'] ],
+    progress:[ ['Zia di Mirko','Niente pacco? Mio marito ha già temperato tutte le matite del negozio. Due volte.'] ],
+    complete:[
+      ['Zia di Mirko','Il pacco! Con il nastro ancora intero! Ci mettiamo un biglietto e glielo facciamo trovare sul tavolo.'],
+      ['Zia di Mirko','Ce n’erano due, di compassi: uno è vostro. Così nemmeno voi girate a vuoto.'],
+    ],
+    after:[ ['Zia di Mirko','A Mirko e Vero abbiamo messo da parte anche un’agenda. Quella nuova, con il sabato bello grande.'] ],
+  },
+
+  gallarate_tarme: {
+    name:'Tarme nella stoffa', town:'Gallarate', giver:'Sarto',
+    kind:'kill', target:'tarma', targetName:'Tarme del Cotonificio', need:3,
+    desc:'Le Tarme del vecchio cotonificio divorano le stoffe di Gallarate. Il sarto ne vuole 3 in meno: volano nella brughiera fuori dal paese e attorno al cotonificio.',
+    reward:{ gold:260, item:'elisir', qty:1 },
+    offer:[
+      ['Sarto','Vede questo rotolo? Lana pettinata, la migliore di Gallarate. E vede questo buco? È grosso come un cane.'],
+      ['Sarto','Tarme! Ma tarme con l’apertura alare di un falco. Vengono dal vecchio cotonificio. Me ne tolga di mezzo TRE e le faccio un prezzo da amico. Anzi, un regalo.'],
+    ],
+    accepted:[ ['Sarto','Volano nella brughiera, qui fuori. Odiano il fuoco e il vento. E la naftalina, ma l’ho finita.'] ],
+    progress:[ ['Sarto','Sento ancora sgranocchiare. Quello era un cappotto.'] ],
+    complete:[
+      ['Sarto','Silenzio. Niente sgranocchi. I miei rotoli sono salvi!'],
+      ['Sarto','Ecco la ricompensa. E per l’abito dello sposo, sappia che l’orlo glielo rifaccio gratis.'],
+    ],
+    after:[ ['Sarto','Affari a gonfie vele. Il blu notte va a ruba: colpa di un certo matrimonio, dicono.'] ],
+  },
+
   samarate_automi: {
     name:'Ferraglia ribelle', town:'Samarate', giver:'Meccanico',
     kind:'kill', target:'automa', targetName:'Automi della Cava', need:3,

@@ -617,7 +617,7 @@ export function humanoid(o) {
           });
         }
       const H = { c: o.hair },
-        hs = ['elmo', 'cimiero', 'cappuccio', 'mitra'].includes(o.hat) ? 'n' : o.hs || 'corti';
+        hs = ['elmo', 'cimiero', 'cappuccio', 'mitra', 'elmetto'].includes(o.hat) ? 'n' : o.hs || 'corti';
       if (hs === 'stempiato') {
         k.sph(0.146 * dw, 0, 1.685, -0.04, { ...H, ky: 0.8, kz: 0.98 });
         for (const s of [-1, 1]) k.box(0.028, 0.1, 0.08, s * 0.137, 1.64, 0.02, H);
@@ -831,9 +831,16 @@ export function wolf(o) {
     ];
   k.b(1, () => {
     const f = o.cinghiale ? 1.3 : 1;
-    k.sph(0.25 * f, 0, 0.74, 0.2, { c, ky: 1, kz: 1.35 }).sph(0.21 * f, 0, 0.74, -0.25, { c, kz: 1.4 });
+    k.sph(0.25 * f, 0, 0.74, 0.2, { c, ky: 1, kz: 1.35, p: o.latta ? 4 : 0 }).sph(0.21 * f, 0, 0.74, -0.25, { c, kz: 1.4, p: o.latta ? 4 : 0 });
+    // giocattolo di latta: cerchi rivettati, pancia chiara e chiavetta di carica
+    if (o.latta) {
+      for (const [z, r] of [[0.36, 0.215], [0.06, 0.245], [-0.2, 0.215]]) k.tor(r, 0.014, 0, 0.74, z, { c: d, s: 20 });
+      k.sph(0.2, 0, 0.67, 0.2, { c: '#efe2cc', ky: 0.95, kz: 1.45 });
+      k.cyl(0.018, 0.018, 0.2, 0.3, 0.8, 0, { c: '#d9b04a', rz: 1.57, mid: 1, s: 7 });
+      for (const s of [-1, 1]) k.tor(0.07, 0.02, 0.42, 0.8, s * 0.075, { c: '#d9b04a', ry: 1.57, s: 14 });
+    }
     if (o.cinghiale) for (let i = 0; i < 3; i++) k.at(0, 0.76, 0.26 - i * 0.3, 0, () => k.cyl(0.35, 0.36, 0.2, 0, 0, 0, { c: '#8a8f94', rx: 1.57, mid: 1, s: 12 }).tor(0.36, 0.015, 0, 0, 0.09, { c: '#4a4f54' }));
-    for (let i = 0; i < (o.ratto ? 0 : 8); i++) k.cyl(0, 0.06, o.cinghiale ? 0.32 : 0.26, 0, (o.cinghiale ? 1 : 0.88) - i * 0.012, 0.34 - i * 0.11, { c: o.spike || d, rx: -0.7, s: 4, e: o.spike ? 0.8 : 0 });
+    for (let i = 0; i < (o.ratto || o.latta ? 0 : 8); i++) k.cyl(0, 0.06, o.cinghiale ? 0.32 : 0.26, 0, (o.cinghiale ? 1 : 0.88) - i * 0.012, 0.34 - i * 0.11, { c: o.spike || d, rx: -0.7, s: 4, e: o.spike ? 0.8 : 0 });
   });
   k.b(2, () => {
     k.sph(0.19, 0, 0.9, 0.46, { c, ky: 0.95 })
@@ -854,6 +861,7 @@ export function wolf(o) {
   });
   if (o.ratto) k.b(3, () => k.cyl(0.02, 0.045, 0.45, 0, 0.72, -0.68, { c: '#c08f88', rx: -1.7, mid: 1, s: 7 }).cyl(0.004, 0.02, 0.5, 0, 0.62, -1.12, { c: '#c08f88', rx: -1.9, mid: 1, s: 6 }));
   else if (o.cinghiale) k.b(3, () => k.cyl(0.01, 0.025, 0.24, 0, 0.8, -0.66, { c: d, rx: -1, s: 5 }));
+  else if (o.latta) k.b(3, () => k.cyl(0.05, 0.07, 0.26, 0, 0.78, -0.58, { c: d, rx: -1.8, mid: 1, p: 4 }).sph(0.15, 0, 0.8, -0.86, { c, ky: 0.95, kz: 1.7, p: 4 }).sph(0.1, 0, 0.83, -1.12, { c: '#f4ecdc', kz: 1.35 }).tor(0.14, 0.012, 0, 0.8, -0.86, { c: d, s: 16 }));
   else k.b(3, () => k.cyl(0.05, 0.09, 0.3, 0, 0.76, -0.6, { c, rx: -1.9, mid: 1 }).cyl(0.08, 0.02, 0.34, 0, 0.7, -0.86, { c: d, rx: -1.8 + Math.PI, mid: 1, s: 8 }));
   for (const [b, x, z] of [
     [4, 0.14, 0.32],
@@ -1034,7 +1042,7 @@ export const ANIM = {
     r.set(10, sw - 0.05 * mv);
     r.set(9, clamp(S(p + 1.9)) * a * 1.5 + 0.06);
     r.set(11, clamp(S(p + 1.9 + Math.PI)) * a * 1.5 + 0.06);
-    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra'].includes(r.o.weapon);
+    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra', 'vanga'].includes(r.o.weapon);
     r.set(4, sw * 0.85 + S(t * 1.7) * 0.02, 0, 0.13);
     r.set(5, -0.25 - run * 0.8);
     r.set(6, -sw * (two ? 0.4 : 0.85) - (r.o.weapon ? 0.22 : 0), 0, -0.13);

@@ -169,38 +169,36 @@ const A = {
     C('#fff0b0');
     for (const e of vicini(G, P.p, 13).slice(0, 7)) G.zone({ x: e.p.x, z: e.p.z, r: 2.6, delay: 0.55 + Math.random() * 0.4, dmg: pw * 2.7, team: 0, c: '#fff0a0', pl: { pl: 1, stun: 1.2 }, sfx: 'boom', burst: 1, star: 1 });
   },
-  liana({ G, P, pw }) {
-    G.act(P, 'spin', 0.5);
-    G.slash(P, 6.4, 0, '#a8e07a');
-    G.slash(P, 5.4, 0, '#d8f08a', 1);
-    for (const e of vicini(G, P.p, 6.8)) {
-      G.hurt(e, pw * 1.25, { pl: 1, from: P.p, kb: 0, slow: 1.5 });
-      if (e.boss || e.st === 'die') continue;
-      const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z),
-        d = clamp(dist2(e.p, P.p) - 2, 0, 5) * 6.5;
-      e.v.set(Math.sin(a) * d, 0, Math.cos(a) * d);
-    }
-    snd.sfx('swing');
+  granata({ G, P, pw, t, C, rk }) {
+    C('#ffd08a');
+    const q = t ? t.p : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 6),
+      x = q.x,
+      z = q.z;
+    lancio(G, P.p, x, z, '#ffb04a', 0.42);
+    G.zone({ x, z, r: 4.4, delay: 0.42, dmg: pw * 1.35, team: 0, c: '#fff0b0', pl: { pl: 1, stun: 1.6 + rk * 0.3, kb: 3 }, sfx: 'boom', burst: 1 });
   },
-  spore({ G, P, pw, t, C }) {
-    C('#c8e07a');
+  mine({ G, P, pw, t, C }) {
+    C('#ffb060');
     const q = t ? t.p : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 5);
-    G.zone({ x: q.x, z: q.z, r: 4.6, delay: 0.3, live: 4, tick: 0.8, dmg: pw * 0.28, team: 0, c: '#b0d84a', pl: { pl: 1, kb: 0, velo: 5, slow: 1.4 }, sfx: 'cast', burst: 1 });
-  },
-  radici({ G, P, pw, C }) {
-    C('#c89a5a');
-    for (const e of vicini(G, P.p, 10).slice(0, 8)) {
-      G.zone({ x: e.p.x, z: e.p.z, r: 1.7 + e.r, delay: 0.32, dmg: pw * 1.35, team: 0, c: '#b08a4a', pl: { pl: 1, stun: 2.2, slow: 4, kb: 0 }, sfx: 'boom', burst: 1 });
-      G.later(0.3, () => spine(G, e.p, 1.3, 5));
+    mina(G, q.x, q.z, 0.45, pw * 1.3, 1);
+    for (let i = 0; i < 4; i++) {
+      const a = P.yaw + (i * TAU) / 4 + 0.7;
+      mina(G, q.x + Math.sin(a) * 3.4, q.z + Math.cos(a) * 3.4, 0.75 + i * 0.28, pw * 1.05, 1);
     }
   },
-  rovo({ G, P, pw, t, C }) {
-    C('#a0d85a');
+  carica({ G, P, pw, C, F }) {
+    C('#ffc890');
+    G.zone({ x: P.p.x + F.x * 7, z: P.p.z + F.z * 7, r: 7, w: 1.7, ry: P.yaw, shape: 1, delay: 0.5, dmg: pw * 2.5, team: 0, c: '#ff9a3a', pl: { pl: 1, stun: 0.8, kb: 7, crit: 15 }, sfx: 'boom', burst: 1 });
+    for (let k = 1; k < 6; k++) G.zone({ x: P.p.x + F.x * k * 2.6, z: P.p.z + F.z * k * 2.6, r: 1.2, delay: 0.46 + k * 0.05, dmg: 0, team: 0, c: '#ffd890', burst: 1 });
+  },
+  ponte({ G, P, pw, t, C }) {
+    C('#ffa04a');
     const q = t ? t.p : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 7),
       x = q.x,
       z = q.z;
-    G.zone({ x, z, r: 5, delay: 0.6, dmg: pw * 3.9, team: 0, c: '#8ad04a', pl: { pl: 1, stun: 1.6, velo: 4, kb: 6 }, sfx: 'boom', burst: 1 });
-    G.later(0.55, () => spine(G, V(x, 0, z), 3.4, 9));
+    bailey(G, x, z, P.yaw + Math.PI / 2);
+    G.zone({ x, z, r: 5.2, delay: 0.62, dmg: pw * 3.8, team: 0, c: '#ff9a3a', pl: { pl: 1, stun: 2, kb: 5 }, sfx: 'boom', burst: 1 });
+    for (const s of [-1, 1]) G.zone({ x: x + Math.cos(P.yaw) * s * 5.4, z: z - Math.sin(P.yaw) * s * 5.4, r: 2.4, delay: 0.72, dmg: pw * 0.9, team: 0, c: '#ffc07a', pl: { pl: 1 }, burst: 1 });
   },
   sonno({ G, P, pw, C, F, rk }) {
     C('#e0a0ff');
@@ -213,9 +211,9 @@ const A = {
     snd.sfx('fata');
   },
   petali({ G, P, pw, t, C }) {
-    C('#ffa8d8');
+    C('#d8b0ff');
     const q = t ? t.p : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 6);
-    G.zone({ x: q.x, z: q.z, r: 5.2, delay: 0.3, live: 3.6, tick: 0.42, dmg: pw * 0.55, team: 0, c: '#ff9ad0', pl: { pl: 1, kb: 0, slow: 1 }, sfx: 'fata', burst: 1, vortice: 1 });
+    G.zone({ x: q.x, z: q.z, r: 5.2, delay: 0.3, live: 3.6, tick: 0.42, dmg: pw * 0.55, team: 0, c: '#c89aff', pl: { pl: 1, kb: 0, slow: 1 }, sfx: 'ferro', burst: 1, vortice: 1 });
   },
   onda({ G, P, pw, C, F }) {
     C('#7ac8ff');
@@ -280,27 +278,56 @@ export function fulmine(G, p, c) {
   G.shake = Math.max(G.shake, 0.16);
   snd.sfx('tuono');
 }
-// spine vegetali che escono da terra e rientrano
-function spine(G, p, h, n) {
-  const m = G.world.obj(p.x, p.z, k => {
-      for (let i = 0; i < n; i++) {
-        const a = (i * TAU) / n,
-          R = i ? h * 0.42 : 0;
-        k.cyl(0, 0.16 * h * 0.5 + 0.08, h * (i ? 0.7 + Math.random() * 0.4 : 1.25), Math.sin(a) * R, -0.1, Math.cos(a) * R, { c: i % 2 ? '#5a7a34' : '#6a5230', s: 6, rx: Math.cos(a) * 0.35 * (i ? 1 : 0), rz: -Math.sin(a) * 0.35 * (i ? 1 : 0) });
-      }
-    }, Math.random() * 6),
+// oggetto di scena che dura poco: passo(m, t) lo muove, a fine corsa sparisce
+function provvisorio(G, x, z, dura, fai, passo, ry = 0) {
+  const m = G.world.obj(x, z, fai, ry),
     y = m.position.y;
   let t = 0;
   const f = dt => {
     t += dt;
-    m.position.y = y - h * 1.3 * (1 - clamp(t * 7) * (1 - clamp((t - 1.3) * 1.6)));
-    if (t > 2.1 && m.visible) {
-      m.visible = false;
-      G.world.anims = G.world.anims.filter(x => x !== f);
-    }
+    passo?.(m, t, y);
+    if (t < dura || !m.visible) return;
+    m.visible = false;
+    G.world.g.remove(m);
+    m.geometry.dispose();
+    G.world.anims = G.world.anims.filter(q => q !== f);
   };
-  m.position.y = y - h * 1.3;
+  passo?.(m, 0, y);
   G.world.anims.push(f);
+  return m;
+}
+// una mina: si accende, lampeggia e salta
+function mina(G, x, z, attesa, dmg, pl) {
+  if (G.world.sdf(x, z) > 0) return;
+  provvisorio(G, x, z, attesa, k => k.cyl(0.34, 0.42, 0.12, 0, 0, 0, { c: '#4a5238', p: 4, s: 14 }).cyl(0.13, 0.16, 0.08, 0, 0.11, 0, { c: '#ff5a2a', e: 2.4, s: 10 }).tor(0.36, 0.025, 0, 0.1, 0, { c: '#2a2e20', rx: 1.57, s: 16 }), (m, t, y) => (m.position.y = y - 0.2 * (1 - clamp(t * 9))));
+  G.zone({ x, z, r: 2.3, delay: attesa, dmg, team: 0, c: '#ffae4a', pl: { pl, stun: 0.7, slow: 2, kb: 4 }, sfx: 'boom', burst: 1 });
+}
+// lancio a parabola di una granata
+function lancio(G, da, x, z, c, dura) {
+  const x0 = da.x,
+    z0 = da.z,
+    fine = G.world.height(x, z) - G.world.height(x0, z0);
+  provvisorio(G, x0, z0, dura, k => k.sph(0.13, 0, 0, 0, { c: '#4a5238', ky: 1.25, p: 4, s: 10 }).cyl(0.05, 0.06, 0.1, 0, 0.14, 0, { c: '#c9a24a', s: 8 }).sph(0.05, 0, 0.27, 0, { c, e: 3, s: 7 }), (m, t, y) => {
+    const u = clamp(t / dura);
+    m.position.set(x0 + (x - x0) * u, y + 1.3 * (1 - u) + fine * u + Math.sin(u * Math.PI) * 2.6, z0 + (z - z0) * u);
+    m.rotation.x = t * 14;
+  });
+}
+// un ponte Bailey: pannelli a croce e assi, cade dal cielo e resta un attimo a terra
+function bailey(G, x, z, ry) {
+  provvisorio(G, x, z, 2.3, k => {
+    for (const s of [-1, 1]) {
+      k.box(9, 0.16, 0.14, 0, 0.1, s * 1.25, { c: '#5f6a4a', p: 4 }).box(9, 0.16, 0.14, 0, 1.3, s * 1.25, { c: '#5f6a4a', p: 4 });
+      for (let i = 0; i < 6; i++) {
+        k.box(0.13, 1.2, 0.13, -4.4 + i * 1.76, 0.14, s * 1.25, { c: '#4c5639', p: 4 });
+        if (i < 5) for (const q of [-1, 1]) k.box(2.05, 0.08, 0.08, -3.52 + i * 1.76, 0.8, s * 1.25, { c: '#77825c', rz: q * 0.6, mid: 1, p: 4 });
+      }
+    }
+    for (let i = 0; i < 15; i++) k.box(0.52, 0.09, 2.7, -4.2 + i * 0.6, 0.22, 0, { c: i % 2 ? '#8a6a44' : '#7a5a38', p: 2 });
+  }, (m, t, y) => {
+    m.position.y = t < 0.6 ? y + 14 * (1 - (t / 0.6) ** 2) : y + Math.max(0, Math.sin((t - 0.6) * 16)) * 0.22 * Math.max(0, 1 - (t - 0.6) * 3) - clamp((t - 1.8) * 2.4) * 1.6;
+    m.rotation.z = t < 0.6 ? 0.12 * (1 - t / 0.6) : 0;
+  }, ry);
 }
 
 /* ---------- Mosse limite ---------- */
@@ -360,8 +387,10 @@ export function limite(G, P) {
       su(2.6, { stun: 1.5 });
     },
     mirko() {
-      anello('#8ad04a');
-      su(4.4, { stun: 3, velo: 8, kb: 0 }, e => spine(G, e.p, 1.6 + e.r, 6));
+      anello('#ff9a3a');
+      su(4.6, { stun: 3, kb: 8 }, e => {
+        for (let i = 0; i < 3; i++) mina(G, e.p.x + Math.sin(i * 2.1) * 1.6, e.p.z + Math.cos(i * 2.1) * 1.6, 0.25 + i * 0.16, pw * 0.35, 1);
+      });
     },
     vero() {
       anello('#e08aff');
@@ -415,10 +444,10 @@ export function supporto(G, e, t) {
       P.shT = G.time + 10;
       snd.sfx('incudine');
       return true;
-    case 'veleno':
+    case 'mine':
       if (!t) return false;
-      fai('Spore!');
-      G.zone({ x: t.p.x, z: t.p.z, r: 3.8, delay: 0.4, live: 3, tick: 0.8, dmg: pw * 0.3, team: 0, c: '#b0d84a', pl: { kb: 0, velo: 4 }, burst: 1 });
+      fai('Mine!');
+      for (let i = 0; i < 3; i++) mina(G, t.p.x + Math.sin(i * 2.1 + e.yaw) * 1.7, t.p.z + Math.cos(i * 2.1 + e.yaw) * 1.7, 0.5 + i * 0.2, pw * 0.75, 0);
       return true;
     case 'taglio':
       if (!t || dist2(t.p, e.p) > 9) return false;

@@ -7,6 +7,8 @@ import { LOOKS, VOCI, FESTA, SPOSO } from './personaggi.js';
 import { NPCS, EVENTS, TESTIMONI, missionText, nextGoal } from './trama.js';
 import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
 import { matrimonio, titoliDiCoda } from './scene.js';
+import { PROPS } from './world.js';
+import { pc } from './pc.js';
 import { glow } from './gfx.js';
 import * as snd from './audio.js';
 
@@ -22,16 +24,20 @@ export const SIG = {
   vespro: ['Vespro', '#ff7a5a', 'jerago', 'castello'],
   notte: ['Notte', '#8aa0ff', 'samarate', 'officina'],
 };
-const COL = { vedano: '#ffb07a', castiglione: '#ffd84a', jerago: '#ff7a5a', samarate: '#ffe07a', sacromonte: '#c08aff' };
+const COL = { vedano: '#ffb07a', castiglione: '#ffd84a', jerago: '#ff7a5a', gallarate: '#ffb04a', samarate: '#ffe07a', sacromonte: '#c08aff' };
 // evento dell'arena, capo, chi ci aspetta dentro
 const ARENA = {
   vedano: { ev: 'lazzaretto', capo: 'boss_golem', con: [] },
   castiglione: { ev: 'collegiata', capo: 'boss_cardinale', con: ['pasq', 'fabri', 'elly'] },
   jerago: { ev: 'castello', capo: 'boss_cavaliere', con: ['vero', 'mirko'] },
+  gallarate: { ev: 'bisonte', capo: 'boss_bisonte', con: [] },
   samarate: { ev: 'officina', capo: 'boss_drago_acciaio', con: ['sofy'] },
   sacromonte: { ev: 'finale', capo: 'boss_eterna', con: [], tutti: 1 },
 };
-const fatto = z => F()[{ vedano: 'sigillo_alba', castiglione: 'sigillo_meriggio', jerago: 'sigillo_vespro', samarate: 'sigillo_notte', sacromonte: 'eterna_vinta' }[z]];
+// luoghi al chiuso: il paese a cui appartengono e il posto davanti alla porta
+const FUORI = { accademia: ['varese', [0, -50, 0]], officina: ['gallarate', [24.5, -6, -1.57]], casa_ste: ['vedano', [20, 22.5, -2.4]] };
+export const paeseDi = id => FUORI[id]?.[0] || id;
+const fatto = z => F()[{ vedano: 'sigillo_alba', castiglione: 'sigillo_meriggio', jerago: 'sigillo_vespro', gallarate: 'bisonte_ok', samarate: 'sigillo_notte', sacromonte: 'eterna_vinta' }[z]];
 
 /* ---------- Chi abita dove: [id in NPCS, aspetto, nome, x, z, verso, missione] ---------- */
 const PAESI = {
@@ -56,7 +62,9 @@ const PAESI = {
     ['vedano_parco', 'custode', 'Custode del parco', 22, -6, -1.2, 'vedano_gundam'],
     ['vedano_anziano', 'anziano', 'Anziano', -14, -13, 0.8, 'vedano_lupi'],
     ['bottegaio', 'bottegaio', 'Bottegaio', 17, 9, -2, 0, 'bottega'],
+    ['ste_sergio', 'sergio', 'Sergio', 16.6, 25.6, -2],
   ],
+  casa_ste: [['ste_piera', 'piera', 'Piera', 2.7, -2.4, -0.5]],
   castiglione: [
     ['castiglione_palazzo', 'castellano', 'Custode del Palazzo', -14, -13, 0.8],
     ['castiglione_pittore', 'pittore', 'Pittore', -18, 3, 1.4, 'castiglione_spettri'],
@@ -69,8 +77,18 @@ const PAESI = {
     ['jerago_bambino', 'bambino', 'Bambino', 4, 8, 2.6],
     ['jerago_contadina', 'contadina', 'Contadina', -18, 3, 1.4, 'jerago_cinghiali'],
     ['abitante2', 'passante1', 'Abitante', -12, -13, 0.8],
+    ['smoke_zia', 'zia', 'Zia di Mirko', -26, -8.2, 1.4, 'jerago_pacco'],
+    ['smoke_zio', 'zio', 'Zio di Mirko', -26.2, -3.8, 1.7, 0, 'bottega'],
     ['bottegaio', 'bottegaio', 'Bottegaio', 18, 7, -1.8, 0, 'bottega'],
   ],
+  gallarate: [
+    ['gallarate_autista', 'autista', 'Autista', 9, -15, -0.2],
+    ['gallarate_sarto', 'sarto', 'Sarto', 16.6, 14.6, -2.3, 'gallarate_tarme'],
+    ['gallarate_sarta', 'commessa', 'Commessa', 19.2, 9.6, -1.9, 0, 'bottega'],
+    ['gallarate_sacrestano', 'sagrestano', 'Sagrestano', -19, 4, 1.3],
+    ['gallarate_bimbo', 'bambino', 'Bimbo', 4, 8.6, 2.6],
+  ],
+  officina: [['gallarate_garzone', 'garzone', 'Garzone', -3.6, 2.4, 0.9]],
   samarate: [
     ['samarate_meccanico', 'meccanico', 'Meccanico', -18, 2, 1.4, 'samarate_automi'],
     ['samarate_nonna', 'nonna', 'Nonna del parco', 11, 16, -2.5],
@@ -92,13 +110,14 @@ const PAESI = {
 const GUIDE = { vedano: 'vedano_custode', castiglione: 'pasq', jerago: 'jerago_castellano', samarate: 'sofy' };
 const CARRO = { varese: [-13, 20], sacromonte: [-9.5, 8], daverio: [-13, 14] },
   AVVISI = { varese: [9, 21], sacromonte: [-3, 13], daverio: [12, 14] },
-  EDICOLA = { varese: [-19, 13], vedano: [-3, -22], castiglione: [-1, -22], jerago: [-1, -22], samarate: [2, -22], sacromonte: [9, -8], daverio: [16, 4] };
+  EDICOLA = { varese: [-19, 13], vedano: [-3, -22], castiglione: [-1, -22], jerago: [-1, -22], gallarate: [-2, -22], samarate: [2, -22], sacromonte: [9, -8], daverio: [16, 4] };
 // Taglie: il mostro solitario di ogni luogo
 const TAGLIA = {
   varese: 'Si aggira oltre il secondo prato, dietro le cascine.',
   vedano: 'Visto nella radura a ovest, oltre il bosco dei funghi.',
   castiglione: 'Si è staccato dalla Collegiata e ora veglia sulla radura a est.',
   jerago: 'Ha travolto tre steccati e un trattore. Sta nella radura a ovest.',
+  gallarate: 'Gira da sola nella radura a ovest e tira il filo a chi passa.',
   samarate: 'Dà ordini agli altri automi dalla piazzola a est.',
   sacromonte: 'Dorme in fondo alla terrazza a ovest. Si consiglia di non svegliarla.',
 };
@@ -150,20 +169,20 @@ const PROVE = {
     },
   },
   jerago: {
-    t: 'I rovi di Gnagno',
-    d: st => (st.T > 0 ? `Tagliate gli altri rovi: ${st.n} su 4, restano ${Math.ceil(st.T)} secondi` : 'Tagliate i quattro rovi prima che ricrescano'),
-    apre: ['I rovi si ritirano', 'Il portone del castello è spalancato'],
+    t: 'Le barricate di Gnagno',
+    d: st => (st.T > 0 ? `Smontate le altre barricate: ${st.n} su 4, restano ${Math.ceil(st.T)} secondi` : 'Smontate le quattro barricate prima che si richiudano'),
+    apre: ['Le barricate cedono', 'Il portone del castello è spalancato'],
     su(W, st) {
       const { A, B } = W.S;
       st.n = st.T = 0;
-      punti(W, st, 'rovo', [[A[0] + 13, A[1] + 5], [A[0] - 13, A[1] - 6], [B[0] + 13, B[1] + 5], [B[0] - 12, B[1] - 8]], '#b06aff', () => 'Taglia il rovo', p => {
-        ok(st, p, '#8ad04a');
+      punti(W, st, 'barricata', [[A[0] + 13, A[1] + 5], [A[0] - 13, A[1] - 6], [B[0] + 13, B[1] + 5], [B[0] - 12, B[1] - 8]], '#ffa04a', () => 'Smonta la barricata', p => {
+        ok(st, p, '#e0b070');
         p.m.visible = false;
-        snd.sfx('lama');
+        snd.sfx('incudine');
         if (!st.n++) {
           st.T = 90;
-          UI.toast('I rovi ricrescono in fretta: 90 secondi');
-        } else UI.toast(`Rovi tagliati: ${st.n} su 4`);
+          UI.toast('Gnagno le ha fatte a molla: 90 secondi e si richiudono');
+        } else UI.toast(`Barricate smontate: ${st.n} su 4`);
         if (st.n === 4) {
           st.T = 0;
           STORY.apri('jerago');
@@ -181,7 +200,46 @@ const PROVE = {
         p.gl.scale.setScalar(1.4);
       }
       snd.sfx('bad');
-      UI.toast('I rovi sono ricresciuti. Ricominciate.');
+      UI.toast('Le barricate si sono richiuse. Ricominciate.');
+    },
+  },
+  // le paline si piantano solo dopo che Ste e Gnagno si sono seduti al PC
+  gallarate: {
+    t: 'Le paline del geniere',
+    d: st => `Piantate le paline per la mappa: ${st.n} su 3`,
+    apre: ['La strada si raddrizza', 'Il cancello del cotonificio è libero'],
+    su(W, st) {
+      const f = F();
+      st.n = 0;
+      st.pts = [];
+      for (const [k, luogo] of [['punto_piazza', 'piazza'], ['punto_brughiera', 'brughiera']]) {
+        if (f[k] || !f.mappa_inizio) {
+          st.n += f[k] ? 1 : 0;
+          continue;
+        }
+        const [x, z] = W.S[luogo],
+          p = G.thing('picchetto', x, z, {
+            r: 3.6,
+            cr: 0.1,
+            glow: '#ffa040',
+            gs: 1.6,
+            gy: 1.4,
+            label: 'Pianta la palina',
+            show: () => !p?.fatto,
+            fn: async () => {
+              if (G.fight > 0) return UI.toast('Non mentre combattete');
+              ok(st, p, '#ffa040');
+              p.m.visible = false;
+              snd.sfx('ferro');
+              palina(x, z);
+              st.n++;
+              await STORY.scenetta(x, z, k);
+              if (st.n === 2) STORY.apri('gallarate');
+              else UI.banner('Palina piantata', f.punto_brughiera ? 'Ora la piazza, davanti alla basilica' : 'Ora la brughiera, fuori dal paese');
+            },
+          });
+        st.pts.push(p);
+      }
     },
   },
   samarate: {
@@ -209,7 +267,7 @@ const PROVE = {
       const L = [
         ['Alba', 'Riki', 'L’Alba. Quella che non arriva da tre giorni. Ancora un poco, e te la restituiamo.'],
         ['Meriggio', 'Pasq', 'Il Meriggio. Il filo d’oro che manca è nelle fedi. Reggerà lo stesso.'],
-        ['Vespro', 'Gnagno', 'Il Vespro. L’ora giusta per annaffiare. Lo dico sempre.'],
+        ['Vespro', 'Gnagno', 'Il Vespro. L’ora in cui si smonta il cantiere e si torna a casa. Tutti.'],
         ['Notte', 'Sofia', 'La Notte. Dopo la notte viene il sabato, Ste.'],
       ];
       st.n = 0;
@@ -246,6 +304,7 @@ const ok = (st, p, c, su) => {
   G.fx.emit(p.x, G.world.height(p.x, p.z) + 2, p.z, c, { n: 50, sp: 4, up: 3, life: 1.2, g: 0 });
   if (su) p.gl.scale.setScalar(2.4);
 };
+const palina = (x, z) => G.world.obj(x, z, PROPS.palina, 0.5, { r: 0.6 });
 export const sigillo = (x, z, c, y = 1.5) => G.world.obj(x, z, k => k.cyl(0.42, 0.42, 0.1, 0, 0, 0, { c: '#d9a83c', rx: 1.57, mid: 1, s: 24 }).cyl(0.31, 0.31, 0.14, 0, 0, 0, { c, rx: 1.57, mid: 1, s: 24, e: 1.5 }).tor(0.5, 0.045, 0, 0, 0, { c: '#ffe9a0', s: 24, e: 0.5 }), 0, { y });
 
 /* ---------- Voci nei dialoghi ---------- */
@@ -262,7 +321,7 @@ export const STORY = {
   actor(w) {
     if (!w) return null;
     if (G.talkE?.n === w) return G.talkE;
-    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio'].includes(w) && this.boss) return this.boss;
+    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte'].includes(w) && this.boss) return this.boss;
     const h = chiE(w);
     if (h && G.P?.h === h) return G.P;
     return G.ents.find(e => (h ? e.h === h || e.id === h : e.n === w) && e.team === 0) || null;
@@ -280,12 +339,20 @@ export const STORY = {
     this.occupato = 0;
     s.seen[id] = 1;
     for (const r of PAESI[id] || []) this.abitante(r);
-    if (id === 'accademia') {
-      G.thing(null, 0, 19.6, { m: new THREE.Object3D(), r: 3, label: 'Esci in città', glow: '#ffd08a', gs: 1.6, gy: 2.6, fn: () => G.enter('varese', { at: [0, -50, 0] }) });
+    if (FUORI[id]) {
+      const [t, z] = { accademia: ['Esci in città', 19.6], officina: ['Esci in piazza', 6.3], casa_ste: ['Esci in giardino', 4.9] }[id];
+      G.thing(null, 0, z, { m: new THREE.Object3D(), r: { accademia: 3, officina: 2.7, casa_ste: 2 }[id], label: t, glow: '#ffd08a', gs: id === 'accademia' ? 1.6 : 0.2, gy: id === 'accademia' ? 2.6 : 2.2, fn: () => G.enter(FUORI[id][0], { at: FUORI[id][1] }) });
+      if (id === 'officina') this.officina();
+      if (id === 'casa_ste') {
+        G.thing(null, 0, -3.9, { m: new THREE.Object3D(), r: 2.4, label: 'Scaldatevi al camino', glow: '#ffb060', gs: 0.1, gy: 1, fn: () => { this.ristora(); UI.toast('La squadra è riposata', '#ffcf8a'); G.save(true); } });
+        this.forziere('casa0', -3.6, -3.7, 1, 'granpozione');
+      }
       return;
     }
     const f = F();
     if (id === 'varese') G.thing(null, 0, -58.6, { m: new THREE.Object3D(), r: 3.6, label: 'Entra nell’Accademia', glow: '#ffd08a', gs: 1.8, gy: 2.6, fn: () => G.enter('accademia') });
+    if (id === 'vedano') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: 'Entra da Piera e Sergio', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => G.enter('casa_ste') });
+    if (id === 'gallarate') this.gallarate(W, f);
     if (id === 'castiglione' && !f.pasq_join) this.amico('castiglione_pasq_npc', 'pasq', 7, -14, -0.1);
     if (id === 'samarate' && !f.sofy_join) this.amico('samarate_sofy_npc', 'sofy', 7, -14, -0.1);
     const c = CARRO[id] || [-16, 14],
@@ -313,7 +380,8 @@ export const STORY = {
       varese: [[off(n1, 0, -3), 1, 'etere'], [off(n2, 2, -3), 2, 'coda_fenice'], [off(B, 13, -8), 1, 'granpozione'], [[-86, 24], 0, 'granpozione']],
       vedano: [[[24, 3], 0, 'vernice'], [off(n1, 4, 2), 1, 'vernice'], [off(n2, -2, -3), 2, 'vernice'], [off(B, 13, -9), 1, 'etere']],
       castiglione: [[off(n1, -2, -3), 1, 'granpozione'], [off(n2, 3, -3), 2, 'reliquia'], [off(A, 4, -15), 1, 'etere']],
-      jerago: [[off(n1, 3, -3), 1, 'etere'], [off(n2, -3, -2), 2, 'elisir'], [off(B, 3, 15), 1, 'granpozione']],
+      jerago: [[off(n1, 3, -3), 1, 'etere'], [off(n2, -3, -2), 2, 'elisir'], [off(B, 3, 15), 1, 'granpozione'], [off(A, 15, 6), 0, 'pacco_smoke']],
+      gallarate: [[off(n1, 3, -2), 1, 'granpozione'], [off(n2, -2, -3), 2, 'elisir'], [off(B, -13, -8), 1, 'etere']],
       samarate: [[off(n1, -4, 2), 1, 'granpozione'], [off(n2, 3, -3), 2, 'coda_fenice'], [off(B, 14, -9), 1, 'elisir']],
       sacromonte: [[off(n1, 2, -2), 2, 'elisir'], [off(n2, -2, -2), 3, 'granpozione'], [off(B, 6, 12), 2, 'etere']],
     }[id];
@@ -330,6 +398,125 @@ export const STORY = {
     this.edicola(sh[0] + Math.cos(a) * 3.4, sh[1] - Math.sin(a) * 3.4);
     if (!aperto) PROVE[id].su(W, this.st);
     this.arena(id);
+  },
+  /* ---------- Gallarate: l'officina, la mappa, il Bisonte ---------- */
+  gallarate(W, f) {
+    const [x, z] = W.S.officina;
+    G.thing(null, x, z, { m: new THREE.Object3D(), r: 3.8, label: 'Entra nell’officina di Vero', glow: '#e0b0ff', gs: 2, gy: 2.4, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('officina')) });
+    for (const k of ['piazza', 'brughiera']) if (f['punto_' + k]) palina(...W.S[k]);
+    if (!f.bisonte_ok) return;
+    const [ax, az] = W.S.arena;
+    palina(ax + 5, az - 3);
+    // il carro attrezzi, tornato a casa
+    G.npc('bisonte', 21.6, -17.6, -0.9, { ...LOOKS.bisonte, nozze: f.eterna_vinta ? 1 : 0 }, 'Bisonte', null, { fisso: 1, libero: 1 });
+    W.prop(21.6, -17.6, 2.6);
+    G.thing(null, 21.6, -17.6, { m: new THREE.Object3D(), r: 5.2, label: 'Parti col Bisonte', glow: '#ffe0a0', gs: 0.1, gy: 3, show: () => !!f.mappa_ok, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : UI.travel(true)) });
+  },
+  officina() {
+    const f = F(),
+      [x, z] = G.world.S.pc,
+      alPC = f.mappa_inizio && !f.mappa_ok;
+    // finché la mappa non è pronta, Ste e Gnagno restano seduti qui
+    if (alPC)
+      for (const [h, dx] of [['ste', -0.85], ['mirko', 0.85]])
+        G.npc(h, x + dx, -5.62, Math.PI, { ...HEROES[h].look, weapon: 0 }, HEROES[h].n, null, { st: 'sit', fisso: 1, libero: 1, dy: 0.1, lato: h === 'ste' ? 2.3 : -2.3 });
+    G.thing(null, x, z + 0.5, {
+      m: new THREE.Object3D(),
+      r: 2.6,
+      label: !f.sigillo_vespro ? 'Il computer di Vero' : !f.mappa_inizio ? 'Guardate il computer' : alPC && !f.bisonte_ok ? 'Parla con Ste e Gnagno' : alPC ? 'Tracciate la mappa' : 'La mappa di Ste e Gnagno',
+      glow: '#bff0c8',
+      gs: 0.2,
+      gy: 2.1,
+      fn: async () => {
+        if (!f.sigillo_vespro) return UI.talk(null, d => d.say('', EVENTS.mappa.lockedMsg));
+        if (!f.mappa_inizio) return this.alPC('mappa');
+        if (alPC && f.bisonte_ok) return this.alPC('mappa_finale');
+        if (alPC) return UI.talk(null, async d => { for (const [n, id] of [['Ste', 'mappa_ste'], ['Gnagno', 'mappa_gnagno']]) for (const t of this.righe(id)) await d.say(n, t); });
+        let r = 0;
+        await UI.talk(null, async d => {
+          await d.say('', 'Sullo schermo, la strada per Samarate è ferma al suo posto. In un angolo del foglio: «Ste e Gnagno, terza notte».');
+          r = await d.ask(['Apriamo la mappa della provincia.', 'Tracciamo di nuovo la strada.', 'Lasciamola lì, che funziona.']);
+        });
+        if (r === 0) return UI.travel(true);
+        if (r === 1) {
+          G.mode = 'talk';
+          UI.hudE.classList.add('off');
+          await pc('traccia');
+          UI.hudE.classList.remove('off');
+          G.mode = 'play';
+        }
+      },
+    });
+  },
+  // la squadra davanti al PC: le scene che aprono e chiudono il capitolo della mappa
+  async alPC(ev) {
+    if (this.occupato) return;
+    this.occupato = 1;
+    const f = F();
+    try {
+      G.mode = 'talk';
+      G.peace = true;
+      await UI.nero(1);
+      if (f.mappa_inizio) {
+        this.raduna(5.2, -1.2, Math.PI, this.ordine(S().party));
+      } else {
+        this.raduna(3.6, -1.8, Math.PI, this.ordine(S().party.filter(h => h !== 'ste' && h !== 'mirko').concat('ste', 'mirko')), { cerchio: 2.9 });
+      }
+      G.fuoco = { p: new THREE.Vector3(7, 0, -7) };
+      UI.apri();
+      G.wide = { x: 5.4, z: -3.4, a: -0.5, r: 6.6, h: 2.9, y: 1.3 };
+      await UI.nero(0);
+      await this.passi(EVENTS[ev].steps);
+    } finally {
+      this.occupato = 0;
+      G.fuoco = null;
+      G.peace = false;
+    }
+  },
+  // una breve scena sul posto, con tutta la squadra
+  async scenetta(x, z, ev) {
+    if (this.occupato) return;
+    this.occupato = 1;
+    try {
+      G.mode = 'talk';
+      G.peace = true;
+      await UI.nero(1);
+      const a = Math.atan2(G.P.p.x - x, G.P.p.z - z);
+      this.raduna(x + Math.sin(a) * 2.6, z + Math.cos(a) * 2.6, a + Math.PI, this.ordine(S().party));
+      G.fuoco = { p: new THREE.Vector3(x, 0, z) };
+      UI.apri();
+      G.wide = { x, z, a: a + 0.7, r: 7, h: 2.6, y: 1.3 };
+      await UI.nero(0);
+      for (const p of EVENTS[ev].steps) {
+        if (p.d) await this.dì(p.d);
+        if (p.flag) F()[p.flag] = 1;
+      }
+      UI.endTalk();
+      G.spawnComps();
+      G.mode = 'play';
+      G.save(true);
+    } finally {
+      this.occupato = 0;
+      G.fuoco = null;
+      G.peace = false;
+    }
+  },
+  // chi resta al PC esce dalla squadra; al ritorno si riprende la formazione di prima
+  alloSchermo(L, capo) {
+    const s = S();
+    s.via = { h: L, who: s.who, team: [...s.team] };
+    s.party = s.party.filter(h => !L.includes(h));
+    s.who = capo;
+    s.team = [...s.team.filter(h => h !== capo && !L.includes(h)), ...s.party.filter(h => h !== capo && !s.team.includes(h))].slice(0, 2);
+  },
+  dalloSchermo() {
+    const s = S(),
+      v = s.via;
+    if (!v) return;
+    s.party = this.ordine([...new Set([...s.party, ...v.h])]);
+    s.who = v.who;
+    s.team = v.team.filter(h => s.party.includes(h) && h !== s.who);
+    delete s.via;
   },
   abitante([id, l, n, x, z, ry, q, r]) {
     const p = G.world.solve(new THREE.Vector3(x, 0, z), 0.7),
@@ -509,6 +696,7 @@ export const STORY = {
   arena(id) {
     const A = G.world.S.arena,
       a = ARENA[id];
+    if (fatto(id) && !EVENTS[a.ev].doneSteps) return;
     if (fatto(id))
       this.trig.push({
         x: A[0],
@@ -620,7 +808,7 @@ export const STORY = {
       ux = Math.sin(ga),
       uz = Math.cos(ga),
       E = EVENTS[a.ev],
-      dr = a.capo === 'boss_drago_acciaio' ? 9.5 : 6.5,
+      dr = ['boss_drago_acciaio', 'boss_bisonte'].includes(a.capo) ? 9.5 : 6.5,
       amici = this.ordine([...new Set([...s.party, ...a.con])]);
     if (this.occupato) return;
     this.occupato = 1;
@@ -665,12 +853,17 @@ export const STORY = {
       G.mode = 'talk';
       await UI.nero(1);
       this.boss = null;
-      this.raduna(A[0], A[1], ga + Math.PI, amici, { cerchio: Math.max(1.9, amici.length * 0.42) });
+      // attorno al Sigillo; davanti al Bisonte, invece, in fila
+      this.raduna(A[0], A[1], ga + Math.PI, amici, a.ev === 'bisonte' ? {} : { cerchio: Math.max(1.9, amici.length * 0.42) });
       const k = Object.values(SIG).find(q => q[3] === a.ev);
       let m;
       if (k) {
         m = sigillo(A[0], A[1], k[1], 1.25);
         G.world.anims.push((d, t) => (m.rotation.y = t));
+      } else if (a.ev === 'bisonte') {
+        // spento e guarito, il Bisonte torna un carro attrezzi
+        this.boss = G.npc('bisonte', A[0] - ux * 6.5, A[1] - uz * 6.5, ga + 0.5, LOOKS.bisonte, 'Bisonte', null, { libero: 1, fisso: 1 });
+        palina(A[0] + uz * 4.2, A[1] - ux * 4.2);
       } else {
         // Eterna, sull'ultimo gradino
         this.boss = G.npc('eterna', A[0] - ux * 5, A[1] - uz * 5, ga, LOOKS.eterna, 'Eterna', null, { libero: 1, st: 'sit', fisso: 1 });
@@ -707,6 +900,7 @@ export const STORY = {
     const f = F();
     // a meta' di questi passi non si salva: ripartire da li' lascerebbe la trama incompiuta
     G.noSave = true;
+    let riparti = null;
     for (let i = 0; i < L.length; i++) {
       const p = L[i];
       if (p.d) await this.dì(p.d);
@@ -716,6 +910,22 @@ export const STORY = {
       } else if (p.join) G.recluta(p.join);
       else if (p.item) this.dai(p.item, p.qty);
       else if (p.heal) this.ristora();
+      else if (p.quiz) {
+        // la domanda torna finché la risposta non è quella giusta
+        for (let r = -1; r !== p.quiz.ok; ) {
+          await D.say('', p.quiz.q);
+          r = await D.ask(p.quiz.options.map(o => o.label));
+          await this.dì(p.quiz.options[r].reply);
+        }
+      } else if (p.pc) {
+        UI.dl.style.visibility = 'hidden';
+        await pc(p.pc);
+        UI.dl.style.visibility = '';
+      } else if (p.away || p.back) {
+        if (p.away) this.alloSchermo(p.away, p.lead);
+        else this.dalloSchermo();
+        riparti = ['officina', [3.4, -0.4, Math.PI]];
+      } else if (p.warp?.map === 'officina_vero') riparti = ['officina', [0, 1.6, Math.PI]];
       else if (p.scene === 'falo') {
         UI.endTalk();
         await this.falo();
@@ -739,6 +949,14 @@ export const STORY = {
       }
     }
     UI.endTalk();
+    if (riparti) {
+      // la squadra è cambiata, o si è spostata: il luogo si riallestisce
+      this.boss = G.fuoco = null;
+      G.peace = false;
+      G.noSave = false;
+      await G.enter(riparti[0], { at: riparti[1] });
+      return this.saluto();
+    }
     if (G.gateV) {
       G.gateV.open = true;
       G.gateV.inside = 0;
@@ -754,7 +972,12 @@ export const STORY = {
     const f = F(),
       m = this.meta();
     if (f.eterna_vinta) UI.banner('Sabato', 'Entrate in chiesa: vi aspettano');
-    else if (m) UI.banner(this.luoghi[m][2], f.testimoni_ok ? 'L’ultima salita. Partite col carro.' : 'La prossima meta. Partite col carro.');
+    else if (f.bisonte_ok && !f.mappa_ok) UI.banner('Le paline sono a posto', 'Tornate da Ste e Gnagno, davanti al PC');
+    else if (f.mappa_inizio && !f.mappa_ok) UI.banner('Le tre paline', 'Guida Vero: in piazza, nella brughiera e al cotonificio');
+    else if (m) {
+      const come = f.mappa_ok ? (document.body.classList.contains('touch') ? 'Aprite la mappa e toccate il paese.' : 'Aprite la mappa (M) e scegliete il paese.') : 'Partite col carro.';
+      UI.banner(this.luoghi[m][2], `${f.testimoni_ok ? 'L’ultima salita' : 'La prossima meta'}. ${come}`);
+    }
   },
   async falo() {
     await G.enter('falo', {
@@ -911,7 +1134,7 @@ export const STORY = {
   /* ---------- Obiettivi, diario, mappa ---------- */
   meta() {
     const g = nextGoal(F());
-    return g === 'accademia' ? 'varese' : g;
+    return { accademia: 'varese', officina_vero: 'gallarate', world: 'gallarate', cotonificio: 'gallarate' }[g] || g;
   },
   objective() {
     if (!S()) return null;
@@ -921,9 +1144,13 @@ export const STORY = {
       m = this.meta();
     if (G.bossE) return { t: G.bossE.n, d: 'Osservate i segni rossi a terra e schivate.' };
     if (id === 'accademia') return f.intro_done ? { t: 'I Sigilli delle Ore', d: 'Uscite in città', p: [0, 19] } : { t: 'Accademia', d: 'Parlate col Rettore Cid', p: [0, -23.4] };
+    const pc = nextGoal(f) === 'officina_vero';
+    if (id === 'officina') return pc ? { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'L’officina di Vero', d: 'Uscite in piazza', p: [0, 6.3] };
+    if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Scaldatevi al camino, poi uscite', p: [0, 4.9] };
     if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
     const L = this.luoghi[m];
-    if (id !== m) return { t: `Verso ${L[2]}`, d: 'Partite col carro', p: this.carro, y: 4.6 };
+    if (id !== m) return { t: `Verso ${L[2]}`, d: f.mappa_ok ? 'Aprite la mappa, o partite col carro' : 'Partite col carro', p: this.carro, y: 4.6 };
+    if (id === 'gallarate' && pc) return { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tornate da Ste e Gnagno' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
     if (id === 'daverio') return { t: 'Il Giorno del Sì', d: 'Entrate in chiesa', p: W.S.chiesa, y: 4 };
     const gd = GUIDE[id],
       g = gd && !f['v_' + gd] && !S().q[id] && G.ents.find(e => e.id === gd);
@@ -937,7 +1164,7 @@ export const STORY = {
         q = id === 'castiglione' ? !st.letta && { x: st.tavola[0], z: st.tavola[1] } : l[0];
       return { t: pr.t, d: pr.d(st), p: q && [q.x, q.z], y: 4.4 };
     }
-    if (pr) return { t: { vedano: 'La Chiesa del Lazzaretto', castiglione: 'La Collegiata', jerago: 'Il Castello di Jerago', samarate: 'La pista delle officine', sacromonte: 'Il Santuario' }[id], d: 'Entrate', p: W.S.arena };
+    if (pr) return { t: { vedano: 'La Chiesa del Lazzaretto', castiglione: 'La Collegiata', jerago: 'Il Castello di Jerago', gallarate: 'Il vecchio cotonificio', samarate: 'La pista delle officine', sacromonte: 'Il Santuario' }[id], d: 'Entrate', p: W.S.arena };
     return null;
   },
   sigilliHTML() {
@@ -966,6 +1193,7 @@ export const STORY = {
     vedano: [65, 38, 'Vedano Olona', f => (f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
     castiglione: [69, 57, 'Castiglione Olona', f => (f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
     jerago: [53, 72, 'Jerago', f => (f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
+    gallarate: [55, 91, 'Gallarate', f => (f.mappa_ok ? 'L’officina di Vero' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
     samarate: [36, 88, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
     daverio: [31, 51, 'Daverio', f => (f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
   },
@@ -974,7 +1202,8 @@ export const STORY = {
     const f = F();
     if (k === 'castiglione' && !f.sigillo_alba) return 'Prima Vedano Olona';
     if (k === 'jerago' && !f.sigillo_meriggio) return 'Prima Castiglione Olona';
-    if (k === 'samarate' && !f.sigillo_vespro) return 'Prima Jerago';
+    if (k === 'gallarate' && !f.sigillo_vespro) return 'Prima Jerago';
+    if (k === 'samarate' && !f.mappa_ok) return f.sigillo_vespro ? 'La strada si arrotola' : 'Prima Jerago';
     if (k === 'sacromonte' && !f.testimoni_ok) return 'Chiuso dalla barriera';
     return '';
   },
@@ -995,7 +1224,7 @@ export const STORY = {
       if (Object.values(L).some(p => Math.hypot(p[0] - x, p[1] - y) < 74) || (x < 250 && y > 200 && y < 330)) continue;
       alberi += `<path d="M${x},${y} v-9 M${x - 8},${y - 8} a8,10 0 1 1 16,0z"/>`;
     }
-    return `<svg viewBox="0 0 1000 620" role="img" aria-label="Mappa della provincia di Varese"><defs><radialGradient id="pg" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#f1e0b2"/><stop offset=".7" stop-color="#dcc48c"/><stop offset="1" stop-color="#b8965a"/></radialGradient></defs><rect width="1000" height="620" fill="url(#pg)"/><g fill="#8fb0b8" stroke="#3f5a68" stroke-width="2.4"><path d="M0,120 C60,170 40,250 78,310 S60,430 40,520 L0,560z"/><path d="M118,262 C150,226 214,232 246,252 S262,300 226,310 S96,310 118,262z"/><path d="M150,346 q26,-12 44,4 q-6,18 -30,16 z"/></g><path d="M640,96 C600,190 720,214 726,300 S770,420 720,500 S740,590 716,620" fill="none" stroke="#5a8494" stroke-width="7" stroke-linecap="round"/><g fill="#d3b980" stroke="#6a4a2c" stroke-width="2.4" stroke-linejoin="round">${monti}</g><g fill="#a3a062" stroke="#5a5030" stroke-width="1.8">${alberi}</g><g fill="none" stroke="#7a3a20" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round">${via('sacromonte', 'varese', 20)}${via('varese', 'vedano', 20)}${via('vedano', 'castiglione', -14)}${via('castiglione', 'jerago', 20)}${via('jerago', 'samarate', 16)}${via('varese', 'daverio', -22)}${via('daverio', 'samarate', -20)}</g><g font-family="Cinzel,serif" font-size="17" fill="#3f5a68" font-style="italic"><text x="140" y="283">Lago di Varese</text><text x="10" y="420" transform="rotate(-78 22 420)">Lago Maggiore</text><text x="742" y="470" transform="rotate(72 742 470)">Olona</text></g><g transform="translate(905 545)" stroke="#5a1c12" stroke-width="2.4" fill="#ecd9a4"><circle r="38"/><path d="M0,-32 L7,0 L0,32 L-7,0z" fill="#8e2f1e"/><path d="M-32,0 L0,-6 L32,0 L0,6z"/><text y="-42" text-anchor="middle" font-family="Cinzel,serif" font-size="17" fill="#5a1c12" stroke="none">N</text></g></svg>`;
+    return `<svg viewBox="0 0 1000 620" role="img" aria-label="Mappa della provincia di Varese"><defs><radialGradient id="pg" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#f1e0b2"/><stop offset=".7" stop-color="#dcc48c"/><stop offset="1" stop-color="#b8965a"/></radialGradient></defs><rect width="1000" height="620" fill="url(#pg)"/><g fill="#8fb0b8" stroke="#3f5a68" stroke-width="2.4"><path d="M0,120 C60,170 40,250 78,310 S60,430 40,520 L0,560z"/><path d="M118,262 C150,226 214,232 246,252 S262,300 226,310 S96,310 118,262z"/><path d="M150,346 q26,-12 44,4 q-6,18 -30,16 z"/></g><path d="M640,96 C600,190 720,214 726,300 S770,420 720,500 S740,590 716,620" fill="none" stroke="#5a8494" stroke-width="7" stroke-linecap="round"/><g fill="#d3b980" stroke="#6a4a2c" stroke-width="2.4" stroke-linejoin="round">${monti}</g><g fill="#a3a062" stroke="#5a5030" stroke-width="1.8">${alberi}</g><g fill="none" stroke="#7a3a20" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round">${via('sacromonte', 'varese', 20)}${via('varese', 'vedano', 20)}${via('vedano', 'castiglione', -14)}${via('castiglione', 'jerago', 20)}${via('jerago', 'gallarate', 12)}${via('gallarate', 'samarate', 10)}${via('varese', 'daverio', -22)}${via('daverio', 'samarate', -20)}</g><g font-family="Cinzel,serif" font-size="17" fill="#3f5a68" font-style="italic"><text x="140" y="283">Lago di Varese</text><text x="10" y="420" transform="rotate(-78 22 420)">Lago Maggiore</text><text x="742" y="470" transform="rotate(72 742 470)">Olona</text></g><g transform="translate(905 545)" stroke="#5a1c12" stroke-width="2.4" fill="#ecd9a4"><circle r="38"/><path d="M0,-32 L7,0 L0,32 L-7,0z" fill="#8e2f1e"/><path d="M-32,0 L0,-6 L32,0 L0,6z"/><text y="-42" text-anchor="middle" font-family="Cinzel,serif" font-size="17" fill="#5a1c12" stroke="none">N</text></g></svg>`;
   },
 };
 const marca = () => glow('#ffd24a', 0.62, 1);
