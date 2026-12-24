@@ -108,6 +108,18 @@ for (;;){
     if (i === 3 && !shots.has('party')){ shots.add('party'); await page.waitForTimeout(1500); await shot('52-matrimonio-festa'); }
   }
   if (s.names.includes('Credits')){ if (!shots.has('credits')){ shots.add('credits'); await page.waitForTimeout(2500); await shot('60-titoli'); } await page.keyboard.down('KeyZ'); await page.waitForTimeout(400); await page.keyboard.up('KeyZ'); await press('KeyZ'); continue; }
+  // the PC in Vero's workshop: the first run draws itself, then the road is traced key by key
+  if (s.top === 'MapScene' && s.fade <= 0){
+    const m = await page.evaluate(()=>{ const t = window.__game.Game.top(); return { mode:t.mode, over:t.over, n:t.path.length, k:t.mode === 'traccia' ? t.nextKey() : 'a' }; });
+    const tag = 'pc-' + m.mode + (m.over ? '-fine' : m.n > 5 && m.mode === 'traccia' ? '-corso' : '');
+    if (!shots.has(tag)){ shots.add(tag); await page.waitForTimeout(m.over ? 1500 : 300); await shot('30-' + tag); }
+    if (m.k) await press({ up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', b:'KeyX', a:'KeyZ' }[m.k]); else await page.waitForTimeout(60);
+    continue;
+  }
+  if (s.flags?.mappa_inizio && !s.flags.mappa_ok){
+    const who = await page.evaluate(()=>window.__game.G.s.party.concat(window.__game.G.s.reserve).join());
+    if (/ste|mirko/.test(who) || !who.startsWith('vero')){ errors.push('capitolo della mappa: squadra sbagliata ' + who); break; }
+  }
   if (s.top !== 'WorldScene' || s.busy || s.fade > 0){
     if (s.top === 'DialogScene' && s.names.includes('Campfire')){
       const txt = await page.evaluate(()=>{ const d = window.__game.Game.top(); return (d.lines[d.i] || [])[0] + ': ' + (d.lines[d.i] || [])[1]; });
@@ -118,7 +130,7 @@ for (;;){
   }
   if (s.map !== lastMap){
     lastMap = s.map;
-    if (!shots.has('map-' + s.map) && ['accademia', 'varese', 'world', 'vedano', 'castiglione', 'jerago', 'samarate', 'sacromonte'].includes(s.map)){ shots.add('map-' + s.map); await page.waitForTimeout(300); await shot('10-mappa-' + s.map); }
+    if (!shots.has('map-' + s.map) && ['accademia', 'varese', 'world', 'vedano', 'castiglione', 'jerago', 'gallarate', 'officina_vero', 'cotonificio', 'samarate', 'sacromonte'].includes(s.map)){ shots.add('map-' + s.map); await page.waitForTimeout(300); await shot('10-mappa-' + s.map); }
   }
   // prima di ogni boss: squadra forte
   await boost(); await clamp();

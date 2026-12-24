@@ -15,6 +15,12 @@ const SPEAKERS = {
   'Sacerdote':()=>npcLook('sacerdote'),
   'Oste':()=>npcLook('oste', '#b06a4a'),
   'Bottegaio':()=>npcLook('bottegaio', '#c9883c'),
+  'Piera':()=>npcLook('ste_piera'),
+  'Sergio':()=>npcLook('ste_sergio'),
+  'Zio di Mirko':()=>npcLook('smoke_zio'),
+  'Zia di Mirko':()=>npcLook('jerago_pacco'),
+  'Garzone':()=>npcLook('gallarate_garzone'),
+  'Sarto':()=>npcLook('gallarate_tarme'),
   'Martina':()=>npcLook('daverio_martina'),
   'Alessia':()=>npcLook('daverio_alessia'),
 };

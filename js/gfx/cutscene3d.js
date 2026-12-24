@@ -200,7 +200,7 @@ export class WeddingView {
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(1.4, NAVE_L - 3), mat('#a8202e', { rough:0.95 })); carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.012, 1.5); carpet.receiveShadow = true; S.add(carpet);
     for (const sx of [-1, 1]){ const e = new THREE.Mesh(new THREE.PlaneGeometry(0.06, NAVE_L - 3), mat('#f0c050', { metal:0.5, rough:0.4 })); e.rotation.x = -Math.PI / 2; e.position.set(sx * 0.7, 0.014, 1.5); S.add(e); }
     const pewM = mat('#6a4224', { rough:0.6 });
-    const guests = ['abitante', 'varese_mercante', 'vedano_custode', 'samarate_nonna', 'castiglione_dama', 'jerago_bambino', 'accademia_allieva', 'samarate_pilota', 'varese_bimba', 'castiglione_pittore', 'oste', 'bottegaio', 'invitata', 'invitato', 'giardiniere', 'bimba'];
+    const guests = ['ste_piera', 'ste_sergio', 'abitante', 'varese_mercante', 'vedano_custode', 'samarate_nonna', 'castiglione_dama', 'jerago_bambino', 'accademia_allieva', 'samarate_pilota', 'varese_bimba', 'castiglione_pittore', 'oste', 'bottegaio', 'invitata', 'invitato', 'giardiniere', 'bimba'];
     const colors = ['#c06060', '#6080c0', '#60a060', '#c0a040', '#a060c0', '#40a0a0', '#d08850', '#7070a0'];
     this.guests = [];
     for (let r = 0; r < 5; r++) for (const sx of [-1, 1]){

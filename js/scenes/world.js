@@ -1,5 +1,5 @@
-// Esplorazione: movimento libero in ogni direzione su una mappa a caselle, la squadra che segue Ste
-// sulla sua scia, NPC, porte, forzieri, negozi, locande, nemici visibili nell'erba alta, minimappa,
+// Esplorazione: movimento libero in ogni direzione su una mappa a caselle, la squadra che segue chi guida
+// (Ste, o Vero nel capitolo della mappa) sulla sua scia, NPC, porte, forzieri, negozi, locande, nemici visibili nell'erba alta, minimappa,
 // salvataggio automatico e la freccia che indica la prossima meta.
 import { Game, VW, VH, say, choose, Toast, text, box, font, waitFrames, TITLE_FONT } from '../engine/core.js';
 import { Input } from '../engine/input.js';
@@ -7,23 +7,26 @@ import { Audio } from '../engine/audio.js';
 import { T, BLOCKED } from '../engine/tiles.js';
 import { WorldView } from '../gfx/world3d.js';
 import { Gfx } from '../gfx/gfx.js';
-import { G, hasFlags, addCharacter, fullHeal, sigilliCount, saveGame } from '../engine/state.js';
+import { G, hasFlags, addCharacter, setAway, comeBack, fullHeal, sigilliCount, saveGame } from '../engine/state.js';
 import { MAPS } from '../data/maps.js';
-import { NPCS, EVENTS, nextGoal } from '../data/story.js';
+import { NPCS, EVENTS, nextGoal, goalEvent, goalName } from '../data/story.js';
 import { ITEMS, INN_PRICES } from '../data/items.js';
+import { EQUIP } from '../data/equipment.js';
 import { QUESTS, questState, questAccept, questReadyToComplete } from '../data/quests.js';
 import { battle } from './battle.js';
 import { Foes } from './foes.js';
 import { Opt } from '../engine/options.js';
 import { MenuScene } from './menu.js';
 import { ShopScene } from './shop.js';
+import { mapScene } from './mappa.js';
 import { testimoniScene, weddingScene, endingScene, Campfire } from './cutscenes.js';
 
 for (const [id, m] of Object.entries(MAPS)) m.id = id;
 const ANG = [Math.PI / 2, -Math.PI / 2, Math.PI, 0];   // giù, su, sinistra, destra
 const dirOf = a=>{ const x = Math.cos(a), y = Math.sin(a); return Math.abs(y) >= Math.abs(x) ? (y > 0 ? 0 : 1) : x < 0 ? 2 : 3; };
 const R = 0.27 * T, GAP = 12.5;   // ingombro di Ste e distanza tra i compagni in fila
-const EVENT_OF = { vedano:'lazzaretto', castiglione:'collegiata', jerago:'castello', samarate:'officina', sacromonte:'finale', daverio:'nozze' };
+// a trigger or an NPC may exist only while its flags say so
+const active = t=>(!t.if || hasFlags(G.s, t.if)) && !(t.hideFlag && G.s.flags[t.hideFlag]) && !(t.showFlag && !G.s.flags[t.showFlag]);
 const TOWN_OF_MAP = id=>id.replace(/^(casa|negozio|locanda|chiesa)_/, '').replace(/\d+$/, '');
 
 export class WorldScene {
@@ -39,10 +42,11 @@ export class WorldScene {
   load(id, x, y, dir){
     const s = G.s;
     s.map = id; s.x = x; s.y = y; s.dir = dir;
+    (s.visited ||= {})[id] = true;
     this.p = { x, y, px:x * T, py:y * T, dir, a:ANG[dir] ?? ANG[0], moving:false, run:false, v:0 };
     // la squadra in fila dietro a Ste, tutta sullo stesso punto all'arrivo
     this.trail = []; this.followers = s.party.slice(1).map(id=>this.follower(id));
-    this.npcs = (this.map.triggers || []).filter(t=>t.type === 'npc' || t.type === 'quest').map(t=>({ ...t, dir:0 }));
+    this.npcs = (this.map.triggers || []).filter(t=>t.type === 'npc' || t.type === 'quest').map(t=>({ ...t, dir:t.face || 0 }));
     this.goal = this.goalTarget();
     this.foes = new Foes(this); this.focus = null; this.mini = null;
     this.rebuildView();
@@ -61,13 +65,14 @@ export class WorldScene {
   }
   follower(id){ return { id, px:this.p.px, py:this.p.py, a:this.p.a }; }
   tile(x, y){ const r = this.map.tiles[y]; return r ? r[x] : undefined; }
-  trigAt(x, y, types){ return (this.map.triggers || []).find(t=>t.x === x && t.y === y && (!types || types.includes(t.type))); }
-  npcAt(x, y){ return this.npcs.find(n=>n.x === x && n.y === y && !(n.hideFlag && G.s.flags[n.hideFlag])); }
+  trigAt(x, y, types){ return (this.map.triggers || []).find(t=>t.x === x && t.y === y && (!types || types.includes(t.type)) && active(t)); }
+  shown(n){ return active(n); }
+  npcAt(x, y){ return this.npcs.find(n=>n.x === x && n.y === y && active(n)); }
   chestAt(x, y){ return (this.map.triggers || []).find(t=>t.type === 'chest' && t.x === x && t.y === y); }
   passable(x, y){
     const ch = this.tile(x, y);
     if (ch === undefined || BLOCKED.has(ch)) return false;
-    if (this.npcAt(x, y) || this.chestAt(x, y)) return false;
+    if (this.npcAt(x, y) || this.chestAt(x, y) || this.trigAt(x, y, ['solid'])) return false;
     return true;
   }
 
@@ -131,7 +136,7 @@ export class WorldScene {
   }
   updateNpcs(){
     if (this.t % 90 !== 0) return;
-    for (const n of this.npcs) if (Math.random() < 0.3) n.dir = Math.floor(Math.random() * 4);
+    for (const n of this.npcs) if (!n.face && Math.random() < 0.3) n.dir = Math.floor(Math.random() * 4);
   }
 
   // ---------- caselle con effetti ----------
@@ -144,7 +149,7 @@ export class WorldScene {
       if (trig.type === 'door_event' || trig.type === 'event') return this.doorEvent(trig);
       if (trig.type === 'shop') return this.lock(async ()=>{ await new Promise(r=>Game.push(new ShopScene(trig.shop, r))); });
       if (trig.type === 'inn') return this.inn(trig);
-      if (trig.type === 'heal') return this.lock(async ()=>{ fullHeal(); Audio.sfx('heal'); await say('Una luce calda vi avvolge. La squadra è di nuovo in forze.'); });
+      if (trig.type === 'heal') return this.lock(async ()=>{ fullHeal(); Audio.sfx('heal'); await say(trig.msg || 'Una luce calda vi avvolge. La squadra è di nuovo in forze.'); });
     }
     if (!trig) this.lastTrig = null;
   }
@@ -176,9 +181,19 @@ export class WorldScene {
         await say(t.lockedMsg + (sigilliCount(s) >= t.needSigilli ? '' : ` (${sigilliCount(s)}/4)`));
         this.bounce(); return;
       }
+      if (t.needFlag && !s.flags[t.needFlag]){ await say(t.lockedMsg); this.bounce(); return; }
       Audio.sfx('door');
       await Game.fadeOut();
       this.load(t.to.map, t.to.x, t.to.y, this.p.dir);
+      await Game.fadeIn();
+    });
+  }
+  // a journey on the map of Ste and Gnagno, aboard Vero's tow truck
+  travel(to){
+    return this.lock(async ()=>{
+      Audio.sfx('motor');
+      await Game.fadeOut(); await waitFrames(50);
+      this.load(to.map, to.x, to.y, 1);
       await Game.fadeIn();
     });
   }
@@ -201,6 +216,10 @@ export class WorldScene {
       if (st.join){ addCharacter(st.join); this.refreshParty(); }
       if (st.item){ s.items[st.item] = (s.items[st.item] || 0) + (st.qty || 1); Audio.sfx('chest'); Toast.show(`Ottenuto: ${ITEMS[st.item].name}`); }
       if (st.heal) fullHeal();
+      if (st.away){ setAway(st.away, st.lead); this.refreshParty(); }
+      if (st.back){ comeBack(); this.refreshParty(); }
+      if (st.quiz) await this.quizStep(st.quiz);
+      if (st.pc) await mapScene(st.pc);
       if (st.battle){
         const r = await battle([st.battle], { boss:true, bg:G.s.map });
         if (r !== 'win') throw new Error('abort');
@@ -217,6 +236,17 @@ export class WorldScene {
         saveGame();
         Toast.show('Partita salvata. Il tempo scorre: buona esplorazione!');
       }
+    }
+  }
+  // a question that comes back until the right answer: every other one gets its own reply
+  async quizStep(q){
+    let left = q.options.map((o, i)=>({ ...o, i }));
+    for (;;){
+      const r = await choose(q.q, left.map(o=>o.label), { cancel:false, x:VW / 2 - 90, y:40, w:180 });
+      const o = left[r];
+      await say(o.reply);
+      if (o.i === q.ok) return;
+      left = left.filter(x=>x !== o);
     }
   }
   async encounter(foe){
@@ -255,7 +285,7 @@ export class WorldScene {
       if (f < (d < 1.15 ? -0.2 : 0.35)) return;
       const v = d - f * 0.6; if (v < bv){ bv = v; best = { o, kind }; }
     };
-    for (const n of this.npcs) if (!(n.hideFlag && G.s.flags[n.hideFlag])) see(n, 'npc');
+    for (const n of this.npcs) if (active(n)) see(n, 'npc');
     for (const t of this.map.triggers || []) if (t.type === 'chest' && !G.s.chests[t.id]) see(t, 'chest');
     return best;
   }
@@ -285,9 +315,9 @@ export class WorldScene {
     if (q.kind === 'item') s.items[q.item] = Math.max(0, (s.items[q.item] || 0) - q.need);
     st.done = true;
     s.gold += q.reward.gold || 0;
-    if (q.reward.item) s.items[q.reward.item] = (s.items[q.reward.item] || 0) + (q.reward.qty || 1);
+    if (q.reward.item){ const bag = EQUIP[q.reward.item] ? s.gear : s.items; bag[q.reward.item] = (bag[q.reward.item] || 0) + (q.reward.qty || 1); }
     Audio.jingle('victory');
-    await say(`Missione completata! +${q.reward.gold || 0} monete${q.reward.item ? `, ${ITEMS[q.reward.item].name} x${q.reward.qty || 1}` : ''}.`);
+    await say(`Missione completata! +${q.reward.gold || 0} monete${q.reward.item ? `, ${(ITEMS[q.reward.item] || EQUIP[q.reward.item]).name} x${q.reward.qty || 1}` : ''}.`);
   }
   async openChest(ch){
     const s = G.s;
@@ -306,7 +336,7 @@ export class WorldScene {
     const targetMap = goal;
     if (here === targetMap){
       if (goal === 'accademia') return this.npcs.find(n=>n.npc === 'rettore_cid');
-      return (this.map.triggers || []).find(t=>(t.type === 'door_event' || t.type === 'event') && t.event === EVENT_OF[goal]);
+      return (this.map.triggers || []).find(t=>(t.type === 'door_event' || t.type === 'event') && t.event === goalEvent(s.flags) && active(t));
     }
     // ricerca in ampiezza sulle porte
     const prev = new Map([[here, null]]), q = [here];
@@ -360,8 +390,7 @@ export class WorldScene {
     // meta corrente, in piccolo
     const g = nextGoal(s.flags);
     if (g && !this.busy && (!this.banner || this.banner.t <= 0)){
-      const names = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', jerago:'Jerago', samarate:'Samarate', sacromonte:'Sacro Monte', daverio:'chiesa di Daverio' };
-      const label = `Meta: ${names[g]}`;
+      const label = `Meta: ${goalName(s.flags)}`;
       c.font = font(7, 800);
       const w = c.measureText(label).width + 16;
       box(c, 5, 5, w, 12, { r:6, alpha:0.6 });
@@ -400,7 +429,7 @@ export class WorldScene {
     c.drawImage(this.mini, x + w / 2 - cx * Z, y + h / 2 - cy * Z, W * Z, H * Z);
     const dot = (tx, ty, r, color)=>{ const [a, b] = at(tx, ty); c.fillStyle = color; c.beginPath(); c.arc(a, b, r, 0, Math.PI * 2); c.fill(); };
     for (const t of m.triggers || []) if (['shop', 'inn'].includes(t.type) || (m.id === 'world' && t.type === 'portal')) dot(t.x, t.y, 1.6, '#fff4c8');
-    for (const n of this.npcs) if (!(n.hideFlag && G.s.flags[n.hideFlag])) dot(n.x, n.y, 1.1, n.type === 'quest' ? '#ffd84a' : '#ffffff');
+    for (const n of this.npcs) if (active(n)) dot(n.x, n.y, 1.1, n.type === 'quest' ? '#ffd84a' : '#ffffff');
     for (const f of this.foes.list) dot(f.x, f.y, 1.4, '#ff4a3a');
     if (this.goal){
       const [a, b] = at(this.goal.x, this.goal.y), k = 1 + Math.sin(this.t / 10) * 0.25;

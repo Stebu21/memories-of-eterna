@@ -2,7 +2,9 @@
 
 Dedicated to Riki, Fabri and Gnagno. The game is how Ste asks them to be his best men: the title screen and the opening stay on the adventure, the ask comes once the friends are reunited, and the story ends with the wedding.
 
-Play online: https://stebu21.github.io/memories-of-eterna/
+This is the turn-based version (branch `web`). Play online: https://claude.ai/artifact/2LdXBibExjN7qngCktaZUs
+
+The branch `main`, published at https://stebu21.github.io/memories-of-eterna/, holds version 4, an action RPG with the same plot.
 
 A multi-platform 3D RPG that runs in the browser. It is a remake of "The Menace of Eterna" (Stebu21/RPG, Stebu21/RPG_GBA) with a new story: on the eve of his wedding to Sofia, Ste reunites the group of friends, then asks Fabri, Riki and Gnagno (Mirko) to be his best men.
 
@@ -39,8 +41,12 @@ On Friday evening, the eve of Ste and Sofia's wedding in the church of Daverio, 
 
 - **Riki**: Ste's oldest friend, with him from the start.
 - **Fabri and Elly**: they join at the Collegiata. Pasq, also met there, forges the rings.
-- **Vero and Gnagno (Mirko)**: they join at the Castello.
+- **Vero and Gnagno (Mirko)**: husband and wife, they join at the Castello. Gnagno is a *Geniere* (army engineer): shovel, smoke, mines, a Bailey bridge.
 - **Sofia**: she joins at the Officina.
+
+Between Jerago and Samarate the road is gone from every navigator, so the group needs a map. In Vero's garage in **Gallarate** Ste and Gnagno remember they already made one at university: they sit at the PC and leave the party, while Vero leads the others to plant three survey stakes and to stop the **Bisonte**, her enchanted tow truck, in the old cotton mill. Back at the garage the player traces the road on the real street map, junction by junction. From then on the map opens journeys to every town already visited.
+
+Off the main road: in **Jerago** the *Smoke One* stationery and tobacco shop of Gnagno's uncle and aunt, with a small errand; in **Vedano Olona** the house of Ste's parents, Piera and Sergio, with its garden and a fireplace that restores the party.
 
 Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Gnagno, one at a time, to be his witnesses, and Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
 
@@ -86,6 +92,7 @@ To change the preset, use Menu → Opzioni → Grafica or the title menu. You ca
   - minimap, goal arrow and context prompts
   - the camera leads the walk and moves in close during conversations
   - NPCs, quests, chests, shops and inns
+  - journeys between the towns already visited, on the finished map (Menu → Mappa)
 - **Battles**:
   - turn line ordered by speed, shown on screen
   - a ring closes on the target: press A at the right moment to hit harder, or to parry; a perfect parry answers with a counter-attack
@@ -121,12 +128,22 @@ index.html, style.css, manifest.webmanifest, sw.js
 js/engine/   core (loop, scenes, UI, dialog), input, audio, tiles, state, options
 js/gfx/      gfx (renderer, post-processing, particles, portraits), env3d (terrain, buildings, vegetation, water,
              lighting), atmos (fog, light shafts, bokeh), models (characters, monsters), spells, world3d, battle3d, title3d, cutscene3d, portraits
-js/scenes/   title, world, foes, battle, menu, shop, cutscenes (campfire, wedding, credits)
-js/data/     story, maps, characters, abilities, items, equipment, monsters, quests
+js/scenes/   title, world, foes, battle, menu, shop, mappa (the PC and the journeys), cutscenes (campfire, wedding, credits)
+js/data/     story, maps, characters, abilities, items, equipment, monsters, quests, mappa (generated)
 vendor/three Three.js r187 and the addons used (MIT)
 fonts/       Nunito and Cinzel (SIL Open Font License 1.1)
-tools/       serve.mjs, playtest.mjs (automated full run), icons.mjs
+tools/       serve.mjs, playtest.mjs (automated full run), icons.mjs, mappa/ (the map of the story, PHP and QGIS)
 ```
+
+## The map
+
+The map on Vero's PC is real. `tools/mappa/mappa.php` reads the streets between Gallarate and Samarate, joins them into a graph, finds the roads between the junctions of the puzzle and writes both the data of the game and a layer for QGIS:
+
+```sh
+php tools/mappa/mappa.php        # strade.geojson → percorsi.geojson and js/data/mappa.js
+```
+
+`strade.geojson` (streets) and `percorsi.geojson` (junctions and routes) are plain WGS 84 GeoJSON: drag them into QGIS to see or edit them. The place of the stakes and of the cotton mill belongs to the story.
 
 ## Tests
 
@@ -142,5 +159,6 @@ The playtest launches Chromium with software WebGL (SwiftShader), so it also run
 ## Credits and licences
 
 - [Three.js](https://github.com/mrdoob/three.js): MIT licence, see `vendor/three/LICENSE`.
+- Street data in `tools/mappa/` and `js/data/mappa.js`: © OpenStreetMap contributors, [Open Database License](https://www.openstreetmap.org/copyright), taken from the [Overture Maps](https://overturemaps.org) transportation theme.
 - Fonts [Nunito](https://github.com/googlefonts/nunito) and [Cinzel](https://github.com/NDISCOVER/Cinzel): SIL Open Font License 1.1, see `fonts/`.
 
