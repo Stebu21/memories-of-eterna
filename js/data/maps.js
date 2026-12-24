@@ -1,7 +1,9 @@
 // Mappe a tile. Legenda:
 // ^ montagna  T albero  ~ acqua  # muro  (bloccanti)
 // . erba  , erba alta (incontri)  = strada  : pavé  F fiori  B ponte  D porta (camminabili)
-// 1-6 = paesi (portali; 6 = Daverio)  S = Sacro Monte  A = Accademia
+// 1-7 = paesi (portali; 6 = Daverio, 7 = Gallarate)  S = Sacro Monte  A = Accademia
+// interni: X scrivania col PC  V auto sul ponte  f camino (bloccanti)
+// `if` su un trigger: esiste solo con quei flag; `mark`: palina visibile da quando il flag è attivo; showFlag/hideFlag sugli NPC
 // I trigger (porte, NPC, forzieri, eventi) sono definiti per coordinate.
 
 const OSM_TOWNS = {};   // versione compatta: mappe dei paesi disegnate a mano
@@ -46,8 +48,8 @@ export const MAPS = {
       '^,,,T,,,,,,,,,,,,,,=,,,,T,,,,,,,,,,~,,,,,,,,,,,,,^^^^^^^^',
       '^,,,,,,,,,,,,,,,,,,=,,,,,,,,,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
       '^,,,,,,,,===========,,,,,,,,,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
-      '^,,,,,,,,=,,,,,,,,,,,,T,,,,,,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
-      '^,,,,,,,,5,,,,,,,,,,,,,,,,,T,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
+      '^,,,,,,,,=,,,,,,,,,=,,T,,,,,,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
+      '^,,,,,,,,5,,,,,,,,,7,,,,,,,T,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
       '^,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
       '^,,,T,,,,,,,,,T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,^^^^^^^^',
       '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
@@ -61,7 +63,8 @@ export const MAPS = {
       { x:22, y:13, w:36, h:8,  zone:'vedano' },
       { x:22, y:21, w:36, h:19, zone:'castiglione' },
       { x:12, y:25, w:10, h:9,  zone:'jerago' },
-      { x:0,  y:30, w:16, h:10, zone:'samarate' },
+      { x:12, y:33, w:16, h:7,  zone:'gallarate' },
+      { x:0,  y:30, w:12, h:10, zone:'samarate' },
       { x:0,  y:22, w:22, h:18, zone:'jerago' },
     ],
     triggers:[
@@ -69,7 +72,10 @@ export const MAPS = {
       { x:31, y:17, type:'portal', to:{ map:'vedano', x:13, y:18 } },
       { x:31, y:24, type:'portal', to:{ map:'castiglione', x:16, y:18 } },
       { x:19, y:30, type:'portal', to:{ map:'jerago', x:9, y:16 } },
-      { x:9,  y:35, type:'portal', to:{ map:'samarate', x:8, y:16 } },
+      { x:19, y:35, type:'portal', to:{ map:'gallarate', x:16, y:1 } },
+      { x:14, y:36, type:'event', event:'punto_brughiera', mark:'punto_brughiera', if:{ has:['mappa_inizio'], not:['punto_brughiera'] } },
+      { x:9,  y:35, type:'portal', to:{ map:'samarate', x:8, y:16 }, needFlag:'mappa_ok',
+        lockedMsg:'La strada va dritta verso Samarate... e all’improvviso siete di nuovo qui. La brughiera si è arrotolata su sé stessa: senza una mappa non si passa.' },
       { x:16, y:13, type:'portal', to:{ map:'daverio', x:19, y:18 } },
       { x:9,  y:2,  type:'portal', to:{ map:'sacromonte', x:11, y:23 }, needSigilli:4,
         lockedMsg:'Una barriera di luce sbarra la salita al Sacro Monte. Servono i Quattro Sigilli delle Ore.' },
@@ -77,6 +83,7 @@ export const MAPS = {
       { x:44, y:8,  type:'chest', id:'w_nordest', item:'etere', qty:2 },
       { x:4,  y:32, type:'chest', id:'w_sudovest', item:'coda_fenice', qty:1 },
       { x:38, y:14, type:'chest', id:'w_vernice1', item:'vernice', qty:1 },
+      { x:24, y:32, type:'chest', id:'w_smoke', item:'pacco_smoke', qty:1 },
       { x:27, y:20, type:'chest', id:'w_vernice2', item:'vernice', qty:1 },
     ],
   },
@@ -103,7 +110,7 @@ export const MAPS = {
       'T.EEEEEEEEEEE....:...#####.........T',
       'T.EFFFFFFFFFE....:...##D##.........T',
       'T.EFFFQFFFFFE....:.................T',
-      'T.EFF.....FFE....:....#####........T',
+      'T.EFF...........::....#####........T',
       'T.EFFbFFFbFFE....:....##D##........T',
       'T.EEEEE..EEEE....:.................T',
       'T...#######......:.................T',
@@ -167,26 +174,26 @@ export const MAPS = {
   vedano: {
     name:'Vedano Olona', music:'town', town:true,
     tiles:[
-      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      'T...~~.......:...............T',
-      'T...~~.#####.:..EEEEEEEEEEE..T',
-      'T...~~.##D##.:..E.........E..T',
-      'T...~~.......:..E.FF...FF.E..T',
-      'T...~~..#C#..:..E.b.....b.E..T',
-      'T...~~..#D#..:.......G....E..T',
-      'T...~~.:::::::..E.........E..T',
-      'T...BB.:::::::..EEEEEEEEEEE..T',
-      'T###~~.......:...............T',
-      'T###~~.......:..#####........T',
-      'T#D#~~.......:..##D##........T',
-      'T...~~.......:...............T',
-      'T...BB.#####.:....#####......T',
-      'T...~~.##D##.:....##D##......T',
-      'T...~~.......:...............T',
-      'T...~~.......:...............T',
-      'T...~~..P....:....P..........T',
-      'T...~~.......:...............T',
-      'TTTTTTTTTTTTT:TTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'T...~~.......:.....................T',
+      'T...~~.#####.:..EEEEEEEEEEE........T',
+      'T...~~.##D##.:..E.........E........T',
+      'T...~~.......:..E.FF...FF.E...F....T',
+      'T...~~..#C#..:..E.b.....b.E....F...T',
+      'T...~~..#D#..:.......G....E........T',
+      'T...~~.:::::::..E.........E........T',
+      'T...BB.:::::::..EEEEEEEEEEE........T',
+      'T###~~.......:..........EEEEEEEEEEET',
+      'T###~~.......:..#####...E..#####.TET',
+      'T#D#~~.......:..##D##...EF.#####..ET',
+      'T...~~.......:....:.....EF.##D##.bET',
+      'T...BB.#####.:....#####.E....:...FET',
+      'T...~~.##D##.:....##D##.EFF..:..FFET',
+      'T...~~.......:......:...EEEEE:EEEEET',
+      'T...~~.......:::::::::::::::::::::.T',
+      'T...~~..P....:....P.........P......T',
+      'T...~~.......:.....................T',
+      'TTTTTTTTTTTTT:TTTTTTTTTTTTTTTTTTTTTT',
     ],
     triggers:[
       { x:13, y:19, type:'portal', to:{ map:'world', x:31, y:18 } },
@@ -194,6 +201,8 @@ export const MAPS = {
       { x:9,  y:6,  type:'portal', to:{ map:'chiesa_vedano', x:4, y:7 } },
       { x:18, y:11, type:'portal', to:{ map:'negozio_vedano', x:4, y:5 } },
       { x:9,  y:14, type:'portal', to:{ map:'locanda_vedano', x:5, y:6 } },
+      { x:29, y:12, type:'portal', to:{ map:'casa_genitori', x:6, y:6 } },
+      { x:27, y:14, type:'chest', id:'ve_giardino', item:'pozione', qty:3 },
       { x:20, y:14, type:'portal', to:{ map:'casa_vedano2', x:4, y:5 } },
       { x:2,  y:11, type:'door_event', event:'lazzaretto' },
       { x:11, y:8,  type:'npc', npc:'vedano_custode', sprite:'#8a7a66' },
@@ -257,13 +266,13 @@ export const MAPS = {
       'T....^^W###W^^^^.........T',
       'T....^^##DD#^^^^.........T',
       'T....^^^:::^^^^^.........T',
-      'T........:...............T',
-      'T.####...:...####........T',
-      'T.##D#...:...#D##........T',
-      'T........:...............T',
-      'T...::::::::::.#C#.......T',
-      'T...::::::::::.#D#.......T',
-      'T........:...............T',
+      'T........:.........#####.T',
+      'T.####...:...####..#####.T',
+      'T.##D#...:...#D##..##D##.T',
+      'T........:...........:...T',
+      'T...::::::::::.#C#...:...T',
+      'T...::::::::::.#D#...:...T',
+      'T........:::::::::::::...T',
       'T.#####..:....P..........T',
       'T.##D##..:...............T',
       'T........:...............T',
@@ -277,11 +286,161 @@ export const MAPS = {
       { x:10, y:3,  type:'door_event', event:'castello' },
       { x:4,  y:7,  type:'portal', to:{ map:'casa_jerago', x:4, y:5 } },
       { x:14, y:7,  type:'portal', to:{ map:'negozio_jerago', x:4, y:5 } },
+      { x:21, y:7,  type:'portal', to:{ map:'smoke_one', x:6, y:6 } },
       { x:16, y:10, type:'portal', to:{ map:'chiesa_jerago', x:4, y:7 } },
       { x:4,  y:13, type:'portal', to:{ map:'locanda_jerago', x:5, y:6 } },
       { x:8,  y:5,  type:'npc', npc:'jerago_castellano', sprite:'#9aa7b8' },
       { x:12, y:14, type:'quest', quest:'jerago_cinghiali', sprite:'#b08968' },
       { x:15, y:15, type:'npc', npc:'jerago_bambino', sprite:'#d9a05a' },
+    ],
+  },
+
+  // Gallarate: la piazza con la basilica, l’officina meccanica di Vero a nord-est e la strada
+  // che a est porta al vecchio cotonificio.
+  gallarate: {
+    name:'Gallarate', music:'town', town:true,
+    tiles:[
+      'TTTTTTTTTTTTTTTT:TTTTTTTTTTTTTTT',
+      'T...............:..............T',
+      'T.#####..####...:...##########.T',
+      'T.#####..#D##...:...##########.T',
+      'T.##D##.........:...####D#####.T',
+      'T...:.....:.....:.......:......T',
+      'T...::::::::::::::::::::::::...T',
+      'T......::::::::::::......P.....T',
+      'T..###W::::::::::::...EEEE.....T',
+      'T..#C#.::::Q:::::::...EFFE..m..T',
+      'T..#D#.::::::::::::...EFFE.....T',
+      'T...:..::::::::::::...E..E..m..T',
+      'T...::::::::::::::::...........T',
+      'T.......P..:....P..:...........T',
+      'T..#####...:..#####:...........T',
+      'T..##D##...:..##D##:.......U...T',
+      'T....:.....:....:..:...........T',
+      'T....:::::::::::::::::::::::::::',
+      'T..........:...................T',
+      'T...F.F....:.....F..F......T...T',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    ],
+    triggers:[
+      { x:16, y:0,  type:'portal', to:{ map:'world', x:19, y:34 } },
+      { x:31, y:17, type:'portal', to:{ map:'cotonificio', x:11, y:13 }, needFlag:'mappa_inizio',
+        lockedMsg:'La strada porta al vecchio cotonificio, ma il cancello è chiuso con una catena. C’è un cartello: «Deposito dell’officina di Vero. Chiavi in officina».' },
+      { x:24, y:4,  type:'portal', to:{ map:'officina_vero', x:6, y:6 } },
+      { x:4,  y:4,  type:'portal', to:{ map:'casa_gallarate1', x:4, y:5 } },
+      { x:10, y:3,  type:'portal', to:{ map:'casa_gallarate2', x:4, y:5 } },
+      { x:4,  y:10, type:'portal', to:{ map:'chiesa_gallarate', x:4, y:7 } },
+      { x:5,  y:15, type:'portal', to:{ map:'negozio_gallarate', x:4, y:5 } },
+      { x:16, y:15, type:'portal', to:{ map:'locanda_gallarate', x:5, y:6 } },
+      { x:15, y:9,  type:'event', event:'punto_piazza', mark:'punto_piazza', if:{ has:['mappa_inizio'], not:['punto_piazza'] } },
+      ...[20, 21, 22].map(x=>({ x, y:5, type:'solid', if:{ has:['bisonte_ok'] } })),   // il Bisonte parcheggiato
+      { x:20, y:7,  type:'npc', npc:'gallarate_autista', sprite:'#8aa1c9' },
+      { x:8,  y:7,  type:'npc', npc:'gallarate_sacrestano', sprite:'#8a7a9a' },
+      { x:27, y:10, type:'npc', npc:'gallarate_sarta', sprite:'#c84a7a' },
+      { x:21, y:16, type:'npc', npc:'gallarate_bimbo', sprite:'#d9a05a' },
+      { x:9,  y:12, type:'quest', quest:'gallarate_tarme', sprite:'#c9b458' },
+      { x:29, y:19, type:'chest', id:'g_parco', item:'granpozione', qty:2 },
+    ],
+  },
+
+  // Il vecchio cotonificio: due capannoni di mattoni con la ciminiera e il cortile invaso dall’erba.
+  // Il Bisonte aspetta tra i capannoni.
+  cotonificio: {
+    name:'Vecchio Cotonificio', music:'dungeon', town:false, zone:'gallarate',
+    tiles:[
+      'TTTTTTTTTTTTTTTTTTTTTTTT',
+      'T..,,,,,,,::::,,,,,,,..T',
+      'T.########.::.########.T',
+      'T.########.::.########.T',
+      'T.########.::.########.T',
+      'T.,,,,,,,,.::.,,,,,,,,.T',
+      'T.,,,,E,,,.::.,,,E,,,,.T',
+      'T.,,,,E,,,.::.,,,E,,,,.T',
+      'T.,,,,E...::::...E,,,,.T',
+      'T....:::::::::::::.....T',
+      'T.,,,E....:..:....E,,,.T',
+      'T.,,,E,,,.:..:.,,,E,,,.T',
+      'T.####,,,.::::.,,,####.T',
+      'T.####,,,.::::.,,,####.T',
+      'TTTTTTTTTTT:TTTTTTTTTTTT',
+    ],
+    triggers:[
+      { x:11, y:14, type:'portal', to:{ map:'gallarate', x:30, y:17 } },
+      ...[11, 12, 10, 13].map(x=>({ x, y:5, type:'event', event:'bisonte', if:{ has:['mappa_inizio'], not:['bisonte_ok'] } })),
+      { x:11, y:9,  type:'mark', mark:'punto_cotonificio' },
+      { x:21, y:1,  type:'chest', id:'g_cotonificio', item:'elisir', qty:1 },
+      { x:2,  y:11, type:'chest', id:'g_cotonificio2', item:'coda_fenice', qty:2 },
+    ],
+  },
+
+  // L’officina meccanica di Vero: l’auto sul ponte, il bancone, e in fondo a destra il PC della mappa.
+  officina_vero: {
+    name:'Officina di Vero', music:'town', town:true, indoor:true,
+    tiles:[
+      'MMMMMMMMMMMMMM',
+      'MZZZwwVVwwwXXM',
+      'MwwwwwVVwwwwwM',
+      'MwwwwwVVwwwwwM',
+      'MKKwwwwwwwwwwM',
+      'MwwwwwwwwwwwZM',
+      'MOOwwwRRwwwwZM',
+      'MMMMMMwwMMMMMM',
+    ],
+    triggers:[
+      { x:6,  y:7, type:'portal', to:{ map:'gallarate', x:24, y:5 } },
+      { x:7,  y:7, type:'portal', to:{ map:'gallarate', x:24, y:5 } },
+      { x:11, y:2, type:'npc', npc:'mappa_ste', showFlag:'mappa_inizio', hideFlag:'mappa_ok', face:1 },
+      { x:12, y:2, type:'npc', npc:'mappa_gnagno', showFlag:'mappa_inizio', hideFlag:'mappa_ok', face:1 },
+      ...[[11, 3], [12, 3], [10, 2], [11, 2], [12, 2]].map(([x, y])=>({ x, y, type:'event', event:'mappa', if:{ not:['mappa_inizio'] } })),
+      ...[[11, 3], [12, 3], [10, 2]].map(([x, y])=>({ x, y, type:'event', event:'mappa_finale', if:{ has:['bisonte_ok'], not:['mappa_ok'] } })),
+      { x:3,  y:3, type:'npc', npc:'gallarate_garzone', sprite:'#4a6a9a' },
+      { x:1,  y:5, type:'chest', id:'g_officina', item:'etere', qty:2 },
+    ],
+  },
+
+  // Vedano Olona, Via Monetti: la villetta dei genitori di Ste, Piera e Sergio, col giardino e il camino.
+  casa_genitori: {
+    name:'Casa di Piera e Sergio', music:'town', town:true, indoor:true,
+    tiles:[
+      'MMMMMMMMMMMM',
+      'MZwwwffwwKKM',
+      'MwwwwwwwwwKM',
+      'MwwwwRRwwwwM',
+      'MOOwwRRwwwwM',
+      'MOOwwwwwwwZM',
+      'MwwwwRRwwwZM',
+      'MMMMMwwMMMMM',
+    ],
+    triggers:[
+      { x:5,  y:7, type:'portal', to:{ map:'vedano', x:29, y:13 } },
+      { x:6,  y:7, type:'portal', to:{ map:'vedano', x:29, y:13 } },
+      { x:5,  y:2, type:'heal', msg:'Il camino scoppietta. Dieci minuti qui davanti e passa tutto: la squadra è di nuovo in forze.' },
+      { x:6,  y:2, type:'heal', msg:'Il camino scoppietta. Dieci minuti qui davanti e passa tutto: la squadra è di nuovo in forze.' },
+      { x:9,  y:3, type:'npc', npc:'ste_piera', sprite:'#c8605a' },
+      { x:3,  y:3, type:'npc', npc:'ste_sergio', sprite:'#4a6a8a' },
+      { x:9,  y:6, type:'chest', id:'ve_genitori', item:'granpozione', qty:2 },
+    ],
+  },
+
+  // Smoke One, a Jerago: la cartoleria-tabaccheria degli zii di Mirko.
+  smoke_one: {
+    name:'Smoke One', music:'town', town:true, indoor:true,
+    tiles:[
+      'MMMMMMMMMMMMMM',
+      'MZZZZZZZZZZwwM',
+      'MwwwwwwwwwwwwM',
+      'MKKKKKKKKwwwwM',
+      'MwwwwwwwwwwwZM',
+      'MZwwwwwwwwwwZM',
+      'MZwwwRRwwwOOZM',
+      'MMMMMwwMMMMMMM',
+    ],
+    triggers:[
+      { x:5,  y:7, type:'portal', to:{ map:'jerago', x:21, y:8 } },
+      { x:6,  y:7, type:'portal', to:{ map:'jerago', x:21, y:8 } },
+      { x:3,  y:2, type:'npc', npc:'smoke_zio', sprite:'#5a7a4a' },
+      ...[2, 3, 4].map(x=>({ x, y:4, type:'shop', shop:'smoke_one' })),
+      { x:9,  y:4, type:'quest', quest:'jerago_pacco', sprite:'#c86a8a' },
     ],
   },
 
@@ -525,6 +684,12 @@ MAPS.negozio_jerago = negozioDi('jerago', 'Bottega di Jerago', { map:'jerago', x
 MAPS.locanda_jerago = locandaDi('jerago', 'Locanda di Jerago', { map:'jerago', x:4, y:14 });
 MAPS.chiesa_jerago  = chiesaDi('Chiesa di San Giorgio', { map:'jerago', x:16, y:11 });
 // Samarate
+MAPS.casa_gallarate1   = interno('casa', 'Casa di Gallarate', { map:'gallarate', x:4, y:5 });
+MAPS.casa_gallarate2   = interno('casa', 'Casa di Gallarate', { map:'gallarate', x:10, y:4 });
+MAPS.negozio_gallarate = negozioDi('gallarate', 'Ferramenta e Stoffe', { map:'gallarate', x:5, y:16 });
+MAPS.locanda_gallarate = locandaDi('gallarate', 'Locanda di Gallarate', { map:'gallarate', x:16, y:16 });
+MAPS.chiesa_gallarate  = chiesaDi('Basilica di Santa Maria Assunta', { map:'gallarate', x:4, y:11 });
+
 MAPS.casa_samarate1   = interno('casa', 'Casa di Samarate', { map:'samarate', x:4, y:4 });
 MAPS.casa_samarate2   = interno('casa', 'Casa di Verghera', { map:'samarate', x:15, y:14 });
 MAPS.negozio_samarate = negozioDi('samarate', 'Bottega di Samarate', { map:'samarate', x:4, y:11 });
@@ -712,7 +877,7 @@ if (MAPS.varese.osm){
 }
 
 // le seconde case usano l'altro abitante (anche quelle ridefinite dai paesi OSM)
-for (const id of ['casa_varese2','casa_varese5','casa_vedano2','casa_castiglione2','casa_samarate2','casa_daverio2']){
+for (const id of ['casa_varese2','casa_varese5','casa_vedano2','casa_castiglione2','casa_gallarate2','casa_samarate2','casa_daverio2']){
   const t = MAPS[id].triggers.find(t=>t.type === 'npc');
   if (t) t.npc = 'abitante2';
 }

@@ -33,12 +33,14 @@ export const EQUIP = {
   // ---- Elly (bastoni da curatrice) ----
   arco_frassino:     W('Bastone di Frassino', 'elly', { mag:4, spr:3 }, 140, 'Per camminare, per curare, per bussare in testa a Fabri.'),
   arco_quercia:      W('Caduceo della Guaritrice', 'elly', { mag:10, spr:9, mp:12 }, 900, 'Due serpi d’argento attorno al legno di quercia.'),
-  // ---- Mirko (attrezzi del botanico) ----
-  ascia_cavatore:    W('Falcetto dell’Erborista', 'mirko', { atk:4, mag:4 }, 160, 'Taglia erbe, rovi e ogni tanto un nemico.'),
-  ascia_titano:      W('Vanga del Giardino Antico', 'mirko', { atk:8, mag:10, hp:40 }, 950, 'Dove affonda, qualcosa germoglia.'),
-  // ---- Vero (bacchette fatate) ----
+  // ---- Mirko (attrezzi del geniere; le chiavi restano quelle dei salvataggi) ----
+  ascia_cavatore:    W('Vanghetta da Campo', 'mirko', { atk:4, mag:4 }, 160, 'Pieghevole, affilata, regolamentare. Quasi.'),
+  ascia_titano:      W('Piccone del Genio', 'mirko', { atk:8, mag:10, hp:40 }, 950, 'Dove affonda, dopo ci passa una strada.'),
+  dima_genio:        W('Martello Demolitore', 'mirko', { atk:16, mag:17, hp:60 }, 1800, 'Ad aria compressa. Vero ci ha messo le mani, e si sente.'),
+  // ---- Vero (bacchette fatate e ferri del mestiere) ----
   flauto_osso:       W('Bacchetta di Rugiada', 'vero', { mag:5, mp:8 }, 140, 'Lascia una scia di gocce che brillano.'),
   arpa_lago:         W('Bacchetta del Lago', 'vero', { mag:14, spr:6, mp:20 }, 950, 'Un giunco del Lago di Varese che sogna da solo.'),
+  chiave_fatata:     W('Chiave Inglese Fatata', 'vero', { atk:8, mag:18, spr:7, mp:22 }, 1800, 'Stringe i bulloni e allenta gli incubi.'),
 
   // ---- abiti ----
   tunica_allievo:    { name:'Soprabito da Allievo', slot:'abito', who:MAGI, stats:{ def:2, spr:4, mp:8 }, price:150, desc:'Il cappotto dell’Accademia, con tasche per le pergamene.' },
@@ -50,7 +52,11 @@ export const EQUIP = {
   corazza_cuoio:     { name:'Corazza di Cuoio', slot:'abito', who:PESANTI, stats:{ def:7, hp:30 }, price:180, desc:'Cuoio bollito, robusto e senza fronzoli.' },
   corazza_ferro:     { name:'Corazza di Ferro', slot:'abito', who:PESANTI, stats:{ def:15, hp:60 }, price:900, desc:'Pesante, rumorosa, efficace.' },
 
+  completo_gallarate:{ name:'Completo di Gallarate', slot:'abito', stats:{ def:12, spr:12, hp:50 }, price:1400, desc:'Stoffa robusta, taglio su misura: sta bene a tutti.' },
+
   // ---- accessori ----
+  compasso_zii:      { name:'Compasso degli Zii', slot:'accessorio', stats:{ mag:7, spr:5, mp:15 }, price:700, desc:'+7 MAG, +5 SPI, +15 MP. Regalo di Smoke One: fa cerchi perfetti.' },
+  elmetto_genio:     { name:'Elmetto del Genio', slot:'accessorio', stats:{ def:9, hp:45 }, price:900, desc:'+9 DEF, +45 HP. Con lampada.' },
   anello_forza:      { name:'Anello della Forza', slot:'accessorio', stats:{ atk:5 }, price:400, desc:'+5 ATK.' },
   amuleto_saggio:    { name:'Amuleto del Saggio', slot:'accessorio', stats:{ mag:5, mp:10 }, price:400, desc:'+5 MAG, +10 MP.' },
   stivali_vento:     { name:'Stivali del Vento', slot:'accessorio', stats:{ spd:4 }, price:520, desc:'+4 VEL: si arriva primi.' },
@@ -71,8 +77,8 @@ export const TOMES = {
   tomo_curara:     { name:'Tomo: Curara', who:'elly', ab:'curara', price:1100 },
   spartito_ninna:  { name:'Incanto: Sonno Fatato', who:'vero', ab:'sonno_fatato', price:700 },
   manuale_raffica: { name:'Spartito: Ninna Nanna', who:'fabri', ab:'ninna_nanna', price:700 },
-  manuale_spine:   { name:'Erbario: Spore Velenose', who:'mirko', ab:'spore_velenose', price:500 },
-  manuale_urlo:    { name:'Erbario: Radici Serpeggianti', who:'mirko', ab:'radici', price:900 },
+  manuale_spine:   { name:'Manuale: Fumogeno Acido', who:'mirko', ab:'fumogeno_acido', price:500 },
+  manuale_urlo:    { name:'Manuale: Campo Minato', who:'mirko', ab:'campo_minato', price:900 },
   manuale_calcio:  { name:'Manuale: Pioggia di Scintille', who:'pasq', ab:'scintille', price:500 },
 };
 
