@@ -15,14 +15,14 @@ Ste is always in the party. The player chooses who sets out with him, and leads 
 | Friend | Starts in | Prologue |
 |---|---|---|
 | **Riki** | Varese | Clear the road to the Academy |
-| **Fabri** | Castiglione Olona | Elly is locked in the Collegiata, partly through his fault: play for the town, drive the ghosts away, go for help |
+| **Fabri** | Castiglione Olona | Elly is locked in the Collegiata, partly through his fault: follow the ghosts' tracks with his two cats, drive them away, go for help |
 | **Mirk** (Mirko) | Jerago | His wife Vero is stuck in the castle: build two barricades, go for help |
 
 The three openings meet at the Academy, in front of Rettore Cid, and from there the story is one. The friends who were not chosen join on the way: Riki at the Lazzaretto, Pasq, Fabri and Elly at the Collegiata, Vero and Mirk at the Castello, Sofia at the Officina. Dialogues change with the choice. All eight are at the campfire every time.
 
 Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to her mechanic's workshop in Gallarate, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party, so whoever leads Mirk leads Vero for a while: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
 
-Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Mirk, one at a time, to be his witnesses. The friend who set out with him is asked last, and the player picks the answer. Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
+Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Mirk, one at a time, to be his witnesses. The friend who set out with him is asked last, and the player picks the answer. Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church for the wedding, where Fabri's cats carry the rings. The party is in the park of Villa Morotti: walk among the guests, greet the three friends, dance, cut the cake. The credits roll over the dance floor. Church and party can be replayed later.
 
 ## Platforms
 
@@ -58,13 +58,13 @@ On a phone the buttons sit in an arc around the right thumb and work while the l
 
 ## Features
 
-- **Eight playable heroes**, from Ste the mage to Mirk the engineer (grenades, mines, charges and a falling bridge), each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight.
+- **Eight playable heroes**, each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight. Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Jin and Whiskey, who follow him everywhere and pounce on enemies. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
 - **Seven boss fights** with attacks marked on the ground, and 21 other enemies.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
-- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 and 4.1 still work; those of version 3 do not carry over.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.2 still work; those of version 3 do not carry over.
 - **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
 
 ## Structure
@@ -76,11 +76,13 @@ js/main.js      start-up
 js/game.js      game loop, combat, camera, saves
 js/abilita.js   abilities and limit moves
 js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
+js/villa.js     the park of Villa Morotti and the party decorations
 js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano
 js/models.js, js/creature.js   characters and enemies
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world
-js/scene.js     title, opening, wedding, credits
+js/gatti.js     Jin and Whiskey
+js/scene.js     title, opening, wedding, credits; js/festa.js the party
 js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets
 js/ui.js, js/audio.js, js/data.js
 tools/          serve.mjs, playtest.mjs and its bot.js, mappa/ (the map of the story, PHP and QGIS)

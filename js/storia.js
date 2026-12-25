@@ -7,6 +7,7 @@ import { LOOKS, VOCI, FESTA, SPOSO } from './personaggi.js';
 import { NPCS, EVENTS, PROLOGHI, TESTIMONI, missionText, nextGoal } from './trama.js';
 import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
 import { matrimonio, titoliDiCoda } from './scene.js';
+import { festa, obiettivoFesta } from './festa.js';
 import { PROPS } from './world.js';
 import { pc } from './pc.js';
 import { glow } from './gfx.js';
@@ -311,20 +312,27 @@ export const sigillo = (x, z, c, y = 1.5) => G.world.obj(x, z, k => k.cyl(0.42, 
 // posto: chi parla, dove sta e dove guarda; punti: le tappe; g: i nemici di ogni tappa
 const PROLOGO = {
   riki: { zona: 'varese', posto: [2.4, 33.6], guarda: [5, 31], punti: [[0, -27], [0, -45]], g: [['ratto', 'corvo'], ['corvo', 'ratto', 'corvo']] },
-  fabri: { zona: 'castiglione', posto: [5.2, -11.6], guarda: [7, -14], punti: [[9, 12], [-13, 7]], g: [['spettro'], ['spettro', 'spettro']], label: 'Suona per il borgo', gesto: 'play' },
+  fabri: { zona: 'castiglione', posto: [5.2, -11.6], guarda: [7, -14], punti: [[9, 12], [-13, 7]], g: [['spettro'], ['spettro', 'spettro']], label: 'Cerca le tracce', gesto: 'kneel' },
   mirko: { zona: 'jerago', posto: [-22.8, -6], guarda: [-26, -6], punti: [[6.5, -25], [-6.5, -28]], g: [['arpia'], ['cinghiale', 'arpia']], label: 'Monta la barricata' },
 };
 
 /* ---------- Voci nei dialoghi ---------- */
 const chiE = who => Object.keys(HEROES).find(h => HEROES[h].n === who || (h === 'mirko' && who === 'Mirk'));
 
+// Jin e Whiskey vanno a fiutare il punto e poi tornano da Fabri
+const fiuta = o => {
+  for (const c of G.gatti) {
+    c.meta = { x: o.x + c.lato * 0.45, z: o.z, guarda: { x: o.x, z: o.z } };
+    G.later(1.3, () => (c.meta = null));
+  }
+};
 export const STORY = {
   trig: [],
   st: {},
   boss: null,
   cast(w) {
     const v = VOCI[w];
-    return v ? { n: w, t: v.t, img: v.img } : { n: w, t: '' };
+    return v ? { n: w, t: w === 'Ste' && F()?.game_done ? 'stregone e sposo' : v.t, img: v.img } : { n: w, t: '' };
   },
   actor(w) {
     if (!w) return null;
@@ -464,7 +472,7 @@ export const STORY = {
     G.save(true);
     UI.banner(T.nome, document.body.classList.contains('touch') ? 'Trascina a sinistra per muoverti, a destra per guardare. Segui il segno dorato.' : 'WASD per muoverti, mouse per guardare, clic per colpire. Segui il segno dorato.');
   },
-  // le tappe: Riki trova i nemici sulla strada, Fabri suona, Mirk monta le barricate
+  // le tappe: Riki trova i nemici sulla strada, Fabri segue le tracce coi gatti, Mirk monta le barricate
   tappe(P) {
     const st = this.st;
     st.pts = P.punti.map(([x, z], i) => {
@@ -486,8 +494,9 @@ export const STORY = {
           if (o.fatto || G.fight > 0) return G.fight > 0 && UI.toast('Non mentre combatti');
           ok(st, o, '#ffd08a');
           if (P.gesto) {
-            snd.sfx('quest');
+            snd.sfx('fischio');
             G.act(G.P, P.gesto, 1.1);
+            fiuta(o);
           } else {
             snd.sfx('ferro');
             this.barricata(x, z);
@@ -826,7 +835,14 @@ export const STORY = {
   daverio(W, f) {
     const { chiesa: c, villa: v } = W.S;
     this.forziere('dav0', -88, 22, 2, 'granpozione');
-    G.thing(null, v[0], v[1], { m: new THREE.Object3D(), r: 5, label: 'Villa Morotti', glow: '#ffe0b0', gs: 1.4, gy: 2.4, fn: () => UI.talk(null, async d => { for (const [n, t] of EVENTS.villa_morotti.steps[0].d) await d.say(n, f.eterna_vinta ? t.replace(' che, col tempo fermo, zampilla sempre la stessa goccia', ' che finalmente zampilla gocce nuove') : t); }) });
+    G.thing(null, v[0], v[1], { m: new THREE.Object3D(), r: 5, label: f.game_done ? 'Tornate alla festa in villa' : 'Villa Morotti', glow: '#ffe0b0', gs: 1.4, gy: 2.4, fn: async () => {
+      let r = 1;
+      await UI.talk(null, async d => {
+        for (const [n, t] of EVENTS.villa_morotti.steps[0].d) await d.say(n, f.eterna_vinta ? t.replace(' che, col tempo fermo, zampilla sempre la stessa goccia', ' che finalmente zampilla gocce nuove') : t);
+        if (f.game_done) r = await d.ask(['Riviviamo la festa.', 'Restiamo ancora un po’ nel parco.']);
+      });
+      if (!r) await this.ricevimento();
+    } });
     G.thing(null, c[0], c[1], {
       m: new THREE.Object3D(),
       r: 4,
@@ -863,6 +879,10 @@ export const STORY = {
     F().game_done = 1;
     S().zone = 'daverio';
     G.save(true);
+    await this.ricevimento();
+  },
+  async ricevimento() {
+    await festa();
     await titoliDiCoda();
     await G.enter('daverio', { at: [0, -12, 0] });
     UI.banner('Il Giorno del Sì', 'La provincia è vostra: il tempo scorre di nuovo');
@@ -1110,16 +1130,13 @@ export const STORY = {
           else e = G.compagno(h, 0, 0, { x, z, ally: 1 });
           e.p.set(x, G.world.height(x, z), z);
           e.yaw = a + Math.PI;
-          e.st0 = h === 'fabri' ? 'play' : 'sit';
+          e.st0 = 'sit';
           e.st = 'sit';
-          e.dy = h === 'fabri' ? 0 : 0.14;
+          e.dy = 0.14;
           e.lato = i % 2 ? 0.55 : -0.55;
-          if (h === 'fabri') {
-            e.p.x *= 1.2;
-            e.p.z *= 1.2;
-          }
         });
         G.fuoco = { p: new THREE.Vector3() };
+        G.nanna = 1;
       },
     });
     UI.apri();
@@ -1273,6 +1290,7 @@ export const STORY = {
   },
   objective() {
     if (!S()) return null;
+    if (G.festa) return G.world.torta ? obiettivoFesta() : null;
     const f = F(),
       id = G.zoneId,
       W = G.world,

@@ -33,10 +33,10 @@ export function titolo() {
   this.scr?.remove();
   scena('lago');
   G.zoneId = null;
-  // Ste e Riki sul pontile, di spalle, guardano il Sacro Monte
+  // Ste e i tre amici sul pontile, di spalle, guardano il Sacro Monte
   const y = 0.6;
-  for (const [h, x, z] of [['ste', -3.9, -15.4], ['riki', -2.7, -15]]) {
-    const e = attore(HEROES[h].look, x, z, Math.PI);
+  for (const [h, x, z, a] of [['fabri', -5.2, -14.6, 0.1], ['ste', -4.1, -15.3, 0], ['riki', -3, -15.2, 0], ['mirko', -1.9, -14.5, -0.12]]) {
+    const e = attore(HEROES[h].look, x, z, Math.PI + a, { h });
     e.p.y = y;
   }
   G.focus = V(-3, 0, -12);
@@ -89,7 +89,7 @@ export function titolo() {
 }
 /* ---------- Chi parte con Ste ---------- */
 const PARTENZE = {
-  riki: ['Varese', 'Tre tramonti uguali, e il suo migliore amico che ha qualcosa da dirgli.'],
+  riki: ['Varese', 'Tre tramonti uguali, e Ste che ha qualcosa da dirgli.'],
   fabri: ['Castiglione Olona', 'Elly è chiusa nella Collegiata. Ed è un po’ colpa sua.'],
   mirko: ['Jerago', 'Vero è salita al castello per «un’oretta». Tre giorni fa.'],
 };
@@ -310,9 +310,13 @@ export async function matrimonio() {
       T.ste.yaw = -Math.PI / 2 - 0.2;
       sposa.yaw = sposa.ry0 = Math.PI / 2 + 0.2;
       taglia(V(0.2, 1.75, -10.4), V(0, 1.4, -14.6), V(0, 0, -0.5));
-    } else if (t.startsWith('Pasq apre')) {
-      T.pasq.p.set(1.6, 0, -12.2);
-      T.pasq.yaw = T.pasq.ry0 = Math.PI + 0.3;
+    } else if (t.startsWith('Fabri fischia')) {
+      snd.sfx('fischio');
+      // i gatti arrivano dalla navata e si siedono davanti agli sposi
+      for (const c of G.gatti) {
+        c.p.set(c.lato * 0.35, 0, -6.5);
+        c.meta = { x: c.lato * 0.32, z: -12.1, v: 1.9, guarda: { x: 0, z: -14.5 } };
+      }
       G.fx.emit(0, 1.35, -13.5, '#ffd76a', { n: 60, sp: 1, up: 1, g: -0.4, life: 2.4 });
       taglia(V(-1.9, 1.6, -11.6), V(0.3, 1.15, -13.5), V(0.5, 0, -0.3));
     } else if (t.startsWith('Riki firma')) {
@@ -330,7 +334,7 @@ export async function matrimonio() {
       taglia(V(0.7, 1.7, -10.6), V(0, 1.38, -13.5), V(-0.2, 0, -0.9));
       snd.sfx('bell');
       G.fx.emit(0, 2.2, -13.5, '#ffe9a0', { n: 90, sp: 2, up: 1.6, g: -0.3, life: 2.6 });
-    } else if (t === 'MUSICA!') {
+    } else if (t === 'PETALI!') {
       snd.music('festa');
       petali = 1;
       for (const h of ['riki', 'mirko']) {
@@ -342,9 +346,10 @@ export async function matrimonio() {
       T.fabri.p.set(3.9, 0, -12.2);
       T.fabri.yaw = T.fabri.ry0 = -0.3;
       G.drop(T.fabri);
-      T.fabri.rig = G.build({ ...FESTA.fabri, weapon: 'liuto' });
+      T.fabri.rig = G.build({ ...FESTA.fabri, off: 'arco' });
       G.scene.add(T.fabri.rig.group);
-      T.fabri.st0 = 'play';
+      T.fabri.st0 = 'cheer';
+      for (const c of G.gatti) c.meta = null;
       T.vero.st0 = T.alessia.st0 = T.martina.st0 = 'cheer';
       T.invitati.forEach((e, i) => (e.st0 = i % 3 ? 'cheer' : 'dance'));
       T.ste.st0 = 0;
@@ -353,9 +358,13 @@ export async function matrimonio() {
       sposa.st0 = 'hold';
       T.ste.yaw = 0.1;
       sposa.yaw = sposa.ry0 = -0.1;
-      su(T.fabri, 0.4, 2.6);
+      su(T.mirko, -0.4, 2.6);
     } else if (t.startsWith('In braccio')) su(T.elly, 0.35, 2.1, 1.45);
-    else if (t.startsWith('Il liuto')) taglia(V(0, 3, -3.4), V(0, 2, -14), V(0, 0.8, 2.4));
+    else if (t.startsWith('L’organo')) {
+      taglia(V(0, 3, -3.4), V(0, 2, -14), V(0, 0.8, 2.4));
+      snd.sfx('arco');
+      G.shot(T.fabri, V(-0.35, 1.5, 0.5).normalize(), { c: '#ffd76a', dmg: 0, sp: 13, s: 1.4, life: 0.6, y: 1.9 });
+    }
     else if (t.startsWith('Sul sagrato')) {
       T.segui = 0;
       await UI.nero(1);
@@ -386,8 +395,8 @@ async function sagrato(t) {
       const P = G.P;
       P.st0 = 'cheer';
       attore(SPOSA, -0.55, -13, 0, { st: 'hold' });
-      const L = [[FESTA.riki, 3], [LOOKS.martina, -3], [FESTA.vero, -3.6], [FESTA.mirko, 3.5], [{ ...FESTA.fabri, weapon: 'liuto' }, 4], [LOOKS.alessia, -4.2], [FESTA.elly, 4.2], [FESTA.pasq, -4.4], [LOOKS.bimba2, 2.6], [LOOKS.giardiniere, -2.8]];
-      L.forEach(([l, x], i) => attore(l, x, -14 + i * 0.95, x > 0 ? -1.4 : 1.4, { st: i === 4 ? 'play' : i === 6 ? 0 : 'cheer' }));
+      const L = [[FESTA.riki, 3], [LOOKS.martina, -3], [FESTA.vero, -3.6], [FESTA.mirko, 3.5], [FESTA.fabri, 4], [LOOKS.alessia, -4.2], [FESTA.elly, 4.2], [FESTA.pasq, -4.4], [LOOKS.bimba2, 2.6], [LOOKS.giardiniere, -2.8]];
+      L.forEach(([l, x], i) => attore(l, x, -14 + i * 0.95, x > 0 ? -1.4 : 1.4, { st: i === 6 ? 0 : 'cheer', id: i === 4 ? 'fabri' : undefined }));
       attore(LOOKS.piera, -2.6, -4.4, 2.6, { st: 'cheer' });
       attore(LOOKS.sergio, 2.5, -4.2, -2.6);
       // l'auto degli sposi: il Bisonte, coi nastri bianchi sulla gru
@@ -423,8 +432,8 @@ async function sagrato(t) {
 const CODA = [
   ['Memories of Eterna', 1], ['I Sigilli delle Ore'], ['Il Giorno del Sì'], [''],
   ['Gli sposi'], ['Ste e Sofia', 1], ['Testimoni dello sposo'], ['Riki, Fabri, Mirk', 1], ['Testimoni della sposa'], ['Vero, Martina, Alessia', 1],
-  ['Il più piccolo degli invitati'], ['Edo, figlio di Fabri ed Elly, con il suo draghetto blu', 1], ['Le fedi, battute a mano'], ['Pasq', 1], ['Celebrante'], ['Rettore Cid', 1],
-  ['La chiesa'], ['Daverio, accanto a Villa Morotti', 1], ['La festa'], ['Nel parco di Villa Morotti, sotto le lucine', 1], ['La marcia nuziale, scritta su un tovagliolo'], ['Fabri', 1],
+  ['Il più piccolo degli invitati'], ['Edo, figlio di Fabri ed Elly, con il suo draghetto blu', 1], ['Le fedi, battute a mano da'], ['Pasq', 1], ['Celebrante'], ['Rettore Cid', 1],
+  ['La chiesa'], ['Daverio, accanto a Villa Morotti', 1], ['La festa'], ['Nel parco di Villa Morotti, sotto le lucine', 1], ['Le fedi, portate all’altare da'], ['Jin e Whiskey, gatti di Fabri', 1],
   ['L’arco di fiori, collaudato fino a duecento chili'], ['Mirk', 1], ['L’auto degli sposi'], ['Il Bisonte, guidato da Vero', 1], ['In prima fila'], ['Piera e Sergio, i genitori dello sposo', 1], ['Ospite inattesa'], ['Eterna, che ha ricominciato a contare le ore', 1],
   ['Con la partecipazione di'], ['Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, Varese, Daverio', 1], ['Forniture di cancelleria'], ['Smoke One, gli zii di Mirko', 1], ['La mappa, in PHP e QGIS'], ['Ste e Mirk. Strade © OpenStreetMap contributors', 1], ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»'], [''],
   ['Questa avventura è dedicata a'], ['Riki, Fabri e Mirk', 1], ['Compagni di tante avventure, e ora i miei testimoni.'], ['Grazie per aver detto sì. Ste'], [''],
@@ -432,20 +441,21 @@ const CODA = [
 ];
 export async function titoliDiCoda() {
   const X = -74,
-    Z = 17;
+    Z = 25;
   await G.enter('daverio', {
     look: SPOSO,
     musica: 'festa',
+    cielo: 'festa',
     at: [X + 0.55, Z, -Math.PI / 2],
     scena: () => {
       const P = G.P;
       P.st0 = 'dance';
       attore(SPOSA, X - 0.55, Z, Math.PI / 2, { st: 'dance' });
-      const L = [FESTA.riki, FESTA.vero, FESTA.mirko, FESTA.elly, { ...FESTA.fabri, weapon: 'liuto' }, FESTA.pasq, LOOKS.martina, LOOKS.alessia, LOOKS.bimba2, { ...LOOKS.cid, weapon: 0 }, LOOKS.anziano, LOOKS.dama];
+      const L = [FESTA.riki, FESTA.vero, FESTA.mirko, FESTA.elly, FESTA.fabri, FESTA.pasq, LOOKS.martina, LOOKS.alessia, LOOKS.bimba2, { ...LOOKS.cid, weapon: 0 }, LOOKS.anziano, LOOKS.dama];
       L.forEach((l, i) => {
         const a = (i / L.length) * TAU + 0.25,
-          r = 4.6 + (i % 2) * 0.8;
-        attore(l, X + Math.sin(a) * r, Z + Math.cos(a) * r, a + Math.PI, { st: i === 4 ? 'play' : i === 3 || i === 10 ? 0 : i % 3 ? 'dance' : 'cheer' });
+          r = 4 + (i % 2) * 0.9;
+        attore(l, X + Math.sin(a) * r, Z + Math.cos(a) * r, a + Math.PI, { st: i === 3 || i === 10 ? 0 : i % 3 ? 'dance' : 'cheer', id: i === 4 ? 'fabri' : undefined });
       });
     },
   });
@@ -454,8 +464,8 @@ export async function titoliDiCoda() {
     t += dt;
     const a = Math.sin(t * 0.07) * 0.85,
       h = G.world.height(X, Z);
-    c.position.set(X + Math.sin(a) * 11.5, h + 2.9 + Math.sin(t * 0.11) * 0.7, Z + Math.cos(a) * 11.5);
-    c.lookAt(X, h + 2.5, Z - 3);
+    c.position.set(X + Math.sin(a) * 7.8, h + 2.5 + Math.sin(t * 0.11) * 0.5, Z + Math.cos(a) * 7.8);
+    c.lookAt(X, h + 2.7, Z - 3);
     if (Math.random() < dt * 30) G.fx.emit(X + (Math.random() - 0.5) * 18, h + 7, Z + (Math.random() - 0.5) * 14, ['#ffd6e0', '#ffffff', '#ffe9a0'][(Math.random() * 3) | 0], { n: 1, sp: 0.6, up: -0.4, g: 0.2, life: 6, size: 0.13 });
   };
   G.regia(0, G.cam);

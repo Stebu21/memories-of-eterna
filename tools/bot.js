@@ -232,7 +232,7 @@ G.enter = (id, o) => {
 // gioca per un po' di secondi veri, fermandosi alla fine della storia
 export async function gioca(secondi) {
   const fine = performance.now() + secondi * 1000,
-    finita = () => G.S.flags.game_done && G.mode === 'play';
+    finita = () => G.S.flags.game_done && !G.festa && G.mode === 'play';
   for (let n = 0; performance.now() < fine && !finita(); n++) {
     turno();
     G.frame(DT);
