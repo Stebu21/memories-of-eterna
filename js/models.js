@@ -621,7 +621,7 @@ export function humanoid(o) {
       if (hs === 'stempiato') {
         k.sph(0.146 * dw, 0, 1.685, -0.04, { ...H, ky: 0.8, kz: 0.98 });
         for (const s of [-1, 1]) k.box(0.028, 0.1, 0.08, s * 0.137, 1.64, 0.02, H);
-      } else if (hs === 'spazzola') k.sph(0.146 * dw, 0, 1.712, -0.02, { ...H, ky: 0.92, kz: 1.02 });
+      } else if (hs === 'normali') k.sph(0.146 * dw, 0, 1.712, -0.02, { ...H, ky: 0.92, kz: 1.02 });
       else if (hs !== 'n' && hs !== 'calvo') {
         k.sph(0.151 * dw, 0, 1.722, -0.022, { ...H, ky: 1.0, kz: 1.03 })
           .sph(0.075, 0.06, 1.8, 0.07, { ...H, ky: 0.6 })
@@ -635,16 +635,14 @@ export function humanoid(o) {
       if (hs === 'raccolti') k.sph(0.085, 0, 1.85, -0.09, H).sph(0.05, 0, 1.92, -0.1, H);
       if (hs === 'cresta')
         for (let i = 0; i < 5; i++) k.cyl(0, 0.045, 0.17, 0, 1.8 + 0.03 * Math.sin(i * 0.8), 0.09 - i * 0.055, { ...H, rx: 0.35 - i * 0.32, s: 5, fz: 1.4 });
-      if (hs === 'spazzola') {
-        // rasati ai lati, sopra corti e dritti: file di ciuffi tagliati quasi alla stessa altezza
-        for (let i = 0; i < 8; i++)
-          for (let j = -3; j <= 3; j++) {
-            const z = 0.1 - i * 0.029,
-              x = j * 0.031 + (i % 2 ? 0.009 : -0.007),
-              q = x * x + (z + 0.012) ** 2;
-            if (q > 0.0135) continue;
-            const y = 1.832 - q * 3.6;
-            k.cyl(0.004, 0.025, 1.874 - q * 2.6 - y + ((i * 7 + j * 5 + 40) % 5) * 0.006, x, y, z, { c: (i + j) & 1 ? o.hair : '#332d36', s: 5, rx: 0.1 + z * 2.4, rz: -x * 3.4 });
+      if (hs === 'normali') {
+        // taglio corto: ciocche basse pettinate in avanti e un poco di lato
+        for (let i = 0; i < 6; i++)
+          for (let j = -2; j <= 2; j++) {
+            const z = i * 0.031 - 0.085,
+              x = j * 0.037 + (i % 2 ? 0.01 : -0.008);
+            if (x * x + z * z > 0.0125) continue;
+            k.at(x, 1.843 - (x * x + z * z) * 3.7, z, 0.25 + x * 3, () => k.cyl(0.007, 0.034, 0.078, 0, -0.012, 0, { c: (i + j) & 1 ? o.hair : o.ciocche || o.hair, s: 6, fz: 0.62 }), 1.12 + z * 3.2 + (j & 1) * 0.1);
           }
         for (const s of [-1, 1]) k.box(0.02, 0.085, 0.05, s * 0.133, 1.625, 0.03, H);
       }
