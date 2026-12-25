@@ -1261,6 +1261,10 @@ export const STORY = {
   },
   tick(dt) {
     if (G.mode !== 'play' || UI.open || this.occupato) return;
+    if (S().cresce && !G.fast && !(G.fight > 0) && G.P.hp > 0 && (this.calma = (this.calma || 0) + dt) > 0.45) {
+      this.calma = 0;
+      if (UI.cresci()) return;
+    }
     for (const t of [...this.trig])
       if (near(t.x, t.z, t.r) && G.P.hp > 0 && !(G.gateV && !G.gateV.open)) {
         this.trig = this.trig.filter(x => x !== t);

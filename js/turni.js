@@ -1190,7 +1190,7 @@ export function camera(g, dt, c) {
     ar = vivi(B.ar).length ? vivi(B.ar) : B.ar;
   // fuori, inclinazione, distanza minima: in verticale si guarda da piu' in alto e quasi in fila, cosi' chi e' lontano sta sopra
   let off = alto ? 0.2 : 0.42,
-    inc = alto ? 0.46 : altezza() < 480 ? 0.26 : 0.4,
+    inc = alto ? 0.46 : altezza() < 480 ? 0.34 : 0.4,
     vic = 5,
     ang = B.a;
   if (k === 'azione') {
@@ -1235,14 +1235,35 @@ export function camera(g, dt, c) {
           if (W.camBlock(X, Z, Y + 0.3)) n += 2 / pt.length;
           if (Y < W.height(X, Z) + 3.4) for (const o of W.vicini(X, Z)) if (!o.off && Math.hypot(X - o.x, Z - o.z) < o.r + 0.3) n += (0.35 + q) / pt.length;
         }
+      // un compagno in mezzo che copre un nemico
+      const f = P.f,
+        r = { x: -Math.cos(P.a), z: Math.sin(P.a) },
+        u = { x: -r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y },
+        sul = (x, y, z) => {
+          const X = x - P.x,
+            Y = y - P.y,
+            Z = z - P.z,
+            d = Math.max(0.1, X * f.x + Y * f.y + Z * f.z);
+          return [(X * r.x + Z * r.z) / d, (X * u.x + Y * u.y + Z * u.z) / d, d];
+        };
+      for (const e of k === 'azione' ? [v.a.team ? v.a : v.t] : vivi(B.ne)) {
+        const p = e.casa || e.p,
+          b = sul(p.x, W.height(p.x, p.z) + alta(e), p.z);
+        for (const h of k === 'azione' ? [v.a.team ? v.t : v.a] : ar) {
+          const o = h.casa || h.p,
+            c = sul(o.x, W.height(o.x, o.z) + 1.9, o.z);
+          if (c[2] < b[2] && c[1] > b[1] && Math.abs(c[0] - b[0]) < 0.45 / c[2] + (e.r * 0.5) / b[2]) n += 0.8;
+        }
+      }
       return n;
     };
   // l'angolo si sceglie una volta per inquadratura, partendo da quello di prima: e' il primo da cui si vede bene
   if (v.o == null || v.k0 !== k) {
     let best = 1e9;
-    [1, -1, 0.35, -0.35, 1.7, -1.7].forEach((m, i) => {
+    [1, -1, 0.35, -0.35, 1.7, -1.7, 2.4, -2.4].forEach((m, i) => {
       const o = off * m * B.lato,
-        n = vede(prova(o, liberi[0])) + i * 0.12;
+        P0 = Object.assign(prova(o, liberi[0]), { a: ang + o }),
+        n = vede(P0) + i * 0.12;
       if (n < best) ((best = n), (v.o = o));
     });
     v.k0 = k;
