@@ -1,5 +1,5 @@
 // Quello che si tocca in battaglia: giro dei turni, comandi, bersagli, squadra, riepilogo della vittoria.
-import { THREE, clamp, esc } from './core.js';
+import { THREE, clamp, esc, altezza } from './core.js';
 import { G } from './game.js';
 import { HEROES, OGG, RAR, money, statLine } from './data.js';
 import { ARTI, CONCENTRA, DURATA, INTESA, MODI, SOGLIA, STATI, TIPI } from './arti.js';
@@ -32,7 +32,7 @@ export const L = {
       '<div class="lot"><div class="lampo"></div><div class="giro"><ol></ol></div><div class="opz"><button class="au" aria-pressed="false">Auto</button><button class="ve"></button><button class="me" aria-label="Menu"></button></div><div class="capo" hidden><b></b><div class="bar"><i></i></div><p></p></div><div class="ne"></div><div class="mossa"></div><div class="basso"><div class="cmd via" role="menu"></div><div class="lato"><div class="intesa"><span>Intesa</span><div class="bar"><i></i></div><b></b></div><div class="sq"></div></div></div></div>',
       document.getElementById('ui'),
     );
-    E = { r, B, giro: q('ol', r), cmd: q('.cmd', r), sq: q('.sq', r), ne: q('.ne', r), capo: q('.capo', r), mossa: q('.mossa', r), au: q('.au', r), ve: q('.ve', r), int: q('.intesa', r), nem: new Map(), dopo: 100 };
+    E = { r, B, giro: q('ol', r), cmd: q('.cmd', r), sq: q('.sq', r), ne: q('.ne', r), capo: q('.capo', r), mossa: q('.mossa', r), au: q('.au', r), ve: q('.ve', r), int: q('.intesa', r), nem: new Map(), pila: [], dopo: 100 };
     q('.me', r).innerHTML = svg('menu');
     tocca(q('.me', r), () => UI.panel('menu'));
     tocca(E.au, () => {
@@ -144,15 +144,65 @@ export const L = {
   tick() {
     if (!E) return;
     const su = [];
+    const v = E.B.vista,
+      due = v.k === 'azione' && E.cmd.classList.contains('via'),
+      op = altezza() > innerWidth ? q('.opz', E.r).getBoundingClientRect() : null;
+    // mentre si agisce bastano le barre: i nomi servono per scegliere
+    const solo = E.cmd.classList.contains('via') && !E.pila?.length && !E.mirato,
+      alt = solo ? 20 : 44;
+    E.ne.classList.toggle('solo', solo);
     for (const [e, { b }] of E.nem) {
+      // durante un colpo contano solo i due che si affrontano
+      b.style.opacity = due && e !== v.a && e !== v.t ? 0 : '';
+      if (due && e !== v.a && e !== v.t) continue;
       const s = UI.proj(V.set(e.p.x, e.p.y + 2.05 * (e.D.m.kind && e.D.m.kind !== 'wolf' ? 0.85 : 1) * (e.D.m.h || 1) * (e.elite ? 1.35 : 1) + 0.2, e.p.z));
       b.style.visibility = s.v ? '' : 'hidden';
       let x = clamp(s.x, 52, innerWidth - 52),
-        y = clamp(s.y, innerHeight < 480 ? 96 : innerHeight * 0.13, innerHeight * 0.7);
-      for (const p of su) if (Math.abs(p[0] - x) < 88 && Math.abs(p[1] - y) < 34) y = p[1] - 34;
+        y = clamp(s.y, altezza() < 480 ? 96 : altezza() * 0.13, altezza() * 0.7);
+      for (const p of su) if (Math.abs(p[0] - x) < 88 && Math.abs(p[1] - y) < alt) {
+          // sopra all'altra, o di fianco se in alto non c'e' posto
+          if (p[1] - alt > (altezza() < 480 ? 104 : altezza() * 0.12)) y = p[1] - alt;
+          else x = p[0] + (x < p[0] ? -92 : 92);
+        }
+      if (op && y - 40 < op.bottom) x = Math.min(x, op.left - 52);
       su.push([x, y]);
       b.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
     }
+  },
+
+  // riquadri dello schermo (da 0 a 1) che i comandi lasciano liberi, col posto per i nomi sopra i nemici
+  libero() {
+    const w = innerWidth,
+      h = altezza(),
+      t = performance.now();
+    if (!E) return [{ x0: 0.04, x1: 0.96, y0: 0.15, y1: 0.95 }];
+    const via = E.cmd.classList.contains('via');
+    const via2 = via * 8 + E.r.classList.contains('fine') + !!q('.vinta', E.r) * 2 + E.capo.hidden * 4;
+    if (E.lib && E.libT > t && E.libV === via2 && E.libW === w + h * 9999) return E.lib;
+    E.libT = t + 400;
+    E.libV = via2;
+    E.libW = w + h * 9999;
+    const fine = E.r.classList.contains('fine'),
+      box = e => (e && !fine ? e.getBoundingClientRect() : null),
+      gi = box(q('.giro li.ora', E.r)),
+      ca = E.capo.hidden ? null : box(E.capo),
+      la = box(q('.lato', E.r)),
+      cm = via ? null : box(E.cmd),
+      op = box(q('.opz', E.r)),
+      alto = h > w,
+      su = Math.max(gi?.bottom || 0, ca?.bottom || 0) + (fine ? h * 0.08 : ca ? 14 : h < 480 ? 40 : 50),
+      giu = Math.min(la?.top ?? h, cm?.top ?? h) - 8,
+      R = (x0, x1, y1) => ({ x0: x0 / w, x1: x1 / w, y0: Math.min(su, h * 0.4) / h, y1: Math.min(y1, h * 0.97) / h }),
+      // in verticale i tre pulsanti stanno in colonna a destra
+      dx = alto && op ? op.left - 4 : w - 14;
+    if (fine) return (E.lib = [{ x0: 0.05, x1: 0.95, y0: 0.06, y1: q('.vinta', E.r) ? Math.max(0.35, q('.vinta', E.r).getBoundingClientRect().top / h - 0.02) : 0.9 }]);
+    E.lib = [R(14, alto ? Math.max(dx, w * 0.86) : dx, giu)];
+    if (!alto && la) {
+      const a = cm ? cm.right + 10 : 14,
+        b = la.left - 14;
+      if (b - a > w * 0.2) E.lib.push(R(a, b, h));
+    }
+    return E.lib;
   },
 
   /* ---------- Comandi ---------- */
@@ -177,6 +227,7 @@ export const L = {
   esegue() {
     if (!E) return;
     E.cmd.classList.add('via');
+    E.pila = [];
     E.voci = null;
     E.mirato = null;
     E.r.classList.remove('mira');
