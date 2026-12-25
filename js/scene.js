@@ -1,5 +1,5 @@
 // Titolo, apertura, nozze e titoli di coda.
-import { THREE, TAU, smooth, esc, sleep, clamp } from './core.js';
+import { THREE, TAU, smooth, esc, sleep, clamp, altezza } from './core.js';
 import { G } from './game.js';
 import { UI, D } from './ui.js';
 import { HEROES, FOES, VERSIONE } from './data.js';
@@ -480,7 +480,7 @@ export async function titoliDiCoda() {
   const c = e.firstElementChild,
     bt = e.querySelector('button');
   await new Promise(r => {
-    let y = innerHeight * 0.96,
+    let y = altezza() * 0.96,
       last = performance.now(),
       veloce = 0;
     e.onpointerdown = () => (veloce = 1);
@@ -490,7 +490,7 @@ export async function titoliDiCoda() {
     const giu = v => ['Space', 'Enter', 'KeyE'].includes(v.code) && (veloce = v.type === 'keydown' ? 1 : 0);
     addEventListener('keydown', giu);
     addEventListener('keyup', giu);
-    const fine = () => -(c.scrollHeight - innerHeight * 0.62);
+    const fine = () => -(c.scrollHeight - altezza() * 0.62);
     const f = now => {
       if (!e.isConnected) {
         removeEventListener('keydown', giu);
