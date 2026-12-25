@@ -1,5 +1,5 @@
 // Resa grafica: materiali a tratto, cielo, liquidi, particelle e finitura a inchiostro.
-import { THREE, TAU, clamp, damp } from './core.js';
+import { THREE, TAU, clamp } from './core.js';
 
 export const U = {
   h: { value: 700 },

@@ -1,11 +1,11 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v9';
+const CACHE = 'memories-of-eterna-3d-v10';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/gioco.css',
-  'js/abilita.js',
+  'js/abilita.js', 'js/arti.js', 'js/turni.js', 'js/lotta.js',
   'js/audio.js',
   'js/campagna.js',
   'js/cavalcature.js',

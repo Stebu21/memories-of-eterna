@@ -19,7 +19,7 @@ function scena(id, day) {
   G.clearEnts();
   if (G.world.id !== id || !G.world.g || !!G.world.Z.day !== !!day) G.world.load(id, day);
   G.tinta(G.world.Z);
-  G.marker.visible = G.lockS.visible = false;
+  G.marker.visible = false;
 }
 
 /* ---------- Titolo ---------- */

@@ -1,5 +1,5 @@
 // Modelli procedurali: costruttore di geometrie, personaggi, creature e animazioni.
-import { THREE, TAU, clamp, lerp, smooth, damp, rng } from './core.js';
+import { THREE, TAU, clamp, lerp, damp, rng } from './core.js';
 import { envMat, inkMat, makeMat } from './gfx.js';
 
 const V = new THREE.Vector3(),

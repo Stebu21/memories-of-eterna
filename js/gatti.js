@@ -1,13 +1,13 @@
 // Jin e Whiskey: i due gatti grigi di Fabri. Lo seguono dovunque sia, in gioco e nelle scene.
-import { TAU, clamp, damp, dampAng, dist2 } from './core.js';
+import { clamp, damp, dampAng } from './core.js';
 import { build } from './models.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
 import { postoGatto } from './cavalcature.js';
 
 const DATI = [
-  { n: 'Jin', lato: -1, look: { kind: 'gatto', coat: '#a3abb8', trim: '#8b94a3', petto: '#e9edf2', zampe: '#f2f4f7', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
-  { n: 'Whiskey', lato: 1, look: { kind: 'gatto', coat: '#6d737f', trim: '#434852', petto: '#8d939f', occhi: '#ffb43a', collare: '#d9822b', tigre: 1, h: 1.08, fase: 2.4 } },
+  { n: 'Jin', lato: -1, look: { kind: 'gatto', coat: '#84878c', trim: '#6c6f75', petto: '#a2a5aa', zampe: '#94979c', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
+  { n: 'Whiskey', lato: 1, look: { kind: 'gatto', coat: '#66686d', trim: '#3f4145', petto: '#85878c', occhi: '#ffb43a', collare: '#d9822b', tigre: 1, h: 1.08, fase: 2.4 } },
 ];
 export const togli = G => {
   for (const c of G.gatti || []) {
@@ -48,10 +48,10 @@ export function gattiSu(G, dt) {
     if (G.gatti?.length) togli(G);
     return;
   }
-  const gioca = G.mode === 'play' && !F.npc;
+  const gioca = (G.mode === 'play' || G.mode === 'turni') && !F.npc;
   if (!G.gatti?.length)
     G.gatti = DATI.map((d, i) => {
-      const c = { ...d, i, rig: build(d.look), p: F.p.clone(), yaw: F.yaw, sp: 0, st: 'idle', k: 0, fermo: 1 + i * 1.4, cd: 1 + i * 0.8, voce: 9 + i * 14 };
+      const c = { ...d, i, rig: build(d.look), p: F.p.clone(), yaw: F.yaw, sp: 0, st: 'idle', k: 0, fermo: 1 + i * 1.4, voce: 9 + i * 14 };
       const q = posto(G, F, c, gioca);
       c.p.x = q.x;
       c.p.z = q.z;
@@ -97,8 +97,6 @@ export function gattiSu(G, dt) {
         c.poi = null;
         f?.(c);
       }
-    } else if (gioca && caccia(G, F, c, dt)) {
-      /* sta saltando addosso a qualcuno */
     } else {
       const q = c.meta || posto(G, F, c, gioca),
         dx = q.x - c.p.x,
@@ -140,21 +138,6 @@ export function gattiSu(G, dt) {
     c.rig.group.visible = !(F === G.P && G.camIn);
     c.rig.anim({ dt, st: c.st, k: clamp(c.k), sp: c.st === 'salto' ? 0 : c.sp });
   }
-}
-// in battaglia, ogni tanto, un gatto si lancia su chi minaccia il padrone
-function caccia(G, F, c, dt) {
-  if (G.fight <= 0 || G.peace || F.st === 'die') return false;
-  c.cd -= dt;
-  if (c.cd > 0) return false;
-  const t = G.near(F.p, 13);
-  if (!t?.aggro) return false;
-  c.cd = 2.6 + Math.random() * 1.2;
-  balza(G, c.i, t, () => {
-    if (t.st === 'die' || dist2(t.p, c.p) > t.r + 1.4) return;
-    G.hurt(t, G.stats('fabri').dmg * 0.3, { from: F.p, kb: 1 });
-    G.fx.emit(c.p.x, c.p.y + 0.7, c.p.z, '#e4e8ee', { n: 8, sp: 3, life: 0.35 });
-  });
-  return true;
 }
 // le fusa: cuori e un ronzio, uno per gatto
 export function fusa(G) {

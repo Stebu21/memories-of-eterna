@@ -7,6 +7,8 @@ import { MEZZI, alterna, disponibili, monta, scendi, sella } from './cavalcature
 import { segni } from './campagna.js';
 import { suMappa } from './provincia.js';
 import * as snd from './audio.js';
+import { L } from './lotta.js';
+import { CONCENTRA, DURATA, MODI } from './arti.js';
 const R = document.getElementById('ui'),
   $ = (h, p = R) => {
     const t = document.createElement('template');
@@ -52,6 +54,10 @@ const IC = {
   stelle: '<path d="M24 5l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1zM12 26L4 36M20 31l-5 8"/>',
   colpo: '<path d="M37 4L16 25M37 4l-2 8-16 16M37 4l-8 2-16 16M8 23l11 11M13 28L4 37M4 33l5 5"/>',
   schiva: '<path d="M7 27A15 15 0 1 1 17 35M7 27l-4-8M7 27l8-4"/><path d="M4 36h9"/>',
+  combo: '<circle cx="15" cy="21" r="10"/><circle cx="27" cy="21" r="10"/><path d="M21 14v14"/>',
+  concentra: '<circle cx="21" cy="21" r="3.5"/><path d="M3 21c8-12 28-12 36 0-8 12-28 12-36 0zM21 3v5M8 6l3 5M34 6l-3 5"/>',
+  cambio: '<path d="M6 15h26M25 8l8 7-8 7M36 29H10M17 22l-8 7 8 7"/>',
+  fuga: '<path d="M4 38V6h16v8M20 28v10H4M14 21h24M31 14l7 7-7 7"/>',
   mira: '<circle cx="21" cy="21" r="12"/><path d="M21 3v10M21 29v10M3 21h10M29 21h10"/>',
   menu: '<path d="M7 12h28M7 21h28M7 30h28"/>',
   pot: '<path d="M16 5h10M18 5v9L9 29a7 7 0 0 0 6 9h12a7 7 0 0 0 6-9l-9-15V5M12 27h18"/>',
@@ -66,12 +72,12 @@ for (const [k, d] of Object.entries({
 }))
   IC[k] = d;
 IC.sella = IC.cavallo;
-const svg = k =>
-  `<svg viewBox="0 0 42 42" fill="none" stroke="#f0c878" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>`;
+export const svg = k =>
+  `<svg viewBox="0 0 42 42" fill="none" stroke="#f0c878" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k] || IC.lim}</svg>`;
 
 // Risponde appena il dito tocca, anche se l'altra mano sta gia' muovendo l'eroe:
 // con due dita sullo schermo il telefono non manda i "click".
-const tocca = (e, giu, su) => {
+export const tocca = (e, giu, su) => {
     e.addEventListener(
       'touchstart',
       v => {
@@ -88,21 +94,18 @@ const tocca = (e, giu, su) => {
       });
     if (!su) e.onclick = giu;
     return e;
-  },
-  TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>attacco in tre colpi</span><b>Clic destro, Q</b><span>parare; all'ultimo istante stordisce</span><b>Spazio</b><span>schivare</span><b>1 2 3 4</b><span>abilità</span><b>R</b><span>pozione</span><b>Tab</b><span>agganciare un nemico</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>G</b><span>mossa limite, quando la clessidra è piena</span><b>V</b><span>montare in sella e smontare; in sella, Spazio per saltare</span><b>C I K J M</b><span>squadra, zaino, abilità, diario, mappa</span>`,
+  };
+const TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>colpire: chi colpisce per primo comincia la battaglia col turno</span><b>Spazio</b><span>capriola: al momento giusto si passa oltre un nemico</span><b>R</b><span>pozione per tutta la squadra</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>V</b><span>montare in sella e smontare; in sella, Spazio per saltare</span><b>C I K J M</b><span>squadra, zaino, arti, diario, mappa</span><b>In battaglia</b><span>frecce e Invio, o i numeri; Esc torna indietro, X per il combattimento automatico</span>`,
   DITA = [
     ['', 'Pollice a sinistra: ti muovi; fino al bordo, corri'],
     ['', 'Dito a destra: giri la telecamera'],
-    ['colpo', 'attacco in tre colpi'],
-    ['schiva', 'schivare'],
-    ['scudo', 'parare, tenendo premuto; all\'ultimo istante stordisce'],
-    ['mira', 'agganciare un nemico'],
-    ['sella', 'montare in sella e smontare; in sella, schivare fa saltare'],
-    ['lim', 'mossa limite, quando la clessidra è piena'],
-    ['pot', 'pozione'],
+    ['colpo', 'colpire: chi colpisce per primo comincia la battaglia col turno'],
+    ['schiva', 'capriola: al momento giusto si passa oltre un nemico'],
+    ['sella', 'montare in sella e smontare; in sella, la capriola fa saltare'],
+    ['pot', 'pozione per tutta la squadra'],
   ]
     .map(([k, t]) => (k ? `<b>${svg(k)}</b><span>${t}</span>` : `<p>${t}</p>`))
-    .join('') + '<p>Tocca il ritratto di un compagno per guidarlo, la mappa tonda per aprire quella grande.</p>',
+    .join('') + '<p>Tocca il ritratto di un compagno per guidarlo, la mappa tonda per aprire quella grande.</p><p>In battaglia si scelgono i comandi in basso; per colpire un nemico basta toccarlo.</p>',
   alTocco = () => document.body.classList.contains('touch');
 
 export const UI = {
@@ -114,14 +117,13 @@ export const UI = {
   init() {
     if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.body.classList.add('touch');
     this.hudE = $(
-      '<div class="hud off"><div class="vit"><div class="n"></div><div class="bar h"><i class="l"></i><i class="m"></i><i class="sh"></i><em></em></div><div class="bar v"><i></i></div><div class="bar x"><i></i></div><div class="sig"></div><div class="cmp"></div></div><div class="map"><canvas width="264" height="264"></canvas><h3></h3><p></p></div><div class="abs"></div><div class="fls"></div><div class="wp" hidden></div><div class="boss" hidden><span></span><div class="bar"><i class="l"></i><i class="m"></i></div></div><button class="prompt" hidden></button><div class="toasts"></div></div>',
+      '<div class="hud off"><div class="vit"><div class="n"></div><div class="bar h"><i class="l"></i><i class="m"></i><em></em></div><div class="bar v"><i></i></div><div class="bar x"><i></i></div><div class="sig"></div><div class="cmp"></div></div><div class="map"><canvas width="264" height="264"></canvas><h3></h3><p></p></div><div class="abs"></div><div class="fls"></div><div class="wp" hidden></div><div class="boss" hidden><span></span><div class="bar"><i class="l"></i><i class="m"></i></div></div><button class="prompt" hidden></button><div class="toasts"></div></div>',
     );
     const h = this.hudE;
     this.e = {
       n: q('.n', h),
       hp: q('.h .m', h),
       hl: q('.h .l', h),
-      sh: q('.h .sh', h),
       ht: q('.h em', h),
       v: q('.v i', h),
       x: q('.x i', h),
@@ -150,14 +152,12 @@ export const UI = {
     }
     const tb = $('<div class="tb"></div>', h);
     // il pollice destro ha tutto a portata: il colpo nell'angolo, il resto ad arco (posizioni nel CSS)
-    for (const [k, t, giu, su] of [
+    for (const [k, t, giu] of [
       ['colpo', 'Colpo', () => G.attack()],
       ['schiva', 'Schiva', () => G.dodge()],
-      ['para', 'Para', () => ((G.blockK = 1), (G.blockT = G.time)), () => (G.blockK = 0)],
-      ['mira', 'Mira', () => G.lockOn()],
       ['sella', 'Sella', () => alterna(G)],
     ])
-      tocca($(`<button class="b-${k}" aria-label="${t}">${svg(k === 'para' ? 'scudo' : k)}</button>`, tb), giu, su);
+      tocca($(`<button class="b-${k}" aria-label="${t}">${svg(k)}</button>`, tb), giu);
     this.ld = $('<div class="load"><img alt=""><div><h2></h2><p></p></div></div>');
   },
   async loading(Z, on) {
@@ -218,33 +218,23 @@ export const UI = {
       S = G.S,
       E = this.e;
     if (!P) return;
+    if (G.mode === 'turni') L.tick();
     const st = G.stats(),
       sc = (e, v) => {
         e.style.transform = `scaleX(${clamp(v)})`;
       };
     sc(E.hp, P.hp / P.max);
     sc(E.hl, P.hp / P.max);
-    sc(E.sh, P.shield > 0 ? P.shield / P.max : 0);
     E.ht.textContent = `${Math.max(0, Math.ceil(P.hp))} / ${P.max}`;
-    sc(E.v, P.vig / st.vig);
+    sc(E.v, P.pm / st.pm);
     sc(E.x, S.xp / G.xpNeed());
     if (this.dirty) {
       this.dirty = 0;
-      const A = HEROES[P.h].ab;
       E.n.innerHTML = `${esc(P.n)} <span>Liv. ${S.lvl}</span>${S.pts || S.sp ? '<kbd>K</kbd>' : ''}`;
       E.mn.classList.toggle('punti', S.pts + S.sp > 0);
       E.sig.innerHTML = STORY.sigilliHTML();
-      E.ab.innerHTML =
-        A.map((a, i) => {
-          const r = G.rank(P.h, a);
-          return `<button class="ab ${r ? '' : 'lk'}" data-i="${i}" title="${esc(a[1])}">${svg(a[0])}<i></i><b>${r ? `<kbd>${i + 1}</kbd>` : 'Lv' + a[5]}</b></button>`;
-        }).join('') + `<button class="ab li" title="${esc(HEROES[P.h].lim[0])} (G)">${svg('lim')}<i></i><b><kbd>G</kbd></b></button><button class="ab po" title="Pozione (R)">${svg('pot')}<b><kbd>R</kbd> ×${S.pot}</b></button>`;
-      E.ab.querySelectorAll('[data-i]').forEach(b => tocca(b, () => G.ability(+b.dataset.i)));
+      E.ab.innerHTML = `<button class="ab po" title="Pozione (R)">${svg('pot')}<b><kbd>R</kbd> ×${S.pot}</b></button>`;
       tocca(q('.po', E.ab), () => G.potion());
-      E.lm = q('.li', E.ab);
-      tocca(E.lm, () => G.limit());
-      E.li = q('i', E.lm);
-      E.cd = [...E.ab.querySelectorAll('[data-i]')].map(b => [b, q('i', b), A[b.dataset.i][2]]);
       E.c.innerHTML = '';
       this.cmp = G.compagni().map((e, i) => {
         const b = $(`<button class="cp"><img src="img/${e.h}.jpg" alt="" onerror="this.remove()"><span>${esc(e.n)}${i === 0 && !e.ally ? ' <kbd>T</kbd>' : ''}</span><div class="bar"><i></i></div></button>`, E.c);
@@ -255,22 +245,9 @@ export const UI = {
     const cs = !!P.cav || (sella(G) && !(G.fight > 0));
     if (cs !== this.cs) document.body.classList.toggle('puosella', (this.cs = cs));
     if (!!P.cav !== this.insella) document.body.classList.toggle('insella', (this.insella = !!P.cav));
-    E.li.style.transform = `scaleY(${1 - S.lim / 100})`;
-    E.lm.classList.toggle('pronto', S.lim >= 100);
-    E.cd.forEach(([b, i, c], k) => {
-      i.style.transform = `scaleY(${P.cd[k] ? P.cd[k] / (P['cm' + k] || 1) : 0})`;
-      b.classList.toggle('no', P.vig < c);
-    });
     for (const [e, i, b] of this.cmp) {
       sc(i, e.st === 'die' ? 0 : e.hp / e.max);
       b.classList.toggle('ko', e.st === 'die');
-    }
-    const B = G.bossE;
-    E.boss.hidden = !B;
-    if (B) {
-      E.boss.firstChild.textContent = B.n;
-      sc(q('.m', E.boss), B.hp / B.max);
-      sc(q('.l', E.boss), B.hp / B.max);
     }
     const c = G.cur;
     E.pr.hidden = !c || G.mode !== 'play';
@@ -292,7 +269,7 @@ export const UI = {
       return true;
     });
     const l = G.foes()
-      .filter(e => !e.boss && (e.hp < e.max || e.aggro))
+      .filter(e => !e.boss && !e.nascosto && (e.hp < e.max || e.elite))
       .map(e => [e.p.distanceTo(P.p), e])
       .filter(a => a[0] < 20)
       .sort((a, b) => a[0] - b[0]);
@@ -306,7 +283,7 @@ export const UI = {
       b.b.hidden = !s.v;
       b.b.style.transform = `translate(${s.x - 37}px,${s.y - 20}px)`;
       sc(b.i, e.hp / e.max);
-      const t = e.elite || G.lock === e ? e.n : '';
+      const t = e.elite ? e.n : '';
       if (b.t !== t) b.s.textContent = b.t = t;
     });
     if (G.hasT) {
@@ -384,7 +361,7 @@ export const UI = {
     const g = 2.6 / k;
     for (const i of G.inter) if (!i.segue && (!i.show || i.show())) dot(i.e ? i.e.p.x : i.x, i.e ? i.e.p.z : i.z, i.e ? '#2f6a9a' : '#6a4a2a', 1.5 * g);
     if (W.carta) for (const [a, b] of segni()) dot(a, b, '#3a1c14', 7), dot(a, b, '#fff4d0', 5);
-    for (const e of G.foes()) if (e.p.distanceTo(P.p) < 55 * g) dot(e.p.x, e.p.z, '#b02a1e', (e.boss ? 3.4 : 1.7) * g);
+    for (const e of G.foes()) if (!e.nascosto && e.p.distanceTo(P.p) < 55 * g) dot(e.p.x, e.p.z, '#b02a1e', (e.boss ? 3.4 : 1.7) * g);
     if (G.hasT) {
       let dx = G.target.x - P.p.x,
         dz = G.target.z - P.p.z;
@@ -423,13 +400,14 @@ export const UI = {
       this.opts[+k[5] - 1]?.click();
       return;
     }
+    if (G.mode === 'turni' && !this.open) return L.key(k, e);
     if (this.titolo && this.open && k === 'Escape') return this.closeAll();
     if (this.dl || !G.S || G.mode === 'title' || G.mode === 'cine' || G.mode === 'load' || G.mode === 'dead') {
       if (k === 'Escape') this.skip?.();
       return;
     }
     const m = { KeyC: 'squadra', KeyI: 'zaino', KeyK: 'talenti', KeyJ: 'diario', KeyM: 'mappa', Escape: 'menu' }[k];
-    if (!m) return;
+    if (!m || (G.mode === 'turni' && m !== 'menu')) return;
     if (this.open) {
       const o = this.open;
       q('.x', this.pn).click();
@@ -522,7 +500,7 @@ export const UI = {
   },
   cutin(h, t, s) {
     const e = $(`<div class="cut" style="--c:${HEROES[h].c}"><img src="img/${h}.jpg" alt="" onerror="this.remove()"><div><h2>${esc(t)}</h2><p>${esc(s)}</p></div></div>`);
-    setTimeout(() => e.remove(), 1500);
+    setTimeout(() => e.remove(), 1500 / (G.B ? G.set.vel || 1 : 1));
   },
   choose(o) {
     let b = q('.bx', this.dl);
@@ -561,12 +539,13 @@ export const UI = {
   shell(id, title, body, tabs = true) {
     this.pn?.remove();
     this.open = id;
-    this.pause = G.mode === 'play' || (G.mode === 'talk' && !G.regia);
+    if (G.mode === 'turni') tabs = false;
+    this.pause = G.mode === 'play' || G.mode === 'turni' || (G.mode === 'talk' && !G.regia);
     document.exitPointerLock?.();
     const T = [
       ['squadra', 'Squadra'],
       ['zaino', 'Zaino'],
-      ['talenti', 'Abilità'],
+      ['talenti', 'Arti'],
       ['diario', 'Diario'],
       ['mappa', 'Mappa'],
       ['mezzi', 'Mezzi'],
@@ -616,11 +595,11 @@ export const UI = {
         const b = this.shell(
           id,
           'Squadra',
-          `<div class="two"><div><p class="muted">Tu guidi un eroe, altri due lo seguono. In battaglia ${alTocco() ? 'tocca il ritratto di un compagno' : 'premi T'} per passare da uno all'altro.</p>${ORDER.filter(h => S.party.includes(h))
+          `<div class="two"><div><p class="muted">Tu guidi un eroe, altri tre lo seguono: in battaglia siete in quattro. Chi resta in attesa può entrare con il comando Cambio. ${alTocco() ? 'Tocca il ritratto di un compagno' : 'Premi T'} per guidare un altro.</p>${ORDER.filter(h => S.party.includes(h))
             .map(h => `<button class="er ${h === io ? 'on' : ''}" data-h="${h}"><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${camp(h)}</em></button>`)
-            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa nell’officina di Vero</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Abilità</h3>${H.ab
-            .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[5]}`}</b><small>${a[4]}</small></div></div>`)
-            .join('')}<div class="it">${this.ic('lim')}<div><b>${H.lim[0]}, mossa limite</b><small>${H.lim[1]}</small></div></div><p style="margin-top:12px"><button class="btn s" data-g="${io}" ${io === S.who ? 'disabled' : ''}>Guida ${H.n}</button> <button class="btn s" data-f="${io}" ${io === S.who ? 'disabled' : ''}>${S.team.includes(io) ? 'Lascia riposare' : 'Porta in campo'}</button></p></div></div>`,
+            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa nell’officina di Vero</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Arti</h3>${H.ab
+            .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[4]}`}</b><small>${a[3]}</small></div></div>`)
+            .join('')}<h3>Tutto per tutto: ${MODI[io].n}</h3><p class="muted">Con un terzo della vita o meno, fino alla fine. Oppure dopo un turno di ${CONCENTRA[0]}, per ${DURATA} turni.</p>${MODI[io].arti.map(a => `<div class="it">${this.ic('lim')}<div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}<p style="margin-top:12px"><button class="btn s" data-g="${io}" ${io === S.who ? 'disabled' : ''}>Guida ${H.n}</button> <button class="btn s" data-f="${io}" ${io === S.who ? 'disabled' : ''}>${S.team.includes(io) ? 'Lascia riposare' : 'Porta in campo'}</button></p></div></div>`,
         );
         this.on(b, 'h', h => {
           this.sq = h;
@@ -667,16 +646,16 @@ export const UI = {
           A = HEROES[io].ab,
           b = this.shell(
             id,
-            'Abilità',
+            'Arti',
             `<div class="two"><div><h3>Attributi${S.pts ? `, ${S.pts} punti da spendere` : ''}</h3>${Object.entries(ATTR)
               .map(([k, a]) => `<div class="it"><div><b>${a[0]} ${S.attr[k]}</b><small>${a[1]}</small></div><button class="btn s" data-at="${k}" ${S.pts ? '' : 'disabled'} aria-label="Aumenta ${a[0]}">+1</button></div>`)
               .join('')}<h3>Tecniche della squadra</h3>${Object.entries(PASSIVE)
               .map(([k, p]) => `<div class="it"><div><b>${p[0]} ${S.sk[k] || 0}/${p[2]}</b><small>${p[1]}</small></div><button class="btn s" data-sk="${k}" ${S.sp && (S.sk[k] || 0) < p[2] ? '' : 'disabled'}>Impara</button></div>`)
-              .join('')}</div><div><h3>Abilità${S.sp ? `, ${S.sp} punti da spendere` : ''}</h3><p>${ORDER.filter(h => S.party.includes(h))
+              .join('')}</div><div><h3>Arti${S.sp ? `, ${S.sp} punti da spendere` : ''}</h3><p>${ORDER.filter(h => S.party.includes(h))
               .map(h => `<button class="tab ${h === io ? 'on' : ''}" data-h="${h}">${HEROES[h].n}</button>`)
               .join('')}</p>${A.map(a => {
               const r = G.rank(io, a);
-              return `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${r ? `, grado ${r}` : ''}</b><small>${a[4]} Vigore ${a[2]}, ricarica ${a[3]} s.${r ? '' : ` Si sblocca al livello ${a[5]}.`}</small></div><button class="btn s" data-ab="${a[0]}" ${S.sp && r && r < 4 ? '' : 'disabled'}>Migliora</button></div>`;
+              return `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${r ? `, grado ${r}` : ''}</b><small>${a[3]} Costa ${a[2]} PM.${r ? '' : ` Si impara al livello ${a[4]}.`}</small></div><button class="btn s" data-ab="${a[0]}" ${S.sp && r && r < 4 ? '' : 'disabled'}>Migliora</button></div>`;
             }).join('')}</div></div>`,
           );
         this.on(b, 'h', h => {
@@ -713,11 +692,11 @@ export const UI = {
           b = this.shell(
             id,
             'Mezzi e cavalcature',
-            `<p class="muted">${alTocco() ? 'Il pulsante con la sella fa montare e smontare' : 'V per montare e smontare'} sull’ultimo mezzo scelto. Si combatte a piedi, ma chi si para davanti a un cavallo lanciato se ne pente.</p>${Object.entries(MEZZI)
+            `<p class="muted">${alTocco() ? 'Il pulsante con la sella fa montare e smontare' : 'V per montare e smontare'} sull’ultimo mezzo scelto. Si combatte a piedi, ma chi viene travolto comincia la battaglia già ammaccato.</p>${Object.entries(MEZZI)
               .map(([k, m]) => {
                 const ho = L.includes(k),
                   su = G.P?.cav?.k === k;
-                return `<div class="mz ${ho || m.acqua ? '' : 'no'}">${svg(m.acqua ? 'barca' : k)}<div><b>${m.n}</b><small>${ho || m.acqua ? (alTocco() ? m.d.replace('Spazio per', 'Schivata per') : m.d) : m.come + '.'}</small><i><u style="width:${Math.round((m.v * Math.max(m.su, m.fuori)) / 0.19)}%"></u></i></div>${m.acqua ? '' : `<button class="btn s" data-mz="${k}" ${ho && (su || sella(G) || (G.P?.cav && G.P.cav.k !== 'barca')) ? '' : 'disabled'}>${su ? 'Scendi' : 'In sella'}</button>`}</div>`;
+                return `<div class="mz ${ho || m.acqua ? '' : 'no'}">${svg(m.acqua ? 'barca' : k)}<div><b>${m.n}</b><small>${ho || m.acqua ? (alTocco() ? m.d.replace('Spazio per', 'Capriola per') : m.d) : m.come + '.'}</small><i><u style="width:${Math.round((m.v * Math.max(m.su, m.fuori)) / 0.19)}%"></u></i></div>${m.acqua ? '' : `<button class="btn s" data-mz="${k}" ${ho && (su || sella(G) || (G.P?.cav && G.P.cav.k !== 'barca')) ? '' : 'disabled'}>${su ? 'Scendi' : 'In sella'}</button>`}</div>`;
               })
               .join('')}`,
           );
@@ -826,16 +805,24 @@ export const UI = {
       G[k] = { l: S.lvl, it: ['arma', 'armatura', 'amuleto', 'arma', 'armatura'].map((s, i) => genItem(s, S.lvl + (i > 2 ? 1 : 0), i > 2 ? 2 : 1, G.zoneId)) };
     const it = G[k].it,
       buy = i => Math.round(i.val * 2.1),
-      pp = Math.round((22 + S.lvl * 5));
+      pp = Math.round(22 + S.lvl * 5),
+      // scorte da battaglia, una alla volta
+      altre = { etere: Math.round(60 + S.lvl * 12), coda_fenice: Math.round(110 + S.lvl * 22) };
     const b = this.shell(
       'bottega',
       esc(n),
-      `<p>Avete <b>${money(S.oro)}</b>.</p><div class="two"><div><h3>In vendita</h3><div class="it"><i style="background:#7aff9a"></i><div><b>Pozione</b><small>Ridà quasi metà della vita a chi guida e un quarto ai compagni. Ne hai ${S.pot}.</small></div><button class="btn s" data-po="1" ${S.oro >= pp && S.pot < 12 ? '' : 'disabled'}>${money(pp)}</button></div>${it.map((i, x) => this.row(i, `<button class="btn s" data-b="${x}" ${S.oro >= buy(i) ? '' : 'disabled'}>${money(buy(i))}</button>`)).join('')}</div><div><h3>Vendi dal tuo zaino</h3>${S.inv.length ? `<button class="btn s" data-all="1">Vendi tutto il comune e il pregiato</button>` : '<p class="muted">Niente da vendere.</p>'}${S.inv.map((i, x) => this.row(i, `<button class="btn s" data-s="${x}">${money(i.val)}</button>`)).join('')}</div></div>`,
+      `<p>Avete <b>${money(S.oro)}</b>.</p><div class="two"><div><h3>In vendita</h3><div class="it"><i style="background:#7aff9a"></i><div><b>Pozione</b><small>In battaglia, metà della vita a un compagno. In cammino, un terzo a tutti. Ne hai ${S.pot}.</small></div><button class="btn s" data-po="1" ${S.oro >= pp && S.pot < 12 ? '' : 'disabled'}>${money(pp)}</button></div>${Object.entries(altre).map(([k, c]) => `<div class="it"><i style="background:${OGG[k].c}"></i><div><b>${OGG[k].n}</b><small>${OGG[k].d} Ne hai ${S.items[k] || 0}.</small></div><button class="btn s" data-al="${k}" ${S.oro >= c && (S.items[k] || 0) < 9 ? '' : 'disabled'}>${money(c)}</button></div>`).join('')}${it.map((i, x) => this.row(i, `<button class="btn s" data-b="${x}" ${S.oro >= buy(i) ? '' : 'disabled'}>${money(buy(i))}</button>`)).join('')}</div><div><h3>Vendi dal tuo zaino</h3>${S.inv.length ? `<button class="btn s" data-all="1">Vendi tutto il comune e il pregiato</button>` : '<p class="muted">Niente da vendere.</p>'}${S.inv.map((i, x) => this.row(i, `<button class="btn s" data-s="${x}">${money(i.val)}</button>`)).join('')}</div></div>`,
       false,
     );
     this.on(b, 'po', () => {
       S.oro -= pp;
       S.pot++;
+      snd.sfx('coin');
+      this.shop(n);
+    });
+    this.on(b, 'al', k => {
+      S.oro -= altre[k];
+      S.items[k] = (S.items[k] || 0) + 1;
       snd.sfx('coin');
       this.shop(n);
     });

@@ -1,10 +1,10 @@
-// Motore di gioco: scena, telecamera, giocatore, nemici, combattimento, compagni.
-import { THREE, TAU, clamp, lerp, damp, dampAng, angDiff, smooth, dist2, sleep } from './core.js';
+// Motore di gioco: scena, telecamera, giocatore, nemici in giro, compagni. Le battaglie sono in turni.js.
+import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2 } from './core.js';
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
 import { build, Kit } from './models.js';
 import { HEROES, FOES, genItem, money, RAR } from './data.js';
-import { usa, limite, supporto } from './abilita.js';
+import { abbandona, camera as camBattaglia, intesa, passo, scontro } from './turni.js';
 import { gattiSu, togli } from './gatti.js';
 import { freccia } from './creature.js';
 import * as snd from './audio.js';
@@ -17,11 +17,18 @@ import { livello, posizione } from './campagna.js';
 const V = new THREE.Vector3(),
   V2 = new THREE.Vector3(),
   up = new THREE.Vector3(0, 1, 0),
-  KEY = 'eterna3d.salvataggio';
+  KEY = 'eterna3d.salvataggio',
+  AMICI = ['ste', 'riki', 'fabri', 'mirko'];
 // salvataggi delle versioni precedenti: abilità di Mirk rinominate e capitolo della mappa
 function migra(s) {
   if (!s?.flags) return s;
   // le partite nate prima della scelta sono cominciate con Ste e Riki
+  if (s.team?.length < 3 && s.party && !s.t45) {
+    // ora in campo si va in quattro: chi manca lo aggiungono gli amici
+    s.team = [...s.team, ...['ste', 'riki', 'fabri', 'mirko', ...s.party].filter(h => s.party.includes(h) && h !== s.who && !s.team.includes(h))].filter((h, i, l) => l.indexOf(h) === i).slice(0, 3);
+    s.lim = Math.min(100, s.lim || 0);
+  }
+  s.t45 = 1;
   if (!['riki', 'fabri', 'mirko'].includes(s.pro)) {
     s.pro = 'riki';
     s.flags.da_riki = 1;
@@ -110,8 +117,6 @@ export const G = (window.ETERNA = {
     }
     this.marker = glow('#ffd58a', 1.1, 0.9);
     this.scene.add(this.marker);
-    this.lockS = glow('#ff5a4a', 0.5, 1);
-    this.scene.add(this.lockS);
     this.target = new THREE.Vector3();
     try {
       Object.assign(this.set, JSON.parse(localStorage.getItem('eterna3d.opzioni') || '{}'));
@@ -189,13 +194,9 @@ export const G = (window.ETERNA = {
       if (this.mode !== 'play' || UI.open) return;
       this.press(k);
     });
-    addEventListener('keyup', e => {
-      K[e.code] = 0;
-      if (e.code === 'KeyQ') this.blockK = 0;
-    });
+    addEventListener('keyup', e => (K[e.code] = 0));
     addEventListener('blur', () => {
       for (const k in K) K[k] = 0;
-      this.blockK = this.blockM = 0;
     });
     cv.addEventListener('mousedown', e => {
       snd.start();
@@ -211,19 +212,10 @@ export const G = (window.ETERNA = {
         }
       }
       if (e.button === 0) this.attack();
-      if (e.button === 2) {
-        this.drag = 1;
-        if (document.pointerLockElement === cv) {
-          this.blockM = 1;
-          this.blockT = this.time;
-        }
-      }
+      if (e.button === 2) this.drag = 1;
     });
     addEventListener('mouseup', e => {
-      if (e.button === 2) {
-        this.drag = 0;
-        this.blockM = 0;
-      }
+      if (e.button === 2) this.drag = 0;
     });
     cv.addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('mousemove', e => {
@@ -308,18 +300,8 @@ export const G = (window.ETERNA = {
       KeyE: () => this.use(),
       KeyR: () => this.potion(),
       KeyF: () => this.attack(),
-      Tab: () => this.lockOn(),
       KeyT: () => this.cambia(),
-      KeyG: () => this.limit(),
       KeyV: () => alterna(this),
-      Digit1: () => this.ability(0),
-      Digit2: () => this.ability(1),
-      Digit3: () => this.ability(2),
-      Digit4: () => this.ability(3),
-      KeyQ: () => {
-        this.blockK = 1;
-        this.blockT = this.time;
-      },
     };
     m[k]?.();
   },
@@ -373,7 +355,7 @@ export const G = (window.ETERNA = {
     this.S.eq.armatura = { ...genItem('armatura', 1, 0, 'varese'), name: 'Veste da viaggio' };
   },
   rank(h, a) {
-    return this.S.lvl >= a[5] ? this.S.sk[h + '.' + a[0]] || 1 : 0;
+    return this.S.lvl >= a[4] ? this.S.sk[h + '.' + a[0]] || 1 : 0;
   },
   stats(h = this.P?.h || this.S.who) {
     const S = this.S,
@@ -384,15 +366,13 @@ export const G = (window.ETERNA = {
       A = S.attr;
     return {
       hp: Math.round((100 + A.tem * 12 + S.lvl * 13 + sum('hp')) * (1 + 0.1 * P('scorza')) * H.hp),
-      vig: 84 + A.arc * 4 + sum('vig'),
+      pm: Math.round((84 + A.arc * 4 + sum('vig')) * H.pm),
       dmg: (S.eq.arma?.dmg || 8) * (1 + A.pot * 0.05) * H.dm,
       base: 1 + 0.08 * P('vigore'),
       abil: 1 + A.arc * 0.04 + sum('abil') / 100 + (S.items.compasso_zii ? 0.04 : 0),
       arm: sum('arm') + A.tem,
       crit: 5 + A.des * 1.6 + sum('crit') + (S.items.campana ? 3 : 0),
       spd: 5.5 * H.spd * (1 + A.des * 0.008 + 0.04 * P('lesto')),
-      reg: 7 * (1 + 0.15 * P('flusso')),
-      cdr: 1 - Math.min(0.35, A.arc * 0.012),
     };
   },
   compagni() {
@@ -401,33 +381,26 @@ export const G = (window.ETERNA = {
   // T: passa la guida a un compagno. L'entita' del giocatore resta la stessa, cambiano corpo e posto.
   cambia(h) {
     const P = this.P;
-    if (!P || this.mode !== 'play' || this.festa || ['roll', 'dash', 'hit'].includes(P.st) || P.dance) return;
+    if (!P || this.mode !== 'play' || this.festa || P.st === 'roll') return;
     const l = this.compagni().filter(e => !e.ally && e.st !== 'die');
     const c = h ? l.find(e => e.h === h) : l[0];
     if (!c) return P.st === 'die' ? null : UI.toast(this.compagni().length ? 'I compagni sono a terra' : 'Nessun compagno in campo');
     this.scambia(c);
     snd.sfx('cambio');
     this.fx.emit(P.p.x, P.p.y + 1, P.p.z, HEROES[P.h].c, { n: 26, sp: 3, up: 2, life: 0.7, g: 0 });
-    P.inv = Math.max(P.inv || 0, this.time + 0.5);
   },
   scambia(c) {
     const P = this.P,
       S = this.S;
-    (this.cds ||= {})[P.h] = [P.cd, this.time];
     if (P.cav) scendi(this);
-    for (const k of ['h', 'rig', 'sciolto', 'p', 'yaw', 'hp', 'max', 'n', 'shield', 'st', 'k', 'dur', 'v', 'sp']) [P[k], c[k]] = [c[k], P[k]];
+    for (const k of ['h', 'rig', 'sciolto', 'p', 'yaw', 'hp', 'max', 'pm', 'n', 'st', 'k', 'dur', 'v', 'sp']) [P[k], c[k]] = [c[k], P[k]];
     if (P.st !== 'die') P.st = 'idle';
     if (c.st !== 'die') c.st = 'idle';
     c.C = HEROES[c.h];
-    const o = this.cds[P.h];
-    P.cd = o ? o[0].map(v => Math.max(0, v - (this.time - o[1]))) : [0, 0, 0, 0];
     S.who = P.h;
     // chi lascia la guida va in fondo alla fila, cosi' T li alterna tutti
     this.ents = this.ents.filter(e => e !== c).concat(c);
     S.team = this.compagni().filter(e => !e.ally).map(e => e.h);
-    P.combo = 0;
-    P.queue = 0;
-    this.lock = null;
     UI.dirty = 1;
   },
   // Dal pannello Squadra: chi scende in campo
@@ -438,7 +411,7 @@ export const G = (window.ETERNA = {
     if (S.team.includes(h)) S.team = S.team.filter(x => x !== h);
     else {
       S.team.push(h);
-      if (S.team.length > 2) S.team.shift();
+      if (S.team.length > 3) S.team.shift();
     }
     this.spawnComps();
   },
@@ -448,66 +421,45 @@ export const G = (window.ETERNA = {
     if (h === S.who) return;
     const old = S.who;
     S.team = S.team.filter(x => x !== h);
-    if (S.team.length < 2) S.team.push(old);
+    if (S.team.length < 3) S.team.push(old);
     S.who = h;
     const P = this.P;
     P.h = h;
     P.n = HEROES[h].n;
-    P.cd = [0, 0, 0, 0];
     this.reskin();
-    P.max = this.stats().hp;
-    P.hp = P.max;
+    P.max = P.hp = this.stats().hp;
+    P.pm = this.stats().pm;
     this.spawnComps();
   },
   recluta(h) {
     const S = this.S;
     if (S.party.includes(h)) return;
     S.party.push(h);
-    if (S.team.length < 2) S.team.push(h);
+    // in campo si va in quattro; un vecchio amico che arriva trova sempre posto
+    if (S.team.length > 2 && AMICI.includes(h)) S.team = S.team.filter(x => x !== S.team.find(q => !AMICI.includes(q)));
+    if (S.team.length < 3) S.team.push(h);
     UI.dirty = 1;
   },
   // scorte usabili dallo Zaino
   oggetto(k) {
     const S = this.S,
       P = this.P;
+    if (k === 'coda_fenice') return UI.toast('Si usa in battaglia, su chi è a terra');
     if (!(S.items[k] > 0) || P.st === 'die') return;
     S.items[k]--;
-    if (k !== 'etere')
-      for (const e of [P, ...this.compagni()]) {
-        if (e.st === 'die') e.st = 'idle';
-        e.hp = e.max;
-      }
-    if (k !== 'granpozione') {
-      P.vig = this.stats().vig;
-      P.cd = [0, 0, 0, 0];
+    for (const e of [P, ...this.compagni()]) {
+      if (k !== 'etere') e.hp = e.max;
+      if (k !== 'granpozione') e.pm = this.stats(e.h).pm;
     }
-    if (k === 'elisir') this.carica(100);
+    if (k === 'elisir') intesa(100);
     snd.sfx('heal');
     UI.dirty = 1;
-  },
-  limit() {
-    const S = this.S,
-      P = this.P;
-    if (!P || P.st === 'die' || P.cav || this.mode !== 'play') return;
-    if (S.lim < 100) return UI.toast('La mossa limite si carica combattendo');
-    if (!this.foes().some(e => dist2(e.p, P.p) < 24)) return UI.toast('Nessun nemico vicino');
-    S.lim = 0;
-    limite(this, P);
-    UI.dirty = 1;
-  },
-  carica(n) {
-    const S = this.S,
-      a = S.lim;
-    S.lim = clamp(a + n, 0, 100);
-    if (a < 100 && S.lim >= 100) {
-      snd.sfx('limite');
-      UI.toast('Mossa limite pronta (G)', '#ffd76a');
-    }
   },
   xpNeed() {
     return Math.round(70 + this.S.lvl * 62 + this.S.lvl ** 2 * 9);
   },
-  gainXp(n) {
+  // zitto: il livello nuovo lo racconta il riepilogo della vittoria
+  gainXp(n, zitto) {
     const S = this.S;
     S.xp += Math.round(n);
     while (S.xp >= this.xpNeed()) {
@@ -515,18 +467,15 @@ export const G = (window.ETERNA = {
       S.lvl++;
       S.pts += 2;
       S.sp += 2;
-      const P = this.P,
-        ab = HEROES[P.h].ab.find(a => a[5] === S.lvl);
-      for (const c of this.compagni()) {
+      const P = this.P;
+      for (const c of [P, ...this.compagni()]) {
         c.max = this.stats(c.h).hp;
+        c.pm = this.stats(c.h).pm;
         if (c.st !== 'die') c.hp = c.max;
       }
-      P.max = this.stats().hp;
-      P.hp = P.max;
-      P.vig = this.stats().vig;
       snd.sfx('lvl');
       this.fx.emit(P.p.x, P.p.y + 1, P.p.z, '#ffd76a', { n: 70, sp: 5, up: 4, life: 1.2, g: 3 });
-      UI.banner(`Livello ${S.lvl}`, ab ? `Nuove abilità per tutta la squadra. ${HEROES[P.h].n}: ${ab[1]}.` : document.body.classList.contains('touch') ? 'Tocca il tuo nome per spendere i punti.' : 'Premi K per spendere i punti.');
+      if (!zitto) UI.banner(`Livello ${S.lvl}`, document.body.classList.contains('touch') ? 'Tocca il tuo nome per spendere i punti.' : 'Premi K per spendere i punti.');
     }
     UI.dirty = 1;
   },
@@ -628,14 +577,13 @@ export const G = (window.ETERNA = {
     this.tinta(this.world.Z);
     this.regia = this.wide = null;
     this.peace = false;
-    this.cds = {};
+    this.B = null;
+    this.quiete = 0;
     const P = (this.P = this.actor({ player: 1, team: 0, h: S.who, rig: build(o.look || this.look3d(S.who)), x: 0, z: 0, r: 0.42, n: HEROES[S.who].n }));
     const st = this.stats();
     P.max = st.hp;
     P.hp = st.hp;
-    P.vig = st.vig;
-    P.cd = [0, 0, 0, 0];
-    this.tb = {};
+    P.pm = st.pm;
     const s = o.at || (id === 'provincia' && S.prov) || this.world.S.spawn;
     P.p.set(s[0], 0, s[1]);
     if (!o.scena) this.world.solve(P.p, 0.5);
@@ -643,7 +591,6 @@ export const G = (window.ETERNA = {
     this.yaw = P.yaw + Math.PI;
     this.pitch = 0.2;
     P.p.y = this.world.height(P.p.x, P.p.z);
-    this.lock = null;
     this.bossE = null;
     this.gateV = null;
     this.fight = 0;
@@ -654,7 +601,6 @@ export const G = (window.ETERNA = {
     } else o.scena();
     snd.music(o.musica || id);
     snd.setCombat(0);
-    this.cm = 0;
     this.camSnap = 1;
     this.talkE = null;
     this.frame(0.016);
@@ -674,6 +620,7 @@ export const G = (window.ETERNA = {
     F.hurt.value = 0;
   },
   clearEnts() {
+    if (this.B) abbandona(this);
     togli(this);
     this.nanna = 0;
     for (const e of this.ents) this.drop(e);
@@ -705,10 +652,6 @@ export const G = (window.ETERNA = {
       sp: 0,
       hp: 1,
       max: 1,
-      cdT: 0,
-      slow: 0,
-      dot: 0,
-      stun: 0,
       fl: 0,
       ...o,
     };
@@ -739,10 +682,8 @@ export const G = (window.ETERNA = {
       aggro: o.aggro,
       tag: o.tag,
     });
-    e.max = e.hp = Math.round(D.hp * el * (1 + 0.3 * (l - 1)) * (1 + 0.085 * (l - 1)) * (D.boss ? 4.8 : 1.4));
-    e.dmg = D.d * (1 + 0.24 * (l - 1)) * (o.elite ? 1.35 : D.boss ? 1.5 : 1.3);
-    e.pi = 0;
-    e.cdT = 0.6 + Math.random();
+    e.max = e.hp = Math.round(D.hp * el * (1 + 0.3 * (l - 1)) * (1 + 0.085 * (l - 1)) * (D.boss ? 3.4 : 2.7));
+    e.dmg = D.d * (1 + 0.24 * (l - 1)) * (o.elite ? 3.6 : D.boss ? 3.5 : 3.4);
     if (o.aggro) {
       this.fx.emit(x, e.p.y + 1, z, '#9a5aff', { n: 30, sp: 4, life: 0.8, g: -1 });
     }
@@ -780,10 +721,11 @@ export const G = (window.ETERNA = {
     if (i.gl && !keep) this.scene.remove(i.gl);
   },
   spawnComps() {
+    if (this.B) return;
     if (this.P?.cav) scendi(this);
     for (const e of this.compagni()) this.drop(e);
     this.ents = this.ents.filter(e => !e.comp);
-    this.S.team.forEach((h, i) => this.compagno(h, i ? -1.5 : 1.5, 1.3));
+    this.S.team.forEach((h, i) => this.compagno(h, [1.5, -1.5, 0][i], [1.3, 1.3, 2.5][i]));
     UI.dirty = 1;
   },
   // un amico in campo; ally = presente solo per questa scena o battaglia
@@ -807,7 +749,7 @@ export const G = (window.ETERNA = {
     });
     this.world.solve(e.p, 0.4);
     e.max = e.hp = this.stats(h).hp;
-    e.supT = 4 + Math.random() * 6;
+    e.pm = this.stats(h).pm;
     return e;
   },
 
@@ -830,34 +772,24 @@ export const G = (window.ETERNA = {
     }
     return b;
   },
-  aim(R) {
-    const P = this.P;
-    if (this.lock && this.lock.st !== 'die' && dist2(P.p, this.lock.p) < R + 6) return this.lock;
-    const f = V2.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-    return this.near(P.p, R, f, 0.35) || this.near(P.p, Math.min(R, 4));
-  },
-  lockOn() {
-    this.lock = this.lock ? null : this.aim(24);
-    if (this.lock) snd.sfx('ui');
-  },
+  // colpire per primi: la battaglia comincia col turno alla squadra
   attack() {
     const P = this.P;
-    // in sella si combatte solo smontando; dal Bisonte e dalla barca no
-    if (P?.cav && (MEZZI[P.cav.k].dentro || MEZZI[P.cav.k].acqua || this.mode !== 'play' || !scendi(this))) return;
-    if (!P || !['idle', 'atk'].includes(P.st) || P.npcT) return;
-    if (P.st === 'atk') {
-      if (P.k > 0.42) P.queue = 1;
-      return;
-    }
-    const C = HEROES[P.h];
-    P.combo = this.time - (P.last || 0) < 0.9 ? ((P.combo || 0) + 1) % 3 : 0;
-    this.act(P, 'atk', C.ranged ? 0.42 : [0.42, 0.4, 0.58][P.combo] * (C.slow || 1), P.combo);
-    const t = this.aim(C.ranged ? 20 : 5);
-    if (t) P.yaw = Math.atan2(t.p.x - P.p.x, t.p.z - P.p.z);
-    else P.yaw = this.yaw + Math.PI;
-    P.tgt = t;
-    P.hitD = 0;
-    snd.sfx('swing');
+    if (!P || this.mode !== 'play' || P.st !== 'idle') return;
+    // dal Bisonte e dalla barca non si colpisce; dagli altri mezzi si scende
+    if (P.cav && (MEZZI[P.cav.k].dentro || MEZZI[P.cav.k].acqua || !scendi(this))) return;
+    const C = HEROES[P.h],
+      t = !this.peace && this.near(P.p, C.ranged ? 8.5 : 4),
+      v = (this.nc = ((this.nc || 0) + 1) % 3);
+    P.yaw = t ? Math.atan2(t.p.x - P.p.x, t.p.z - P.p.z) : this.yaw + Math.PI;
+    this.act(P, 'atk', C.ranged ? 0.42 : 0.44, v);
+    snd.sfx(C.freccia ? 'arco' : 'swing');
+    this.later(0.18, () => {
+      if (this.P !== P || this.mode !== 'play') return;
+      if (C.ranged) this.shot(P, V.set(Math.sin(P.yaw), 0.02, Math.cos(P.yaw)).clone(), { c: C.tinte?.[v] || C.ranged, sp: 24, tgt: t || null, hom: 5, life: 0.5 });
+      else this.slash(P, C.reach + 0.5, [0.5, 0, 1.1][v], C.slash || '#ffe0c0', v === 1);
+      if (t && t.st !== 'die') scontro(this, [t], { sorpresa: 1 });
+    });
   },
   act(e, st, dur, v = 0) {
     e.st = st;
@@ -874,176 +806,28 @@ export const G = (window.ETERNA = {
     if (m.lengthSq() > 0.01) P.yaw = Math.atan2(m.x, m.z);
     this.act(P, 'roll', 0.46);
     P.rollT = this.time + 0.8 - 0.1 * (this.S.sk.lesto || 0);
-    P.inv = this.time + 0.42;
     snd.sfx('roll');
     this.fx.emit(P.p.x, P.p.y + 0.1, P.p.z, '#8a7a68', { n: 10, sp: 2, up: 1, life: 0.4 });
   },
   potion() {
     const S = this.S,
-      P = this.P;
-    if (P.st === 'die') return;
+      l = [this.P, ...this.compagni()].filter(e => e.st !== 'die');
     if (S.pot < 1) return UI.toast('Nessuna pozione');
-    if (P.hp >= P.max) return;
+    if (l.every(e => e.hp >= e.max)) return UI.toast('Siete tutti in forze');
     S.pot--;
-    P.hp = Math.min(P.max, P.hp + P.max * 0.45);
-    for (const c of this.compagni()) if (c.st !== 'die') c.hp = Math.min(c.max, c.hp + c.max * 0.25);
+    for (const e of l) {
+      e.hp = Math.min(e.max, e.hp + e.max * 0.35);
+      this.fx.emit(e.p.x, e.p.y + 1, e.p.z, '#7aff9a', { n: 20, sp: 2, up: 2, g: -2, life: 0.9 });
+    }
     snd.sfx('heal');
-    this.fx.emit(P.p.x, P.p.y + 1, P.p.z, '#7aff9a', { n: 26, sp: 2, up: 2, g: -2, life: 0.9 });
     UI.dirty = 1;
-  },
-  hurt(e, dmg, o = {}) {
-    if (e.st === 'die' || e.npc) return 0;
-    const P = this.P;
-    if (e === P) {
-      if (this.time < (P.inv || 0) || this.mode !== 'play') return 0;
-      const st = this.stats();
-      dmg *= 100 / (100 + st.arm * 2.2);
-      // dopo ogni sconfitta di fila contro un capo i colpi pesano un po' meno, fino a meta'
-      if (this.bossE) dmg *= 1 - 0.12 * Math.min(4, this.cadute?.[this.zoneId] || 0);
-      if (this.blocking() && o.from) {
-        const a = Math.atan2(o.from.x - P.p.x, o.from.z - P.p.z);
-        if (Math.abs(angDiff(P.yaw, a)) < 1.5) {
-          if (this.time - this.blockT < 0.24 && o.src && !o.src.boss) {
-            snd.sfx('block');
-            o.src.stun = 1.8;
-            o.src.st = 'stun';
-            UI.num(e, 'Parata!', '#ffe08a');
-            this.stop = 0.09;
-            this.fx.emit(P.p.x, P.p.y + 1.2, P.p.z, '#fff0b0', { n: 24, sp: 7 });
-            P.vig = Math.min(st.vig, P.vig + 15);
-            return 0;
-          }
-          dmg *= 0.28;
-          P.vig -= 6;
-          snd.sfx('block');
-        }
-      }
-      if (P.shield > 0) {
-        const a = Math.min(P.shield, dmg);
-        P.shield -= a;
-        dmg -= a;
-        if (dmg < 1) {
-          UI.num(e, 'Assorbito', '#9fd0ff');
-          return 0;
-        }
-      }
-      if (P.cav && MEZZI[P.cav.k].dentro) dmg *= 0.4;
-      dmg = Math.round(dmg * (0.9 + Math.random() * 0.2));
-      P.hp -= dmg;
-      this.carica((dmg / P.max) * 60);
-      UI.hurt = 1;
-      this.shake = Math.max(this.shake, 0.25);
-      snd.sfx('hurt');
-      if (P.cav) {
-        // un colpo forte disarciona, il Bisonte invece protegge
-        if (!MEZZI[P.cav.k].dentro && !MEZZI[P.cav.k].acqua) {
-          scendi(this);
-          UI.toast('Giù di sella!', '#ff9a8a');
-        }
-      } else if (dmg > P.max * 0.14 && P.st !== 'roll' && !this.blocking()) this.act(P, 'hit', 0.28);
-      UI.num(e, dmg, '#ff7a6a');
-      if (P.hp <= 0) this.caduta();
-      return dmg;
-    }
-    if (e.comp) {
-      if (this.mode !== 'play') return 0;
-      dmg *= (100 / (100 + this.stats(e.h).arm * 2.2)) * 0.62;
-      if (e.shield > 0) {
-        const a = Math.min(e.shield, dmg);
-        e.shield -= a;
-        dmg -= a;
-        if (dmg < 1) return 0;
-      }
-    }
-    let crit = 0;
-    if (o.pl && e.team === 1) {
-      crit = Math.random() * 100 < this.stats().crit + (o.crit || 0);
-      if (crit) dmg *= 1.75;
-      this.carica(e.boss ? 1.1 : 1.7);
-    }
-    if (e.team === 1) {
-      if (this.tb.forza > 0) dmg *= 1.3;
-      if (this.tb.veleno > 0 && !o.dot) {
-        e.dot = 4;
-        e.dotD = this.stats().dmg * 0.2;
-      }
-      if (o.velo) {
-        e.dot = o.velo;
-        e.dotD = this.stats().dmg * 0.34;
-      }
-    }
-    dmg = Math.max(1, Math.round(dmg * (0.92 + Math.random() * 0.16)));
-    e.hp -= dmg;
-    e.fl = 1;
-    e.aggro = 1;
-    if (o.dot) {
-      UI.num(e, dmg, '#9fe07a');
-    } else {
-      UI.num(e, dmg, crit ? '#ffd23a' : e.team ? '#fff4e0' : '#ff9a8a', crit);
-      snd.sfx(crit ? 'crit' : 'hit');
-      this.fx.emit(e.p.x, e.p.y + Math.min(2.4, 1.1 * (e.D?.m.h || 1)), e.p.z, e.D?.c || (e.team ? '#c04a5a' : '#ffb08a'), { n: crit ? 22 : 11, sp: crit ? 6 : 4 });
-      if (o.pl) {
-        this.stop = Math.max(this.stop, crit ? 0.075 : 0.04);
-        this.shake = Math.max(this.shake, crit ? 0.16 : 0.07);
-      }
-    }
-    if (e.team === 1 && !e.boss && o.from && !o.dot) {
-      const a = Math.atan2(e.p.x - o.from.x, e.p.z - o.from.z),
-        f = (o.kb ?? 3.4) / (e.r * 2);
-      e.v.x += Math.sin(a) * f;
-      e.v.z += Math.cos(a) * f;
-      if (e.st !== 'atk' && !e.elite && Math.random() < (o.pl ? 0.75 : 0.25)) this.act(e, 'hit', 0.3);
-    }
-    if (o.stun && !e.boss) {
-      e.stun = o.stun;
-      e.st = 'stun';
-    }
-    if (o.slow) e.slow = o.slow;
-    if (e.hp <= 0) this.kill(e);
-    return dmg;
-  },
-  kill(e) {
-    this.act(e, 'die', e.boss ? 3.4 : 1.5);
-    e.hp = 0;
-    snd.sfx(e.boss ? 'boom' : 'die');
-    if (this.lock === e) this.lock = null;
-    if (e.team === 0) {
-      UI.toast(e.n + ' è a terra', '#ff9a8a');
-      return;
-    }
-    const S = this.S,
-      P = this.P;
-    this.gainXp(e.D.xp * (1 + 0.13 * (e.lvl - 1)) * (e.elite ? 3 : 1));
-    if (P.hp > 0) P.vig += 6;
-    if (e.boss) {
-      this.stop = 0.4;
-      this.shake = 0.8;
-      this.bossE = null;
-      for (const x of this.foes()) if (x !== e) this.kill(x);
-      // un capo non lascia mai la squadra con l'equipaggiamento di tre paesi prima
-      for (const k of ['arma', 'armatura']) if (!(S.eq[k]?.lvl > S.lvl - 2)) this.gainItem(genItem(k, S.lvl, 1, this.zoneId));
-      this.fx.emit(e.p.x, e.p.y + 2, e.p.z, e.D.c, { n: 160, sp: 11, up: 5, life: 1.8, size: 0.22 });
-    } else {
-      const q = Math.random();
-      if (q < 0.55) this.loot(e, 'oro', Math.round((4 + Math.random() * 7) * (1 + e.lvl * 0.4)) * (e.elite ? 8 : 1));
-      if (q > 0.92) this.loot(e, 'pot', 1);
-      if (e.elite || Math.random() < 0.13) this.loot(e, 'item', this.rollItem(e.elite ? 1 : 0));
-    }
-    STORY.kill(e);
   },
   rollItem(min = 0) {
     const q = Math.random(),
       r = Math.max(min, q > 0.985 ? 3 : q > 0.86 ? 2 : q > 0.5 ? 1 : 0);
     return genItem(['arma', 'armatura', 'amuleto'][(Math.random() * 3) | 0], Math.max(1, Math.round(Math.max(this.S.lvl, this.zlvl()))), r, this.zoneId);
   },
-  loot(e, k, v) {
-    const c = k === 'item' ? RAR[v.rar][1] : k === 'oro' ? '#ffd76a' : '#7aff9a',
-      g = glow(c, 0.55, 1),
-      a = Math.random() * 6;
-    g.position.set(e.p.x + Math.sin(a), e.p.y + 0.5, e.p.z + Math.cos(a));
-    this.scene.add(g);
-    this.shots.push({ m: g, loot: k, v, life: 60, p: g.position, t: 0 });
-  },
+  // scie e bagliori: i danni li fanno i turni
   shot(e, dir, o) {
     const m = glow(o.c, o.s || 0.8, 1),
       c = new THREE.Mesh(shotG, new THREE.MeshBasicMaterial({ color: new THREE.Color(o.c).multiplyScalar(2.2) }));
@@ -1066,24 +850,16 @@ export const G = (window.ETERNA = {
       p: g.position,
       v: dir.clone().multiplyScalar(o.sp || 15),
       life: o.life || 1.8,
-      dmg: o.dmg,
       fr,
-      team: e.team,
-      src: e,
       c: o.c,
       hom: o.hom,
       tgt: o.tgt,
-      r: o.r || 0.45,
-      pl: e === this.P,
-      o: o.o,
       pierce: o.pierce,
-      hits: [],
-      boom: o.boom,
     });
   },
-  // area d'effetto annunciata a terra; shape 0 cerchio, 1 linea
+  // un segno a terra che dopo delay secondi scoppia; shape 0 cerchio, 1 linea
   zone(o) {
-    this.zonesFx.push({ t: 0, delay: 0.8, r: 3, dmg: 0, team: 1, c: '#ff5a3a', shape: 0, live: 0, ...o });
+    this.zonesFx.push({ t: 0, delay: 0.8, r: 3, c: '#ff5a3a', shape: 0, live: 0, ...o });
   },
   slash(e, R, tilt, c, flip) {
     const m = this.slashes.find(s => s.userData.t >= 1) || this.slashes[0];
@@ -1099,32 +875,6 @@ export const G = (window.ETERNA = {
     if (flip) m.scale.set(R, -R, 1);
     else m.scale.set(R, R, 1);
     if (flip) m.rotateZ(Math.PI);
-  },
-  arc(e, R, half, dmg, o) {
-    let n = 0;
-    for (const t of [...this.ents]) {
-      if (t.team === e.team || t.st === 'die' || t.npc) continue;
-      const dx = t.p.x - e.p.x,
-        dz = t.p.z - e.p.z,
-        d = Math.hypot(dx, dz) - t.r;
-      if (d < R && (d < 0.3 || Math.abs(angDiff(e.yaw, Math.atan2(dx, dz))) < half)) {
-        this.hurt(t, dmg, { from: e.p, src: e, ...o });
-        n++;
-      }
-    }
-    return n;
-  },
-  blast(p, R, team, dmg, o) {
-    for (const t of [...this.ents]) if (t.team !== team && t.st !== 'die' && !t.npc && dist2(p, t.p) < R + t.r * 0.7) this.hurt(t, dmg, { from: p, ...o });
-  },
-
-  ability(i) {
-    if (this.P?.cav && !scendi(this)) return;
-    usa(this, i);
-  },
-  blocking() {
-    const P = this.P;
-    return (this.blockM || this.blockK) && !P.cav && P.st === 'idle' && this.mode === 'play' && !UI.open;
   },
   moveDir() {
     const K = this.keys;
@@ -1152,44 +902,12 @@ export const G = (window.ETERNA = {
       this.mode = 'play';
     });
   },
-  // chi guida cade: se un compagno e' in piedi prende il suo posto
-  caduta() {
-    const P = this.P,
-      c = this.compagni().find(e => !e.ally && e.st !== 'die');
-    if (P.cav) scendi(this);
-    P.hp = 0;
-    P.dance = null;
-    if (c) {
-      this.act(P, 'die', 1.4);
-      const n = P.n;
-      this.scambia(c);
-      P.inv = this.time + 1.6;
-      snd.sfx('die');
-      UI.toast(`${n} è a terra. Ora guidi ${P.n}`, '#ff9a8a');
-      return;
-    }
-    if (this.S.items.coda_fenice > 0) {
-      this.S.items.coda_fenice--;
-      P.hp = P.max;
-      P.inv = this.time + 2;
-      for (const e of this.compagni()) {
-        e.st = 'idle';
-        e.hp = e.max;
-      }
-      snd.sfx('seal');
-      this.fx.emit(P.p.x, P.p.y + 1, P.p.z, '#ff9a3a', { n: 120, sp: 7, up: 5, life: 1.6 });
-      UI.banner('Coda di Fenice', 'La squadra si rialza');
-      return;
-    }
-    this.defeat();
-  },
   defeat() {
     const P = this.P;
     P.hp = 0;
     this.act(P, 'die', 1.4);
     this.mode = 'dead';
     if (this.bossE) (this.cadute ||= {})[this.zoneId] = (this.cadute[this.zoneId] || 0) + 1;
-    STORY.win = null;
     snd.sfx('die');
     document.exitPointerLock?.();
     UI.death();
@@ -1202,513 +920,113 @@ export const G = (window.ETERNA = {
 
   /* ---------- Aggiornamento ---------- */
   player(P, dt) {
-    const st = this.stats(),
-      C = HEROES[P.h];
+    const st = this.stats();
     P.max = st.hp;
-    P.vig = clamp(P.vig + st.reg * dt, 0, st.vig);
-    for (let i = 0; i < 4; i++) P.cd[i] = Math.max(0, P.cd[i] - dt);
-    for (const b in this.tb) this.tb[b] = Math.max(0, this.tb[b] - dt);
-    if (P.shT && this.time > P.shT) P.shield = P.shT = 0;
-    const fighting = this.fight > 0;
-    if (!fighting && P.st !== 'die') P.hp = Math.min(P.max, P.hp + P.max * 0.022 * dt);
-    let m = this.mode === 'play' && !UI.open ? this.moveDir().clone() : V.set(0, 0, 0).clone(),
-      want = 0;
-    const bl = this.blocking();
-    const run = this.keys.ShiftLeft || this.keys.ShiftRight || (!fighting && this.mob.x ** 2 + this.mob.y ** 2 > 0.9);
-    if (P.dance) {
-      const D = P.dance;
-      D.t -= dt;
-      if (D.t <= 0) {
-        D.t = 0.13;
-        const l = this.foes().filter(e => dist2(e.p, P.p) < 11);
-        if (!l.length || D.n-- <= 0) P.dance = null;
-        else {
-          const e = l[D.n % l.length],
-            a = Math.random() * TAU;
-          this.fx.emit(P.p.x, P.p.y + 1, P.p.z, '#9a6aff', { n: 12, sp: 2, g: 0 });
-          P.p.set(e.p.x + Math.sin(a) * (e.r + 0.9), 0, e.p.z + Math.cos(a) * (e.r + 0.9));
-          this.world.solve(P.p, 0.4);
-          P.yaw = a + Math.PI;
-          this.act(P, 'atk', 0.3, D.n % 2);
-          this.slash(P, 2.6, (Math.random() - 0.5) * 1.4, D.c || '#ffc0b0', D.n % 2);
-          this.hurt(e, D.d, { pl: 1, crit: 20, from: P.p });
-        }
+    // camminando si riprende fiato
+    for (const e of [P, ...this.compagni()])
+      if (this.fight <= 0 && e.st !== 'die') {
+        e.hp = Math.min(e.max, e.hp + e.max * 0.022 * dt);
+        e.pm = Math.min(this.stats(e.h).pm, (e.pm ?? 0) + 3 * dt);
       }
-    }
-    if (P.st !== 'idle') P.k += dt / P.dur;
-    if (P.st === 'atk' && !P.did && P.k > 0.44) {
-      P.did = 1;
-      if (!P.dance) {
-        const d = st.dmg * st.base * [1, 1.05, 1.5][P.vr];
-        if (C.ranged) {
-          const t = P.tgt?.hp > 0 ? P.tgt : null,
-            a = P.yaw;
-          const dir = t
-            ? V.set(t.p.x - P.p.x, t.p.y + 1 * (t.D.m.h || 1) - P.p.y - 1.3, t.p.z - P.p.z)
-                .normalize()
-                .clone()
-            : V.set(Math.sin(a), 0, Math.cos(a)).clone();
-          this.shot(P, dir, { c: C.tinte?.[P.vr] || C.ranged, dmg: d * 0.92, hom: 3.5, tgt: t, sp: 21, s: P.vr === 2 ? 1.2 : 0.8 });
-          P.vig = Math.min(st.vig, P.vig + 2);
-        } else {
-          const R = C.reach + (P.vr === 2 ? 0.5 : 0);
-          this.slash(P, R + 0.5, [0.5, 0, 1.1][P.vr], C.slash || '#ffe0c0', P.vr === 1);
-          const n = this.arc(P, R, 1.15, d, { pl: 1, kb: P.vr === 2 ? 6 : 3 });
-          if (n) P.vig = Math.min(st.vig, P.vig + 4 + n);
-        }
-      }
-    }
-    if (P.st === 'atk') {
-      const f = P.k < 0.5 ? 3.4 : 0.4;
-      if (!C.ranged && !(P.tgt && dist2(P.p, P.tgt.p) < P.tgt.r + 1.3)) {
-        P.p.x += Math.sin(P.yaw) * f * dt;
-        P.p.z += Math.cos(P.yaw) * f * dt;
-      }
-      if (P.queue && P.k > 0.78) {
-        P.queue = 0;
-        P.last = this.time;
-        P.st = 'idle';
-        this.attack();
-      }
-    }
-    if (P.st !== 'idle' && P.st !== 'die' && P.k >= 1) {
-      if (P.st === 'atk') P.last = this.time;
+    const m = this.mode === 'play' && !UI.open ? this.moveDir().clone() : new THREE.Vector3(),
+      run = this.keys.ShiftLeft || this.keys.ShiftRight || this.mob.x ** 2 + this.mob.y ** 2 > 0.9;
+    if (P.st !== 'idle' && P.st !== 'die' && (P.k += dt / P.dur) >= 1) {
       P.st = 'idle';
       P.k = 0;
-      P.dash = 0;
-      P.dashHit = null;
     }
     if (P.cav) guida(this, P, m, run, dt);
-    else if (P.st === 'roll' || P.st === 'dash') {
-      const f = P.st === 'roll' ? 9.8 : P.dash;
-      P.p.x += Math.sin(P.yaw) * f * dt;
-      P.p.z += Math.cos(P.yaw) * f * dt;
+    else if (P.st === 'roll') {
+      P.p.x += Math.sin(P.yaw) * 9.8 * dt;
+      P.p.z += Math.cos(P.yaw) * 9.8 * dt;
       P.sp = 6;
-      if (P.dashHit)
-        for (const e of this.foes())
-          if (!P.dashHit.h.includes(e) && dist2(e.p, P.p) < e.r + 1.2) {
-            P.dashHit.h.push(e);
-            this.hurt(e, P.dashHit.dmg, { ...P.dashHit.o, from: P.p });
-          }
-    } else if (P.st === 'idle' || P.st === 'cast') {
+    } else if (P.st === 'idle') {
       const l = m.length();
-      if (l > 0.08) {
-        want = st.spd * l * (run && !bl ? 1.42 : 1) * (bl ? 0.42 : 1) * (P.st === 'cast' ? 0.4 : 1) ;
-        if (!bl) P.yaw = dampAng(P.yaw, Math.atan2(m.x, m.z), 13, dt);
-      }
-      if (bl) {
-        const t = this.lock || this.near(P.p, 9);
-        P.yaw = dampAng(P.yaw, t ? Math.atan2(t.p.x - P.p.x, t.p.z - P.p.z) : this.yaw + Math.PI, 14, dt);
-      }
-      P.sp = damp(P.sp, want, 12, dt);
-      if (l > 0.08) {
-        m.multiplyScalar((P.sp * dt) / l);
-        P.p.add(m);
-      }
+      if (l > 0.08) P.yaw = dampAng(P.yaw, Math.atan2(m.x, m.z), 13, dt);
+      P.sp = damp(P.sp, l > 0.08 ? st.spd * l * (run ? 1.42 : 1) : 0, 12, dt);
+      if (l > 0.08) P.p.add(m.multiplyScalar((P.sp * dt) / l));
     } else P.sp = damp(P.sp, 0, 12, dt);
-    const h = clamp(st.vig, 0, 1);
-    P.stA = bl ? 'block' : P.st;
     if (P.sp > 4 && P.st === 'idle' && Math.random() < dt * 6)
       this.fx.emit(P.p.x, P.p.y + 0.05, P.p.z, '#6a5a4a', { n: 2, sp: 0.6, up: 0.6, life: 0.4, size: 0.09, g: 1 });
   },
+  // fuori dalla battaglia i nemici girano, si accorgono di chi passa e gli corrono addosso: quando toccano, si combatte
   foeAI(e, dt) {
     const D = e.D,
       P = this.P;
-    if (e.st !== 'idle') e.k += dt / (e.dur || 1);
-    if (e.st === 'die') {
-      e.rig.dissolve(clamp((e.k - 0.45) * 1.9));
-      if (e.k >= 1) e.gone = 1;
-      return;
-    }
-    if (e.dot > 0) {
-      e.dot -= dt;
-      e.dT = (e.dT || 0) - dt;
-      if (e.dT < 0) {
-        e.dT = 0.6;
-        this.hurt(e, e.dotD, { pl: 1, dot: 1 });
-        if (e.st === 'die') return;
-      }
-    }
-    e.slow = Math.max(0, e.slow - dt);
-    if (e.st === 'stun') {
-      e.stun -= dt;
-      if (e.stun <= 0) e.st = 'idle';
-      return;
-    }
-    if (e.st === 'hit') {
-      if (e.k >= 1) e.st = 'idle';
-      return;
-    }
-    if (this.mode !== 'play' || this.peace) {
+    if (this.mode !== 'play' || this.peace || e.nascosto || e.boss) {
       e.sp = damp(e.sp, 0, 8, dt);
-      if (e.st === 'wind') e.st = 'idle';
       return;
     }
-    let t = P,
-      td = dist2(e.p, P.p) - (P.hp > 0 ? 0 : -99);
-    for (const a of this.ents)
-      if (a.comp && a.st !== 'die') {
-        const d = dist2(e.p, a.p) + 1.5;
-        if (d < td) {
-          t = a;
-          td = d;
-        }
-      }
-    td = dist2(e.p, t.p) - e.r;
-    const ang = Math.atan2(t.p.x - e.p.x, t.p.z - e.p.z),
-      sl = e.slow > 0 ? 0.5 : 1;
-    if (!e.aggro) {
-      if (td < 12.5 && P.cav?.k !== 'barca') {
-        e.aggro = 1;
-        for (const o of this.foes()) if (dist2(o.p, e.p) < 9) o.aggro = 1;
-      } else {
-        e.wT = (e.wT || 0) - dt;
-        if (e.wT < 0) {
-          e.wT = 2 + Math.random() * 4;
-          e.wa = Math.random() < 0.5 ? null : Math.random() * TAU;
-        }
-        if (e.wa != null && dist2(e.p, e.home) < 5) {
-          e.yaw = dampAng(e.yaw, e.wa, 4, dt);
-          e.sp = damp(e.sp, 1.1, 4, dt);
-          this.step(e, e.yaw, e.sp * dt);
-        } else {
-          e.sp = damp(e.sp, 0, 6, dt);
-          if (dist2(e.p, e.home) >= 5) {
-            e.wa = Math.atan2(e.home.x - e.p.x, e.home.z - e.p.z);
-            this.step(e, e.wa, dt);
-          }
-        }
-        return;
-      }
+    const dx = P.p.x - e.p.x,
+      dz = P.p.z - e.p.z,
+      td = Math.hypot(dx, dz) - e.r,
+      ang = Math.atan2(dx, dz),
+      calma = this.time < (this.quiete || 0) || this.time < (e.pausa || 0) || P.cav?.k === 'barca';
+    if (calma) e.aggro = 0;
+    else if (!e.aggro && td < 12.5) {
+      e.aggro = 1;
+      UI.num(e, '!', '#ffd23a', 1);
+      for (const o of this.foes()) if (!o.aggro && dist2(o.p, e.p) < 9 && !(this.time < (o.pausa || 0))) o.aggro = 1;
     }
-    // sull'acqua non ci arrivano, e un cavallo lanciato non lo riprendono
-    if (!e.boss && ((dist2(e.p, e.home) > 46 && td > 18) || (P.cav && (P.cav.k === 'barca' || td > 24)))) {
+    if (!e.aggro) {
+      e.wT = (e.wT || 0) - dt;
+      if (e.wT < 0) {
+        e.wT = 2 + Math.random() * 4;
+        e.wa = Math.random() < 0.5 ? null : Math.random() * TAU;
+      }
+      const fuori = dist2(e.p, e.home) >= 5;
+      if (fuori) e.wa = Math.atan2(e.home.x - e.p.x, e.home.z - e.p.z);
+      e.sp = damp(e.sp, e.wa != null || fuori ? 1.1 : 0, 4, dt);
+      if (e.sp > 0.1 && e.wa != null) {
+        e.yaw = dampAng(e.yaw, e.wa, 4, dt);
+        this.step(e, e.yaw, e.sp * dt);
+      }
+      return;
+    }
+    // un cavallo lanciato non lo riprendono
+    if ((dist2(e.p, e.home) > 46 && td > 18) || (P.cav && td > 24)) {
       e.aggro = 0;
-      e.hp = e.max;
       e.home.copy(e.p);
       return;
     }
-    e.cdT -= dt * sl;
-    if (e.st === 'wind') {
-      if (e.track) e.yaw = dampAng(e.yaw, ang, 5, dt);
-      e.sp = 0;
-      if (e.k >= 1) {
-        const f = e.fire;
-        e.fire = null;
-        e.st = 'idle';
-        f?.();
-      }
-      return;
-    }
-    if (e.st === 'dash') {
-      this.step(e, e.yaw, (e.dsp || 13) * dt);
-      e.sp = 6;
-      for (const a of this.ents)
-        if (a.team === 0 && !a.npc && !e.dh.includes(a) && dist2(a.p, e.p) < e.r + 0.75) {
-          e.dh.push(a);
-          this.hurt(a, e.dmg * 1.15, { from: e.p, src: e });
-        }
-      if (e.k >= 1) {
-        e.st = 'idle';
-        e.cdT = D.cd * (e.boss ? 0.8 : 1);
-      }
-      return;
-    }
-    if (e.st === 'atk' || e.st === 'spin' || e.st === 'cast') {
-      e.sp = damp(e.sp, 0, 10, dt);
-      if (e.st === 'spin') this.step(e, ang, 3.4 * dt);
-      if (e.k >= 1) e.st = 'idle';
-      return;
-    }
-    if (e.boss) {
-      this.bossAI(e, t, td, ang, dt, sl);
-      return;
-    }
-    const busy = this.foes().filter(o => o !== e && (o.st === 'wind' || o.st === 'atk')).length;
-    if (e.cdT <= 0 && td < (D.dash ? 7.5 : D.rg) && busy < 3) {
-      const ranged = !!D.shot,
-        far = D.dash && td > D.rg;
-      this.wind(e, D.w * (e.elite ? 1.1 : 1), 1, () => {
-        if (far) {
-          this.act(e, 'dash', 0.42);
-          e.dsp = clamp(td + 3, 8, 17) / 0.5;
-          e.dh = [];
-          snd.sfx('swing');
-          return;
-        }
-        if (ranged) {
-          this.act(e, 'cast', 0.5);
-          const d = V.set(t.p.x - e.p.x, 0, t.p.z - e.p.z)
-            .normalize()
-            .clone();
-          for (const q of e.elite ? [-0.22, 0, 0.22] : [0])
-            this.shot(e, d.clone().applyAxisAngle(up, q), { c: D.shot, dmg: e.dmg, sp: D.fast ? 22 : 11.5, s: D.fast ? 0.5 : 0.9, life: 2.4 });
-          snd.sfx(D.fast ? 'boom' : 'cast');
-          return;
-        }
-        this.act(e, 'atk', 0.5, (Math.random() * 3) | 0);
-        if (!D.slam) {
-          this.slash(e, D.rg + 0.4, 0.3, '#ff8a7a', e.vr === 1);
-          snd.sfx('swing');
-          this.arc(e, D.rg + 0.35, 1, e.dmg);
-        }
-      });
-      if (D.slam && !far)
-        this.zone({
-          x: e.p.x + Math.sin(ang) * D.slam * 0.75,
-          z: e.p.z + Math.cos(ang) * D.slam * 0.75,
-          r: D.slam,
-          delay: D.w + 0.12,
-          dmg: e.dmg,
-          src: e,
-          c: '#ff5a3a',
-          sfx: 'boom',
-          burst: 1,
-        });
-      e.cdT = D.cd * (0.8 + Math.random() * 0.5);
-      return;
-    }
-    const keep = D.shot ? D.rg * 0.62 : D.rg * 0.72;
-    let mv = 0,
-      a = ang;
-    if (td > keep) mv = D.sp;
-    else if (D.shot && td < 4.5) {
-      mv = D.sp * 0.85;
-      a = ang + Math.PI;
-    } else {
-      e.str ??= Math.random() < 0.5 ? -1 : 1;
-      a = ang + e.str * 1.5;
-      mv = D.sp * 0.3;
-    }
     let sx = 0,
       sz = 0;
-    for (const o of this.ents)
-      if (o !== e && o.team === 1 && o.st !== 'die') {
-        const dx = e.p.x - o.p.x,
-          dz = e.p.z - o.p.z,
-          d = Math.hypot(dx, dz),
+    for (const o of this.foes())
+      if (o !== e) {
+        const x = e.p.x - o.p.x,
+          z = e.p.z - o.p.z,
+          d = Math.hypot(x, z),
           m = e.r + o.r + 0.7;
         if (d < m && d > 0.01) {
-          sx += (dx / d) * (m - d);
-          sz += (dz / d) * (m - d);
+          sx += (x / d) * (m - d);
+          sz += (z / d) * (m - d);
         }
       }
     e.p.x += sx * 3 * dt;
     e.p.z += sz * 3 * dt;
-    e.sp = damp(e.sp, mv * sl, 7, dt);
-    this.step(e, a, e.sp * dt);
     e.yaw = dampAng(e.yaw, ang, 8, dt);
+    e.sp = damp(e.sp, D.sp, 5, dt);
+    this.step(e, ang, e.sp * dt);
+    // una capriola al momento giusto passa oltre
+    if (td < 0.95 + P.r && P.st !== 'roll' && !(P.cav && P.sp > 7)) scontro(this, [e], { agguato: P.sp > 2 && Math.abs(angDiff(P.yaw, ang + Math.PI)) > 2.1 });
   },
   step(e, a, d) {
     e.p.x += Math.sin(a) * d;
     e.p.z += Math.cos(a) * d;
   },
-  wind(e, t, track, f) {
-    this.act(e, 'wind', t);
-    e.track = track;
-    e.fire = f;
-  },
-  bossAI(e, t, td, ang, dt, sl) {
-    const D = e.D,
-      c = D.c,
-      ph = e.hp < e.max * 0.5 ? 1 : 0,
-      dm = e.dmg,
-      sp = ph ? 0.8 : 1;
-    if (ph && !e.ph) {
-      e.ph = 1;
-      UI.banner(D.n, D.ph || 'La sua furia cresce');
-      snd.setCombat(2);
-      this.shake = 0.6;
-      snd.sfx('boom');
-      this.zone({ x: e.p.x, z: e.p.z, r: e.r + 5.5, delay: 1, dmg: dm, src: e, burst: 1, sfx: 'boom' });
-      this.wind(e, 1.1, 0, null);
-      return;
-    }
-    e.yaw = dampAng(e.yaw, ang, 6, dt);
-    if (e.cdT > 0) {
-      const k = D.shot || D.rg > 10 ? 8 : D.rg * 0.6;
-      if (D.sp && td > k) {
-        e.sp = damp(e.sp, D.sp * (ph ? 1.2 : 1) * sl, 6, dt);
-        this.step(e, ang, e.sp * dt);
-      } else e.sp = damp(e.sp, 0, 8, dt);
-      return;
-    }
-    const A = this.world.arena,
-      q = () => ({ x: t.p.x, z: t.p.z });
-    e.cdT = D.cd * sp * (0.8 + Math.random() * 0.4);
-    if (td < D.rg && D.rg < 9 && e.pi % 2 === 0) {
-      e.pi++;
-      this.wind(e, D.w * sp, 1, () => {
-        this.act(e, 'atk', 0.6, (Math.random() * 3) | 0);
-        this.arc(e, D.rg + 0.6, 1.1, dm);
-        this.slash(e, D.rg + 1, 0.25, c, e.vr === 1);
-        snd.sfx('swing');
-      });
-      this.zone({ x: e.p.x + Math.sin(ang) * D.rg * 0.62, z: e.p.z + Math.cos(ang) * D.rg * 0.62, r: D.rg * 0.62, delay: D.w * sp, dmg: 0, c: '#ff5a3a' });
-      return;
-    }
-    const p = D.pat[(e.pj = (e.pj ?? -1) + 1) % D.pat.length];
-    e.pi++;
-    ({
-      slam: () => {
-        this.wind(e, 1 * sp, 1, () => {
-          this.act(e, 'atk', 0.6, 2);
-        });
-        this.zone({ x: e.p.x, z: e.p.z, r: 6.5, delay: 1.1 * sp, dmg: dm * 1.3, src: e, burst: 1, sfx: 'boom' });
-        if (ph) this.zone({ x: e.p.x, z: e.p.z, r: 11, hole: 6.5, delay: 1.9 * sp, dmg: dm, src: e, burst: 1, sfx: 'boom' });
-      },
-      lines: () => {
-        this.wind(e, 1 * sp, 0, () => this.act(e, 'atk', 0.6, 2));
-        for (let k = ph ? -2 : -1; k <= (ph ? 2 : 1); k++) {
-          const a = ang + k * 0.42;
-          this.zone({ x: e.p.x + Math.sin(a) * 9, z: e.p.z + Math.cos(a) * 9, r: 9, w: 1.25, ry: a, shape: 1, delay: 1 * sp, dmg: dm, src: e, burst: 1, sfx: 'boom' });
-        }
-      },
-      rain: () => {
-        this.act(e, 'cast', 0.9);
-        for (let k = 0; k < (ph ? 11 : 7); k++) {
-          const a = Math.random() * TAU,
-            R = k ? 1.5 + Math.random() * 8 : 0;
-          this.zone({ x: t.p.x + Math.sin(a) * R, z: t.p.z + Math.cos(a) * R, r: 2.3, delay: 0.9 + k * 0.13, dmg: dm * 0.8, src: e, burst: 1, star: 1, sfx: 'boom', c });
-        }
-      },
-      tent: () => {
-        this.wind(e, 0.9, 1, () => {
-          this.act(e, 'atk', 0.7);
-        });
-        const o = q();
-        this.zone({ ...o, r: 2.7, delay: 0.95 * sp, dmg: dm * 1.1, src: e, burst: 1, sfx: 'boom', c });
-        this.zone({
-          x: (e.p.x + o.x) / 2,
-          z: (e.p.z + o.z) / 2,
-          r: Math.max(2, dist2(e.p, t.p) / 2),
-          w: 1.1,
-          ry: ang,
-          shape: 1,
-          delay: 0.95 * sp,
-          dmg: dm,
-          src: e,
-          burst: 1,
-        });
-        if (ph)
-          for (let k = 0; k < 3; k++) {
-            const a = Math.random() * TAU;
-            this.zone({ x: o.x + Math.sin(a) * 4, z: o.z + Math.cos(a) * 4, r: 2.4, delay: 1.4 + k * 0.3, dmg: dm, src: e, burst: 1, c });
-          }
-      },
-      volley: () => {
-        this.wind(e, 0.7 * sp, 1, () => {
-          this.act(e, 'cast', 0.6);
-          const n = ph ? 7 : 5,
-            a0 = Math.atan2(t.p.x - e.p.x, t.p.z - e.p.z);
-          for (let k = 0; k < n; k++) {
-            const a = a0 + (k - (n - 1) / 2) * 0.2;
-            this.shot(e, V.set(Math.sin(a), 0, Math.cos(a)).clone(), { c, dmg: dm * 0.8, sp: 13, s: 1.2, y: 1.1, r: 0.6, life: 2.6 });
-          }
-          snd.sfx('cast');
-        });
-      },
-      spiral: () => {
-        this.act(e, 'cast', 1.8);
-        const n = ph ? 30 : 20;
-        for (let k = 0; k < n; k++)
-          this.later(k * 0.06, () => {
-            if (e.st === 'die') return;
-            const a = k * 0.62 + ang;
-            this.shot(e, V.set(Math.sin(a), 0, Math.cos(a)).clone(), { c, dmg: dm * 0.6, sp: 8.5, s: 1, y: 1.1, life: 3 });
-            if (k % 5 === 0) snd.sfx('cast');
-          });
-      },
-      charge: () => {
-        this.wind(e, 0.85 * sp, 1, () => {
-          this.act(e, 'dash', 0.62);
-          e.dsp = 26;
-          e.dh = [];
-          snd.sfx('boom');
-        });
-        this.zone({ x: e.p.x + Math.sin(ang) * 8, z: e.p.z + Math.cos(ang) * 8, r: 8, w: e.r + 0.8, ry: ang, shape: 1, delay: 0.85 * sp, dmg: 0, c: '#ff5a3a' });
-        if (ph) e.cdT = 0.35;
-      },
-      spin: () => {
-        this.wind(e, 0.8 * sp, 1, () => {
-          this.act(e, 'spin', 1.6);
-          for (let k = 0; k < 4; k++) this.zone({ f: e, x: e.p.x, z: e.p.z, r: D.rg + 0.4, delay: 0.1 + k * 0.38, dmg: dm * 0.7, src: e, sfx: 'swing', hide: 1 });
-        });
-        this.zone({ f: e, x: e.p.x, z: e.p.z, r: D.rg + 0.4, delay: 0.8 * sp, dmg: 0, c: '#ff5a3a' });
-      },
-      clock: () => {
-        this.act(e, 'cast', 2);
-        snd.sfx('bell');
-        const n = 12,
-          s = Math.random() * TAU,
-          w = ph ? 0.13 : 0.18;
-        for (let k = 0; k < n; k++) {
-          const a = s + (k * TAU) / 12;
-          this.zone({
-            x: A[0] + Math.sin(a) * A[2] * 0.55,
-            z: A[1] + Math.cos(a) * A[2] * 0.55,
-            r: A[2] * 0.5,
-            w: 1.5,
-            ry: a,
-            shape: 1,
-            delay: 1 + k * w,
-            dmg: dm,
-            src: e,
-            burst: 1,
-            c,
-          });
-        }
-      },
-      // soffio: un ventaglio di fiamme che avanza e resta a terra
-      breath: () => {
-        this.wind(e, 1.1 * sp, 0, () => this.act(e, 'atk', 1));
-        snd.sfx('boom');
-        for (let q = -1; q <= 1; q++)
-          for (let k = 1; k < (ph ? 7 : 5); k++) {
-            const a = ang + q * (ph ? 0.42 : 0.3),
-              R = e.r + k * 3;
-            this.zone({ x: e.p.x + Math.sin(a) * R, z: e.p.z + Math.cos(a) * R, r: 1.5 + k * 0.22, delay: 1.1 * sp + k * 0.09, dmg: dm * 0.55, live: 1.5, tick: 0.7, src: e, burst: 1, sfx: q || k > 1 ? 0 : 'boom', c: '#ff7a2a' });
-          }
-      },
-      blink: () => {
-        this.fx.emit(e.p.x, e.p.y + 1.5, e.p.z, c, { n: 60, sp: 5, g: 0 });
-        const a = Math.random() * TAU;
-        e.p.set(A[0] + Math.sin(a) * A[2] * 0.6, 0, A[1] + Math.cos(a) * A[2] * 0.6);
-        this.fx.emit(e.p.x, this.world.height(e.p.x, e.p.z) + 1.5, e.p.z, c, { n: 60, sp: 5, g: 0 });
-        snd.sfx('ice');
-        e.cdT = 0.3;
-      },
-      summon: () => {
-        if (this.foes().filter(f => dist2(f.p, e.p) < 40).length > 2 || (e.sm = (e.sm || 0) + 1) > (e.ph ? 4 : 2)) {
-          e.cdT = 0.3;
-          return;
-        }
-        this.act(e, 'cast', 1);
-        const n = ph ? 3 : 2;
-        for (let k = 0; k < n; k++) {
-          const a = Math.random() * TAU,
-            p = V.set(e.p.x + Math.sin(a) * 6, 0, e.p.z + Math.cos(a) * 6);
-          this.world.solve(p, 1);
-          const m = this.foe(D.sum, p.x, p.z, { aggro: 1, lvl: Math.max(1, e.lvl - 1.5) });
-          m.hp = m.max = m.max * 0.6;
-        }
-        snd.sfx('bad');
-      },
-    })[p]();
-  },
   timers: [],
   later(t, f) {
     this.timers.push([this.time + t, f]);
   },
+  // i compagni seguono chi guida, senza pestarsi i piedi
   ally(e, dt) {
-    if (e.st !== 'idle') e.k += dt / (e.dur || 1);
     const P = this.P;
-    if (e.st === 'die') {
-      if (this.fight <= 0 && e.k > 1.2) {
-        e.st = 'idle';
-        e.hp = e.max * 0.5;
-      } else e.k = Math.min(e.k, 1.3);
+    if (this.mode === 'dead') {
+      e.k = Math.min(1, e.k + dt);
       return;
+    }
+    if (e.st === 'die') {
+      e.st = 'idle';
+      e.hp = e.max * 0.25;
     }
     if (this.mode !== 'play') {
       e.sp = 0;
@@ -1717,60 +1035,29 @@ export const G = (window.ETERNA = {
       if (T && e !== T) e.yaw = dampAng(e.yaw, Math.atan2(T.p.x - e.p.x, T.p.z - e.p.z), 4, dt);
       return;
     }
-    if (e.st === 'hit' && e.k >= 1) e.st = 'idle';
-    if (this.fight <= 0) e.hp = Math.min(e.max, e.hp + e.max * 0.04 * dt);
-    e.cdT -= dt;
-    const C = e.C,
-      RG = C.ranged ? 13 : 2.5,
-      t = this.mode === 'play' && !this.peace ? this.near(e.p, 15) : null,
-      go = t && t.aggro && dist2(e.p, P.p) < 19,
-      dst = go ? t : P,
-      d = dist2(e.p, dst.p) - (go ? t.r : 0),
-      a = Math.atan2(dst.p.x - e.p.x, dst.p.z - e.p.z);
-    if (e.st === 'atk' || e.st === 'cast') {
-      e.sp = damp(e.sp, 0, 10, dt);
-      if (!e.did && e.k > 0.45 && e.tg) {
-        e.did = 1;
-        const dm = this.stats(e.h).dmg * 0.42;
-        if (C.ranged)
-          this.shot(
-            e,
-            V.set(e.tg.p.x - e.p.x, 0.2, e.tg.p.z - e.p.z)
-              .normalize()
-              .clone(),
-            { c: C.tinte?.[e.vr] || C.ranged, dmg: dm, sp: 24, s: 0.55, hom: 4, tgt: e.tg },
-          );
-        else {
-          this.arc(e, RG + 0.3, 1, dm);
-          this.slash(e, RG + 0.4, 0.4, C.slash);
-        }
-        snd.sfx('swing');
-      }
-      if (e.k >= 1) e.st = 'idle';
-      return;
-    }
-    e.supT -= dt;
-    if (e.supT < 0 && this.fight > 0 && supporto(this, e, t)) {
-      e.supT = 11 + Math.random() * 5;
-      return;
-    }
-    if (go && d < RG && e.cdT <= 0) {
-      e.yaw = a;
-      e.tg = t;
-      this.act(e, C.ranged && !C.freccia && !C.tinte ? 'cast' : 'atk', 0.6, (Math.random() * 3) | 0);
-      e.cdT = 1.1 + Math.random() * 0.5;
-      return;
-    }
-    const keep = go ? (C.ranged ? RG * 0.7 : RG * 0.8) : 2.4 + (e.ally ? 1.4 : 0);
-    let w = 0;
-    if (d > keep) w = go ? 5 : clamp((d - keep) * 2.2, 0, 8.5);
-    if (d > 32 && !go) {
+    if (e.st !== 'idle' && (e.k += dt / (e.dur || 1)) >= 1) e.st = 'idle';
+    const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z),
+      d = dist2(e.p, P.p),
+      l = this.compagni(),
+      keep = 2.2 + Math.min(3, l.indexOf(e)) * 0.5;
+    if (d > 32) {
       e.p.copy(P.p).addScaledVector(V.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), 2.5);
       this.world.solve(e.p, 0.4);
     }
+    const w = d > keep ? clamp((d - keep) * 2.2, 0, 9.5) : 0;
     e.sp = damp(e.sp, w, 8, dt);
     if (e.sp > 0.15) this.step(e, a, e.sp * dt);
-    if (w > 0.2 || go) e.yaw = dampAng(e.yaw, a, 9, dt);
+    if (w > 0.2) e.yaw = dampAng(e.yaw, a, 9, dt);
+    for (const o of l)
+      if (o !== e) {
+        const x = e.p.x - o.p.x,
+          z = e.p.z - o.p.z,
+          q = Math.hypot(x, z);
+        if (q < 1.15 && q > 0.01) {
+          e.p.x += (x / q) * (1.15 - q) * 3 * dt;
+          e.p.z += (z / q) * (1.15 - q) * 3 * dt;
+        }
+      }
   },
   npcUp(e, dt) {
     const P = this.P,
@@ -1802,6 +1089,8 @@ export const G = (window.ETERNA = {
       this.stop -= dt0;
       dt *= 0.06;
     }
+    // la battaglia puo' andare piu' svelta
+    if (this.mode === 'turni') dt *= this.set.vel || 1;
     this.time += dt;
     const W = this.world;
     if (this.mode === 'title' || this.mode === 'cine') {
@@ -1821,6 +1110,7 @@ export const G = (window.ETERNA = {
       return;
     }
     if (UI.pause) {
+      this.time -= dt; // in pausa il tempo del gioco sta fermo
       this.post.render(this.scene, this.cam);
       UI.hud(dt0);
       return;
@@ -1831,7 +1121,16 @@ export const G = (window.ETERNA = {
         const f = this.timers.splice(i, 1)[0][1];
         f();
       }
+    const B = this.mode === 'turni' ? this.B : null;
     for (const e of [...this.ents]) {
+      if (B && e.casa) {
+        // in battaglia ognuno sta al suo posto e si muove solo quando gli tocca
+        passo(this, e, dt);
+        const h = W.height(e.p.x, e.p.z);
+        e.p.y = damp(e.p.y, h, 18, dt);
+        this.pose(e, dt);
+        continue;
+      }
       if (e.player) this.player(e, dt);
       else if (e.team === 1) this.foeAI(e, dt);
       else if (e.comp) e.cav ? scorta(this, e, dt) : this.ally(e, dt);
@@ -1852,25 +1151,22 @@ export const G = (window.ETERNA = {
       e.p.y = damp(e.p.y, h, 18, dt);
       this.pose(e, dt);
     }
-    for (const e of this.foes())
-      if (e.boss || e.st !== 'dash') {
+    if (!B)
+      for (const e of this.foes()) {
+        if (e.nascosto) continue;
         const d = dist2(e.p, P.p),
           m = e.r + P.r;
-        if (d < m && d > 0.001 && P.st !== 'roll' && !(P.cav && P.sp > 7)) {
+        if (d < m && d > 0.001 && P.st !== 'roll' && !this.peace && !(P.cav && P.sp > 7)) {
           P.p.x += ((P.p.x - e.p.x) / d) * (m - d);
           P.p.z += ((P.p.z - e.p.z) / d) * (m - d);
         }
       }
     W.barca = P.cav?.k === 'barca' ? 1 : 0;
-    W.solve(P.p, P.r);
+    if (!B) W.solve(P.p, P.r);
     for (const e of this.ents) if (e.gone) this.drop(e);
     this.ents = this.ents.filter(e => !e.gone);
-    this.fight = this.foes().some(e => e.aggro && dist2(e.p, P.p) < 26) ? 3 : (this.fight || 0) - dt;
-    const cm = this.fight > 0 ? (this.bossE ? (this.bossE.ph ? 2 : 1) : 1) : 0;
-    if (cm !== this.cm) {
-      this.cm = cm;
-      snd.setCombat(cm);
-    }
+    // qualcuno ci corre dietro, o si sta combattendo
+    this.fight = B || (this.mode === 'play' && this.foes().some(e => e.aggro && !e.nascosto && dist2(e.p, P.p) < 26)) ? 1 : 0;
     this.shotsUp(dt);
     this.zonesUp(dt);
     for (const s of this.slashes)
@@ -1880,14 +1176,14 @@ export const G = (window.ETERNA = {
       } else s.visible = false;
     gattiSu(this, dt);
     this.fx.update(dt);
-    STORY.tick(dt);
+    if (!B) STORY.tick(dt);
     this.interact(dt);
     const A = W.arena;
     W.arenaIn = A && Math.hypot(P.p.x - A[0], P.p.z - A[1]) < A[2] + 0.5 ? 1 : 0;
     this.camera(dt0);
     W.update(dt, U.time.value, P.p, this.cam);
     const F = this.post.fin.uniforms;
-    F.hurt.value = damp(F.hurt.value, (UI.hurt ? 1.6 : 0) + (P.hp < P.max * 0.28 && this.mode === 'play' ? 0.75 : 0), UI.hurt ? 60 : 4, dt0);
+    F.hurt.value = damp(F.hurt.value, (UI.hurt ? 1.6 : 0) + (B?.a0?.team === 0 && B.a0.hp < B.a0.max * 0.28 ? 0.6 : 0), UI.hurt ? 60 : 4, dt0);
     UI.hurt = 0;
     this.post.render(this.scene, this.cam);
     UI.hud(dt0);
@@ -1917,29 +1213,11 @@ export const G = (window.ETERNA = {
     r.flash(e.fl * 0.75);
     const vis = !(e.player && this.camIn);
     r.group.visible = vis && !e.nascosto;
-    r.anim({ dt, st: e.player ? (e.st0 && this.mode === 'talk' ? e.st0 : e.stA || e.st) : e.st, k: clamp(e.k), v: e.vr, sp: e.sp, talk: this.talkE === e && UI.speaking });
+    r.anim({ dt, st: e.player && e.st0 && this.mode === 'talk' ? e.st0 : e.st, k: clamp(e.k), v: e.vr, sp: e.sp, talk: this.talkE === e && UI.speaking });
   },
   shotsUp(dt) {
-    const P = this.P;
     for (const s of this.shots) {
       s.life -= dt;
-      if (s.loot) {
-        s.t += dt;
-        const d = P.p.distanceTo(s.p);
-        s.p.y += Math.sin(s.t * 3) * 0.004;
-        if (s.t > 0.4 && d < 5) s.p.lerp(V.set(P.p.x, P.p.y + 1, P.p.z), clamp(dt * 7));
-        if (d < 1.6 && s.t > 0.4) {
-          s.life = 0;
-          if (s.loot === 'oro') this.gainMoney(s.v);
-          else if (s.loot === 'pot') {
-            this.S.pot = Math.min(12, this.S.pot + 1);
-            UI.toast('+1 pozione');
-            snd.sfx('pick');
-            UI.dirty = 1;
-          } else this.gainItem(s.v);
-        }
-        continue;
-      }
       if (s.hom && s.tgt && s.tgt.st !== 'die') {
         const l = s.v.length();
         V.set(s.tgt.p.x - s.p.x, s.tgt.p.y + Math.min(2.2, 1 * (s.tgt.D?.m.h || 1)) - s.p.y, s.tgt.p.z - s.p.z)
@@ -1951,17 +1229,7 @@ export const G = (window.ETERNA = {
       if (s.fr) s.m.lookAt(s.p.x + s.v.x, s.p.y + s.v.y, s.p.z + s.v.z);
       if (Math.random() < dt * 40) this.fx.emit(s.p.x, s.p.y, s.p.z, s.c, { n: 1, sp: 0.4, up: 0, g: 0, life: 0.35, size: 0.16, spread: 0.05 });
       if (this.world.sdf(s.p.x, s.p.z) > 1.5 || s.p.y < this.world.height(s.p.x, s.p.z)) s.life = 0;
-      for (const e of this.ents) {
-        if (e.team === s.team || e.npc || e.st === 'die' || s.hits.includes(e)) continue;
-        if (dist2(e.p, s.p) < e.r + s.r && s.p.y - e.p.y < 3.4 * (e.D?.m.h || 1)) {
-          s.hits.push(e);
-          this.hurt(e, s.dmg, { from: { x: e.p.x - s.v.x, z: e.p.z - s.v.z }, src: null, pl: s.pl, ...s.o });
-          if (!s.pierce) {
-            s.life = 0;
-            break;
-          }
-        }
-      }
+      if (s.tgt && !s.pierce && s.tgt.st !== 'die' && dist2(s.tgt.p, s.p) < s.tgt.r + 0.4) s.life = 0;
       if (s.life <= 0) this.fx.emit(s.p.x, s.p.y, s.p.z, s.c, { n: 14, sp: 4, life: 0.4 });
     }
     this.shots = this.shots.filter(s => {
@@ -1974,7 +1242,6 @@ export const G = (window.ETERNA = {
   },
   zonesUp(dt) {
     let ri = 0;
-    const P = this.P;
     for (const z of this.zonesFx) {
       z.t += dt;
       if (z.f) {
@@ -1985,28 +1252,9 @@ export const G = (window.ETERNA = {
           continue;
         }
       }
-      if (z.src?.st === 'die') {
-        z.done = 1;
-        continue;
-      }
-      const y = this.world.height(z.x, z.z),
-        inZ = p => {
-          if (z.shape) {
-            const dx = p.p.x - z.x,
-              dz = p.p.z - z.z,
-              u = dx * Math.sin(z.ry) + dz * Math.cos(z.ry),
-              v = dx * Math.cos(z.ry) - dz * Math.sin(z.ry);
-            return Math.abs(u) < z.r + p.r * 0.5 && Math.abs(v) < z.w + p.r * 0.5;
-          }
-          const d = dist2(p.p, z);
-          return d < z.r + p.r * 0.6 && !(z.hole && d < z.hole - 0.2);
-        };
-      const hit = () => {
-        if (z.dmg) for (const e of [...this.ents]) if (e.team !== z.team && !e.npc && e.st !== 'die' && inZ(e)) this.hurt(e, z.dmg, { from: z, src: z.src, ...z.pl });
-      };
+      const y = this.world.height(z.x, z.z);
       if (!z.fired && z.t >= z.delay) {
         z.fired = 1;
-        hit();
         if (z.sfx) snd.sfx(z.sfx);
         if (z.burst) {
           const n = z.shape ? 8 : 1;
@@ -2021,16 +1269,14 @@ export const G = (window.ETERNA = {
               spread: z.shape ? 0.8 : z.r * 0.4,
             });
           }
-          if (z.team || z.star) this.shake = Math.max(this.shake, 0.2);
+          if (z.star || z.sfx === 'boom') this.shake = Math.max(this.shake, 0.16);
         }
-        z.ln = z.t + (z.tick || 9);
+        z.ln = z.t;
         if (!z.live) z.done = 1;
       }
       if (z.fired && z.live) {
         if (z.t > z.ln) {
-          z.ln += z.tick;
-          hit();
-          if (z.heal) for (const a of [P, ...this.compagni()]) if (a.st !== 'die' && dist2(a.p, z) < z.r) a.hp = Math.min(a.max, a.hp + z.heal * a.max);
+          z.ln += 0.3;
           const u = z.shape ? (Math.random() * 2 - 1) * z.r : 0;
           this.fx.emit(z.x + Math.sin(z.ry || 0) * u, y + 0.2, z.z + Math.cos(z.ry || 0) * u, z.c, { n: 14, sp: 1, up: 3, g: -1, life: 1, spread: z.shape ? z.w : z.r * 0.6 });
         }
@@ -2043,11 +1289,6 @@ export const G = (window.ETERNA = {
         this.fx.emit(z.x + Math.sin(z.ry || 0) * u + Math.sin(a) * q, y + 0.2, z.z + Math.cos(z.ry || 0) * u + Math.cos(a) * q, Math.random() < 0.5 ? '#ff7a2a' : '#ffb04a', { n: 2, sp: 0.5, up: 3, g: -2, life: 0.7, size: 0.34 });
       }
       if (z.fired && z.vortice) {
-        for (const e of this.foes())
-          if (!e.boss && dist2(e.p, z) < z.r + 3) {
-            e.p.x += (z.x - e.p.x) * dt * 1.6;
-            e.p.z += (z.z - e.p.z) * dt * 1.6;
-          }
         const a = this.time * 9;
         for (const q of [0, 2.1, 4.2]) this.fx.emit(z.x + Math.sin(a + q) * z.r * 0.7, y + 0.6 + Math.random() * 2, z.z + Math.cos(a + q) * z.r * 0.7, Math.random() < 0.5 ? z.vc || '#ff9ad0' : '#fff0fa', { n: 1, sp: 0.6, up: 1, g: 0, life: 0.6, size: 0.24 });
       }
@@ -2065,7 +1306,7 @@ export const G = (window.ETERNA = {
         u.c.value.set(z.c);
         u.k.value = clamp(z.t / z.delay);
         u.mode.value = z.holy ? 2 : z.shape ? 1 : 0;
-        u.o.value = z.team ? 0.8 : 0.5;
+        u.o.value = 0.65;
       }
     }
     this.zonesFx = this.zonesFx.filter(z => !z.done);
@@ -2105,10 +1346,6 @@ export const G = (window.ETERNA = {
       this.marker.visible = false;
       this.hasT = 0;
     }
-    const l = this.lock;
-    if (l && (l.st === 'die' || dist2(l.p, P.p) > 30)) this.lock = null;
-    this.lockS.visible = !!this.lock;
-    if (this.lock) this.lockS.position.set(l.p.x, l.p.y + 2.15 * (l.D.m.h || 1) + 0.3, l.p.z);
   },
   camera(dt) {
     const P = this.P,
@@ -2120,6 +1357,7 @@ export const G = (window.ETERNA = {
       c.fov = damp(c.fov, fov, 3, dt);
       c.updateProjectionMatrix();
     }
+    if (this.mode === 'turni' && this.B) return camBattaglia(this, dt, c);
     if (this.regia) {
       this.regia(dt, c);
       this.camP = c.position.clone();
@@ -2161,14 +1399,10 @@ export const G = (window.ETERNA = {
       return;
     }
     this.taglio = null;
-    if (this.lock && this.mode === 'play') {
-      const a = Math.atan2(P.p.x - this.lock.p.x, P.p.z - this.lock.p.z);
-      this.yaw = dampAng(this.yaw, a, 5, dt);
-      this.pitch = damp(this.pitch, 0.3, 2, dt);
-    } else if ((this.noLock || document.body.classList.contains('touch')) && P.sp > 2 && this.time - (this.lookT || 0) > 1.2)
+    if ((this.noLock || document.body.classList.contains('touch')) && P.sp > 2 && this.time - (this.lookT || 0) > 1.2)
       this.yaw = dampAng(this.yaw, P.yaw + Math.PI, 1.1, dt);
     const cp = Math.cos(this.pitch),
-      D = this.dist + (this.bossE ? 2.4 : 0) + (P.cav ? MEZZI[P.cav.k].dist + P.sp * 0.07 : 0),
+      D = this.dist + (P.cav ? MEZZI[P.cav.k].dist + P.sp * 0.07 : 0),
       hx = P.p.x,
       hy = P.p.y + (P.cav ? alt(P) + P.cav.alz * 0.6 : 1.62 * Math.min(1.05, HEROES[P.h].look.h || 1)),
       hz = P.p.z;
