@@ -1,5 +1,5 @@
 // Villa Morotti a Daverio: il parco coi cedri e la balaustra d'edera, e l'allestimento della festa.
-import { THREE, TAU } from './core.js';
+import { TAU } from './core.js';
 import { glow } from './gfx.js';
 
 const S = Math.sin,

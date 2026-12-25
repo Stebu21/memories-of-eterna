@@ -1,19 +1,20 @@
-// Giocatore automatico per tools/playtest.mjs: segue l'obiettivo del gioco, combatte, schiva e parla.
+// Giocatore automatico per tools/playtest.mjs: segue l'obiettivo del gioco, combatte a turni e parla.
 const G = window.ETERNA;
 const { HEROES } = await import('../js/data.js');
+const { consiglia, vivi } = await import('../js/turni.js');
 const DT = 1 / 30;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // alle domande del capitolo della mappa risponde giusto, alle altre la prima voce
 G.pickOpt = o => Math.max(0, o.findIndex(t => /PHP|QGIS/.test(t)));
 
-export const bot = { abilita: 0.6, piedi: 0, sconfitte: 0, diario: [] };
+export const bot = { abilita: 0.6, piedi: 0, sconfitte: 0, diario: [], mosse: {}, lotte: [] };
 let griglia = null,
   via = null,
   ingressi = 0,
-  boss = null,
-  inizio = 0;
-const attesa = { via: 0, usa: 0, schiva: 0, abilita: 0, colpo: 0, pozione: 0 };
+  lotta = null,
+  prima = null;
+const attesa = { via: 0, usa: 0, colpo: 0 };
 
 /* ---------- Strada ---------- */
 // caselle da un metro in cui si puo' camminare
@@ -94,62 +95,21 @@ function fermo() {
 }
 
 /* ---------- Battaglia ---------- */
-function schiva(x, z) {
-  verso(x, z);
-  G.dodge();
-}
-// vero se ha reagito a un colpo in arrivo
-function pericolo(foes) {
-  const p = G.P.p;
-  if (attesa.schiva > 0) return false;
-  for (const z of G.zonesFx) {
-    if (z.team !== 1 || !z.dmg || (z.fired && !z.live)) continue;
-    const dx = p.x - z.x,
-      dz = p.z - z.z,
-      s = Math.sin(z.ry || 0),
-      c = Math.cos(z.ry || 0),
-      dentro = z.shape ? Math.abs(dx * s + dz * c) < z.r + 0.5 && Math.abs(dx * c - dz * s) < z.w + 0.5 : Math.hypot(dx, dz) < z.r + 0.5;
-    if (!dentro || z.delay - z.t > 0.55) continue;
-    attesa.schiva = 0.35;
-    if (Math.random() > bot.abilita) return false;
-    const a = z.shape ? z.ry + Math.PI / 2 : Math.atan2(dx, dz);
-    schiva(p.x + Math.sin(a), p.z + Math.cos(a));
-    return true;
-  }
-  for (const f of foes) {
-    if (f.st !== 'wind' || f.k < 0.7 || dist(f.p, p) > f.D.rg + 1) continue;
-    attesa.schiva = 0.4;
-    if (Math.random() > bot.abilita) return false;
-    const a = Math.atan2(p.x - f.p.x, p.z - f.p.z) + 1;
-    schiva(p.x + Math.sin(a), p.z + Math.cos(a));
-    return true;
-  }
-  return false;
-}
+// di solito segue i consigli del gioco, ogni tanto si distrae e colpisce e basta
+G.decidi = (B, a) => {
+  const s = Math.random() < bot.abilita ? consiglia(B, a) : { k: 'attacco', t: vivi(B.ne)[0] };
+  const k = s.k === 'arte' ? HEROES[a.h].ab[s.i][0] : s.k === 'combo' ? s.c.id : s.k === 'estrema' ? `${a.h} estrema ${s.i}` : s.k;
+  bot.mosse[k] = (bot.mosse[k] || 0) + 1;
+  return s;
+};
 function combatti(foes) {
   const P = G.P,
-    S = G.S,
-    H = HEROES[P.h],
-    e = foes.sort((a, b) => dist(a.p, P.p) - dist(b.p, P.p))[0];
-  G.lock = e;
-  if (P.hp < P.max * 0.45 && S.pot > 0 && attesa.pozione <= 0) {
-    G.potion();
-    attesa.pozione = 2;
-  }
-  if (Math.random() < DT * (P.hp < P.max * 0.25 && !S.pot ? 1 : 0.03)) G.cambia();
-  if (pericolo(foes)) return;
-  if (S.lim >= 100) G.limit();
-  if (attesa.abilita <= 0) {
-    attesa.abilita = 0.5 + Math.random() * 0.5;
-    const i = [3, 2, 1, 0].find(i => G.rank(P.h, H.ab[i]) && !(P.cd[i] > 0) && P.vig > H.ab[i][2]);
-    if (i !== undefined) G.ability(i);
-  }
-  const d = dist(e.p, P.p) - e.r;
-  if (d > (H.ranged ? 11 : 1.9)) verso(e.p.x, e.p.z);
-  else if (H.ranged && d < 4) verso(P.p.x * 2 - e.p.x, P.p.z * 2 - e.p.z);
-  else fermo();
-  if (d < (H.ranged ? 14 : 2.6) && attesa.colpo <= 0) {
-    attesa.colpo = 0.16;
+    e = foes.sort((a, b) => dist(a.p, P.p) - dist(b.p, P.p))[0],
+    d = dist(e.p, P.p) - e.r;
+  if (d > (HEROES[P.h].ranged ? 7 : 2.6)) return verso(e.p.x, e.p.z);
+  fermo();
+  if (attesa.colpo <= 0) {
+    attesa.colpo = 0.6;
     G.attack();
   }
 }
@@ -193,6 +153,18 @@ function turno() {
     UI = G.UI;
   if (!S || !P) return;
   for (const k in attesa) attesa[k] -= DT;
+  // un appunto per ogni battaglia: quanti turni, e come ne esce la squadra
+  if (G.B) {
+    if (G.B !== lotta) prima = { t: S.t, n: G.B.ne.map(e => e.n) };
+    lotta = G.B;
+    // la vita piu' bassa toccata da ognuno: a fine battaglia un livello nuovo la riempie
+    lotta.vita = lotta.ar.map((e, i) => Math.min(lotta.vita?.[i] ?? 100, Math.round((Math.max(0, e.hp) / e.max) * 100)));
+  } else if (lotta) {
+    const r = { capo: lotta.capo ? prima.n[0] : '', nemici: prima.n.length, turni: lotta.T, sec: Math.round(S.t - prima.t), vita: lotta.vita.join(' '), lvl: S.lvl, zona: G.zoneId };
+    bot.lotte.push(r);
+    if (r.capo) bot.diario.push(`  ${r.capo}: ${r.turni} turni, ${r.sec} s, vita ${r.vita}`);
+    lotta = null;
+  }
   if (G.mode === 'dead') {
     bot.sconfitte++;
     bot.diario.push(`  sconfitta a ${G.zoneId}, livello ${S.lvl}`);
@@ -207,14 +179,8 @@ function turno() {
   if (UI.open) return document.querySelector('.pan .x')?.click();
   if (G.mode !== 'play') return fermo();
   cresci();
-  if (G.bossE !== boss) {
-    if (boss) bot.diario.push(`  ${boss.n}: ${Math.round(S.t - inizio)} s, vita ${Math.round((P.hp / P.max) * 100)}%`);
-    boss = G.bossE;
-    inizio = S.t;
-  }
   const foes = G.foes().filter(e => e.aggro && dist(e.p, P.p) < 22);
   if (foes.length) return combatti(foes);
-  G.lock = null;
   const t = meta();
   if (!t) return fermo();
   if (G.cur && !G.cur.inSella && Math.hypot(t[0] - P.p.x, t[1] - P.p.z) < 5 && attesa.usa <= 0) {
@@ -248,7 +214,11 @@ export async function gioca(secondi) {
   for (let n = 0; performance.now() < fine && !finita(); n++) {
     turno();
     G.frame(DT);
-    if (G.mode !== 'play' || n % 12 === 0) await new Promise(r => setTimeout(r, G.mode === 'play' ? 0 : 2));
+    if (G.mode === 'turni') {
+      // le promesse della battaglia vanno avanti fra un fotogramma e l'altro
+      await null;
+      if (n % 30 === 0) await new Promise(r => setTimeout(r, 0));
+    } else if (G.mode !== 'play' || n % 12 === 0) await new Promise(r => setTimeout(r, G.mode === 'play' ? 0 : 2));
   }
   return finita();
 }

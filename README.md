@@ -4,7 +4,7 @@ Dedicated to Riki, Fabri and Mirk. The game is how Ste asks them to be his best 
 
 Play online: https://stebu21.github.io/memories-of-eterna/
 
-A third-person 3D action RPG that runs in the browser, in Italian. Version 4 keeps the plot and dialogues of the previous turn-based version and rebuilds everything else: free camera, real-time combat, open towns and countryside, a cel-shaded look with ink outlines. The previous version is on the branch `versione-3-a-turni`.
+A 3D role-playing game that runs in the browser, in Italian: free third-person exploration of open towns and countryside, turn-based battles, a cel-shaded look with ink outlines. The previous version is on the branch `versione-3-a-turni`.
 
 ## Plot
 
@@ -43,31 +43,51 @@ Graphics quality can be changed in Menu → Opzioni.
 |---|---|---|
 | Move, run | WASD, Shift | drag on the left half |
 | Camera | mouse, wheel to zoom | drag on the right half |
-| Attack (three-hit combo) | left click, F | sword |
-| Block; at the last instant it stuns | right click, Q | shield, hold |
-| Dodge | Space | round arrow |
-| Abilities | 1 2 3 4 | the four icons |
+| Strike: whoever strikes first opens the battle with the first turn | left click, F | sword |
+| Roll; well timed, it slips past an enemy | Space | round arrow |
 | Mount and dismount; Space jumps while riding | V | horse |
-| Limit move, when the hourglass is full | G | hourglass |
 | Switch hero | T | portrait of a companion |
-| Potion | R | flask |
-| Lock on an enemy | Tab | crosshair |
+| Potion for the whole party | R | flask |
 | Talk, use | E | tap the prompt |
 | Party, bag, abilities, journal, map, mounts | C, I, K, J, M; the panel has a tab for mounts | menu button, round map |
+| **In battle:** choose, confirm, go back | arrows, Enter, Esc; digits pick a command | tap the command, tap the enemy |
+| **In battle:** automatic, speed | X; the ×1 button | Auto, ×1 |
 
 On a phone the buttons sit in an arc around the right thumb and work while the left one is moving. Both orientations are supported; landscape shows more.
 
+## Battles
+
+Enemies are visible in the field. Strike one and the party moves first; be caught from behind and it does. Four heroes fight, the others wait and can be swapped in.
+
+- **Turn order** is shown at the top and depends on speed: light actions come round sooner, and slowing, hastening or stopping someone changes the order.
+- **Arts**: four for each hero, paid with PM. Each hero strikes with their own element, and enemies have weak points to find out.
+- **Combos**: fighting fills the Intesa gauge. Fifteen moves for two friends, or for all four.
+- **All or nothing**: at a third of their health or less, heroes can enter a state of their own, stronger and with two extreme arts. Anyone can also reach it by spending a turn on *Concentrazione Massima*; in that case it lasts four turns.
+
+| Hero | State | Extreme arts |
+|---|---|---|
+| Ste | Ora Zero | *Ultima Speranza*: down to 1 HP and 1 PM; raises and strengthens the others for as long as he stands. *Fine del Tempo* |
+| Riki | Bankai | *Squarcia Mondi*: leaves the enemy with 1 HP. *Tsurugi dell’Eclissi* |
+| Fabri | Istinto del Branco | *Nove Vite*, *Caccia Grossa* |
+| Mirk | Protocollo Rosso | *Zona Rossa*, *Grande Demolizione* |
+| Pasq | Fornace Viva | *Tutto sull’Incudine*, *Forgia Ardente* |
+| Elly | Codice Rosso | *Mani della Guaritrice*, *Giuramento Infranto* |
+| Vero | Fuori Giri | *Motore Fuso*, *Regno delle Fate* |
+| Sofia | Cuore d’Alba | *Promessa*, *Danza delle Lucciole* |
+
+Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
+
 ## Features
 
-- **Eight playable heroes**, each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight. Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Jin and Whiskey, who follow him everywhere and pounce on enemies. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
-- **Seven boss fights** with attacks marked on the ground, and 21 other enemies.
+- **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Jin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
+- **Seven boss fights** with patterns of their own, and 21 other enemies, each with a special move.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
 - **Mounts and vehicles**: horses, bicycles, Vero's scooters, the Bisonte tow truck and rowing boats. Companions ride alongside, and the cats sit on the croup, in the basket or on the flatbed.
 - **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
-- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.3 still work; those of version 3 do not carry over.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.4 still work; those of version 3 do not carry over.
 - **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
 
 ## Structure
@@ -76,8 +96,10 @@ On a phone the buttons sit in an arc around the right thumb and work while the l
 index.html, manifest.webmanifest, sw.js
 css/gioco.css   interface
 js/main.js      start-up
-js/game.js      game loop, combat, camera, saves
-js/abilita.js   abilities and limit moves
+js/game.js      game loop, exploration, camera, saves
+js/turni.js     turn-based battles: order, damage, enemies, battle camera
+js/arti.js      rules of arts, states, combos and enemy moves; js/abilita.js draws them
+js/lotta.js     battle interface
 js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
 js/provincia.js the open countryside between the towns; js/campagna.js what happens there
 js/cavalcature.js  mounts and vehicles

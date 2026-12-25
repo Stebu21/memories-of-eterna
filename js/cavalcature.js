@@ -1,11 +1,12 @@
 // Cavalli, biciclette, motorini, il Bisonte e la barca: come sono fatti, come si guidano, chi ci sale.
-import { THREE, TAU, angDiff, clamp, damp, dampAng, dist2, lerp } from './core.js';
+import { THREE, angDiff, clamp, damp, dampAng, dist2, lerp } from './core.js';
 import { ANIM, Kit, MODELS, Rig, build } from './models.js';
 import { HEROES } from './data.js';
 import { LOOKS } from './personaggi.js';
 import { MOLI } from './provincia.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
+import { scontro } from './turni.js';
 
 const S = Math.sin,
   V = new THREE.Vector3();
@@ -342,12 +343,11 @@ export function monta(G, k, o = {}) {
   if (!M.acqua) {
     if (G.world.L.inner) return UI.toast('Non qui dentro');
     if (G.world.arenaIn || G.bossE || G.festa) return UI.toast('Non adesso');
-    if (G.fight > 0 && !o.zitto) return UI.toast('Non mentre combattete');
+    if (G.fight > 0) return UI.toast('Non mentre combattete');
     if (!M.si(G.S.flags)) return UI.toast(M.come);
     G.S.cavU = k;
   } else G.world.barca = 1;
   [P, ...G.compagni().filter(e => e.st !== 'die')].forEach((e, i) => sali(G, e, k, i - 1));
-  G.lock = null;
   G.camSnap = o.zitto ? 1 : 0;
   UI.dirty = 1;
   if (!o.zitto) snd.sfx({ cavallo: 'nitrito', bici: 'campanello', moto: 'motore', bisonte: 'clacson', barca: 'remo' }[k]);
@@ -392,8 +392,8 @@ export function scendi(G) {
     smonta(G, e);
     e.sp = Math.min(e.sp, 3);
     if (e !== P && dentro) {
-      const s = i ? 1 : -1;
-      e.p.set(P.p.x + Math.cos(P.yaw) * s * 1.5, 0, P.p.z - S(P.yaw) * s * 1.5);
+      const a = P.yaw + [-1.57, 1.57, 3.14][i];
+      e.p.set(P.p.x + S(a) * 1.5, 0, P.p.z + Math.cos(a) * 1.5);
       e.yaw = P.yaw;
     }
     W.solve(e.p, 0.42);
@@ -459,15 +459,13 @@ export function guida(G, P, m, corre, dt) {
     const q = -M.r - 0.3;
     G.fx.emit(P.p.x + S(P.yaw) * q, P.p.y + 0.08, P.p.z + Math.cos(P.yaw) * q, su ? '#b8a482' : '#7a7a4a', { n: 2, sp: 0.8, up: 0.8, life: 0.6, size: 0.13 + M.r * 0.06, g: 1.2 });
   }
-  // chi si para davanti viene travolto
-  if (M.colpo && P.sp > 7)
+  // chi si para davanti viene travolto, e la battaglia comincia con lui gia' ammaccato
+  if (M.colpo && P.sp > 7 && !(G.time < (G.quiete || 0)))
     for (const e of G.foes())
-      if (!e.boss && dist2(e.p, P.p) < e.r + M.r + 0.35 && !(G.time < (e.urto || 0))) {
-        e.urto = G.time + 0.9;
-        G.hurt(e, G.stats().dmg * M.colpo * (P.sp / M.v), { pl: 1, kb: 9, from: P.p });
-        G.shake = Math.max(G.shake, 0.2);
+      if (!e.boss && !e.nascosto && dist2(e.p, P.p) < e.r + M.r + 0.35) {
+        G.shake = Math.max(G.shake, 0.3);
         snd.sfx('boom');
-        if (c.k !== 'bisonte') P.sp *= 0.7;
+        return scontro(G, [e], { sorpresa: 1, urto: Math.min(0.6, M.colpo * 0.16) });
       }
 }
 const salto = (c, dt) => {
@@ -487,7 +485,6 @@ export function sprona(G) {
   if (!M.salto || c.alz) return;
   c.vy = M.salto;
   c.alz = 0.01;
-  P.inv = Math.max(P.inv || 0, G.time + 0.5);
   if (c.k === 'bici') snd.sfx('campanello');
   G.fx.emit(P.p.x, P.p.y + 0.1, P.p.z, '#b8a482', { n: 10, sp: 2, up: 1, life: 0.4 });
 }
@@ -497,8 +494,6 @@ export function scorta(G, e, dt) {
     c = e.cav,
     M = MEZZI[c.k];
   if (e.st === 'die') return smonta(G, e);
-  if (e.st === 'hit' && (e.k += dt / (e.dur || 1)) >= 1) e.st = 'idle';
-  if (G.fight <= 0) e.hp = Math.min(e.max, e.hp + e.max * 0.04 * dt);
   if (c.pass) {
     e.p.copy(P.p);
     e.yaw = P.yaw;
@@ -509,8 +504,9 @@ export function scorta(G, e, dt) {
     e.sp = damp(e.sp, 0, 5, dt);
     return;
   }
-  const lato = c.i ? 1 : -1,
-    f = 1.5 + (c.i || 0) * 0.6,
+  // due ai lati, il terzo chiude la fila
+  const lato = [-1, 1, 0][c.i || 0],
+    f = [1.5, 2.1, 4][c.i || 0] + (c.i > 1 ? P.sp * 0.12 : 0),
     q = 1.9 + clamp(P.sp / 9) * 0.5,
     tx = P.p.x - S(P.yaw) * f + Math.cos(P.yaw) * lato * q,
     tz = P.p.z - Math.cos(P.yaw) * f - S(P.yaw) * lato * q,
@@ -546,7 +542,8 @@ export function scorta(G, e, dt) {
 }
 const BANCHI = [
   [0, 0.36, -1.18, 0],
-  [0, 0.36, 1.1, Math.PI],
+  [0.3, 0.36, 1.1, Math.PI],
+  [-0.3, 0.36, 1.1, Math.PI],
 ];
 // mette in scena il mezzo e chi lo cavalca
 export function posa(G, e, dt, vis) {

@@ -1,6 +1,6 @@
 // Gioca tutta la storia da solo, dall'Accademia alle nozze, e salva una foto per ogni luogo.
 //   node tools/playtest.mjs [indirizzo] [cartella delle foto]
-// ABILITA=0.2 (da 0 a 1) rende il giocatore piu' o meno bravo a schivare, SECONDI e' il tempo massimo,
+// ABILITA=0.2 (da 0 a 1) rende il giocatore piu' o meno attento in battaglia, SECONDI e' il tempo massimo,
 // EROE=fabri (riki, fabri o mirko) chi parte con Ste,
 // PIEDI=1 va da un paese all'altro per strada e a cavallo invece che col carro. Serve Playwright.
 import fs from 'node:fs';
@@ -45,7 +45,7 @@ try {
     window.prova.bot.piedi = piedi;
     G.newGame(eroe);
     G.UI.go();
-  }, [Number(process.env.ABILITA || 0.6), process.env.EROE || 'riki', !!process.env.PIEDI]);
+  }, [Number(process.env.ABILITA || 0.8), process.env.EROE || 'riki', !!process.env.PIEDI]);
   let zona = '',
     n = 0;
   for (const inizio = Date.now(); !finita && Date.now() - inizio < LIMITE; ) {
@@ -56,8 +56,14 @@ try {
     await page.evaluate('foto()');
     await page.screenshot({ path: `${dir}/${String(n++).padStart(2, '0')}_${zona}.jpg`, type: 'jpeg', quality: 85 });
   }
-  const r = await page.evaluate('({ squadra: ETERNA.S.party, si: Object.keys(ETERNA.S.flags).filter(k => k.startsWith("si_")), diario: prova.bot.diario, sconfitte: prova.bot.sconfitte, obiettivo: ETERNA.STORY.objective(), zona: ETERNA.zoneId, modo: ETERNA.mode, posto: ETERNA.P.p, stato: ETERNA.P.st, nemici: ETERNA.foes().filter(e => e.aggro).map(e => [e.n, e.p.x, e.p.z, e.st, e.hp]) })');
+  const r = await page.evaluate('({ squadra: ETERNA.S.party, si: Object.keys(ETERNA.S.flags).filter(k => k.startsWith("si_")), diario: prova.bot.diario, mosse: prova.bot.mosse, lotte: prova.bot.lotte, sconfitte: prova.bot.sconfitte, obiettivo: ETERNA.STORY.objective(), zona: ETERNA.zoneId, modo: ETERNA.mode, posto: ETERNA.P.p, stato: ETERNA.P.st, nemici: ETERNA.foes().filter(e => e.aggro).map(e => [e.n, e.p.x, e.p.z, e.st, e.hp]) })');
   console.log(r.diario.join('\n'));
+  // le battaglie normali, luogo per luogo: quante, turni e secondi in media
+  const zone = {};
+  for (const l of r.lotte.filter(l => !l.capo)) (zone[l.zona] ||= []).push(l);
+  for (const [z, L] of Object.entries(zone)) console.log(`  ${z}: ${L.length} battaglie, ${['turni', 'sec'].map(k => `${(L.reduce((s, l) => s + l[k], 0) / L.length).toFixed(1)} ${k}`).join(', ')}, vita minima ${Math.min(...L.flatMap(l => l.vita.split(' ').map(Number)))}%`);
+  console.log(Object.entries(r.mosse).sort((a, b) => b[1] - a[1]).map(m => m.join(' ')).join(', '));
+  delete r.lotte;
   console.log(finita ? `Storia completata, sconfitte: ${r.sconfitte}, squadra: ${r.squadra}, testimoni: ${r.si}` : `Storia NON completata, fermo a: ${JSON.stringify(r)}`);
 } finally {
   await browser.close();

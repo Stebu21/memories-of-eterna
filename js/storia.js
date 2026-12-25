@@ -2,7 +2,7 @@
 import { THREE, TAU, lerp, sleep, esc } from './core.js';
 import { G } from './game.js';
 import { UI, D } from './ui.js';
-import { HEROES, FOES, GROUPS, OGG, RICORDI, genItem } from './data.js';
+import { HEROES, GROUPS, OGG, RICORDI, genItem } from './data.js';
 import { LOOKS, VOCI, FESTA, SPOSO } from './personaggi.js';
 import { NPCS, EVENTS, PROLOGHI, TESTIMONI, missionText, nextGoal } from './trama.js';
 import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
@@ -11,6 +11,7 @@ import { festa, obiettivoFesta } from './festa.js';
 import { PROPS } from './world.js';
 import { pc } from './pc.js';
 import { POSTI } from './provincia.js';
+import { scontro } from './turni.js';
 import { abbattuto, arrivati, campagna, campagnaTick, diarioCampagna, obiettivoCampagna, uscita } from './campagna.js';
 import { glow } from './gfx.js';
 import * as snd from './audio.js';
@@ -353,7 +354,6 @@ export const STORY = {
     this.st = {};
     this.boss = null;
     // una scena interrotta da una sconfitta non deve bloccare quella nuova
-    this.win = null;
     this.occupato = 0;
     s.seen[id] = 1;
     if (id === 'provincia') {
@@ -633,7 +633,7 @@ export const STORY = {
     s.party = s.party.filter(h => !L.includes(h));
     s.who = capo;
     // Vero conosce la strada: in campo c'è sempre
-    s.team = [...new Set([...(capo === 'vero' ? [] : ['vero']), ...s.team.filter(h => !L.includes(h)), ...s.party])].filter(h => h !== capo).slice(0, 2);
+    s.team = [...new Set([...(capo === 'vero' ? [] : ['vero']), ...s.team.filter(h => !L.includes(h)), ...s.party])].filter(h => h !== capo).slice(0, 3);
   },
   dalloSchermo() {
     const s = S(),
@@ -787,7 +787,7 @@ export const STORY = {
       e.hp = e.max;
       G.fx.emit(e.p.x, e.p.y + 1, e.p.z, '#ffe9a0', { n: 34, sp: 2, up: 3, g: -2, life: 1.2 });
     }
-    G.P.vig = 999;
+    for (const e of [G.P, ...G.compagni()]) e.pm = G.stats(e.h).pm;
     if (s.pot < 4) s.pot = 4;
     UI.dirty = 1;
     snd.sfx('heal');
@@ -991,7 +991,6 @@ export const STORY = {
       G.mode = 'play';
       await UI.nero(0);
       await this.lotta(b);
-      await attesa(2600);
       G.mode = 'talk';
       await UI.nero(1);
       this.boss = null;
@@ -1023,19 +1022,15 @@ export const STORY = {
       G.peace = false;
     }
   },
+  // si compie quando il capo e' sconfitto, dopo il riepilogo della vittoria
   lotta(b) {
-    return new Promise(r => {
-      G.peace = false;
-      G.fuoco = null;
-      b.aggro = 1;
-      b.cdT = 1.6;
-      G.bossE = b;
-      this.win = r;
-      G.fx.emit(b.p.x, b.p.y + 2, b.p.z, b.D.c, { n: 120, sp: 7, up: 3, life: 1.6, g: 0, size: 0.2 });
-      snd.sfx('boom');
-      G.shake = 0.6;
-      UI.banner(b.n);
-    });
+    G.peace = false;
+    G.fuoco = null;
+    G.bossE = b;
+    G.fx.emit(b.p.x, b.p.y + 2, b.p.z, b.D.c, { n: 120, sp: 7, up: 3, life: 1.6, g: 0, size: 0.2 });
+    G.shake = 0.6;
+    UI.banner(b.n);
+    return scontro(G, [b], { capo: 1 });
   },
   // i passi che seguono la battaglia, nell'ordine scritto nella trama
   async passi(L) {
@@ -1227,7 +1222,7 @@ export const STORY = {
     if (id === 'accademia' && !f.intro_done) return this.intro();
     if (id === 'varese' && !f.t_lotta) {
       f.t_lotta = 1;
-      setTimeout(() => UI.toast('Clic per colpire, Spazio per schivare, T per cambiare eroe'), G.fast ? 1 : 5200);
+      setTimeout(() => UI.toast(`${document.body.classList.contains('touch') ? 'Colpite per primi: la battaglia comincia col vostro turno' : 'Clic per colpire: chi colpisce per primo comincia col turno. T per guidare un altro'}`), G.fast ? 1 : 5200);
     }
   },
 
@@ -1253,8 +1248,6 @@ export const STORY = {
       for (const c of G.compagni()) c.hp = c.st === 'die' ? c.hp : Math.min(c.max, c.hp + c.max * 0.5);
       G.later(1.6, () => {
         const b = G.foe('boss_eterna2', e.p.x, e.p.z, { ry: e.yaw });
-        b.aggro = 1;
-        b.cdT = 2;
         G.bossE = b;
         this.boss = b;
         G.fx.emit(b.p.x, b.p.y + 2, b.p.z, '#ff6a9a', { n: 200, sp: 9, up: 5, life: 2, g: 0, size: 0.24 });
@@ -1265,10 +1258,6 @@ export const STORY = {
       });
       return;
     }
-    snd.setCombat(0);
-    const w = this.win;
-    this.win = null;
-    w?.();
   },
   tick(dt) {
     if (G.mode !== 'play' || UI.open || this.occupato) return;
@@ -1305,7 +1294,7 @@ export const STORY = {
       id = G.zoneId,
       W = G.world,
       m = this.meta();
-    if (G.bossE) return { t: G.bossE.n, d: 'Osservate i segni rossi a terra e schivate.' };
+    if (G.bossE) return { t: G.bossE.n, d: 'Quando prepara un colpo, difendetevi.' };
     if (id === 'provincia') return obiettivoCampagna(this);
     if (f.prologo && id !== 'accademia') {
       const P = PROLOGO[G.pro],

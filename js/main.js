@@ -28,7 +28,8 @@ try {
   if (b) b.textContent = 'Il gioco ha bisogno di WebGL 2. Aggiorna il browser o attiva l’accelerazione grafica.';
 }
 // Aggiornamenti: dalla schermata del titolo si passa subito alla versione nuova, a partita in corso si aspetta
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hash === '#sw')) {
+// nell'app Android i file sono gia' tutti sul telefono: niente copia per giocare senza rete
+if ('serviceWorker' in navigator && !window.Capacitor && (location.protocol === 'https:' || location.hash === '#sw')) {
   const sw = navigator.serviceWorker,
     prima = !!sw.controller;
   let nuova = 0;

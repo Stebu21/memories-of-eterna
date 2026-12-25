@@ -330,6 +330,13 @@ const FX = {
     nz(t, 0.8, 0.35, 400, 1, 'bandpass', SF, 5000);
     arp([60, 67, 72, 79], 0.12, 0.08);
   },
+  // piccola fanfara di casa: sale, si ferma, e saluta
+  vittoria: () =>
+    [[67, 0, 0.2], [71, 0.13, 0.2], [74, 0.26, 0.45], [72, 0.6, 0.2], [76, 0.73, 0.2], [79, 0.86, 1.1]].forEach(([n, t, d]) =>
+      setTimeout(() => {
+        for (const [q, v] of [[0, 0.17], [-5, 0.08], [-12, 0.12]]) sw(f(n + q), f(n + q), d, v, q ? 'triangle' : 'sawtooth');
+      }, t * 1000),
+    ),
   bell: () => {
     for (const k of [1, 2.4, 3.1]) sw(150 * k, 148 * k, 2.4, 0.16 / k);
   },

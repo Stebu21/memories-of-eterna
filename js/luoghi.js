@@ -1,5 +1,5 @@
 // I luoghi della provincia: atmosfera, piante, architetture.
-import { THREE, TAU, clamp, fbm, lerp, noise, smooth } from './core.js';
+import { THREE, TAU, fbm, lerp } from './core.js';
 import { U, glow, makeLiquid } from './gfx.js';
 import { Kit } from './models.js';
 import { mazzo, parco } from './villa.js';
