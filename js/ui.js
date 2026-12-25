@@ -1,5 +1,5 @@
 // Interfaccia: HUD, dialoghi, pannelli, botteghe.
-import { THREE, clamp, esc, sleep } from './core.js';
+import { THREE, clamp, esc, sleep, altezza } from './core.js';
 import { G } from './game.js';
 import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem } from './data.js';
 import { STORY, paeseDi } from './storia.js';
@@ -194,24 +194,33 @@ export const UI = {
     setTimeout(() => d.remove(), 3400);
     while (this.e.to.children.length > 5) this.e.to.firstChild.remove();
   },
-  num(e, t, c, big) {
+  num(e, t, c, big, nota) {
     if (this.nums.length > 26) this.nums.shift().d.remove();
     const d = document.createElement('div');
     d.className = 'fl';
     d.textContent = t;
+    if (nota) d.append(Object.assign(document.createElement('small'), { textContent: nota }));
     d.style.color = c;
     if (big) d.style.fontSize = '31px';
+    else if (G.B && !/\d/.test(t)) d.style.fontSize = '16px';
+    d.style.opacity = 0;
     this.e.fl.append(d);
+    // a turni le scritte partono dal corpo e salgono poco; se ce n'e' gia' una sullo stesso bersaglio si mettono in fila
+    const B = G.B && !!e.stati,
+      sopra = B ? this.nums.filter(n => n.e === e && n.t < 0.7).length : 0;
     this.nums.push({
       d,
       t: 0,
-      p: new THREE.Vector3(e.p.x + (Math.random() - 0.5) * 0.7, e.p.y + 1.9 * Math.min(1.7, e.rig.o.h || 1), e.p.z),
-      x: (Math.random() - 0.5) * 40,
+      e,
+      fila: (sopra % 4) * 25,
+      su: B ? 26 : 70,
+      p: new THREE.Vector3(e.p.x + (B ? 0 : (Math.random() - 0.5) * 0.7), e.p.y + (B ? 1.15 : 1.9) * Math.min(1.7, e.rig.o.h || 1), e.p.z),
+      x: B ? 0 : (Math.random() - 0.5) * 40,
     });
   },
   proj(p) {
     V.copy(p).project(G.cam);
-    return { x: (V.x * 0.5 + 0.5) * innerWidth, y: (-V.y * 0.5 + 0.5) * innerHeight, v: V.z < 1 };
+    return { x: (V.x * 0.5 + 0.5) * innerWidth, y: (-V.y * 0.5 + 0.5) * altezza(), v: V.z < 1 };
   },
   hud(dt) {
     const P = G.P,
@@ -258,7 +267,7 @@ export const UI = {
     for (const n of this.nums) {
       n.t += dt;
       const s = this.proj(n.p);
-      n.d.style.transform = `translate(${s.x + n.x * n.t}px,${s.y - 70 * n.t}px) translate(-50%,-50%) scale(${n.t < 0.1 ? 0.6 + n.t * 6 : 1.2 - n.t * 0.25})`;
+      n.d.style.transform = `translate(${n.su < 70 ? clamp(s.x, 46, innerWidth - 46) : s.x + n.x * n.t}px,${s.y + n.fila - n.su * n.t}px) translate(-50%,-50%) scale(${n.t < 0.1 ? 0.6 + n.t * 6 : 1.2 - n.t * 0.25})`;
       n.d.style.opacity = s.v ? clamp(2.4 - n.t * 2.4) : 0;
     }
     this.nums = this.nums.filter(n => {
@@ -293,10 +302,10 @@ export const UI = {
         y = s.y - 16;
       if (!s.v) {
         x = innerWidth - x;
-        y = innerHeight * 0.8;
+        y = altezza() * 0.8;
       }
       x = clamp(x, 60, innerWidth - 60);
-      y = clamp(y, 90, innerHeight - 130);
+      y = clamp(y, 90, altezza() - 130);
       E.wp.hidden = d < 6;
       E.wp.style.transform = `translate(${x}px,${y}px)`;
       if (E.wd !== d) E.wp.textContent = (E.wd = d) + ' passi';
@@ -746,7 +755,7 @@ export const UI = {
           b = this.shell(
             id,
             'Opzioni',
-            `<div class="opt"><label>Musica<input id="om" type="range" min="0" max="1" step=".05" value="${s.m}"></label><label>Effetti<input id="os" type="range" min="0" max="1" step=".05" value="${s.s}"></label><label>Sensibilità telecamera<input id="oc" type="range" min=".3" max="2.5" step=".1" value="${s.sens}"></label><label>Inverti asse verticale<span><button class="btn s" id="oi">${s.inv ? 'Sì' : 'No'}</button></span></label><label>Qualità grafica<span>${['Bassa', 'Media', 'Alta'].map((t, i) => `<button class="btn s ${s.q === i ? 'on' : ''}" data-q="${i}">${t}</button> `).join('')}</span></label></div>`,
+            `<div class="opt"><label>Musica<input id="om" type="range" min="0" max="1" step=".05" value="${s.m}"></label><label>Effetti<input id="os" type="range" min="0" max="1" step=".05" value="${s.s}"></label><label>Sensibilità telecamera<input id="oc" type="range" min=".3" max="2.5" step=".1" value="${s.sens}"></label><label>Inverti asse verticale<span><button class="btn s" id="oi">${s.inv ? 'Sì' : 'No'}</button></span></label><label>Qualità grafica<span>${['Bassa', 'Media', 'Alta'].map((t, i) => `<button class="btn s ${s.q === i ? 'on' : ''}" aria-pressed="${s.q === i}" data-q="${i}">${t}</button> `).join('')}</span></label></div>`,
             false,
           );
         for (const [i, k] of [
@@ -766,7 +775,10 @@ export const UI = {
         this.on(b, 'q', v => {
           s.q = +v;
           G.applySet();
-          this.panel(id);
+          b.querySelectorAll('[data-q]').forEach(e => {
+            e.classList.toggle('on', +e.dataset.q === s.q);
+            e.setAttribute('aria-pressed', +e.dataset.q === s.q);
+          });
         });
         break;
       }

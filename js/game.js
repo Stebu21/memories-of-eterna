@@ -1,5 +1,5 @@
 // Motore di gioco: scena, telecamera, giocatore, nemici in giro, compagni. Le battaglie sono in turni.js.
-import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2 } from './core.js';
+import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, altezza } from './core.js';
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
 import { build, Kit } from './models.js';
@@ -171,8 +171,9 @@ export const G = (window.ETERNA = {
   },
   resize() {
     const w = innerWidth,
-      h = innerHeight,
+      h = altezza(),
       d = Math.min(devicePixelRatio || 1, [0.8, 1, 1.5][this.set.q]) * this.scale;
+    document.documentElement.style.setProperty('--h', h + 'px');
     this.r.setPixelRatio(1);
     this.r.setSize(Math.max(2, (w * d) | 0), Math.max(2, (h * d) | 0), false);
     this.cam.aspect = w / h;
@@ -1212,7 +1213,7 @@ export const G = (window.ETERNA = {
     e.fl = Math.max(0, (e.fl || 0) - dt * 7);
     r.flash(e.fl * 0.75);
     const vis = !(e.player && this.camIn);
-    r.group.visible = vis && !e.nascosto;
+    r.group.visible = vis && !e.nascosto && !e.davanti;
     r.anim({ dt, st: e.player && e.st0 && this.mode === 'talk' ? e.st0 : e.st, k: clamp(e.k), v: e.vr, sp: e.sp, talk: this.talkE === e && UI.speaking });
   },
   shotsUp(dt) {
@@ -1352,7 +1353,7 @@ export const G = (window.ETERNA = {
       c = this.cam;
     this.camIn = false;
     // in velocita' il campo si apre
-    const fov = (innerWidth < innerHeight ? 72 : 58) + (P.cav ? clamp((P.sp - 6) / 10) * 9 : 0);
+    const fov = (innerWidth < altezza() ? 72 : 58) + (P.cav ? clamp((P.sp - 6) / 10) * 9 : 0);
     if (Math.abs(c.fov - fov) > 0.05) {
       c.fov = damp(c.fov, fov, 3, dt);
       c.updateProjectionMatrix();

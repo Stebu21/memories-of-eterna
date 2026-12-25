@@ -1,5 +1,5 @@
 // Combattimento a turni: chi tocca a chi, comandi, danni, stati, modalità "tutto per tutto", combo, nemici e telecamera di battaglia.
-import { THREE, TAU, clamp, damp, dampAng, dist2, lerp } from './core.js';
+import { THREE, TAU, clamp, damp, dampAng, dist2, lerp, altezza } from './core.js';
 import { HEROES, OGG, genItem } from './data.js';
 import { ARTI, CAPI, COMBO, CONCENTRA, DEBOLE, DURATA, INTESA, MODI, MOSSE, SOGLIA, STATI } from './arti.js';
 import { A as FX, colonna, togliMina } from './abilita.js';
@@ -88,6 +88,8 @@ function piazza(B) {
     grossi = Math.max(...B.ne.map(e => e.r)),
     m = B.capo ? { x: lerp(P.p.x, q.x, 0.42), z: lerp(P.p.z, q.z, 0.42) } : { x: (P.p.x + q.x) / 2, z: (P.p.z + q.z) / 2 },
     a0 = Math.atan2(q.x - P.p.x, q.z - P.p.z);
+  // in verticale lo schermo e' stretto: le file si serrano, uno avanti e uno indietro
+  const alto = altezza() > innerWidth;
   let meglio = null;
   for (let i = 0; i < (B.capo ? 1 : 10); i++) {
     const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.63,
@@ -103,12 +105,12 @@ function piazza(B) {
       costo += Math.hypot(p.x - x, p.z - z);
       posti.push([e, p.x, p.z]);
     };
-    B.ar.forEach((e, k) => metti(e, -3.3 - Math.ceil(k / 2) * 0.25, posto(k) * 1.75));
+    B.ar.forEach((e, k) => metti(e, -3.3 - (alto ? (k % 4 && k % 4 < 3 ? 1.2 : 0) : Math.ceil(k / 2) * 0.25), posto(k) * (alto ? 1.3 : 1.75)));
     const davanti = B.ne.slice(0, B.ne.length > 4 ? 3 : 4),
       dietro = B.ne.slice(davanti.length);
     [davanti, dietro].forEach((fila, f) => {
-      const passo = Math.max(2.3, grossi * 2 + 0.8);
-      fila.forEach((e, k) => metti(e, 3.2 + grossi + f * 2.6, (k - (fila.length - 1) / 2) * passo + (f ? 0.6 : 0)));
+      const passo = Math.max(2.3, grossi * 2 + 0.8) * (alto ? 0.76 : 1);
+      fila.forEach((e, k) => metti(e, 3.2 + grossi + f * (alto ? 3.6 : 2.6) + (alto && k % 2 ? 1.5 : 0), (k - (fila.length - 1) / 2) * passo + (f ? 0.6 : 0)));
     });
     // chi resta a guardare sta dietro, a semicerchio
     B.spalti.forEach((e, k) => metti(e, -7.6, (k - (B.spalti.length - 1) / 2) * 2.4));
@@ -361,10 +363,9 @@ function colpisci(B, a, t, o) {
     if (deb) {
       t.att += 6;
       if (!(G.S.deb ||= {})[t.id]?.includes(HEROES[a.h].el)) (G.S.deb[t.id] ||= []).push(HEROES[a.h].el);
-      UI.num(t, 'Punto debole!', '#ffb04a');
     }
   }
-  const n = ferisci(B, t, d, { crit, da: a, c: crit ? '#ffd23a' : deb ? '#ffb04a' : 0 });
+  const n = ferisci(B, t, d, { crit, deb, da: a, c: crit ? '#ffd23a' : deb ? '#ffb04a' : 0 });
   if (t.st !== 'die') for (const [k, nt, p] of o.st || []) if (!(t.team ? 0 : t.scudo > 0 && Math.random() < 0.5) && Math.random() < p * (t.elite ? 0.6 : 1)) stato(B, t, k, nt, a);
   return n;
 }
@@ -399,7 +400,7 @@ function ferisci(B, t, d, o = {}) {
   t.colpito = o.da;
   if (s.sonno && o.da) delete s.sonno;
   if (t.hp <= 0 && (s.nove || s.promessa)) t.hp = 1;
-  UI.num(t, d, o.c || (t.team ? '#fff4e0' : '#ff7a6a'), o.crit);
+  UI.num(t, d, o.c || (t.team ? '#fff4e0' : '#ff7a6a'), o.crit, o.deb && t.debT !== B.T && (t.debT = B.T) && 'Punto debole!');
   snd.sfx(o.crit ? 'crit' : t.team ? 'hit' : t.guardia ? 'block' : 'hurt');
   G.fx.emit(t.p.x, t.p.y + alta(t), t.p.z, t.D?.c || '#c04a5a', { n: o.crit ? 24 : 12, sp: o.crit ? 6 : 4 });
   G.shake = Math.max(G.shake, o.crit ? 0.2 : 0.09);
@@ -687,13 +688,10 @@ async function arte(B, a, id, R, nome, t, gr, combo) {
     G.act(a, 'atk', 0.62, 2);
     await vai(a, ...accanto(a, t, 1), { v: dist2(a.p, t.p) / 0.42, salto: 3.4 });
   } else {
-    B.vista = { k: 'posa', a };
-    B.taglio = 1;
-    G.later(Math.min(0.42, tm[0] * 0.6), () => {
-      if (G.B !== B) return;
-      B.vista = amici ? { k: 'squadra' } : R.b === 'uno' ? { k: 'azione', a: P1, t } : { k: 'campo', stretto: 1 };
-      B.taglio = 1;
-    });
+    // una vista sola per tutta la mossa: chi la lancia e chi la prende, insieme
+    B.vista = amici ? { k: 'squadra' } : R.b === 'uno' ? { k: 'azione', a: P1, t } : { k: 'eroe', a: P1, b: P2 };
+    if (combo) B.taglio = 1;
+    if (!G.fast) await att(0.3);
   }
   const balena = ['danza', 'tsurugi', 'taglio_istante'].includes(id),
     C = c => {
@@ -708,9 +706,7 @@ async function arte(B, a, id, R, nome, t, gr, combo) {
   });
   const lama = combo && combo.h.includes('riki') && ['taglio_istante', 'tolleranza_zero', 'acciaio'].includes(id) ? B.ar.find(e => e.h === 'riki') : balena ? a : null;
   if (lama && R.b === 'uno') G.later(tm[0] - 0.3, () => vai(lama, ...accanto(lama, t, 1.2), { v: dist2(lama.p, t.p) / 0.26 }).then(() => (volta(lama, t), G.act(lama, 'atk', 0.5, 2))));
-  // gli effetti di alcune combo sono scritti con Riki davanti
-  const scambia = id === 'acciaio' ? [P1, P2] : [P1, P2];
-  FX[id]({ G, P: scambia[0], Q: scambia[1], F, t, m, l: ne, giro, C, c: H.c });
+  FX[id]({ G, P: P1, Q: P2, F, t, m, l: ne, giro, C, c: H.c });
   let ora = R.cade ? tm[0] : 0;
   for (let i = 0; i < tm.length; i++) {
     if (tm[i] > ora) await att(tm[i] - ora);
@@ -1059,6 +1055,7 @@ async function risposte(B, a) {
 /* ---------- Fine ---------- */
 // si torna al titolo o si cambia luogo nel mezzo della battaglia
 export function abbandona(g) {
+  for (const e of g.B?.ar || []) e.davanti = 0;
   g.B = null;
   L.chiudi();
 }
@@ -1095,6 +1092,7 @@ function chiudi(B) {
   }
   for (const e of [...B.ar, ...B.spalti, ...B.ne]) {
     e.stati = {};
+    e.davanti = 0;
     e.va = e.carica = e.casa = null;
     e.modo = e.conc = e.scudo = e.guardia = e.dy = 0;
     if (AZIONI.includes(e.st) || e.st === 'block' || e.st === 'kneel' || e.st === 'stun') e.st = 'idle';
@@ -1141,79 +1139,154 @@ async function vittoria(B) {
 }
 
 /* ---------- Telecamera ---------- */
+// Chi va visto deve stare tutto nella parte di schermo libera dai comandi: data la direzione dello sguardo si calcola
+// il punto piu' vicino da cui ci stanno. pt: x, y piede, z, altezza, raggio; R: riquadro da 0 a 1; vic: distanza minima.
+function inquadra(pt, ang, inc, R, vic, tx, ty) {
+  const f = { x: Math.sin(ang) * Math.cos(inc), y: -Math.sin(inc), z: Math.cos(ang) * Math.cos(inc) },
+    r = { x: -Math.cos(ang), z: Math.sin(ang) },
+    u = { x: -r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y },
+    x0 = (R.x0 * 2 - 1) * tx,
+    x1 = (R.x1 * 2 - 1) * tx,
+    y0 = (1 - R.y1 * 2) * ty,
+    y1 = (1 - R.y0 * 2) * ty;
+  let a = -1e9,
+    b = 1e9,
+    p = -1e9,
+    q = 1e9,
+    v = 1e9;
+  for (const [x, y, z, h, w] of pt) {
+    const l = x * r.x + z * r.z;
+    for (const Y of [y, y + h]) {
+      const d = x * f.x + Y * f.y + z * f.z,
+        s = x * u.x + Y * u.y + z * u.z;
+      a = Math.max(a, l + w - x1 * d);
+      b = Math.min(b, l - w - x0 * d);
+      p = Math.max(p, s - y1 * d);
+      q = Math.min(q, s - y0 * d);
+      v = Math.min(v, d);
+    }
+  }
+  const z = Math.min((b - a) / (x1 - x0), (q - p) / (y1 - y0), v - vic),
+    x = (a + x1 * z + b + x0 * z) / 2,
+    y = (p + y1 * z + q + y0 * z) / 2;
+  return { x: r.x * x + u.x * y + f.x * z, y: u.y * y + f.y * z, z: r.z * x + u.z * y + f.z * z, f, d: v - z };
+}
+const FRONTE = ['squadra', 'posa', 'vittoria', 'capo'];
 export function camera(g, dt, c) {
   const B = g.B,
     W = g.world,
     v = B.vista,
-    ar = vivi(B.ar).length ? vivi(B.ar) : B.ar,
-    pc = { x: 0, z: 0 },
-    nv = vivi(B.ne),
-    alto = innerHeight > innerWidth,
-    q = Math.tan((c.fov * Math.PI) / 360) * c.aspect,
-    F = B.F,
-    S = B.S,
-    s = B.lato,
-    casa = l => ({ x: l.reduce((t, e) => t + (e.casa || e.p).x, 0) / l.length, z: l.reduce((t, e) => t + (e.casa || e.p).z, 0) / l.length });
-  Object.assign(pc, casa(B.ar));
-  const fc = nv.length ? casa(nv) : { x: B.c.x + F.x * 4, z: B.c.z + F.z * 4 },
-    grande = Math.max(0, ...nv.map(e => (e.D.m.h || 1) * (e.elite ? 1.35 : 1))),
-    y0 = W.height(B.c.x, B.c.z),
-    // in verticale i comandi coprono la meta' bassa dello schermo
-    giu = alto ? 1.5 : 0;
-  let P = V,
-    T = V2;
-  const metti = (px, py, pz, tx, ty, tz) => (P.set(px, py, pz), T.set(tx, ty, tz));
-  const k = v.a?.st === 'die' && v.k !== 'azione' ? 'campo' : v.k;
-  const giro = Math.sin(g.time * 0.23) * 0.7;
-  if (k === 'eroe' || k === 'campo') {
-    const larga = (B.ar.length - 1) * 0.95 + 0.7,
-      D = Math.max(k === 'eroe' ? 4 : v.stretto ? 3.4 : 4.6, (larga / q) * (k === 'eroe' ? 0.7 : 0.95)) + Math.max(0, grande - 1.4) * 1.1,
-      o = k === 'eroe' ? v.a.casa || v.a.p : pc,
-      lx = s * (k === 'eroe' ? 1.5 : 2.1) + giro,
-      u = k === 'eroe' ? 0.62 : 0.55;
-    metti(o.x - F.x * D + S.x * lx, y0 + 2.1 + D * 0.17, o.z - F.z * D + S.z * lx, lerp(o.x, fc.x, u), y0 + 1.1 + Math.max(0, grande - 1.2) * 0.55 - giu, lerp(o.z, fc.z, u));
-  } else if (k === 'azione') {
-    const a = v.a.p,
-      t = v.t.casa || v.t.p,
-      mx = lerp(a.x, t.x, 0.62),
-      mz = lerp(a.z, t.z, 0.62),
-      g2 = Math.max(v.a.r, v.t.r),
-      D = Math.max(4.4, (Math.hypot(a.x - t.x, a.z - t.z) * 0.42 + 1 + g2) / Math.max(q, 0.45)) + g2;
-    metti(mx + S.x * s * D * 0.86 - F.x * D * 0.42, y0 + 1.7 + g2 * 0.6, mz + S.z * s * D * 0.86 - F.z * D * 0.42, mx, y0 + 1.05 + g2 * 0.4 - giu * 0.6, mz);
-  } else if (k === 'posa') {
-    const p = v.a.p,
-      h = v.a.rig.o.h || 1;
-    metti(p.x + F.x * 2.5 + S.x * s * 1.2, p.y + 1.45 * h, p.z + F.z * 2.5 + S.z * s * 1.2, p.x, p.y + 1.35 * h - giu * 0.25, p.z);
-  } else if (k === 'capo') {
-    const p = v.a.p,
-      h = 1.7 * (v.a.D.m.h || 1);
-    metti(p.x - F.x * (3 + h * 1.5 + v.a.r) + S.x * s * 2.4, p.y + h * 0.75 + 0.5, p.z - F.z * (3 + h * 1.5 + v.a.r) + S.z * s * 2.4, p.x, p.y + h * 0.72 - giu * 0.4, p.z);
-  } else {
-    // la squadra vista di fronte
-    const D = Math.max(5.2, (((B.ar.length - 1) * 0.95 + 0.9) / q) * 1.05),
-      a = k === 'vittoria' ? g.time * 0.22 : giro * 0.2;
-    metti(pc.x + F.x * Math.cos(a) * D + S.x * Math.sin(a) * D, y0 + 1.9, pc.z + F.z * Math.cos(a) * D + S.z * Math.sin(a) * D, pc.x, y0 + 1.05 - giu * 0.6, pc.z);
+    k = v.a?.st === 'die' && v.k !== 'azione' ? 'campo' : v.k,
+    alto = altezza() > innerWidth,
+    ty = Math.tan((c.fov * Math.PI) / 360),
+    tx = ty * c.aspect,
+    pt = [],
+    // chi si muove si segue solo dove serve: gli altri contano al loro posto, e la vista resta ferma
+    metti = (e, vivo) => {
+      const p = vivo ? e.p : e.casa || e.p,
+        h = e.D ? 1.9 * (e.D.m.h || 1) * (e.elite ? 1.35 : 1) : 1.95;
+      pt.push([p.x, W.height(p.x, p.z), p.z, h, Math.max(0.6, e.D ? e.r * 1.1 : 0)]);
+    },
+    ar = vivi(B.ar).length ? vivi(B.ar) : B.ar;
+  // fuori, inclinazione, distanza minima: in verticale si guarda da piu' in alto e quasi in fila, cosi' chi e' lontano sta sopra
+  let off = alto ? 0.2 : 0.42,
+    inc = alto ? 0.46 : altezza() < 480 ? 0.26 : 0.4,
+    vic = 5,
+    ang = B.a;
+  if (k === 'azione') {
+    // chi dei due e' dei nostri sta sempre dalla parte della telecamera
+    const n = v.a.team ? v.t : v.a,
+      m = v.a.team ? v.a : v.t,
+      p = n.casa || n.p,
+      q = m.casa || m.p;
+    metti(v.a, 1);
+    metti(v.t);
+    ang = Math.atan2(q.x - p.x, q.z - p.z);
+    off = alto ? 0.5 : 0.95;
+    inc = alto ? 0.34 : 0.22;
+    vic = 5.6;
+  } else if (k === 'eroe') {
+    for (const e of [v.a, v.b]) if (e) metti(e);
+    for (const e of vivi(B.ne)) metti(e);
+  } else if (k === 'posa' || k === 'capo') {
+    metti(v.a, 1);
+    ang = v.a.yaw + Math.PI;
+    off = 0.42;
+    inc = 0.1;
+    vic = k === 'capo' ? 6 : 4.4;
+  } else if (FRONTE.includes(k)) {
+    for (const e of k === 'vittoria' ? B.ar : ar) metti(e);
+    ang += Math.PI + (k === 'vittoria' ? g.time * 0.22 : 0);
+    off = 0.3;
+    inc = alto ? 0.34 : 0.2;
+  } else for (const e of [...ar, ...vivi(B.ne)]) metti(e);
+  if (!pt.length) metti(B.ar[0]);
+  const liberi = L.libero(),
+    prova = (o, R) => inquadra(pt, ang + o, inc, R, vic, tx, ty),
+    vede = P => {
+      // muri e colline contano molto, alberi e steccati davanti all'obiettivo meno
+      let n = P.y < W.height(P.x, P.z) + 0.5 ? 3 : 0;
+      for (const [x, y, z, h] of pt)
+        for (let i = 1; i < 9; i++) {
+          const q = i / 9,
+            X = lerp(x, P.x, q),
+            Z = lerp(z, P.z, q),
+            Y = lerp(y + h * 0.7, P.y, q);
+          if (W.camBlock(X, Z, Y + 0.3)) n += 2 / pt.length;
+          if (Y < W.height(X, Z) + 3.4) for (const o of W.vicini(X, Z)) if (!o.off && Math.hypot(X - o.x, Z - o.z) < o.r + 0.3) n += (0.35 + q) / pt.length;
+        }
+      return n;
+    };
+  // l'angolo si sceglie una volta per inquadratura, partendo da quello di prima: e' il primo da cui si vede bene
+  if (v.o == null || v.k0 !== k) {
+    let best = 1e9;
+    [1, -1, 0.35, -0.35, 1.7, -1.7].forEach((m, i) => {
+      const o = off * m * B.lato,
+        n = vede(prova(o, liberi[0])) + i * 0.12;
+      if (n < best) ((best = n), (v.o = o));
+    });
+    v.k0 = k;
+    if (!FRONTE.includes(k)) {
+      if (Math.abs(v.o) > 0.2) B.lato = Math.sign(v.o) || 1;
+    }
+    if (FRONTE.includes(k) || FRONTE.includes(B.vistaK)) B.taglio = 1;
+    B.vistaK = k;
+    // un giro largo farebbe passare la telecamera in mezzo a tutti: meglio uno stacco
+    const gira = Math.abs(Math.atan2(Math.sin(ang + v.o - B.ang), Math.cos(ang + v.o - B.ang)));
+    if (!(gira < 0.95)) B.taglio = 1;
   }
-  // se c'e' un muro di mezzo ci si avvicina
-  const dx = P.x - T.x,
-    dy = P.y - T.y,
-    dz = P.z - T.z;
-  let f = 1;
+  B.ang = ang + v.o;
+  // coi comandi di lato ci sono due riquadri possibili: vince quello da cui si vede piu' da vicino
+  const giro = Math.sin(g.time * 0.23) * 0.035;
+  let P = null;
+  liberi.forEach((R, i) => {
+    const q = prova(v.o + giro, R);
+    if (!P || q.d < P.d * (B.riq === i ? 1.12 : 0.89)) ((P = q), (P.i = i));
+  });
+  B.riq = P.i;
+  P.y = Math.max(P.y, W.height(P.x, P.z) + 0.45);
+  V.set(P.x, P.y, P.z);
+  V2.set(P.x + P.f.x * 8, P.y + P.f.y * 8, P.z + P.f.z * 8);
+  // se c'e' comunque un muro di mezzo ci si avvicina
+  let q = 1;
+  const [mx, my, mz] = pt.reduce((s, e) => [s[0] + e[0] / pt.length, s[1] + (e[1] + 1) / pt.length, s[2] + e[2] / pt.length], [0, 0, 0]);
   for (let i = 3; i <= 12; i++)
-    if (W.camBlock(T.x + (dx * i) / 12, T.z + (dz * i) / 12, T.y + (dy * i) / 12 + 0.3)) {
-      f = Math.max(0.35, (i - 1) / 12);
+    if (W.camBlock(lerp(mx, P.x, i / 12), lerp(mz, P.z, i / 12), lerp(my, P.y, i / 12) + 0.3)) {
+      q = Math.max(0.45, (i - 1) / 12);
       break;
     }
-  if (f < 1) P.set(T.x + dx * f, T.y + dy * f + (1 - f) * 1.6, T.z + dz * f);
-  P.y = Math.max(P.y, W.height(P.x, P.z) + 0.45);
+  if (q < 1) {
+    V.set(lerp(mx, P.x, q), lerp(my, P.y, q) + (1 - q) * 1.6, lerp(mz, P.z, q));
+    V.y = Math.max(V.y, W.height(V.x, V.z) + 0.45);
+  }
   if (B.taglio || !g.camT || !g.camP) {
-    g.camP = P.clone();
-    g.camT = T.clone();
+    g.camP = V.clone();
+    g.camT = V2.clone();
     B.taglio = 0;
   } else {
-    const z = 1 - Math.exp(-(k === 'azione' ? 6 : 3.4) * dt);
-    g.camP.lerp(P, z);
-    g.camT.lerp(T, z);
+    const z = 1 - Math.exp(-5.2 * dt);
+    g.camP.lerp(V, z);
+    g.camT.lerp(V2, z);
   }
   c.position.copy(g.camP);
   if (g.shake > 0.002) {
@@ -1222,6 +1295,11 @@ export function camera(g, dt, c) {
     c.position.y += (Math.random() - 0.5) * g.shake;
   }
   c.lookAt(g.camT);
+  // in un colpo a due, il compagno rimasto davanti all'obiettivo non deve coprirli
+  for (const e of B.ar) {
+    const d = Math.hypot(e.p.x - c.position.x, e.p.z - c.position.z);
+    e.davanti = k === 'azione' && e !== v.a && e !== v.t && pt.every(o => d < Math.hypot(o[0] - c.position.x, o[2] - c.position.z) - 0.5) ? 1 : 0;
+  }
 }
 
 /* ---------- Consigli: li usa il pulsante Auto, e il giocatore automatico dei test ---------- */
