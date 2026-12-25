@@ -4,6 +4,7 @@ import { U, envMat, makeSky, makeLiquid, makeAmbient, glow, veilMat } from './gf
 import { Kit } from './models.js';
 import { ZONES, LAY, HOUSES, LAND, TREES, RUIN, casa, fiume, orologio, zoneLook } from './luoghi.js';
 import './paesi.js';
+import './ritrovi.js';
 import { cartaMini, porta, tinteSuolo } from './provincia.js';
 
 const sdS = (s, x, z) => {

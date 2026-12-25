@@ -41,10 +41,12 @@ export const NPCS = {
                               'Mia figlia doveva sposarsi a maggio. Con il tempo fermo, maggio non arriva più. Fate qualcosa, voi giovani!'] },
   ],
   bottegaio: [
+    { if:{ has:['strega'] }, name:'Bottegaio', lines:['Bottega chiusa: c’è un automa che fissa la vetrina. Riaccendi le lanterne, Sofia, e riapro.'] },
     { name:'Bottegaio', lines:['Benvenuti nella mia bottega! Avvicinatevi al bancone per vedere la merce.',
                                'Confetti? Finiti. Con il tempo fermo la gente si sposa sempre domani, e domani non arriva.'] },
   ],
   oste: [
+    { if:{ has:['strega'] }, name:'Oste', lines:['Sofia! Chiudo le imposte: quando le lanterne tornano verdi, riapro.'] },
     { name:'Oste', lines:['Benvenuti! Un letto caldo e una zuppa migliore di quella di mia suocera. Avvicinatevi al bancone!'] },
   ],
   sacerdote: [
@@ -70,13 +72,13 @@ export const NPCS = {
     { name:'Allievo', lines:['A Vedano Olona la vecchia Chiesa del Lazzaretto si è svegliata: di notte la campana suona da sola, sempre la stessa ora. Brrr.'] },
   ],
   accademia_allieva: [
-    { name:'Allieva', lines:['Ste! È vero che sposi Sofia, la fata di Samarate? Che bello! Io piango ai matrimoni. Anche a quelli degli altri.'] },
+    { name:'Allieva', lines:['Ste! È vero che sposi Sofia, la strega di Samarate? Una strega buona, eh. Che bello! Io piango ai matrimoni. Anche a quelli degli altri.'] },
   ],
   varese_casa: [
     { name:'Cittadino', lines:['Una volta dal Sacro Monte si vedeva tutta la provincia. Ora c’è solo quella nube viola, e il campanile che batte sempre le sei.'] },
   ],
   varese_casa2: [
-    { name:'Cittadina', lines:['Mio cugino abita a Samarate. Dice che una fata tiene a bada un drago d’acciaio alle officine. Una fata coi capelli rossi.'] },
+    { name:'Cittadina', lines:['Mio cugino abita a Samarate. Dice che alle officine si è svegliato un drago d’acciaio, e che lo tiene a bada una strega. Una strega buona, coi capelli rossi e le lanterne verdi.'] },
   ],
   varese_giardiniere: [
     { name:'Giardiniere', lines:['Benvenuti ai Giardini Estensi! Persino con una strega in giro, i fiori vanno annaffiati.'] },
@@ -92,6 +94,7 @@ export const NPCS = {
     { name:'Bambino', lines:['La fontana esprime i desideri! Io ho chiesto un drago. Il papà dice di chiedere che torni domenica, che è più utile.'] },
   ],
   samarate_nonna: [
+    { if:{ has:['strega'] }, name:'Nonna del parco', lines:['Sofia, meno male. Le lanterne si sono spente tutte e tre insieme, e dalle officine sono uscite certe vespe di latta...', 'Piazza, chiesa, officine: falle tornare verdi. Al buio il drago dorme male, e noi pure.'] },
     { name:'Nonna del parco', lines:['Mio marito costruiva le ali degli aerei, qui alle officine. Ci siamo sposati in primavera, sessant’anni fa.',
                                      'Il segreto? Litigare poco e ridere tanto. E scegliere bene i testimoni: sono quelli che ti riportano a casa.'] },
   ],
@@ -158,15 +161,11 @@ export const NPCS = {
     { name:'Contadina', lines:['Da Jerago, scendendo a sud, c’è Gallarate; e da lì, a ovest, Samarate. O almeno c’era: chi prende quella strada, ormai, torna indietro senza aver girato.'] },
   ],
   samarate_meccanico: [
+    { if:{ has:['strega'] }, name:'Meccanico', lines:['Automi in strada, Sofia. Io ne ho smontato uno. Gli altri due si sono offesi.'] },
     { name:'Meccanico', lines:['Qui una volta si costruivano macchine volanti, sai? Adesso le officine si sono costruite... qualcos’altro.'] },
   ],
-  samarate_sofy_npc: [
-    { name:'Sofia', lines:['Ste! ...E Riki, ovviamente. E tutti gli altri! Lo sapevo che saresti arrivato.',
-      'Da quando il tempo si è fermato, alla vigilia delle nostre nozze, tengo una barriera di luce attorno alla pista. Laggiù dorme un drago di lamiere, col Sigillo della Notte nel petto.',
-      'La brughiera si era arrotolata: non passava più nessuno. E voi avete fatto una mappa? In PHP? ...Ste, ti sposo due volte.',
-      'Da sola, con queste ali, non reggo ancora a lungo... ma in squadra, forse. Andiamo alle officine: il mio sposo non si fa aspettare.'] },
-  ],
   samarate_pilota: [
+    { if:{ has:['strega'] }, name:'Vecchio Pilota', lines:['La strada per Gallarate si è arrotolata. Per uscire da qui, ormai, si vola. Io ho il brevetto scaduto, ma tu...'] },
     { name:'Vecchio Pilota', lines:['Ho volato su mezzo mondo, ma un drago d’acciaio non l’avevo mai visto. Quasi quasi è bello.'] },
   ],
 
@@ -185,16 +184,55 @@ export const NPCS = {
     { name:'Sergio', lines:['Ste. Ho sistemato il giardino per le foto, e acceso il camino. La legna dura: il tempo è fermo anche per lei.', 'Va’ a sistemare questa faccenda. E porta i tuoi amici: è per questo che uno se li tiene.'] },
   ],
 
+  // --- Samarate: i genitori di Sofia ---
+  sofy_cinzia: [
+    { if:{ has:['strega'] }, name:'Cinzia', lines:['Vai, tesoro. Il vestito lo sorveglio io. E mettiti il cappello, che di sera rinfresca.'] },
+    { if:{ has:['game_done'] }, name:'Cinzia', lines:['Che cerimonia! Ho pianto dalla prima candela all’ultima. E si erano accese tutte da sole: quella è mia figlia.', 'Qui la porta è sempre aperta. Anche per i gatti.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Cinzia', lines:['È SABATO! Il vestito, le scarpe, il velo... Mario, le chiavi! Ste, tu non hai visto niente. Ci vediamo in chiesa!'] },
+    { if:{ has:['sigillo_notte'] }, name:'Cinzia', lines:['Dalle officine non viene più un rumore. Adesso manca solo la strega, quella cattiva. Quella buona ce l’abbiamo già in famiglia.'] },
+    { name:'Cinzia', lines:['Sofia! Ste! Entrate, entrate tutti! È venerdì da tre giorni e il vestito è pronto da tre giorni.', 'Ste, là in fondo non si guarda. C’è un lenzuolo apposta. Riposatevi davanti al camino, piuttosto: nel forziere c’è qualcosa per il viaggio.'] },
+  ],
+  sofy_mario: [
+    { if:{ has:['strega'] }, name:'Mario', lines:['Tre lanterne: la piazza, la chiesa, le officine. Io tengo d’occhio il cancello.'] },
+    { if:{ has:['game_done'] }, name:'Mario', lines:['Benvenuto in famiglia, Ste. Ufficialmente, dico. Per il resto lo eri già.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Mario', lines:['L’ho accompagnata a scuola, l’ho accompagnata al suo primo volo... e adesso la accompagno all’altare. Andate, che se arrivo tardi io è un guaio.'] },
+    { if:{ has:['sigillo_notte'] }, name:'Mario', lines:['Il drago è spento? Allora posso togliere le lanterne dal cancello. ...No, dài. Fanno compagnia.'] },
+    { name:'Mario', lines:['Ste! Ragazzi! Le lanterne sono rimaste verdi: ho fatto il giro ogni ora. Che poi è sempre la stessa ora.', 'Cinzia è dentro. Pulitevi i piedi: non lo dico io, lo dice lei.'] },
+  ],
+
+  // --- Castiglione: il Caffè Lucioni ---
+  caffe_gianna: [
+    { if:{ has:['game_done'] }, name:'Gianna', lines:['Gli sposi! Oggi offre la casa. Domani pure, che domani finalmente esiste.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Gianna', lines:['È sabato! Ho servito lo stesso cappuccino per tre giorni, e adesso il cliente l’ha finito. Un caffè al volo e via, in chiesa!'] },
+    { name:'Gianna', lines:['Benvenuti al Caffè Lucioni! Sedetevi, che vi preparo un caffè come si deve.', 'Il segreto è uno solo: chi beve il caffè insieme, poi combatte meglio insieme.'] },
+  ],
+  caffe_carluccio: [
+    { if:{ has:['game_done'] }, name:'Carluccio', lines:['Le brioche sono di oggi. Oggi! Capite che soddisfazione?'] },
+    { if:{ has:['eterna_vinta'] }, name:'Carluccio', lines:['Ho girato la pagina del calendario. Mi tremava la mano, giuro.'] },
+    { name:'Carluccio', lines:['Le brioche sono di venerdì. Freschissime: è sempre venerdì.', 'Il juke-box suona un disco solo. Quando il tempo riparte, scopriamo come finisce la canzone.'] },
+  ],
+  caffe_elena: [
+    { if:{ has:['game_done'] }, name:'Elena', lines:['Quel cliente fermo da tre giorni al tavolo in fondo ha pagato il conto. Tre volte. L’ho mandato a casa.'] },
+    { name:'Elena', lines:['La mamma fa il caffè, il papà racconta le storie. Io faccio tutto il resto.', 'Tengo anche due cose utili per chi viaggia. Date un’occhiata.'] },
+  ],
+
+  // --- Varese: l'Università dell'Insubria ---
+  varese_studentessa: [
+    { if:{ has:['game_done'] }, name:'Studentessa', lines:['Ho dato l’esame. Trenta. Dopo tre venerdì di ripasso, vorrei vedere.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Studentessa', lines:['È arrivato domani! L’esame è OGGI! Dove ho messo gli appunti?'] },
+    { name:'Studentessa', lines:['Ho l’esame domani. Domani non arriva. Non sono mai stata così preparata in vita mia.'] },
+  ],
+
   smoke_zio: [
     { if:{ has:['eterna_vinta'] }, name:'Zio di Mirko',
       lines:['Per il matrimonio abbiamo finito nastri, buste e coriandoli. Smoke One chiude sabato: siamo tutti a Daverio!'] },
     { if:{ has:['mappa_ok'] }, name:'Zio di Mirko',
       lines:['Mirko! Vero! Una mappa intera fatta al computer? E la nostra carta millimetrata? ...Va bene, ti perdono: è venuta bene.'] },
     { if:{ has:['mappa_inizio'] }, name:'Zio di Mirko',
-      lines:['Vero! E Mirko dov’è? Al computer, con Ste? Allora per cena non lo aspettiamo.'] },
+      lines:['Vero! E Mirko dov’è? Al computer, con Ste? Allora non lo aspettiamo in piedi.'] },
     { if:{ has:['sigillo_vespro'] }, name:'Zio di Mirko',
       lines:['Mirko! Vero! Sani e salvi! Tuo zio non era preoccupato. Tua zia ha riordinato il negozio quattro volte.'] },
-    { if:{ has:['prologo'] }, name:'Zio di Mirko', lines:['Andate, andate. Al negozio ci pensiamo noi. E mangiate qualcosa, per strada.'] },
+    { if:{ has:['prologo'] }, name:'Zio di Mirko', lines:['Andate, andate. Al negozio ci pensiamo noi. E state attenti, per strada.'] },
     { if:{ has:['da_mirko'] }, name:'Zio di Mirko', lines:['Mirko! Ste! Bentornati. La luce del mastio è ancora accesa: Vero ti aspetta. Venite al bancone, se vi serve qualcosa per salire.'] },
     { name:'Zio di Mirko',
       lines:['Benvenuti da Smoke One: quaderni, penne, francobolli e tabacchi. Se state cercando nostro nipote Mirko, è su al castello, a riprendere sua moglie.',
@@ -208,8 +246,8 @@ export const NPCS = {
     { if:{ has:['mappa_inizio'] }, name:'Garzone',
       lines:['Quei due non si alzano da ore. Ho visto uno scrivere «sei un genio» e l’altro rispondere «geniere».'] },
     { if:{ has:['sigillo_vespro'] }, name:'Garzone',
-      lines:['Titolare! Bentornata! Ho tenuto aperto io. C’è il computer delle fatture che si è messo a disegnare strade da solo: ci dà un’occhiata lei?'] },
-    { name:'Garzone', lines:['Questa è l’officina della signora Vero, la più brava di Gallarate. Adesso non c’è: è salita al castello di Jerago a riparare un orologio.',
+      lines:['Vero! Bentornata! Ho tenuto aperto io. C’è il computer delle fatture che si è messo a disegnare strade da solo: ci dai un’occhiata tu?'] },
+    { name:'Garzone', lines:['Benvenuti alle Officine Scavello. Qui lavora Vero, la più brava di Gallarate. Adesso non c’è: è salita al castello di Jerago a riparare un orologio.',
                              'Le macchine? Partono tutte. È che poi tornano indietro da sole.'] },
   ],
   mappa_ste: [
@@ -274,7 +312,7 @@ export const NPCS = {
   ],
   daverio_bimba: [
     { if:{ has:['game_done'] }, name:'Bimba',
-      lines:['Da grande mi sposo anch’io a Daverio. Con le ali di luce come quelle di Sofia!'] },
+      lines:['Da grande mi sposo anch’io a Daverio. E ci arrivo in scopa, come Sofia!'] },
     { if:{ has:['eterna_vinta'] }, name:'Bimba',
       lines:['Io lancio il riso! La mamma ha detto solo all’uscita, però.'] },
     { name:'Bimba', lines:['Perché il campanile suona sempre le sei? Io voglio che arrivi domani: c’è la festa!'] },
@@ -422,7 +460,7 @@ export const EVENTS = {
         ['','Pasq batte l’oro sull’incudine della sua bottega. All’alba — un’alba che non arriva — ti consegna le Fedi Nuziali.'],
         ['Riki','Fabri è qui. Uno su due.','riki'],
         ['Fabri','Uno su due di cosa?','riki'],
-        ['Riki','Fabri è qui. Manca Vero, manca Sofia, e poi la domanda.','mirko'],
+        ['Riki','Fabri è qui. Manca Vero, e poi la domanda.','mirko'],
         ['Fabri','Che domanda?','mirko'],
         ['Mirk','Non lo dice. Ci ho già provato.','mirko'],
         ['Riki','Elly è qui. Adesso tocca a Mirk e Vero.','fabri'],
@@ -452,7 +490,7 @@ export const EVENTS = {
         ['Mirk','E le mie barricate reggono ancora dieci minuti. Undici, se nessuno respira. STE?! Che ci fa lo sposo qui, alla vigilia delle nozze?','!mirko'],
         ['Ste','La vigilia dura da tre giorni, Mirk. Sono venuto a prendervi.','!mirko'],
         ['Vero','Io ero qui per l’orologio del mastio. Un lavoretto, avevo detto a mio marito. Un’oretta.','!mirko'],
-        ['Mirk','Mia moglie non torna per cena, io accendo il visore e misuro il castello. Genio militare: dove si passa, si passa.','!mirko'],
+        ['Mirk','Mia moglie non torna a casa, io accendo il visore e misuro il castello. Genio militare: dove si passa, si passa.','!mirko'],
         ['Cavaliere Senza Tempo','...ho servito questo castello per ottocento anni. Il Vespro è MIO.'],
         ['Vero','È un cavaliere del Trecento, poverino. Eterna gli ha promesso di riavere la sua epoca.'],
         ['Riki','Un guerriero di ottocento anni. Finalmente un avversario con esperienza.'],
@@ -464,16 +502,16 @@ export const EVENTS = {
         ['Vero','Riposa, messere. ...Bene! Vengo con voi. L’orologio del mastio è a posto, e c’è un matrimonio da salvare.','mirko'],
         ['Mirk','Aspettate. Uno sposo senza fiori non è uno sposo, è uno che passava di lì.'],
         ['','Mirk sparisce nel giardino del mastio con la tronchese e torna con un mazzo di rose e fiori della brughiera, legati con filo d’ottone e tre nodi da ponte.'],
-        ['Mirk','Il bouquet per Sofia. Rose del mastio, erica e una spiga di grano per la fortuna. Non si smonta: l’ho collaudato.'],
+        ['Mirk','Il bouquet per la sposa. Sofia, fai finta di non averlo visto. Rose del mastio, erica e una spiga di grano per la fortuna. Non si smonta: l’ho collaudato.'],
         ['Vero','Ci ho messo la polvere di fata, così non appassisce. Lui progetta, io faccio funzionare: siamo sposati per questo.'],
-        ['Riki','Fabri, Mirk... manca solo Sofia, Ste.'],
-        ['Mirk','Manca Sofia per cosa? Perché tutti fanno quella faccia?','!mirko'],
+        ['Riki','Fabri, Mirk, Sofia... ci siamo tutti, Ste.'],
+        ['Mirk','Tutti per cosa? Perché fate quella faccia?','!mirko'],
         ['Mirk','E poi la fai, questa domanda?','mirko'],
-        ['Ste','A Samarate. Quando saremo tutti insieme.'],
-        ['Vero','Allora si passa da Gallarate, dalla mia officina: la strada per Samarate parte da lì. Solo che da quando il tempo è fermo non arriva più da nessuna parte.'],
+        ['Ste','A Samarate. Con un fuoco acceso, e senza cavalieri che ascoltano.'],
+        ['Vero','Allora si passa da Gallarate, dalle Officine Scavello, dove lavoro io: la strada per Samarate parte da lì. Solo che da quando il tempo è fermo non arriva più da nessuna parte.'],
         ['','Vero e Mirk si sono uniti alla squadra!','!mirko'],
         ['','Vero si è unita alla squadra!','mirko'],
-        ['','Hai ottenuto il Sigillo del Vespro (3/4). Prossima meta: l’officina di Vero, a Gallarate.'],
+        ['','Hai ottenuto il Sigillo del Vespro (3/4). Prossima meta: le Officine Scavello di Gallarate, dove lavora Vero.'],
       ]},
       { item:'bouquet', qty:1 },
       { join:'vero' }, { join:'mirko' }, { flag:'vero_join' }, { flag:'mirko_join' }, { flag:'sigillo_vespro' }, { heal:true },
@@ -483,14 +521,15 @@ export const EVENTS = {
 
   // ---- Gallarate: la mappa. Ste e Mirk restano al PC, Vero guida gli altri ----
   mappa: {
-    if:{ not:['mappa_inizio'] }, need:'sigillo_vespro', lockedMsg:'Il computer dell’officina di Vero. È spento, con un biglietto: «Torno subito. Vero». Meglio cercarla prima al castello di Jerago.',
+    if:{ not:['mappa_inizio'] }, need:'sigillo_vespro', lockedMsg:'Il computer delle Officine Scavello. È spento, con un biglietto: «Torno subito. Vero». Meglio cercarla prima al castello di Jerago.',
     steps:[
       { d:[
-        ['','L’officina meccanica di Vero, a Gallarate. Odore d’olio, un’auto sul ponte, una radio che passa sempre la stessa canzone.'],
+        ['','Officine Scavello, Gallarate: è qui che lavora Vero. Odore d’olio, un’auto sul ponte, una radio che passa sempre la stessa canzone.'],
         ['Vero','Benvenuti nel mio vero castello. Ali da fata, mani da meccanico: qui riparo tutto quello che ha un motore. E anche qualche incubo.'],
         ['Mirk','Io costruisco i ponti, lei ci fa passare sopra i camion. Un matrimonio solido.'],
         ['Vero','Il problema è là fuori. La brughiera tra qui e Samarate si è arrotolata: tre clienti partiti per Samarate, tre clienti tornati qui. Senza mai girare il volante.'],
-        ['Riki','Eterna. Ha piegato le strade per tenerci lontani da Sofia.'],
+        ['Riki','Eterna. Ha piegato le strade per tenerci lontani dall’ultimo Sigillo.'],
+        ['Sofia','Io passo sopra, con la scopa. Ma porta una persona sola, e laggiù serviamo tutti.','+sofy'],
         ['Fabri','E una mappa? Una mappa e si passa.'],
         ['Vero','Quelle di carta dicono com’era ieri. Ce ne vuole una che segua le strade mentre si spostano. Avrei solo quel computer là in fondo, ma lo uso per le fatture...'],
         ['','Ste e Mirk si voltano verso il PC. Poi, piano, si guardano.'],
@@ -594,6 +633,7 @@ export const EVENTS = {
         ['Ste','Funziona. FUNZIONA! Mirk, al primo colpo!'],
         ['Mirk','Al settantatreesimo. Ma agli altri diciamo al primo.'],
         ['Riki','Trenta e lode. E adesso alzatevi da quella sedia.'],
+        ['Sofia','Avete fatto una mappa? In PHP? ...Ste, ti sposo due volte.','+sofy'],
         ['Vero','La metto sul tablet del Bisonte. Voi toccate il paese sulla mappa, a guidare ci penso io.'],
         ['Mirk','Visore carico, asta laser, moglie. C’è tutto: si riparte.'],
         ['','Ste e Mirk tornano in squadra! Hai ottenuto la Mappa di Ste e Mirk: aprendo la mappa, da qualunque posto, si viaggia col Bisonte. La strada per Samarate è aperta!'],
@@ -603,33 +643,33 @@ export const EVENTS = {
   },
 
   officina: {
-    if:{ not:['sigillo_notte'] }, need:'mappa_ok', lockedMsg:'Una barriera di luce dorata chiude le officine. Sofia la tiene salda: prima servono il Sigillo del Vespro, gli amici di Jerago e la mappa della brughiera.',
+    if:{ not:['sigillo_notte'] }, need:'mappa_ok', lockedMsg:'Un velo di fiamme verdi chiude le officine: l’ha acceso Sofia, per non far uscire il drago. Prima servono il Sigillo del Vespro, gli amici di Jerago e la mappa della brughiera.',
     steps:[
       { d:[
-        ['','Le officine di Samarate ruggiscono. Sulla pista, dentro un anello di luce dorata, dorme un drago di lamiere.'],
-        ['Sofia','La barriera sta cedendo... Ste, Riki, tutti: quando si rompe, colpite insieme.'],
+        ['','Le officine di Samarate ruggiscono. Sulla pista, dentro un cerchio di fiamme verdi, dorme un drago di lamiere.'],
+        ['Sofia','L’ho addormentato io, tre venerdì fa. Adesso spengo il cerchio, piano. Ci avviciniamo in SILENZIO e prendiamo il Sigillo.'],
         ['Riki','Arrotolato come un gatto. Un gatto di quaranta tonnellate.'],
         ['Vero','Sentite il minimo: è scarburato. Quel drago non vede un’officina da anni.'],
         ['Mirk','Io dico di svegliarlo con una carica piccola. Piccolissima.'],
-        ['Sofia','Il piano prevedeva SILENZIO—'],
+        ['Sofia','Ho detto SILENZIO—'],
         ['Drago d’Acciaio','...SISTEMI DI COMBATTIMENTO... RIATTIVATI...'],
         ['Mirk','Visto? Si è svegliato da solo. Esplosivo risparmiato.'],
       ]},
       { battle:'boss_drago_acciaio' },
       { d:[
         ['','Il drago si affloscia con un lungo sibilo di vapore. Dal suo petto rotola il SIGILLO DELLA NOTTE.'],
-        ['Sofia','Ste...'],
-        ['Ste','Ciao, sposa.'],
-        ['Sofia','Te l’avevo detto: ovunque tu vada, ci ritroviamo sempre. Vengo con voi al Sacro Monte. Ho un matrimonio a cui non posso mancare.'],
-        ['','Sofia si è unita alla squadra! Hai ottenuto il Sigillo della Notte (4/4).'],
+        ['Sofia','Buonanotte, bestione. Stavolta per davvero.'],
+        ['Ste','Quattro Sigilli su quattro.'],
+        ['Sofia','Quattro. Adesso ci manca solo il sabato.'],
+        ['','Hai ottenuto il Sigillo della Notte (4/4).'],
       ]},
       { join:'sofy' }, { flag:'sofy_join' }, { flag:'sigillo_notte' }, { heal:true },
       { scene:'falo' },
       { d:[
         ['','Quella sera — la stessa sera, per la quarta volta — la squadra accende un fuoco nei prati di Samarate.'],
-        ['','Ste, Riki, Sofia, Fabri, Elly, Pasq, Mirk e Vero. Per la prima volta da settimane, tutti insieme.'],
-        ['Fabri','Allora, Ste. Siamo tutti qui. Ci hai trascinati per mezza provincia dicendo «quando saremo tutti insieme».'],
-        ['Mirk','Siamo tutti insieme. Parla, o ti mino le scarpe.'],
+        ['','Ste, Riki, Sofia, Fabri, Elly, Pasq, Mirk e Vero. Tutti insieme, e per una volta senza nemici in vista.'],
+        ['Fabri','Allora, Ste. Siamo tutti qui. Ci hai trascinati per mezza provincia dicendo «a Samarate, con un fuoco».'],
+        ['Mirk','Il fuoco c’è. Parla, o ti mino le scarpe.'],
         ['Ste','...Va bene.'],
         ['Ste','Domani — quando domani arriverà — sposo Sofia. E per stare lì davanti all’altare mi servono tre persone accanto.'],
         ['Ste','Le tre persone che mi hanno visto cadere, rialzarmi, sbagliare e ricominciare. Quelle che ci sono sempre state.'],
@@ -673,7 +713,8 @@ export const EVENTS = {
         ['','La clessidra di Eterna si incrina. La nube viola si squarcia, e per la prima volta dopo giorni... i campanili battono le sette. Poi le otto.'],
         ['Eterna','...così tanto futuro... e nessuna paura...?'],
         ['Ste','Tanta. Ma la condividiamo con loro. È il trucco.'],
-        ['Sofia','Resta, Eterna. Resta a vedere. Anche questo è un matrimonio che aspettavi.'],
+        ['Sofia','Da strega a strega, Eterna: il tempo si può anche fermare. Tenerselo, no.'],
+        ['Sofia','Resta a vedere. Anche questo è un matrimonio che aspettavi.'],
         ['','La Strega del Tempo si siede sull’ultimo gradino della scalinata. Per la prima volta dopo cent’anni, sorride.'],
         ['','È sabato. Alle undici e mezza, giù a Daverio, gli invitati cominciano ad arrivare alla chiesa vicino a Villa Morotti.'],
         ['Sofia','Io e le mie testimoni andiamo a prepararci. Ste, non sbirciare.'],
@@ -759,7 +800,7 @@ export const PROLOGHI = {
       ['','Jerago, venerdì, ore 18:00. Per la terza volta. Davanti a Smoke One, Mirk punta l’asta laser sul castello e scuote la testa.'],
       ['Ste','Mirk! Ti cercavo. Devo dirti una cosa bella. ...Perché hai quella faccia?'],
       ['Mirk','Vero è salita a riparare l’orologio del mastio. «Un’oretta», ha detto. L’oretta dura da tre giorni.'],
-      ['Zia di Mirko','E noi gli diciamo di mangiare qualcosa. Ste, diglielo anche tu.'],
+      ['Zia di Mirko','E lui va avanti e indietro da qui al castello. Ste, meno male che sei arrivato.'],
       ['Mirk','Sono salito due volte. Portone chiuso. Dentro c’è un cavaliere di ottocento anni che apre solo a chi porta il Sigillo del Meriggio.'],
       ['Vero','(alla radio) Ti sento, amore. Sto bene: ho la polvere di fata, la chiave inglese e un orologio da finire. Tu cerca aiuto. E NON far saltare il portone.'],
       ['Mirk','Non stavo per farlo.'],
@@ -838,7 +879,7 @@ export const WEDDING = [
   ['Riki','(sottovoce) Siamo partiti sotto un campanile fermo. Adesso ascoltalo, Ste.','riki'],
   ['Fabri','(sottovoce) Siamo partiti da un portone chiuso. Guarda adesso quante porte aperte.','fabri'],
   ['Mirk','(sottovoce) Abbiamo cominciato con due barricate. Preferisco gli archi.','mirko'],
-  ['','Si aprono le porte. Sofia entra col bouquet di Mirk, e le sue ali di luce illuminano tutta la navata.'],
+  ['','Si aprono le porte. Sofia entra col bouquet di Mirk, e le candele della navata si accendono da sole, una dopo l’altra, al suo passo.'],
   ['Mirk','(sottovoce) Il bouquet. Guardate il bouquet. Nemmeno un nodo si è mosso.'],
   ['Rettore Cid','Siamo qui riuniti, finalmente in un giorno che arriva, per unire Ste e Sofia.'],
   ['Rettore Cid','Ste, vuoi accogliere Sofia come tua sposa, nel tempo che scorre, in ogni ora che verrà?'],
@@ -853,14 +894,14 @@ export const WEDDING = [
   ['','...'],
   ['Mirk','PETALI!'],
   ['','In braccio a Elly, Edo agita il suo draghetto blu, e prova ad acchiappare la coda di Whiskey.'],
-  ['','L’organo parte, Mirk preme un tasto sul computer da polso e dal soffitto piovono petali. Fabri scocca una freccia di nastri tra le volte. Vero e Sofia accendono mille lucciole, e Jin le insegue tutte.'],
+  ['','L’organo parte, Mirk preme un tasto sul computer da polso e dal soffitto piovono petali. Fabri scocca una freccia di nastri tra le volte. Vero e Sofia fanno danzare le fiammelle delle candele sopra i banchi, e Jin le insegue tutte.'],
   ['','Sul sagrato, Eterna guarda gli sposi uscire tra il riso e i petali. Poi si volta, e se ne va lungo il viale di Villa Morotti, verso un domani qualunque.'],
 ];
 
 // Il capitolo della mappa: che cosa manca, in ordine
 function mapMission(f){
-  if (!f.mappa_inizio) return 'La strada per Samarate si è arrotolata su sé stessa. Andate a Gallarate, nell’officina meccanica di Vero.';
-  if (f.bisonte_ok) return 'Le tre paline sono al loro posto. Tornate al PC di Ste e Mirk, nell’officina di Vero: la mappa è quasi pronta.';
+  if (!f.mappa_inizio) return 'La strada per Samarate si è arrotolata su sé stessa. Andate a Gallarate, alle Officine Scavello, dove lavora Vero.';
+  if (f.bisonte_ok) return 'Le tre paline sono al loro posto. Tornate al PC di Ste e Mirk, alle Officine Scavello: la mappa è quasi pronta.';
   const m = [!f.punto_piazza && 'in piazza a Gallarate', !f.punto_brughiera && 'nella brughiera, fuori dal paese', 'al vecchio cotonificio, in fondo alla strada'].filter(Boolean);
   return `Ste e Mirk sono al PC: ${f.da_riki || f.da_fabri ? 'Vero vi fa strada' : 'guida Vero'}. Paline ancora da piantare: ${m.join('; ')}.`;
 }
@@ -873,12 +914,13 @@ export function missionText(flags){
   if (flags.testimoni_ok) return 'I testimoni hanno detto sì! Salite al Sacro Monte, a nord-ovest di Varese, e affrontate Eterna.';
   if (flags.prologo) return flags.da_fabri ? 'Elly è chiusa nella Collegiata di Castiglione. Chiedete aiuto al Rettore Cid, all’Accademia di Varese.' : flags.da_mirko ? 'Vero è chiusa nel castello di Jerago. Chiedete aiuto al Rettore Cid, all’Accademia di Varese.' : 'Il Rettore Cid vi aspetta all’Accademia, a nord di Varese.';
   if (!flags.intro_done) return 'Presentatevi dal Rettore Cid all’Accademia, a nord di Varese.';
+  if (flags.strega) return 'Intanto, a Samarate: le lanterne che tengono addormentato il drago si sono spente. Guida Sofia, riaccendile tutte e tre e raggiungi Ste.';
   const mancanti = [];
   if (!flags.sigillo_alba) mancanti.push(`Vedano Olona (Sigillo dell’Alba${flags.da_riki ? '' : ', Riki'})`);
   if (!flags.sigillo_meriggio) mancanti.push(`Castiglione Olona (Sigillo del Meriggio, ${flags.da_fabri ? 'Elly' : 'Fabri'})`);
   if (!flags.sigillo_vespro) mancanti.push(`Jerago (Sigillo del Vespro, ${flags.da_mirko ? 'Vero' : 'Mirk'})`);
   else if (!flags.mappa_ok) return mapMission(flags);
-  if (!flags.sigillo_notte) mancanti.push('Samarate (Sigillo della Notte, Sofia)');
+  if (!flags.sigillo_notte) mancanti.push('Samarate (Sigillo della Notte)');
   return `Sigilli: ${sig}/4. Da recuperare: ${mancanti.join(', ')}.`;
 }
 
@@ -887,6 +929,7 @@ export function nextGoal(flags){
   if (flags.game_done) return null;
   if (flags.eterna_vinta) return 'daverio';
   if (!flags.intro_done) return 'accademia';
+  if (flags.strega) return 'samarate';
   if (!flags.sigillo_alba) return 'vedano';
   if (!flags.sigillo_meriggio) return 'castiglione';
   if (!flags.sigillo_vespro) return 'jerago';
@@ -900,7 +943,54 @@ export function nextGoal(flags){
 }
 // L’evento da raggiungere in quella mappa, e il nome scritto sullo schermo
 const GOAL_EVENT = { vedano:'lazzaretto', castiglione:'collegiata', jerago:'castello', gallarate:'punto_piazza', world:'punto_brughiera', cotonificio:'bisonte', samarate:'officina', sacromonte:'finale', daverio:'nozze' };
-const GOAL_NAME = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', jerago:'Jerago', officina_vero:'officina di Vero (Gallarate)', gallarate:'palina in piazza', world:'palina nella brughiera',
+const GOAL_NAME = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', jerago:'Jerago', officina_vero:'Officine Scavello (Gallarate)', gallarate:'palina in piazza', world:'palina nella brughiera',
   cotonificio:'cotonificio di Gallarate', samarate:'Samarate', sacromonte:'Sacro Monte', daverio:'chiesa di Daverio' };
 export function goalEvent(flags){ const g = nextGoal(flags); return g === 'officina_vero' ? (flags.bisonte_ok ? 'mappa_finale' : 'mappa') : GOAL_EVENT[g]; }
 export function goalName(flags){ return GOAL_NAME[nextGoal(flags)]; }
+
+/* ---------- Intanto, a Samarate: il capitolo di Sofia da sola (js/strega.js) ---------- */
+export const STREGA = {
+  casa:[
+    ['','Intanto, a Samarate. Le sei di venerdì sera, per la terza volta.'],
+    ['Cinzia','La torta è in forno da tre giorni ed è ancora cruda. Questo non è un guasto.'],
+    ['Mario','Ho cambiato la lampadina, il fusibile e il forno. Non è un guasto.'],
+    ['Sofia','È una strega. Ha fermato il tempo la sera prima del mio matrimonio.'],
+    ['Cinzia','E una strega che ferma il tempo, chi la ferma?'],
+    ['Sofia','Un’altra strega.'],
+    ['','Fuori dalla finestra, una dopo l’altra, le lanterne verdi di Samarate si spengono.'],
+    ['Mario','Le tue lanterne. Erano quelle a tenere addormentato il drago alle officine, no?'],
+    ['Sofia','Finché bruciano verdi, dorme. Al buio si rigira nel sonno, e i suoi automi escono in strada.'],
+    ['Cinzia','Prendi la scopa. Quella buona.'],
+    ['Sofia','Torno subito. E il vestito resta sotto il lenzuolo: se passa Ste, non l’avete mai visto.'],
+  ],
+  partenza:[
+    ['Nonna del parco','Le lanterne! Tutte e tre! ...Una volta erano gialle.'],
+    ['Sofia','Verdi durano di più. E fanno dormire i draghi.'],
+    ['Vecchio Pilota','Alle lanterne ci badiamo noi, a turno. Tu vai da quello sposo.'],
+    ['Sofia','La strada si è arrotolata: da qui, per terra, non esce più nessuno. Per terra.'],
+    ['Vecchio Pilota','Hai il piano di volo?'],
+    ['Sofia','Sempre dritto. Finché non trovo uno stregone con l’anello in tasca.'],
+  ],
+  cielo:[
+    ['','Nel cielo passa una scia verde. Fa un giro largo, poi punta dritta verso di voi.'],
+    ['Riki','In guardia. Arriva dall’alto.','+riki'],
+    ['Ste','Giù le armi. Quella la conosco.'],
+  ],
+  arrivo:[
+    ['Ste','Ciao, sposa.'],
+    ['Sofia','Ciao, sposo. Te l’avevo detto: ovunque tu vada, ci ritroviamo sempre.'],
+    ['Riki','E noi che andiamo a piedi da tre venerdì? Non possiamo venire in volo?','+riki'],
+    ['Sofia','Porta una persona sola. È una scopa, non un autobus.'],
+    ['Mirk','Decollo verticale, zero carburante, nessun certificato. Voglio i disegni.','+mirko'],
+    ['Fabri','Whiskey vuole salirci. No, Whiskey.','+fabri'],
+    ['Ste','E il drago delle officine?'],
+    ['Sofia','Dorme. Ho riacceso le lanterne, e i miei le tengono d’occhio. Ma il Sigillo della Notte ce l’ha lui, nel petto: laggiù ci andiamo alla fine, tutti insieme.'],
+    ['Sofia','Eterna ha fermato il mio sabato. Glielo dico da strega a strega: ha sbagliato strega.'],
+    ['','Sofia, la strega di Samarate, si è unita alla squadra!'],
+  ],
+  samarate:[
+    ['Sofia','Eccola, Samarate. Le lanterne sono ancora verdi: il drago dorme.','+sofy'],
+    ['Sofia','Il velo verde sulla strada delle officine è mio, serve a non farlo uscire. A dargli forza sono tre turbine: spegnetele, e lo sciolgo.','+sofy'],
+    ['Sofia','Casa mia è quella col ciliegio. Dopo vi presento i miei. Ste, tu li conosci già: raddrizzati il colletto.','+sofy'],
+  ],
+};

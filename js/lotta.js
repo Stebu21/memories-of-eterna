@@ -1,7 +1,7 @@
 // Quello che si tocca in battaglia: giro dei turni, comandi, bersagli, squadra, riepilogo della vittoria.
 import { THREE, clamp, esc, altezza } from './core.js';
 import { G } from './game.js';
-import { HEROES, OGG, RAR, money, statLine } from './data.js';
+import { HEROES, OGG, RAR, money, statLine, pregio } from './data.js';
 import { ARTI, CONCENTRA, DURATA, INTESA, MODI, SOGLIA, STATI, TIPI } from './arti.js';
 import { affronta, allo, coda, comboDi, consiglia, debole, nienteEstrema, riserva, vivi } from './turni.js';
 import { UI, svg, tocca } from './ui.js';
@@ -440,7 +440,7 @@ export const L = {
     this.esegue();
     E.r.classList.add('fine');
     const d = $(
-      `<div class="vinta"><h2>Vittoria</h2><div class="kv"><b>${xp}</b><span>esperienza</span>${B.oro ? `<b>${money(B.oro)}</b><span>nella borsa</span>` : ''}${B.pozioni ? `<b>+${B.pozioni}</b><span>pozion${B.pozioni > 1 ? 'i' : 'e'}</span>` : ''}</div><div class="bar xp"><i></i></div>${a > da ? `<p class="liv">Livello ${a}! <small>Fra un attimo scegliete come crescere</small></p>` : ''}${nuove.map(t => `<p>${t}</p>`).join('')}${B.bottino.map(i => `<p class="bo"><i style="background:${RAR[i.rar][1]}"></i><b>${esc(i.name)}</b> <small>${esc(statLine(i))}</small></p>`).join('')}<button class="btn">Avanti</button></div>`,
+      `<div class="vinta"><h2>Vittoria</h2><div class="kv"><b>${xp}</b><span>esperienza</span>${B.oro ? `<b>${money(B.oro)}</b><span>nella borsa</span>` : ''}${B.pozioni ? `<b>+${B.pozioni}</b><span>pozion${B.pozioni > 1 ? 'i' : 'e'}</span>` : ''}</div><div class="bar xp"><i></i></div>${a > da ? `<p class="liv">Livello ${a}! <small>Fra un attimo scegliete come crescere</small></p>` : ''}${nuove.map(t => `<p>${t}</p>`).join('')}${B.bottino.map(i => `<p class="bo"><i style="background:${RAR[i.rar][1]}"></i><b>${esc(i.name)}</b> <small>${esc(statLine(i))}</small>${pregio(i) > pregio(S.eq[i.slot]) ? ' <em>▲ meglio del vostro</em>' : ''}</p>`).join('')}<button class="btn">Avanti</button></div>`,
       E.r,
     );
     const x = q('.xp i', d);

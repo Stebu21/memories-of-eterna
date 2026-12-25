@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '4.5.3';
+export const VERSIONE = '4.6.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -79,7 +79,7 @@ export const HEROES = {
   },
   vero: {
     n: 'Vero', t: 'Fata Meccanica', el: 'sogno', arti: 'Officina', pm: 1.1, c: '#e08aff', hp: 0.95, dm: 1.02, spd: 1.03, ranged: '#e08aff', reach: 15,
-    d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirk e titolare dell’officina meccanica di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
+    d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirk, lavora alle Officine Scavello di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
     look: { skin: '#d8a27e', hair: '#0e0b10', eyes: '#2a1a10', eyeE: 0, fem: 1, hs: 'lunghi', coat: '#6f3a96', trim: '#e8c8ff', skirt: 0.72, ali: '#c07aff', hat: 'diadema', weapon: 'inglese', wg: '#e08aff', cintura: '#7a5230', h: 0.9, bulk: 1.08 },
     ab: [
       ['sonno', 'Sonno Fatato', 18, 'Polvere dei sogni: i nemici crollano addormentati, finché qualcuno non li colpisce.', 1],
@@ -89,14 +89,14 @@ export const HEROES = {
     ],
   },
   sofy: {
-    n: 'Sofia', t: 'Fata della Luce', el: 'luce', arti: 'Luce', pm: 1.1, c: '#ffe07a', hp: 0.97, dm: 1.1, spd: 1.06, ranged: '#ffe07a', reach: 16,
-    d: 'Capelli rossi, occhi verdi e due ali di luce dorata: la promessa sposa di Ste. Nata nei prati di Samarate, protegge gli operai delle officine. La sua polvere brucia le ombre.',
-    look: { skin: '#edc2a4', hair: '#c0401f', eyes: '#2e9e5b', eyeE: 0.4, fem: 1, hs: 'lunghi', coat: '#f2c64a', trim: '#fff4d0', skirt: 0.66, ali: '#ffe9a0', hat: 'diadema', weapon: 'bacchetta', wg: '#ffe07a', h: 0.92, bulk: 0.88 },
+    n: 'Sofia', t: 'Strega', el: 'incanto', arti: 'Incanti', pm: 1.15, c: '#36e2b4', hp: 0.97, dm: 1.1, spd: 1.06, ranged: '#5affc8', reach: 16,
+    d: 'Lunghi capelli rossi e mossi, occhi verdi e una scopa che le dà retta, quasi sempre. Strega di Samarate, di quelle buone: guarisce con un calderone, trasforma i prepotenti in rospi e tra un incantesimo e l’altro sposa Ste.',
+    look: { skin: '#f4cdb2', hair: '#b8371a', ciocche: '#dc5a28', ombra: '#8e2412', eyes: '#2fae5e', fem: 1, bella: 1, hs: 'mossi', strega: 1, coat: '#1d4a44', corpetto: '#14262c', trim: '#e09a60', pants: '#1a2024', boots: '#2a1c1c', belt: '#5a3424', skirt: 0.78, gonna: 1.35, hat: 'luna', weapon: 'scopa', wg: '#5affc8', h: 0.94, bulk: 0.84 },
     ab: [
-      ['abbaglio', 'Abbaglio', 16, 'Un lampo delle ali: i nemici accecati mancano metà dei colpi.', 1],
-      ['petaliluce', 'Petali di Luce', 24, 'Petali luminosi chiudono le ferite di tutti, e per tre turni si colpisce più forte.', 1],
-      ['raggio', 'Raggio d’Aurora', 26, 'Il primo raggio del mattino trapassa tutti i nemici.', 3],
-      ['stelle', 'Stella Cadente', 40, 'Sofia afferra otto stelle e le lascia cadere, dove capita.', 5],
+      ['rospo', 'Rospo!', 16, 'Un nemico diventa un rospo per due turni: colpisce pianissimo e subisce più danni. I capi resistono, ma si indeboliscono.', 1],
+      ['calderone', 'Calderone', 24, 'Un mestolo a testa: cura tutta la squadra, e per tre turni si colpisce più forte.', 1],
+      ['fatuo', 'Fuoco Fatuo', 26, 'Fiamme verdi escono da terra sotto tutti i nemici, e continuano a bruciare.', 3],
+      ['lunarossa', 'Luna Rossa', 40, 'Sofia tira giù la luna. Su tutti i nemici, tutta intera.', 5],
     ],
   },
 };
@@ -139,6 +139,14 @@ export function genItem(slot, lvl, rar, zone) {
   return it;
 }
 export const statLine = i => [i.dmg && `${i.dmg} danno`, i.arm && `${i.arm} armatura`, i.crit && `+${i.crit}% critico`, i.hp && `+${i.hp} vita`, i.abil && `+${i.abil}% arti`, i.vig && `+${i.vig} PM`].filter(Boolean).join(', ');
+// quanto vale un pezzo rispetto a un altro dello stesso posto: prima il danno o l'armatura, poi il resto
+export const pregio = i => (i ? (i.dmg || i.arm || 0) * 1000 + i.val : 0);
+// voce per voce, che cosa cambia indossando i al posto di e: [nome, valore, differenza]
+export const confronto = (i, e) =>
+  [['dmg', 'danno', ''], ['arm', 'armatura', ''], ['crit', 'critico', '%'], ['hp', 'vita', ''], ['abil', 'arti', '%'], ['vig', 'PM', '']]
+    .filter(([k]) => i[k] || e?.[k])
+    .map(([k, n, u]) => [n, `${i[k] || 0}${u}`, (i[k] || 0) - (e?.[k] || 0), u]);
+export const POSTO = { arma: 'Arma', armatura: 'Armatura', amuleto: 'Amuleto' };
 export const money = m => `${Math.max(0, Math.round(m)).toLocaleString('it-IT')} oro`;
 
 /* ---------- Scorte e ricordi ---------- */

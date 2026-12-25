@@ -25,7 +25,7 @@ export const MEZZI = {
     gatti: [[0, 0.86, 0.66], [0, 0.82, -0.66]], colpo: 0,
   },
   moto: {
-    n: 'Motorini', uno: 'motorino', d: 'I motorini dell’officina di Vero: i più svelti su strada, meno contenti sull’erba.', come: 'Li prepara Vero, quando il Bisonte torna in sé',
+    n: 'Motorini', uno: 'motorino', d: 'I motorini delle Officine Scavello: i più svelti su strada, meno contenti sull’erba.', come: 'Li prepara Vero, quando il Bisonte torna in sé',
     si: f => f.bisonte_ok, v: 14.5, su: 1.1, fuori: 0.7, gira: 3.8, acc: 2, r: 0.55, sella: [0, 0.8, -0.3], st: 'moto', testa: 1.85, dist: 1.3, salto: 3,
     gatti: [[0, 0.42, 0.2], [0, 0.86, -0.72]], colpo: 0.5,
   },
@@ -48,7 +48,7 @@ const MANTI = {
   pasq: { coat: '#5a3a28', trim: '#e6d6b8', manto: '#efe9dc' },
   elly: { coat: '#c89a62', trim: '#f2e6cc', manto: '#3fae6a' },
   vero: { coat: '#3a2a3c', trim: '#c07aff', manto: '#6f3a96' },
-  sofy: { coat: '#f2e8d2', trim: '#d8a84a', manto: '#f2c64a' },
+  sofy: { coat: '#2a2428', trim: '#e09a60', manto: '#1d4a44' },
 };
 export const manto = h => ({ kind: 'cavallo', ...(MANTI[h] || MANTI.fabri) });
 const mezzo = (k, h) =>

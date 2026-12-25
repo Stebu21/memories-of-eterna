@@ -1,6 +1,6 @@
 // Combattimento a turni: chi tocca a chi, comandi, danni, stati, modalità "tutto per tutto", combo, nemici e telecamera di battaglia.
 import { THREE, TAU, clamp, damp, dampAng, dist2, lerp, altezza } from './core.js';
-import { HEROES, OGG, genItem } from './data.js';
+import { HEROES, OGG, genItem, pregio } from './data.js';
 import { ARTI, CAPI, COMBO, CONCENTRA, DEBOLE, DURATA, INTESA, MODI, MOSSE, SOGLIA, STATI } from './arti.js';
 import { A as FX, colonna, togliMina } from './abilita.js';
 import { build } from './models.js';
@@ -283,6 +283,7 @@ function termina(B, a) {
     if (s.T === B.T || s.n > 50) continue;
     if (--s.n <= 0) {
       if (k === 'zona') scoppiaZona(B, a);
+      if (k === 'rospo') nonRospo(a);
       delete a.stati[k];
     }
   }
@@ -343,7 +344,7 @@ function forza(B, a, t, o) {
   if (s.forza) d *= 1.3;
   if (s.speranza) d *= 1.35;
   if (s.debole) d *= 0.72;
-  if (q.rotto) d *= 1.3;
+  if (q.rotto || q.rospo) d *= 1.3;
   if (q.speranza) d *= 0.7;
   if (t.modo) d *= 1.15;
   if (t.guardia) d *= 0.5;
@@ -440,8 +441,11 @@ function stato(B, t, k, n, da) {
     UI.num(t, 'Rallentato', STATI.lento[1]);
     return;
   }
+  // un capo non diventa un rospo, ma l'incantesimo gli resta addosso
+  if (t.boss && k === 'rospo') return stato(B, t, 'debole', 3, da);
   const s = (t.stati[k] = { n: Math.max(n, t.stati[k]?.n || 0), T: B.T });
   if (da && !da.team && (k === 'brucia' || k === 'veleno')) s.d = G.stats(da.h).dmg * 0.55;
+  if (k === 'rospo') inRospo(t);
   if (k === 'speranza') s.da = da;
   if (k === 'zona') {
     s.v = t.max * 0.8 + t.max * 0.9 * (t.pmDati || 0);
@@ -451,6 +455,24 @@ function stato(B, t, k, n, da) {
   if (k === 'lento') delete t.stati.svelto;
   if (k === 'svelto') delete t.stati.lento;
   UI.num(t, STATI[k][0], STATI[k][1]);
+}
+// l'incantesimo del rospo: il modello vero resta da parte finche' dura
+function inRospo(e) {
+  if (e.rigV) return;
+  e.rigV = e.rig;
+  G.scene.remove(e.rig.group);
+  e.rig = build({ kind: 'rospo', h: clamp(0.85 * (e.D?.m.h || 1), 0.85, 1.5) * (e.elite ? 1.25 : 1) });
+  G.scene.add(e.rig.group);
+  e.carica = null;
+}
+function nonRospo(e) {
+  if (!e.rigV) return;
+  G.scene.remove(e.rig.group);
+  e.rig.dispose();
+  e.rig = e.rigV;
+  e.rigV = null;
+  G.scene.add(e.rig.group);
+  G.fx.emit(e.p.x, e.p.y + 0.8, e.p.z, '#b4f070', { n: 34, sp: 3, up: 1.4, g: -0.4, life: 0.8, size: 0.34 });
 }
 // la barriera di Mirk restituisce il doppio
 function scoppiaZona(B, e) {
@@ -465,6 +487,7 @@ function scoppiaZona(B, e) {
   for (const t of l) ferisci(B, t, (d / Math.sqrt(l.length)) * caso(0.95, 1.05), { c: '#ff8a5a' });
 }
 function cadi(B, e) {
+  nonRospo(e);
   G.act(e, 'die', e.boss ? 3.4 : e.team ? 1.5 : 1.1);
   e.hp = 0;
   e.va = null;
@@ -872,6 +895,11 @@ function bersaglio(B) {
 const copre = (B, t) => vivi(B.ar).find(e => e.stati.zona) || t;
 async function turnoNemico(B, a) {
   if (a.boss) return turnoCapo(B, a);
+  if (a.stati.rospo) {
+    snd.sfx('gracida');
+    await mossa(B, a, 'Linguata', { b: 'uno', m: 0.3, vicino: 1 }, copre(B, bersaglio(B)));
+    return risposte(B, a);
+  }
   const M = MOSSE[a.id];
   const t = copre(B, bersaglio(B));
   if (M && (a.dopo = (a.dopo || 0) + 1) > 1 && Math.random() < 0.42) {
@@ -887,7 +915,7 @@ async function mossa(B, a, nome, R, t, fx) {
   const colpi = (e, m) => colpisci(B, a, copre(B, e), { m, st: R.st });
   if (R.b === 'uno') {
     B.vista = { k: 'azione', a, t };
-    const lontano = D.shot || D.rg >= 9;
+    const lontano = !R.vicino && (D.shot || D.rg >= 9);
     volta(a, t);
     if (lontano) {
       G.act(a, 'wind', 0.4);
@@ -1091,6 +1119,7 @@ function chiudi(B) {
     }
   }
   for (const e of [...B.ar, ...B.spalti, ...B.ne]) {
+    nonRospo(e);
     e.stati = {};
     e.davanti = 0;
     e.va = e.carica = e.casa = null;
@@ -1125,10 +1154,10 @@ async function vittoria(B) {
     da = S.lvl;
   S.oro += B.oro;
   S.pot = Math.min(12, S.pot + B.pozioni);
-  for (const i of B.bottino) S.inv.push(i);
-  while (S.inv.length > 40) {
-    S.inv.sort((x, y) => x.val - y.val);
-    S.oro += S.inv.shift().val;
+  for (const i of B.bottino) {
+    G.riponi(i);
+    // il riepilogo li elenca tutti; la scheda si apre solo per quelli che conviene guardare
+    if (i.rar > 1 || pregio(i) > pregio(S.eq[i.slot])) G.trovato({ i });
   }
   const xp = Math.round(B.xp);
   G.gainXp(xp, 1);

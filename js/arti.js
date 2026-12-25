@@ -16,19 +16,20 @@ export const STATI = {
   forza: ['Forza', '#ff9a6a', 'colpisce più forte'],
   rigen: ['Rigenera', '#9aff9a', 'recupera PV a ogni turno'],
   mira: ['Nel mirino', '#ffc890', 'attira i colpi dei nemici'],
+  rospo: ['Rospo', '#b4f070', 'colpisce pianissimo e subisce più danni'],
   nove: ['Nove Vite', '#c8f08a', 'non può cadere, e i gatti rispondono'],
   promessa: ['Promessa', '#ffe07a', 'non può cadere'],
   zona: ['Zona Rossa', '#5ae0ff', 'prende i colpi di tutti'],
   speranza: ['Ultima Speranza', '#c8b0ff', 'più forte, veloce e resistente finché Ste è in piedi'],
 };
 // di che cosa e' fatto il colpo di ciascuno, e di che cosa hanno paura loro
-export const TIPI = { ore: 'Ore', lama: 'Lama', freccia: 'Frecce', scoppio: 'Scoppi', fuoco: 'Fuoco', luce: 'Luce', sogno: 'Sogni' };
+export const TIPI = { ore: 'Ore', lama: 'Lama', freccia: 'Frecce', scoppio: 'Scoppi', fuoco: 'Fuoco', luce: 'Luce', sogno: 'Sogni', incanto: 'Incanti' };
 export const DEBOLE = {
-  lumacone: ['fuoco', 'scoppio'], corvo: ['freccia', 'ore'], ratto: ['lama', 'scoppio'], lupo: ['freccia', 'ore'], fungo: ['fuoco', 'lama'], bandito: ['lama', 'scoppio'],
-  spettro: ['ore', 'luce'], gargoyle: ['scoppio', 'fuoco'], serpe: ['lama', 'freccia'], cavaliere: ['scoppio', 'ore'], arpia: ['freccia', 'sogno'], cinghiale: ['freccia', 'lama'],
-  tarma: ['fuoco', 'luce'], spoletta: ['lama', 'fuoco'], volpe_latta: ['scoppio', 'ore'], automa: ['scoppio', 'sogno'], falco_acciaio: ['freccia', 'scoppio'], vespa: ['fuoco', 'freccia'],
-  guardiano: ['scoppio', 'lama'], anima: ['luce', 'ore'], chimera: ['luce', 'sogno'],
-  boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio'],
+  lumacone: ['fuoco', 'scoppio'], corvo: ['freccia', 'ore'], ratto: ['lama', 'scoppio'], lupo: ['freccia', 'ore'], fungo: ['fuoco', 'lama', 'incanto'], bandito: ['lama', 'scoppio', 'incanto'],
+  spettro: ['ore', 'luce', 'incanto'], gargoyle: ['scoppio', 'fuoco'], serpe: ['lama', 'freccia'], cavaliere: ['scoppio', 'ore', 'incanto'], arpia: ['freccia', 'sogno'], cinghiale: ['freccia', 'lama'],
+  tarma: ['fuoco', 'luce'], spoletta: ['lama', 'fuoco'], volpe_latta: ['scoppio', 'ore', 'incanto'], automa: ['scoppio', 'sogno'], falco_acciaio: ['freccia', 'scoppio'], vespa: ['fuoco', 'freccia', 'incanto'],
+  guardiano: ['scoppio', 'lama'], anima: ['luce', 'ore'], chimera: ['luce', 'sogno', 'incanto'],
+  boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco', 'incanto'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio', 'incanto'],
 };
 
 export const ARTI = {
@@ -60,10 +61,10 @@ export const ARTI = {
   rugiada: { b: 'amici', cura: 0.24, pm: 14, t: [0.45] },
   petali: { b: 'tutti', m: 0.38, t: [0.5, 0.95, 1.4, 1.85], st: [['lento', 2, 0.4]] },
   onda: { b: 'tutti', m: 2.2, t: [0.75], fine: 0.7 },
-  abbaglio: { b: 'tutti', m: 0.6, t: [0.3], st: [['cieco', 2, 0.9]] },
-  petaliluce: { b: 'amici', cura: 0.22, t: [0.45], amici: [['forza', 3]] },
-  'sofy.raggio': { b: 'tutti', m: 1.3, t: [0.35] },
-  stelle: { b: 'caso', m: 0.55, t: [0.6, 0.72, 0.84, 0.96, 1.08, 1.2, 1.32, 1.44], fine: 0.5 },
+  rospo: { b: 'uno', m: 1, t: [0.5], st: [['rospo', 2, 1]], fine: 0.6 },
+  calderone: { b: 'amici', cura: 0.24, t: [0.7], amici: [['forza', 3]] },
+  fatuo: { b: 'tutti', m: 1.1, t: [0.75], st: [['brucia', 3, 0.8]] },
+  lunarossa: { b: 'tutti', m: 2.35, t: [1.15], fine: 0.7 },
 
   /* ---------- Arti estreme: solo in modalità "tutto per tutto", una volta per battaglia ---------- */
   ultima_speranza: { b: 'amici', cura: 1, rialza: 1, t: [1], amici: [['speranza', 99]], prezzo: 'uno', pulisce: 1, fine: 0.9 },
@@ -81,7 +82,7 @@ export const ARTI = {
   zona_rossa: { b: 'se', t: [0.7], prezzo: 'pm', mio: [['zona', 3]], costo: 60 },
   regno: { b: 'tutti', m: 2.6, t: [0.6], st: [['sonno', 2, 1]], curaA: 0.35, fine: 0.7 },
   motore_fuso: { b: 'amici', t: [0.6], amici: [['svelto', 3]], pm: 20, subito: 1, dopo: 'fermo' },
-  lucciole: { b: 'caso', m: 0.46, t: Array.from({ length: 14 }, (_, i) => 0.5 + i * 0.09), fine: 0.7 },
+  sabba: { b: 'caso', m: 0.5, t: Array.from({ length: 13 }, (_, i) => 0.62 + i * 0.1), fine: 0.7 },
   promessa: { b: 'amici', t: [0.7], prezzo: 'pv', amici: [['promessa', 3]], fine: 0.5 },
 };
 
@@ -142,10 +143,10 @@ export const MODI = {
     ],
   },
   sofy: {
-    n: 'Cuore d’Alba', d: 'La notte è più buia un attimo prima. Lei è l’attimo dopo.',
+    n: 'Ora delle Streghe', d: 'Tredici rintocchi, invece di dodici. Il tredicesimo è suo.',
     arti: [
       ['promessa', 'Promessa', 'I PV di Sofia scendono a 1. Per tre turni nessun compagno può cadere: una promessa è una promessa.'],
-      ['lucciole', 'Danza delle Lucciole', 'Mille lucciole bruciano ogni ombra.'],
+      ['sabba', 'Gran Sabba', 'Fischia una volta sola, e dal cielo scendono tredici scope in picchiata.'],
     ],
   },
 };
@@ -158,14 +159,14 @@ export const COMBO = [
   { h: ['riki', 'fabri'], id: 'tramontana', n: 'Tramontana', d: 'La lama alza il vento, il vento porta le frecce.', b: 'tutti', m: 1.5, t: [0.7, 1.2], st: [['preda', 3, 1]] },
   { h: ['riki', 'mirko'], id: 'tolleranza_zero', n: 'Tolleranza Zero', d: 'Il laser di Mirk segna il punto. Riki non sbaglia di un decimo.', b: 'uno', m: 5, t: [1.15], crit: 60, st: [['rotto', 3, 1]] },
   { h: ['fabri', 'mirko'], id: 'testata', n: 'Frecce con Testata', d: 'Mirk ha modificato le frecce. Fabri preferisce non sapere come.', b: 'caso', m: 1.05, t: [0.7, 0.85, 1, 1.15, 1.3, 1.45], st: [['fermo', 1, 0.3]] },
-  { h: ['ste', 'sofy'], id: 'promessi', n: 'Promessi Sposi', d: 'Il crepuscolo e l’aurora si danno la mano: chi è contro brucia, chi è con loro guarisce.', b: 'tutti', m: 2.8, t: [1.15], curaA: 0.4 },
+  { h: ['ste', 'sofy'], id: 'promessi', n: 'Promessi Sposi', d: 'Il viola di lui, il verde di lei, e una promessa sola: chi è contro brucia, chi è con loro guarisce.', b: 'tutti', m: 2.8, t: [1.15], curaA: 0.4 },
   { h: ['fabri', 'elly'], id: 'per_edo', n: 'Per Edo', d: 'A casa li aspetta un bambino con un drago all’uncinetto. Non si perde.', b: 'amici', cura: 0.6, t: [0.9], pulisce: 1, amici: [['forza', 4], ['rigen', 3]] },
   { h: ['mirko', 'vero'], id: 'passa_bisonte', n: 'Passa il Bisonte', d: 'Marito e moglie, una chiave inglese, un carro attrezzi. Strada libera.', b: 'tutti', m: 3, t: [1.35], st: [['fermo', 1, 0.5]], si: f => f.bisonte_ok, manca: 'Il Bisonte non è ancora dei vostri' },
   { h: ['riki', 'pasq'], id: 'acciaio', n: 'Acciaio Temprato', d: 'Pasq arroventa la katana, Riki la raffredda sul nemico.', b: 'uno', m: 4.4, t: [1.15], st: [['brucia', 4, 1]] },
   { h: ['ste', 'pasq'], id: 'meteora', n: 'Meteora di Castiglione', d: 'Un’ascia lanciata in cielo ieri, che cade adesso.', b: 'tutti', m: 2.8, t: [1.2], st: [['brucia', 3, 1]] },
   { h: ['pasq', 'mirko'], id: 'cantiere', n: 'Cantiere Aperto', d: 'Uno batte, l’altro progetta: la squadra è al riparo.', b: 'amici', scudo: 0.55, t: [0.9], amici: [['forza', 3]] },
   { h: ['elly', 'vero'], id: 'pronto_soccorso', n: 'Pronto Soccorso', d: 'Bende, polvere di fata e olio motore. Rialza chiunque.', b: 'amici', cura: 0.55, rialza: 0.55, pulisce: 1, t: [0.9] },
-  { h: ['vero', 'sofy'], id: 'girotondo', n: 'Girotondo di Fate', d: 'Girano, girano, e ai nemici si chiudono gli occhi.', b: 'tutti', m: 1.9, t: [1], st: [['sonno', 2, 0.9], ['cieco', 3, 1]] },
+  { h: ['vero', 'sofy'], id: 'girotondo', n: 'La Fata e la Strega', d: 'Una mette la polvere, l’altra la formula. I nemici non sanno da chi scappare, e intanto si addormentano.', b: 'tutti', m: 1.9, t: [1], st: [['sonno', 2, 0.9], ['cieco', 3, 1]] },
   { h: ['ste', 'riki', 'fabri', 'mirko'], id: 'compagni', n: 'Compagni di Tante Avventure', d: 'Tutti e quattro. Come sempre.', b: 'tutti', m: 1.9, t: [1.1, 1.7, 2.3, 3.1], intesa: 100, spinta: 50, st: [['rotto', 3, 1]], curaA: 0.25, fine: 0.9 },
 ];
 export const INTESA = 50;

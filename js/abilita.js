@@ -1,6 +1,6 @@
 // Quello che si vede quando parte un'arte, una mossa estrema o una combo. I danni e le cure li decide turni.js.
 import { THREE, TAU, dist2, clamp } from './core.js';
-import { build } from './models.js';
+import { ARMI, build } from './models.js';
 import { LOOKS } from './personaggi.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
@@ -208,17 +208,71 @@ export const A = {
     for (let k = 1; k < 7; k++) G.zone({ x: P.p.x + F.x * k * 2, z: P.p.z + F.z * k * 2, r: 1.4, w: 5.5, ry: P.yaw, shape: 1, delay: 0.2 + k * 0.12, c: '#6ac0ff', sfx: k % 2 ? 'onda' : 0, burst: 1 });
   },
   // Sofia
-  abbaglio({ G, m, C }) {
-    C('#fff0a0');
-    G.zone({ x: m.x, z: m.z, r: 6, delay: 0.15, c: '#ffe98a', sfx: 'raggio', burst: 1 });
+  rospo({ G, P, F, t, C }) {
+    C('#b4f070');
+    // un colpo di scopa per aria, una scintilla verde, e puff
+    G.shot(P, verso(P, t), { c: '#b4f070', s: 1.3, sp: Math.max(12, dist2(P.p, t.p) / 0.32), hom: 9, tgt: t, y: 1.5, life: 0.6 });
+    G.later(0.46, () => {
+      for (let i = 0; i < 4; i++) G.fx.emit(t.p.x, t.p.y + 0.4 + i * 0.5, t.p.z, i % 2 ? '#d8ffb0' : '#7ad84a', { n: 26, sp: 3.4, up: 1, g: -0.4, life: 0.9, size: 0.42, spread: 0.5 });
+      G.zone({ x: t.p.x, z: t.p.z, r: 2.4, delay: 0.02, c: '#b4f070', burst: 1, holy: 1 });
+      snd.sfx('gracida');
+    });
   },
-  petaliluce({ G, C }) {
-    C('#ffe9a0');
-    cure(G, '#ffe07a');
+  calderone({ G, C }) {
+    C('#5affc8');
+    const q = centro(amici(G));
+    provvisorio(G, q.x, q.z, 1.9, calderone, (o, t, y) => {
+      const u = clamp(t * 5) * clamp((1.9 - t) * 5);
+      o.scale.setScalar(Math.max(0.01, u * (1 + Math.sin(t * 16) * 0.025)));
+      o.position.y = y;
+      o.rotation.y = t * 0.8;
+      G.fx.emit(q.x, y + 1.15, q.z, t % 0.2 < 0.1 ? '#5affc8' : '#c8ffb0', { n: 2, sp: 0.8, up: 2.6, g: 0.4, life: 1, size: 0.24, spread: 0.6 });
+    });
+    snd.sfx('bolle');
+    G.later(0.66, () => {
+      cure(G, '#7affc0');
+      for (const e of amici(G)) colonna(G, e.p, '#5affc8');
+    });
   },
-  stelle({ G, giro, C }) {
-    C('#ffe07a');
-    giro.forEach((e, k) => G.zone({ x: e.p.x + (k % 3) * 0.4 - 0.4, z: e.p.z, r: 1.9, delay: 0.58 + k * 0.12, c: '#ffe07a', sfx: k % 2 ? 0 : 'boom', burst: 1, star: 1 }));
+  fatuo({ G, P, l, m, C }) {
+    C('#5affc8');
+    snd.sfx('fata');
+    // le fiammelle girano attorno a Sofia, poi scendono sotto i piedi di tutti
+    for (let i = 0; i < 5; i++) {
+      const e = l[i % l.length];
+      sfera(G, P.p.x, P.p.z, i % 2 ? '#b4f070' : '#5affc8', 0.78, 0.2, 1.4, (o, u) => {
+        const a = i * 1.257 + u * 7,
+          w = Math.max(0, u * 1.7 - 0.7),
+          x = (P.p.x + Math.sin(a) * 1.3) * (1 - w) + e.p.x * w,
+          z = (P.p.z + Math.cos(a) * 1.3) * (1 - w) + e.p.z * w;
+        o.position.set(x, G.world.height(x, z) + 1.6 - w + Math.sin(a * 2) * 0.2, z);
+        G.fx.emit(x, o.position.y, z, '#5affc8', { n: 1, sp: 0.4, up: 0.6, g: 0, life: 0.6, size: 0.2 });
+      });
+    }
+    for (const e of l) G.zone({ x: e.p.x, z: e.p.z, r: 2, delay: 0.7, live: 1.3, c: '#4af0a8', fuoco: 1, burst: 1 });
+    G.later(0.7, () => {
+      G.shake = 0.35;
+      snd.sfx('risucchio');
+    });
+  },
+  lunarossa({ G, m, C }) {
+    C('#ff6a5a');
+    snd.sfx('bell');
+    provvisorio(G, m.x, m.z, 1.5, luna, (o, t, y) => {
+      const u = clamp((t - 0.35) / 0.8),
+        w = u * u;
+      o.position.set(m.x, y + 11 - w * 9.6, m.z);
+      o.scale.setScalar(Math.max(0.01, clamp(t * 3.5) * (t > 1.15 ? clamp((1.42 - t) * 4) : 1) * 2.3));
+      o.rotation.set(0.3, t * 0.7, 0.2);
+      if (u > 0) G.fx.emit(m.x + (Math.random() - 0.5) * 3, o.position.y + 1.4, m.z + (Math.random() - 0.5) * 3, '#ff8a6a', { n: 4, sp: 1, up: 2, g: 0, life: 0.7, size: 0.32 });
+    });
+    G.later(0.4, () => snd.sfx('risucchio'));
+    G.zone({ x: m.x, z: m.z, r: 5.6, delay: 1.12, live: 0.5, c: '#ff5a4a', burst: 1, sfx: 'boom' });
+    G.later(1.13, () => {
+      anelli(G, m, '#ff9a7a');
+      G.shake = 0.95;
+      if (!G.fast) G.stop = 0.08;
+    });
   },
 
   /* ---------- Arti estreme ---------- */
@@ -375,17 +429,36 @@ export const A = {
       snd.sfx('clacson');
     });
   },
-  lucciole({ G, P, giro, C }) {
-    C('#ffe07a');
-    giro.forEach((e, k) => G.later(k * 0.09, () => G.shot(P, V(Math.sin(P.yaw + Math.sin(k * 7) * 1.4), 0.6, Math.cos(P.yaw + Math.sin(k * 7) * 1.4)), { c: '#ffe07a', s: 0.7, hom: 9, tgt: e, sp: 17, life: 0.9 })));
+  // un fischio, e tredici scope arrivano in picchiata
+  sabba({ G, P, giro, C }) {
+    C('#5affc8');
+    snd.sfx('fischio');
+    G.later(0.25, () => snd.sfx('bell'));
+    giro.forEach((e, k) =>
+      G.later(k * 0.1 + 0.12, () => {
+        const a = k * 2.4,
+          x = e.p.x + Math.sin(a) * 0.6,
+          z = e.p.z + Math.cos(a) * 0.6;
+        provvisorio(G, x, z, 1.25, q => q.at(0, 0, 0, 0, () => ARMI.scopa(q, 0, k % 2 ? '#c88aff' : '#5affc8')), (o, t, y) => {
+          const u = clamp(t / 0.5),
+            h = (1 - u) ** 1.3;
+          o.scale.setScalar(Math.max(0.01, 1.35 * clamp((1.25 - t) * 5)));
+          o.position.set(x + Math.sin(a) * h * 5, y + 0.95 + h * 11, z + Math.cos(a) * h * 5);
+          o.rotation.set(u < 1 ? 0.5 * Math.cos(a) : 0.14 * Math.cos(a), t * 9 * (1 - u), u < 1 ? -0.5 * Math.sin(a) : -0.14 * Math.sin(a));
+          if (u < 1) G.fx.emit(o.position.x, o.position.y + 0.6, o.position.z, k % 2 ? '#c88aff' : '#5affc8', { n: 2, sp: 0.5, up: 0, g: 0, life: 0.45, size: 0.22 });
+        });
+        G.zone({ x, z, r: 1.7, delay: 0.5, c: k % 2 ? '#c88aff' : '#5affc8', burst: 1, star: 1, sfx: k % 3 ? 'lama' : 'boom' });
+      }),
+    );
+    G.later(1.8, () => (G.shake = 0.6));
   },
   promessa({ G, P, C }) {
-    C('#ffe07a');
+    C('#7affc0');
     snd.sfx('fata');
     G.later(0.5, () => {
       for (const e of amici(G)) {
-        colonna(G, e.p, '#ffe07a');
-        G.zone({ x: e.p.x, z: e.p.z, r: 1.4, delay: 0.1, live: 1, c: '#ffe07a', holy: 1 });
+        colonna(G, e.p, '#7affc0');
+        G.zone({ x: e.p.x, z: e.p.z, r: 1.4, delay: 0.1, live: 1, c: '#7affc0', holy: 1 });
       }
       snd.sfx('seal');
     });
@@ -459,8 +532,8 @@ export const A = {
     G.act(Q, 'cast', 1);
     const q = V((P.p.x + Q.p.x) / 2, 0, (P.p.z + Q.p.z) / 2);
     snd.sfx('fata');
-    // viola e oro girano uno attorno all'altro fino in mezzo ai nemici
-    for (const [s, c] of [[0, '#9a4aff'], [Math.PI, '#ffd76a']])
+    // viola e verde girano uno attorno all'altro fino in mezzo ai nemici
+    for (const [s, c] of [[0, '#9a4aff'], [Math.PI, '#36e2b4']])
       sfera(G, q.x, q.z, c, 1.15, 0.6, 1.6, (o, u) => {
         const a = u * 14 + s,
           x = q.x + (m.x - q.x) * u + Math.cos(a) * (1 - u) * 1.3,
@@ -470,7 +543,7 @@ export const A = {
       });
     G.later(1.12, () => {
       anelli(G, m, '#ffc8f0');
-      cure(G, '#ffe07a');
+      cure(G, '#7affc0');
       snd.sfx('boom');
       G.shake = 0.8;
     });
@@ -548,7 +621,7 @@ export const A = {
     C('#e08aff');
     G.act(Q, 'cast', 1);
     snd.sfx('fata');
-    for (const [s, c] of [[0, '#e08aff'], [Math.PI, '#ffe07a']])
+    for (const [s, c] of [[0, '#e08aff'], [Math.PI, '#5affc8']])
       sfera(G, m.x, m.z, c, 1.3, 0.4, 1.4, (o, u) => {
         const a = u * 13 + s;
         o.position.set(m.x + Math.sin(a) * 3.6, G.world.height(m.x, m.z) + 1 + u * 2, m.z + Math.cos(a) * 3.6);
@@ -593,6 +666,24 @@ export const A = {
 };
 
 /* ---------- Effetti ---------- */
+// il calderone di Sofia: pancia di ferro, brodo verde e due bolle
+function calderone(k) {
+  const fe = { c: '#2a2e36', p: 4 };
+  k.sph(0.62, 0, 0.66, 0, { ...fe, ky: 0.82, s: 22 }).cyl(0.6, 0.55, 0.16, 0, 0.98, 0, { ...fe, s: 24 }).tor(0.6, 0.06, 0, 1.13, 0, { c: '#e09a60', rx: 1.57, s: 28 }).cyl(0.55, 0.55, 0.04, 0, 1.09, 0, { c: '#5affc8', e: 1.5, s: 24 });
+  for (let i = 0; i < 5; i++) k.sph(0.07 + (i % 3) * 0.03, Math.sin(i * 1.9) * 0.32, 1.14, Math.cos(i * 1.9) * 0.32, { c: '#b4ffd8', e: 1.6, s: 10 });
+  for (let i = 0; i < 3; i++) k.at(0, 0, 0, (i * TAU) / 3, () => k.cyl(0.05, 0.035, 0.3, 0, 0, 0.42, { ...fe, s: 8, rx: 0.2 }));
+}
+// una luna piena, rossa, coi suoi crateri
+function luna(k) {
+  k.sph(1, 0, 0, 0, { c: '#ff4a38', e: 0.85, s: 30 });
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.4,
+      y = 1 - (2 * i + 1) / 14,
+      r = Math.sqrt(1 - y * y);
+    k.sph(0.13 + (i % 4) * 0.05, Math.sin(a) * r * 0.93, y * 0.93, Math.cos(a) * r * 0.93, { c: '#c02a26', e: 0.5, s: 12 });
+  }
+  k.tor(1.3, 0.025, 0, 0, 0, { c: '#ffb09a', e: 1.8, rx: 1.3, s: 44 });
+}
 const linea = (G, P, F, w, delay, c, o) => G.zone({ x: P.p.x + F.x * 7, z: P.p.z + F.z * 7, r: 6.6, w, ry: Math.atan2(F.x, F.z), shape: 1, delay, c, sfx: 'boom', burst: 1, ...o });
 const anelli = (G, q, c) => {
   for (let i = 1; i < 4; i++) G.zone({ x: q.x, z: q.z, r: i * 2.6, delay: 0.1 + i * 0.1, c, burst: 1, holy: i === 3 });

@@ -300,6 +300,96 @@ export class Kit {
   }
 }
 
+/* ---------- Ciocche ---------- */
+// una ciocca morbida lungo i punti P: r larghezza, onda ampiezza, giri quante onde, pesi(y) -> ossa
+export function ciocca(k, P, r, o = {}) {
+  const N = o.n || 13,
+    M = 6,
+    cv = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p))),
+    A = [],
+    c = new THREE.Vector3(),
+    T = new THREE.Vector3(),
+    U = new THREE.Vector3(),
+    B = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    cv.getPoint(u, c);
+    cv.getTangent(u, T);
+    U.set(c.x, 0, c.z + 0.03).addScaledVector(T, -U.dot(T)).normalize();
+    B.crossVectors(T, U).normalize();
+    U.crossVectors(B, T).normalize();
+    const q = Math.min(1, u * 2.2) * (o.onda ?? 0.02),
+      a = u * TAU * (o.giri || 2.4) + (o.fase || 0);
+    c.addScaledVector(B, Math.sin(a) * q).addScaledVector(U, Math.cos(a) * q * 0.55);
+    // parte sottile, si riempie, finisce a punta
+    const w = r * Math.min(1, 0.5 + u * 3) * (1 - u ** 3.2 * 0.93),
+      l = [];
+    for (let j = 0; j < M; j++) {
+      const b = (j / M) * TAU,
+        x = Math.cos(b),
+        y = Math.sin(b);
+      l.push([c.clone().addScaledVector(B, x * w).addScaledVector(U, y * w * 0.5), B.clone().multiplyScalar(x * 0.6).addScaledVector(U, y).normalize()]);
+    }
+    A.push(l);
+  }
+  const mz = cv.getPoint(0.5),
+    p = [],
+    n = [],
+    uv = [];
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < M; j++) {
+      const j2 = (j + 1) % M;
+      for (const [a, b] of [[i, j], [i + 1, j], [i, j2], [i, j2], [i + 1, j], [i + 1, j2]]) {
+        const [q, m] = A[a][b];
+        p.push(q.x - mz.x, q.y - mz.y, q.z - mz.z);
+        n.push(m.x, m.y, m.z);
+        uv.push(b / M, a / N);
+      }
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  k.add(g, 1, 1, 1, mz.x, mz.y, mz.z, { c: o.c, w: o.pesi && (v => o.pesi(v.y + mz.y)) });
+  g.dispose();
+  return k;
+}
+
+// colora i vertici dell'ultimo pezzo aggiunto, da k.C.length = da: tinta(x, y, z) -> [colore, quanto]
+export function sfuma(k, da, f) {
+  const c = new THREE.Color();
+  for (let i = da; i < k.C.length; i += 3) {
+    const r = f(k.P[i], k.P[i + 1], k.P[i + 2]);
+    if (!r) continue;
+    c.set(r[0]);
+    k.C[i] = lerp(k.C[i], c.r, r[1]);
+    k.C[i + 1] = lerp(k.C[i + 1], c.g, r[1]);
+    k.C[i + 2] = lerp(k.C[i + 2], c.b, r[1]);
+  }
+}
+// una forma sola, modellata: ogni punto della sfera unitaria va dove dice f(x, y, z)
+export function modella(k, x, y, z, w, h, f, o) {
+  const s = new THREE.SphereGeometry(1, w, h),
+    p = s.attributes.position,
+    q = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    f(q.fromBufferAttribute(p, i));
+    p.setXYZ(i, q.x, q.y, q.z);
+  }
+  s.computeVertexNormals();
+  // la cucitura del meridiano, dietro la testa, resta liscia
+  const n = s.attributes.normal;
+  for (let j = 0; j <= h; j++) {
+    const a = j * (w + 1),
+      b = a + w;
+    q.set(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize();
+    n.setXYZ(a, q.x, q.y, q.z);
+    n.setXYZ(b, q.x, q.y, q.z);
+  }
+  k.add(s.toNonIndexed(), 1, 1, 1, x, y, z, o);
+  return k;
+}
+
 /* ---------- Ossatura ---------- */
 export class Rig {
   constructor(kit, bones, kind, o = {}) {
@@ -396,6 +486,8 @@ const HB = [
 ];
 // Armi, cappelli e dettagli aggiunti da creature.js
 export const ARMI = {};
+// visi disegnati uno per uno
+export const VISO = {};
 export const EXTRA = [];
 export function weapon(k, w, wc = '#c9d2dc', gl) {
   const gold = '#c99a3a',
@@ -531,12 +623,12 @@ export function humanoid(o) {
   k.b(2, () => {
     k.cyl(0.225 * g, 0.16 * g, 0.42, 0, 1.03, 0, { c: o.plate ? o.metal : o.coat, fz: 0.66, p: 0 })
       .sph(0.21 * g, 0, 1.41, 0, { c: o.plate ? o.metal : o.coat, ky: 0.52, kz: 0.7 })
-      .cyl(0.06, 0.075, 0.12, 0, 1.45, 0, { c: sk });
+      .cyl(o.bella ? 0.047 : 0.06, o.bella ? 0.06 : 0.075, o.bella ? 0.15 : 0.12, 0, o.bella ? 1.44 : 1.45, 0, { c: sk });
     if (o.plate)
       k.sph(0.19 * g, 0, 1.29, 0.035, { c: o.metal, ky: 0.85, kz: 0.78 })
         .box(0.03, 0.22, 0.02, 0, 1.18, 0.165 * g, { c: o.trim })
         .rock(0.055, 0, 1.33, 0.175 * g, { c: o.trim, p: 0, e: o.glowT ? 2 : 0 });
-    else k.box(0.035, 0.38, 0.02, 0, 1.05, 0.138 * g, { c: o.trim }).cyl(0.1, 0.14, 0.08, 0, 1.45, -0.01, { c: o.trim, open: 0 });
+    else if (!o.strega && !o.sposa) k.box(0.035, 0.38, 0.02, 0, 1.05, 0.138 * g, { c: o.trim }).cyl(0.1, 0.14, 0.08, 0, 1.45, -0.01, { c: o.trim, open: 0 });
     if (o.strap) k.box(0.05, 0.55, 0.02, 0.01, 1.02, 0.147 * g, { c: '#4a2f1d', rz: 0.62 }).box(0.05, 0.55, 0.02, 0.01, 1.02, -0.147 * g, { c: '#4a2f1d', rz: -0.62 });
     if (o.quiver) k.cyl(0.055, 0.045, 0.5, 0.06, 1.05, -0.2, { c: '#4a2f1d', rz: 0.35 }).cyl(0.05, 0.05, 0.08, -0.1, 1.52, -0.2, { c: '#cfd8df', rz: 0.35, s: 5 });
     if (o.medal) k.sph(0.04, 0, 1.27, 0.165 * g, { c: o.medal, e: 1.4, s: 8 });
@@ -586,7 +678,8 @@ export function humanoid(o) {
   // testa
   k.b(3, () => {
     const dw = o.dwarf ? 1.12 : 1;
-    if (!o.ghost) {
+    if (o.bella) VISO.dolce(k, o, sk);
+    else if (!o.ghost) {
       k.sph(0.138 * dw, 0, 1.69, 0, { c: sk, ky: 1.1, kz: 1.02, s: 18 })
         .sph(0.107 * dw, 0, 1.605, 0.028, { c: sk, ky: 0.85 })
         .cyl(0.008, o.fem || o.bimbo ? 0.016 : 0.023, o.fem || o.bimbo ? 0.045 : 0.06, 0, 1.637, o.fem || o.bimbo ? 0.137 : 0.145, { c: sk, rx: 0.3, s: 6 });
@@ -692,7 +785,7 @@ export function humanoid(o) {
     k.b(f, () => {
       const gl = o.glove || (o.fem ? sk : o.frac ? o.coat : '#4a3223');
       k.cyl(0.052 * g, 0.044 * g, 0.25, s * 0.25, 0.9, 0, { c: o.prosth && s === 1 ? '#2b2b30' : gl, s: 9 })
-        .cyl(0.06 * g, 0.054 * g, 0.05, s * 0.25, 1.08, 0, { c: o.trim, s: 9 })
+        .cyl(0.06 * g, 0.054 * g, 0.05, s * 0.25, 1.08, 0, { c: o.strega ? o.coat : o.trim, s: 9 })
         .sph(0.055 * g, s * 0.25, 0.86, 0.012, { c: o.gloved ? gl : sk, s: 9, ky: 1.15 });
       if (o.prosth && s === 1)
         k.box(0.11, 0.22, 0.12, 0.25, 0.92, 0, { c: '#34343c', p: 4 }).sph(0.075, 0.25, 1.15, 0, { c: '#8a5a34' }).sph(0.075, 0.25, 0.85, 0.01, { c: '#26262b' });
@@ -1054,7 +1147,7 @@ export const ANIM = {
     r.set(10, sw - 0.05 * mv);
     r.set(9, clamp(S(p + 1.9)) * a * 1.5 + 0.06);
     r.set(11, clamp(S(p + 1.9 + Math.PI)) * a * 1.5 + 0.06);
-    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra', 'asta'].includes(r.o.weapon);
+    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra', 'asta', 'scopa'].includes(r.o.weapon);
     r.set(4, sw * 0.85 + S(t * 1.7) * 0.02, 0, 0.13);
     r.set(5, -0.25 - run * 0.8);
     r.set(6, -sw * (two ? 0.4 : 0.85) - (r.o.weapon ? 0.22 : 0), 0, -0.13);

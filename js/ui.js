@@ -1,7 +1,7 @@
 // Interfaccia: HUD, dialoghi, pannelli, botteghe.
 import { THREE, clamp, esc, sleep, altezza } from './core.js';
 import { G } from './game.js';
-import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem } from './data.js';
+import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem, POSTO, confronto, pregio } from './data.js';
 import { STORY, paeseDi } from './storia.js';
 import { MEZZI, alterna, disponibili, monta, scendi, sella } from './cavalcature.js';
 import { segni } from './campagna.js';
@@ -49,9 +49,10 @@ const IC = {
   rugiada: '<path d="M21 4c8 11 12 16 12 22a12 12 0 0 1-24 0c0-6 4-11 12-22z"/><path d="M15 27a6 6 0 0 0 6 6"/>',
   petali: '<path d="M21 13l7 4v8l-7 4-7-4v-8z"/><circle cx="21" cy="21" r="3"/><path d="M21 8c-3-5 3-7 6-3M34 21c5-3 7 3 3 6M21 34c3 5-3 7-6 3M8 21c-5 3-7-3-3-6"/>',
   onda: '<path d="M3 31c10 0 8-22 21-22 9 0 12 9 7 13-4 3-8-1-6-4M3 37c6 0 6-3 12-3s6 3 12 3 6-3 12-3"/>',
-  abbaglio: '<circle cx="21" cy="21" r="7"/><path d="M21 3v7M21 32v7M3 21h7M32 21h7M8 8l5 5M29 29l5 5M34 8l-5 5M13 29l-5 5"/>',
-  petaliluce: '<path d="M21 38C9 31 7 17 21 5c14 12 12 26 0 33z"/><path d="M21 15v13M15 21h12"/>',
-  stelle: '<path d="M24 5l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1zM12 26L4 36M20 31l-5 8"/>',
+  rospo: '<path d="M6 25c0-5 5-8 9-8h12c4 0 9 3 9 8s-6 9-15 9S6 30 6 25z"/><circle cx="12" cy="13" r="5"/><circle cx="30" cy="13" r="5"/><path d="M12 12v2M30 12v2M11 25c5 4 15 4 20 0M10 33l-6 4M32 33l6 4"/>',
+  calderone: '<path d="M7 19c-2 8 2 18 14 18s16-10 14-18M4 17h34v3H4zM12 36l-2 4M30 36l2 4"/><circle cx="15" cy="11" r="2.6"/><circle cx="24" cy="7" r="3.4"/><circle cx="29" cy="13" r="1.8"/>',
+  fatuo: '<path d="M21 39c-8 0-12-6-10-13 1-5 6-7 5-14 6 3 6 8 5 12 3-1 4-4 4-7 5 4 8 9 6 14-1 5-5 8-10 8z"/><path d="M21 39c-3-3-3-7 0-10 3 3 3 7 0 10M7 13l1-4 1 4M34 12l1-5 1 5"/>',
+  lunarossa: '<circle cx="21" cy="17" r="12"/><circle cx="17" cy="14" r="2.4"/><circle cx="25" cy="20" r="3"/><circle cx="24" cy="11" r="1.4"/><path d="M21 33v7M11 32l-3 6M31 32l3 6"/>',
   colpo: '<path d="M37 4L16 25M37 4l-2 8-16 16M37 4l-8 2-16 16M8 23l11 11M13 28L4 37M4 33l5 5"/>',
   schiva: '<path d="M7 27A15 15 0 1 1 17 35M7 27l-4-8M7 27l8-4"/><path d="M4 36h9"/>',
   combo: '<circle cx="15" cy="21" r="10"/><circle cx="27" cy="21" r="10"/><path d="M21 14v14"/>',
@@ -61,6 +62,10 @@ const IC = {
   mira: '<circle cx="21" cy="21" r="12"/><path d="M21 3v10M21 29v10M3 21h10M29 21h10"/>',
   menu: '<path d="M7 12h28M7 21h28M7 30h28"/>',
   pot: '<path d="M16 5h10M18 5v9L9 29a7 7 0 0 0 6 9h12a7 7 0 0 0 6-9l-9-15V5M12 27h18"/>',
+  arma: '<path d="M33 4l5 5-20 20-5-5zM9 20l13 13M14 28L5 37"/><path d="M33 4l-3 9 8-4"/>',
+  armatura: '<path d="M12 6l5 4h8l5-4 7 6-4 8-3-1v18H12V19l-3 1-4-8z"/><path d="M21 14v18M15 24h12"/>',
+  amuleto: '<path d="M8 4c2 10 7 15 13 17 6-2 11-7 13-17"/><circle cx="21" cy="29" r="8"/><path d="M21 25l3 4-3 4-3-4z"/>',
+  sacca: '<path d="M14 12a7 7 0 0 1 14 0M9 14h24l3 24H6zM15 22h12"/>',
   lim: '<path d="M9 4h24M9 38h24M11 4c0 9 10 11 10 17S11 29 11 38M31 4c0 9-10 11-10 17s10 8 10 17"/>',
 };
 for (const [k, d] of Object.entries({
@@ -239,8 +244,9 @@ export const UI = {
     sc(E.x, S.xp / G.xpNeed());
     if (this.dirty) {
       this.dirty = 0;
-      E.n.innerHTML = `${esc(P.n)} <span>Liv. ${S.lvl}</span>${S.pts || S.sp ? '<kbd>K</kbd>' : ''}`;
-      E.mn.classList.toggle('punti', S.pts + S.sp > 0);
+      E.n.innerHTML = `${esc(P.n)} <span>Liv. ${S.lvl}</span>${S.pts || S.sp ? '<kbd>K</kbd>' : ''}${G.migliori().length ? '<kbd title="Nello zaino c’è di meglio">I Zaino</kbd>' : ''}`;
+      const meg = G.migliori().length;
+      E.mn.classList.toggle('punti', S.pts + S.sp > 0 || meg > 0);
       E.sig.innerHTML = STORY.sigilliHTML();
       E.ab.innerHTML = `<button class="ab po" title="Pozione (R)">${svg('pot')}<b><kbd>R</kbd> ×${S.pot}</b></button>`;
       tocca(q('.po', E.ab), () => G.potion());
@@ -590,7 +596,7 @@ export const UI = {
       ['menu', 'Menu'],
     ];
     this.pn = $(
-      `<div class="scr"><section class="pan"><header><h2>${title}</h2>${tabs ? `<nav>${T.map(t => `<button class="tab ${t[0] === id ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav>` : ''}<button class="x" aria-label="Chiudi">✕</button></header><div class="bd">${body}</div></section></div>`,
+      `<div class="scr"><section class="pan"><header><h2>${title}</h2>${tabs ? `<nav>${T.map(t => `<button class="tab ${t[0] === id ? 'on' : ''}${(t[0] === 'zaino' && G.S && G.migliori().length) || (t[0] === 'talenti' && G.S && this.spendibili() > 0) ? ' nb' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav>` : ''}<button class="x" aria-label="Chiudi">✕</button></header><div class="bd">${body}</div></section></div>`,
     );
     this.pn.querySelectorAll('[data-t]').forEach(
       b =>
@@ -618,8 +624,29 @@ export const UI = {
         }),
     );
   },
-  row(i, act) {
-    return `<div class="it"><i style="background:${RAR[i.rar][1]}"></i><div><b>${esc(i.name)}</b><small>${RAR[i.rar][0]}, ${esc(statLine(i))}</small></div>${act}</div>`;
+  // il disegno del pezzo nel colore della sua rarita'
+  pezzo(i) {
+    return `<div class="ic pz" style="--c:${RAR[i.rar][1]}">${svg(i.slot)}</div>`;
+  },
+  // le voci di un pezzo, con la differenza da quello indossato
+  cambi(i, e = G.S.eq[i.slot]) {
+    return `<span class="vs">${confronto(i, e)
+      .map(([n, v, d, u]) => `<span>${parseFloat(v) ? v + ' ' : ''}${n}${d ? ` <b class="${d > 0 ? 'piu' : 'meno'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}${u}</b>` : ''}</span>`)
+      .join('')}</span>`;
+  },
+  // appena c'e' calma: tutto quello che si e' appena trovato, e i pezzi si indossano da qui
+  raccolto() {
+    const S = G.S,
+      L = (G.trovati || []).filter(e => e.S === S && (!e.i || S.inv.includes(e.i)));
+    G.trovati = [];
+    if (!L.length) return false;
+    this.tr = L;
+    snd.sfx('quest');
+    this.panel('trovato');
+    return true;
+  },
+  riga(i, act) {
+    return `<article class="tro" style="--c:${RAR[i.rar][1]}">${this.pezzo(i)}<div><b>${esc(i.name)}</b>${this.cambi(i)}</div>${act}</article>`;
   },
   panel(id) {
     const S = G.S;
@@ -638,7 +665,7 @@ export const UI = {
           'Squadra',
           `<div class="two"><div><p class="muted">Tu guidi un eroe, altri tre lo seguono: in battaglia siete in quattro. Chi resta in attesa può entrare con il comando Cambio. ${alTocco() ? 'Tocca il ritratto di un compagno' : 'Premi T'} per guidare un altro.</p>${ORDER.filter(h => S.party.includes(h))
             .map(h => `<button class="er ${h === io ? 'on' : ''}" data-h="${h}"><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${camp(h)}</em></button>`)
-            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa nell’officina di Vero</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Arti</h3>${H.ab
+            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa alle Officine Scavello</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Arti</h3>${H.ab
             .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[4]}`}</b><small>${a[3]}</small></div></div>`)
             .join('')}<h3>Tutto per tutto: ${MODI[io].n}</h3><p class="muted">Con un terzo della vita o meno, fino alla fine. Oppure dopo un turno di ${CONCENTRA[0]}, per ${DURATA} turni.</p>${MODI[io].arti.map(a => `<div class="it">${this.ic('lim')}<div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}<p style="margin-top:12px"><button class="btn s" data-g="${io}" ${io === S.who ? 'disabled' : ''}>Guida ${H.n}</button> <button class="btn s" data-f="${io}" ${io === S.who ? 'disabled' : ''}>${S.team.includes(io) ? 'Lascia riposare' : 'Porta in campo'}</button></p></div></div>`,
         );
@@ -656,22 +683,61 @@ export const UI = {
         });
         break;
       }
-      case 'zaino': {
-        const sl = { arma: 'Arma', armatura: 'Armatura', amuleto: 'Amuleto' };
-        const cmp = i => {
-          const e = S.eq[i.slot];
-          const d = (i.dmg || i.arm || 0) - (e?.dmg || e?.arm || 0);
-          return d ? `<b style="color:${d > 0 ? '#2f6a22' : '#9a2a1a'}">${d > 0 ? '+' : ''}${d}</b>` : '';
+      case 'trovato': {
+        const io = S.party.length < 2,
+          P = this.tr.filter(e => e.i),
+          su = e => S.eq[e.i.slot] === e.i,
+          meglio = e => !su(e) && pregio(e.i) > pregio(S.eq[e.i.slot]),
+          resta = P.some(meglio);
+        const b = this.shell(
+          id,
+          io ? 'Hai trovato' : 'Avete trovato',
+          `${P.map((e, n) => {
+            const i = e.i,
+              v = S.eq[i.slot];
+            return `<article class="tro ${su(e) ? 'fatto' : ''}" style="--c:${RAR[i.rar][1]}">${this.pezzo(i)}<div><small>${POSTO[i.slot]}, ${RAR[i.rar][0].toLowerCase()}</small><b>${esc(i.name)}</b>${su(e) ? `<span class="vs"><span>${esc(statLine(i))}</span></span>` : this.cambi(i)}<small>${su(e) ? 'Indossato: vale per tutta la squadra.' : v ? `Adesso indossate: ${esc(v.name)}` : 'Per ora qui non indossate niente.'}</small></div>${su(e) ? '<em>✓ Indossato</em>' : `<button class="btn ${meglio(e) ? 'on' : ''}" data-in="${n}">${meglio(e) ? 'Indossa' : 'Indossa lo stesso'}</button>`}</article>`;
+          }).join('')}${this.tr
+            .filter(e => !e.i)
+            .map(e => `<article class="tro" style="--c:${e.c}"><div class="ic pz" style="--c:${e.c}">${svg('sacca')}</div><div><small>${e.t}</small><b>${esc(e.n)}</b><small>${esc(e.d)}</small></div></article>`)
+            .join('')}`,
+          false,
+        );
+        this.pn.firstChild.classList.add('stretto');
+        const f = $(`<footer class="fc"><span>${P.length ? (resta ? 'Quello che non indossate resta nello zaino' : 'Il resto è nello zaino') : 'Tutto nello zaino'}</span><button class="btn ${resta ? '' : 'on'}">${resta ? 'Più tardi' : 'Avanti'}</button></footer>`, q('.pan', this.pn));
+        q('button', f).onclick = () => {
+          snd.sfx('ui');
+          q('.x', this.pn).click();
         };
+        (q('.btn.on', b) || q('button', f)).focus({ preventScroll: true });
+        this.on(b, 'in', n => {
+          G.equip(P[+n].i);
+          this.panel(id);
+        });
+        break;
+      }
+      case 'zaino': {
+        const M = G.migliori(),
+          sc = Object.entries(OGG).filter(([k]) => S.items[k] > 0),
+          // un posto per volta: prima quello che si indossa, sotto le alternative, dalla migliore
+          posto = k => {
+            const e = S.eq[k],
+              L = S.inv.filter(i => i.slot === k).sort((x, y) => pregio(y) - pregio(x));
+            return `<section class="po"><h3>${POSTO[k]}</h3>${e ? `<article class="tro ora" style="--c:${RAR[e.rar][1]}">${this.pezzo(e)}<div><b>${esc(e.name)}</b><small>${RAR[e.rar][0]}, ${esc(statLine(e))}</small></div><em>✓ Indossato</em></article>` : `<p class="muted">Non indossate niente.</p>`}${L.map(i => {
+              const su = pregio(i) > pregio(e);
+              return `<article class="tro" style="--c:${RAR[i.rar][1]}">${this.pezzo(i)}<div><b>${esc(i.name)}${i.nuovo ? ' <kbd>Nuovo</kbd>' : ''}</b>${this.cambi(i)}</div><button class="btn s ${su ? 'on' : ''}" data-eq="${S.inv.indexOf(i)}">Indossa</button></article>`;
+            }).join('')}</section>`;
+          };
         const b = this.shell(
           id,
           'Zaino',
-          `<div class="two"><div><h3>Equipaggiato</h3>${Object.keys(sl)
-            .map(k => (S.eq[k] ? this.row(S.eq[k], '') : `<div class="it"><i></i><div><b>${sl[k]}</b><small>Nessun oggetto</small></div></div>`))
-            .join(
-              '',
-            )}<h3>Squadra, livello ${S.lvl}</h3><p class="muted">L'equipaggiamento vale per tutti gli eroi. Qui sotto i valori di ${esc(G.P.n)}.</p><div class="kv"><b>${money(S.oro)}</b><span>nella borsa</span><b>${S.pot}</b><span>pozioni</span><b>${st.hp}</b><span>punti vita</span><b>${Math.round(st.dmg * st.base)}</b><span>danno base</span><b>${st.arm}</b><span>armatura</span><b>${st.crit.toFixed(0)}%</b><span>colpo critico</span></div></div><div>${Object.keys(OGG).filter(k => S.items[k] > 0).length ? '<h3>Scorte</h3>' : ''}${Object.entries(OGG).filter(([k]) => S.items[k] > 0).map(([k, o]) => `<div class="it"><i style="background:${o.c}"></i><div><b>${o.n}${S.items[k] > 1 ? ` ×${S.items[k]}` : ''}</b><small>${o.d}</small></div>${o.uso ? `<button class="btn s" data-og="${k}">Usa</button>` : ''}</div>`).join('')}<h3>Equipaggiamento (${S.inv.length})</h3>${S.inv.length ? S.inv.map((i, n) => this.row(i, `${cmp(i)}<button class="btn s" data-eq="${n}">Usa</button>`)).join('') : '<p class="muted">Lo zaino è vuoto. I nemici e i forzieri lasciano oggetti.</p>'}</div></div>`,
+          `<div class="meg ${M.length ? 'si' : ''}"><p>${M.length ? `<b>Nello zaino c’è di meglio</b>${M.map(i => esc(i.name)).join(', ')}` : '<b>State indossando il meglio</b>Arma, armatura e amuleto valgono per tutta la squadra.'}</p>${M.length ? '<button class="btn on" data-meg="1">Indossa il meglio</button>' : ''}</div><div class="two"><div>${Object.keys(POSTO).map(posto).join('')}${S.inv.length ? '' : '<p class="muted" style="margin-top:10px">Nello zaino non c’è altro da indossare. I forzieri, le missioni e i nemici lasciano equipaggiamento.</p>'}</div><div>${sc.length ? '<h3>Scorte</h3>' : ''}${sc.map(([k, o]) => `<div class="it"><i style="background:${o.c}"></i><div><b>${o.n}${S.items[k] > 1 ? ` ×${S.items[k]}` : ''}</b><small>${o.d}</small></div>${o.uso ? `<button class="btn s" data-og="${k}">Usa</button>` : ''}</div>`).join('')}<h3>Squadra, livello ${S.lvl}</h3><p class="muted">Qui sotto i valori di ${esc(G.P.n)}.</p><div class="kv"><b>${money(S.oro)}</b><span>nella borsa</span><b>${S.pot}</b><span>pozioni</span><b>${st.hp}</b><span>punti vita</span><b>${Math.round(st.dmg * st.base)}</b><span>danno base</span><b>${st.arm}</b><span>armatura</span><b>${st.crit.toFixed(0)}%</b><span>colpo critico</span></div></div></div>`,
         );
+        // visto una volta, non e' piu' nuovo
+        for (const i of S.inv) delete i.nuovo;
+        this.on(b, 'meg', () => {
+          for (const i of M) G.equip(i);
+          this.panel(id);
+        });
         this.on(b, 'og', k => {
           G.oggetto(k);
           this.panel(id);
@@ -866,7 +932,7 @@ export const UI = {
     const b = this.shell(
       'bottega',
       esc(n),
-      `<p>Avete <b>${money(S.oro)}</b>.</p><div class="two"><div><h3>In vendita</h3><div class="it"><i style="background:#7aff9a"></i><div><b>Pozione</b><small>In battaglia, metà della vita a un compagno. In cammino, un terzo a tutti. Ne hai ${S.pot}.</small></div><button class="btn s" data-po="1" ${S.oro >= pp && S.pot < 12 ? '' : 'disabled'}>${money(pp)}</button></div>${Object.entries(altre).map(([k, c]) => `<div class="it"><i style="background:${OGG[k].c}"></i><div><b>${OGG[k].n}</b><small>${OGG[k].d} Ne hai ${S.items[k] || 0}.</small></div><button class="btn s" data-al="${k}" ${S.oro >= c && (S.items[k] || 0) < 9 ? '' : 'disabled'}>${money(c)}</button></div>`).join('')}${it.map((i, x) => this.row(i, `<button class="btn s" data-b="${x}" ${S.oro >= buy(i) ? '' : 'disabled'}>${money(buy(i))}</button>`)).join('')}</div><div><h3>Vendi dal tuo zaino</h3>${S.inv.length ? `<button class="btn s" data-all="1">Vendi tutto il comune e il pregiato</button>` : '<p class="muted">Niente da vendere.</p>'}${S.inv.map((i, x) => this.row(i, `<button class="btn s" data-s="${x}">${money(i.val)}</button>`)).join('')}</div></div>`,
+      `<p>Avete <b>${money(S.oro)}</b>. Le frecce dicono che cosa cambia rispetto a quello che indossate.</p><div class="two"><div><h3>In vendita</h3><div class="it"><i style="background:#7aff9a"></i><div><b>Pozione</b><small>In battaglia, metà della vita a un compagno. In cammino, un terzo a tutti. Ne hai ${S.pot}.</small></div><button class="btn s" data-po="1" ${S.oro >= pp && S.pot < 12 ? '' : 'disabled'}>${money(pp)}</button></div>${Object.entries(altre).map(([k, c]) => `<div class="it"><i style="background:${OGG[k].c}"></i><div><b>${OGG[k].n}</b><small>${OGG[k].d} Ne hai ${S.items[k] || 0}.</small></div><button class="btn s" data-al="${k}" ${S.oro >= c && (S.items[k] || 0) < 9 ? '' : 'disabled'}>${money(c)}</button></div>`).join('')}${it.map((i, x) => this.riga(i, `<button class="btn s" data-b="${x}" ${S.oro >= buy(i) ? '' : 'disabled'}>${money(buy(i))}</button>`)).join('')}</div><div><h3>Vendi dal tuo zaino</h3>${S.inv.length ? `<button class="btn s" data-all="1">Vendi tutto il comune e il pregiato</button>` : '<p class="muted">Niente da vendere.</p>'}${S.inv.map((i, x) => this.riga(i, `<button class="btn s" data-s="${x}">${money(i.val)}</button>`)).join('')}</div></div>`,
       false,
     );
     this.on(b, 'po', () => {
@@ -885,7 +951,8 @@ export const UI = {
       const i = it[x];
       S.oro -= buy(i);
       it.splice(x, 1);
-      S.inv.push(i);
+      G.riponi(i);
+      G.trovato({ i });
       snd.sfx('coin');
       this.shop(n);
     });
