@@ -538,7 +538,33 @@ export const UI = {
     });
   },
   /* ---------- Pannelli ---------- */
+  // si e' saliti di livello: i punti si spendono subito, senza andarli a cercare nel menu
+  cresci() {
+    const S = G.S,
+      da = S.cresce;
+    S.cresce = 0;
+    if (!this.spendibili()) return false;
+    this.liv = { da: Math.min(da, S.lvl) };
+    snd.sfx('lvl');
+    this.panel('talenti');
+    return true;
+  },
+  // punti che si possono davvero usare: le arti e le tecniche hanno un massimo
+  spendibili() {
+    const S = G.S,
+      posto = Object.entries(PASSIVE).some(([k, p]) => (S.sk[k] || 0) < p[2]) || S.party.some(h => HEROES[h].ab.some(a => G.rank(h, a) && G.rank(h, a) < 4));
+    return S.pts + (posto ? S.sp : 0);
+  },
   closeAll() {
+    if (this.liv) {
+      this.liv = null;
+      for (const c of G.compagni()) {
+        const m = G.stats(c.h).hp;
+        if (c.st !== 'die') c.hp += Math.max(0, m - c.max);
+        c.max = m;
+      }
+      G.save(true);
+    }
     this.pn?.remove();
     this.pn = null;
     this.open = null;
@@ -546,6 +572,9 @@ export const UI = {
     this.dirty = 1;
   },
   shell(id, title, body, tabs = true) {
+    // chi preme +1 due volte di fila deve ritrovare il pulsante dov'era
+    const su = this.open === id ? q('.bd', this.pn).scrollTop : 0,
+      fu = this.open === id && this.pn.contains(document.activeElement) ? document.activeElement : null;
     this.pn?.remove();
     this.open = id;
     if (G.mode === 'turni') tabs = false;
@@ -575,7 +604,10 @@ export const UI = {
       this.onClose?.();
       this.onClose = null;
     };
-    return q('.bd', this.pn);
+    const bd = q('.bd', this.pn);
+    bd.scrollTop = su;
+    for (const k of ['at', 'sk', 'ab', 'h']) if (fu?.dataset[k]) q(`[data-${k}="${fu.dataset[k]}"]`, bd)?.focus({ preventScroll: true });
+    return bd;
   },
   on(b, a, f) {
     b.querySelectorAll(`[data-${a}]`).forEach(
@@ -653,20 +685,31 @@ export const UI = {
       case 'talenti': {
         const io = this.sq && S.party.includes(this.sq) ? this.sq : S.who,
           A = HEROES[io].ab,
+          liv = this.liv,
+          nuove = liv ? S.party.flatMap(h => HEROES[h].ab.filter(x => x[4] > liv.da && x[4] <= S.lvl).map(x => `<b>${x[1]}</b> (${HEROES[h].n})`)) : [],
           b = this.shell(
             id,
-            'Arti',
-            `<div class="two"><div><h3>Attributi${S.pts ? `, ${S.pts} punti da spendere` : ''}</h3>${Object.entries(ATTR)
+            liv ? `Livello ${S.lvl}!` : 'Arti',
+            `${liv ? `<p class="su">Scegliete come crescere. I punti valgono per tutta la squadra.${nuove.length ? `<br>Arti nuove: ${nuove.join(', ')}.` : ''}</p>` : ''}<div class="two"><div><h3>Attributi${S.pts ? `, ${S.pts} punt${S.pts > 1 ? 'i' : 'o'} da spendere` : ''}</h3>${Object.entries(ATTR)
               .map(([k, a]) => `<div class="it"><div><b>${a[0]} ${S.attr[k]}</b><small>${a[1]}</small></div><button class="btn s" data-at="${k}" ${S.pts ? '' : 'disabled'} aria-label="Aumenta ${a[0]}">+1</button></div>`)
               .join('')}<h3>Tecniche della squadra</h3>${Object.entries(PASSIVE)
               .map(([k, p]) => `<div class="it"><div><b>${p[0]} ${S.sk[k] || 0}/${p[2]}</b><small>${p[1]}</small></div><button class="btn s" data-sk="${k}" ${S.sp && (S.sk[k] || 0) < p[2] ? '' : 'disabled'}>Impara</button></div>`)
-              .join('')}</div><div><h3>Arti${S.sp ? `, ${S.sp} punti da spendere` : ''}</h3><p>${ORDER.filter(h => S.party.includes(h))
+              .join('')}</div><div><h3>Arti${S.sp ? `, ${S.sp} punt${S.sp > 1 ? 'i' : 'o'} da spendere` : ''}</h3><p>${ORDER.filter(h => S.party.includes(h))
               .map(h => `<button class="tab ${h === io ? 'on' : ''}" data-h="${h}">${HEROES[h].n}</button>`)
               .join('')}</p>${A.map(a => {
               const r = G.rank(io, a);
               return `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${r ? `, grado ${r}` : ''}</b><small>${a[3]} Costa ${a[2]} PM.${r ? '' : ` Si impara al livello ${a[4]}.`}</small></div><button class="btn s" data-ab="${a[0]}" ${S.sp && r && r < 4 ? '' : 'disabled'}>Migliora</button></div>`;
             }).join('')}</div></div>`,
+            !liv,
           );
+        if (liv) {
+          const n = this.spendibili(),
+            f = $(`<footer class="fc"><span>${n ? `Attributi <b>${S.pts}</b> Arti e tecniche <b>${n - S.pts}</b>` : 'Punti spesi tutti'}</span><button class="btn ${n ? '' : 'on'}">${n ? 'Più tardi' : 'Avanti'}</button></footer>`, q('.pan', this.pn));
+          q('button', f).onclick = () => {
+            snd.sfx('ui');
+            q('.x', this.pn).click();
+          };
+        }
         this.on(b, 'h', h => {
           this.sq = h;
           this.panel(id);
