@@ -2,7 +2,7 @@
 import { THREE, TAU, smooth, esc, sleep, clamp } from './core.js';
 import { G } from './game.js';
 import { UI, D } from './ui.js';
-import { HEROES, FOES } from './data.js';
+import { HEROES, FOES, VERSIONE } from './data.js';
 import { LOOKS, FESTA, SPOSO, SPOSA } from './personaggi.js';
 import { WEDDING } from './trama.js';
 import * as snd from './audio.js';
@@ -27,6 +27,7 @@ export function titolo() {
   document.getElementById('boot')?.remove();
   document.querySelectorAll('.end,.cine').forEach(e => e.remove());
   G.mode = 'title';
+  G.aggiorna?.();
   G.regia = null;
   this.titolo = 1;
   this.hudE.classList.add('off');
@@ -50,7 +51,7 @@ export function titolo() {
   const s = G.saved();
   this.scr = document.createElement('div');
   this.scr.className = 'title';
-  this.scr.innerHTML = `<h1>Memories<br>of Eterna</h1><h2>I Sigilli delle Ore</h2><nav class="menu">${s ? `<button data-a="cont">Continua: Ste e ${HEROES[s.pro].n}, livello ${+s.lvl}</button>` : ''}<button data-a="new">Nuova avventura</button><button data-a="code">Carica da codice</button><button data-a="opt">Opzioni</button></nav><small>Per Riki, Fabri e Mirk. Compagni di tante avventure.</small><small class="ori">In orizzontale si gioca meglio: gira il telefono.</small>`;
+  this.scr.innerHTML = `<h1>Memories<br>of Eterna</h1><h2>I Sigilli delle Ore</h2><nav class="menu">${s ? `<button data-a="cont">Continua: Ste e ${HEROES[s.pro].n}, livello ${+s.lvl}</button>` : ''}<button data-a="new">Nuova avventura</button><button data-a="code">Carica da codice</button><button data-a="opt">Opzioni</button></nav><small>Per Riki, Fabri e Mirk. Compagni di tante avventure.</small><small class="ver">Versione ${VERSIONE}</small><small class="ori">In orizzontale si gioca meglio: gira il telefono.</small>`;
   R.append(this.scr);
   snd.music('titolo');
   this.on(this.scr, 'a', async a => {

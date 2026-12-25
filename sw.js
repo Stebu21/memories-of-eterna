@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v8';
+const CACHE = 'memories-of-eterna-3d-v9';
 const FILES = [
   './',
   'index.html',
@@ -71,10 +71,36 @@ const FILES = [
   'vendor/three/three.core.js',
   'vendor/three/three.module.js',
 ];
-self.addEventListener('install', e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
-self.addEventListener('activate', e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k !== CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
+// GitHub Pages lets the browser keep files for ten minutes: here every file is checked with the server, so versions never mix
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    (async () => {
+      const old = (await caches.keys()).filter(k => k !== CACHE);
+      await Promise.all(old.map(k => caches.delete(k)));
+      await self.clients.claim(); // js/main.js then reloads the page, if no game is going on
+    })(),
+  );
+});
 // network first (always the latest version), then the cached copy
-self.addEventListener('fetch', e=>{
+self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r=>{ const copy = r.clone(); caches.open(CACHE).then(c=>c.put(e.request, copy)); return r; }).catch(()=>caches.match(e.request)));
+  e.respondWith(
+    fetch(e.request, { cache: 'no-cache' })
+      .then(r => {
+        if (r.ok) {
+          const copy = r.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }
+        return r;
+      })
+      .catch(() => caches.match(e.request)),
+  );
 });
