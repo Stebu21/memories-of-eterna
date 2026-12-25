@@ -220,7 +220,7 @@ EXTRA.push((k, o, g, sk) => {
   // la divisa dello stregone: colletto alto, chiusura di traverso, il quadrante delle Ore sulla schiena
   if (o.divisa) {
     k.b(2, () => {
-      k.cyl(0.128, 0.142, 0.135, 0, 1.45, -0.004, { c: o.coat, s: 18, open: 1 }).cyl(0.131, 0.131, 0.012, 0, 1.578, -0.004, { c: o.trim, s: 18, open: 1 });
+      k.cyl(0.126, 0.142, 0.08, 0, 1.45, -0.004, { c: o.coat, s: 18, open: 1 }).cyl(0.129, 0.129, 0.012, 0, 1.524, -0.004, { c: o.trim, s: 18, open: 1 });
       k.box(0.045, 0.42, 0.016, 0.052 * g, 1.03, 0.148 * g, { c: o.divisa, rz: -0.12, rx: 0.1, e: 0.9 }).box(0.13, 0.4, 0.012, -0.012, 1.04, 0.144 * g, { c: o.coat, rx: 0.1 });
       for (let i = 0; i < 3; i++) k.sph(0.013, 0.012 + i * 0.012, 1.12 + i * 0.1, 0.162 * g + i * 0.004, { c: '#d9b45a', s: 7 });
       k.at(0, 1.24, -0.158 * g, 0, () => {
