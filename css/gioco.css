@@ -123,9 +123,14 @@ body.touch:has(.hud:not(.off)):not(:has(.scr,.pc,.end,.title,.cine)) #joy{displa
 .pan header .x{flex:none;width:48px;height:48px}
 }
 @media(max-width:700px){
-.pan header{flex-wrap:wrap;padding:8px 8px 0 16px}.pan header nav{order:3;width:calc(100% + 8px);margin-left:-8px;justify-content:space-between;gap:0}.tab{padding:4px 7px;font-size:16px}
+.pan header{flex-wrap:wrap;padding:8px 8px 0 16px}.pan header nav{order:3;width:calc(100% + 8px);margin-left:-8px;justify-content:space-between;gap:0}.tab{padding:4px 3px;font-size:15.5px}
 /* la mappa resta leggibile: si trascina col dito */
 .bd:has(>.world){touch-action:pan-x pan-y;padding-inline:0}.bd>.world{width:max(680px,100%);max-width:none;border-inline:0}.bd:has(>.world)>p{position:sticky;left:16px;width:calc(100vw - 32px)}.world button{padding:4px 9px;font-size:14px;min-height:42px}.world button small{display:block}
 }
 @media(max-height:480px){.dlg img{width:104px}.dlg .bx{min-height:104px;padding:10px 20px}.dlg .op{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.touch .menu button{min-height:42px}}
 @media(max-height:350px),(max-width:370px){.touch .tb,.touch .abs{scale:.86;transform-origin:100% 100%}}
+
+.qui{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#c8301c;border:3px solid #fff4d8;box-shadow:0 0 0 2px #5a1c12,0 2px 8px #0008;pointer-events:none;animation:qui 1.4s infinite alternate}@keyframes qui{to{box-shadow:0 0 0 7px #c8301c44,0 2px 8px #0008}}
+.mz{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #8a6a3455}.mz svg{width:48px;height:48px;stroke:#7a3a20}.mz b,.mz small{display:block}.mz b{font-size:19px;color:#5a1c12}.mz i{display:block;height:6px;border-radius:3px;background:#8a6a3433;margin-top:6px;max-width:260px}.mz u{display:block;height:100%;border-radius:3px;background:#b0502c;max-width:100%}.mz.no svg,.mz.no i{opacity:.35}.mz .btn{min-width:104px}
+.touch .b-sella{--x:276px;--y:114px;--d:50px;display:none!important}.touch.puosella .b-sella{display:grid!important}.touch.insella .b-sella{box-shadow:0 0 0 3px #ffe0a0,0 3px 10px #0008}
+@media(orientation:portrait){.touch .b-sella{--x:26px;--y:344px}}

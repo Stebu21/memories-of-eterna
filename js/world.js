@@ -4,6 +4,7 @@ import { U, envMat, makeSky, makeLiquid, makeAmbient, glow, veilMat } from './gf
 import { Kit } from './models.js';
 import { ZONES, LAY, HOUSES, LAND, TREES, RUIN, casa, fiume, orologio, zoneLook } from './luoghi.js';
 import './paesi.js';
+import { cartaMini, porta, tinteSuolo } from './provincia.js';
 
 const sdS = (s, x, z) => {
   if (s.length < 5) return Math.hypot(x - s[0], z - s[1]) - s[2];
@@ -44,11 +45,13 @@ export class World {
     this.g.traverse(o => {
       if (o.geometry && !o.isSprite) o.geometry.dispose();
       if (o.userData.insegna) o.material.map.dispose();
+      if (o.isInstancedMesh) o.dispose();
       if (o.material && o.material !== envMat && !o.isSprite) o.material.dispose();
     });
     this.g = null;
   }
   sdf(x, z) {
+    if (this.L.campo) return this.L.campo.sdf(x, z, this.barca);
     let d = 1e9;
     for (const s of this.shapes) {
       const q = sdS(s, x, z);
@@ -67,6 +70,7 @@ export class World {
   height(x, z) {
     const L = this.L;
     let h = 0;
+    if (L.campo) return L.campo.sopra(x, z, this.HG ? this.quotaG(x, z) : L.campo.altezza(x, z));
     if (L.inner) return L.passo?.(x, z) || 0;
     const cl = this.Z.climb || 0;
     if (cl) h = cl * smooth(-34, -150, z);
@@ -80,6 +84,18 @@ export class World {
       }
     }
     return h;
+  }
+  // quota letta dalla stessa griglia che si vede, triangolo per triangolo
+  quotaG(x, z) {
+    const { x0, z0, st, nx, nz, H } = this.HG,
+      u = clamp((x - x0) / st, 0, nx - 0.001),
+      v = clamp((z - z0) / st, 0, nz - 0.001),
+      i = u | 0,
+      j = v | 0,
+      a = u - i,
+      b = v - j,
+      q = j * (nx + 1) + i;
+    return a + b < 1 ? H[q] + (H[q + 1] - H[q]) * a + (H[q + nx + 1] - H[q]) * b : H[q + nx + 2] + (H[q + nx + 1] - H[q + nx + 2]) * (1 - a) + (H[q + 1] - H[q + nx + 2]) * (1 - b);
   }
   // distanza dalle zone lastricate, che restano piane
   sdf0(x, z) {
@@ -105,6 +121,7 @@ export class World {
     const L = this.L,
       d = this.sdf(x, z);
     if (L.inner) return d > L.inner || y > (L.alto || 8.6);
+    if (L.campo) return this.height(x, z) + 0.35 > y - 0.5 || (d > 2.2 && L.campo.acquaD(x, z) > 3 && L.campo.bordo(x, z) < 0 && y < this.height(x, z) + 7);
     if (L.walls && L.walls !== 'pista' && this.arenaIn && this.arenaD(x, z) < -1.4) return true;
     return d > 2.2 && (this.sdm(x, z) < 0 || this.height(x, z) + 0.35 > y - 0.5);
   }
@@ -126,6 +143,8 @@ export class World {
     this.fonti = [];
     this.solidi = [];
     this.block2 = null;
+    this.HG = this.carta = this.reteC = this.fumo = null;
+    this.barca = 0;
     this.arenaIn = 0;
     this.arena = L.arena || null;
     this.shapes = L.shapes;
@@ -141,6 +160,10 @@ export class World {
     k.r = rng(5);
     this.terrain();
     LAND[id]?.(this, k);
+    if (L.S.uscita) {
+      porta(this, k, L.S.uscita[0], L.S.uscita[1] - 1.5, 0, Z.name.split(' con ')[0], { dietro: 'La provincia' });
+      this.solidi.push([L.S.uscita[0], L.S.uscita[1] - 1.5, 3]);
+    }
     if (HOUSES[id]) this.city(k);
     this.wild(k);
     for (const m of k.chunks()) this.g.add(m);
@@ -209,11 +232,15 @@ export class World {
         z1 = Math.max(z1, s[1] + s[4], s[3] + s[4]);
       }
     const M = this.L.inner ? 6 : 60,
-      st = 1.7;
-    x0 -= M;
-    x1 += M;
-    z0 -= M;
-    z1 += M;
+      CP = this.L.campo,
+      st = CP?.st || 1.7;
+    if (CP) ({ x0, x1, z0, z1 } = CP);
+    else {
+      x0 -= M;
+      x1 += M;
+      z0 -= M;
+      z1 += M;
+    }
     const nx = Math.ceil((x1 - x0) / st),
       nz = Math.ceil((z1 - z0) / st),
       P = [],
@@ -230,9 +257,11 @@ export class World {
     for (let j = 0; j <= nz; j++)
       for (let i = 0; i <= nx; i++) {
         const e = Math.min(i, j, nx - i, nz - j) * st,
-          y = this.height(x0 + i * st, z0 + j * st);
+          y = CP ? CP.altezza(x0 + i * st, z0 + j * st) : this.height(x0 + i * st, z0 + j * st);
         H[j * (nx + 1) + i] = this.L.inner ? y : lerp(-6, y, smooth(0, 22, e));
       }
+    if (CP) this.HG = { x0, z0, st, nx, nz, H };
+    const tinta = CP && tinteSuolo(this);
     const h = (i, j) => H[clamp(j, 0, nz) * (nx + 1) + clamp(i, 0, nx)];
     for (let j = 0; j <= nz; j++)
       for (let i = 0; i <= nx; i++) {
@@ -243,10 +272,12 @@ export class World {
         N.push(t.x, t.y, t.z);
         const s = smooth(0.84, 0.6, t.y),
           m = smooth(0.42, 0.62, fbm(x * 0.045 + 9, z * 0.045, 3));
-        Cc.push(lerp(lerp(a.r, a2.r, m), b.r, s), lerp(lerp(a.g, a2.g, m), b.g, s), lerp(lerp(a.b, a2.b, m), b.b, s));
+        const cc = tinta?.(x, z, m);
+        if (cc) Cc.push(lerp(cc.r, b.r, s), lerp(cc.g, b.g, s), lerp(cc.b, b.b, s));
+        else Cc.push(lerp(lerp(a.r, a2.r, m), b.r, s), lerp(lerp(a.g, a2.g, m), b.g, s), lerp(lerp(a.b, a2.b, m), b.b, s));
         F.push(10, 0, this.roadW(x, z), s);
         Uv.push(x, z);
-        if (i < nx && j < nz) {
+        if (i < nx && j < nz && !CP) {
           const q = j * (nx + 1) + i;
           I.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2);
         }
@@ -258,11 +289,37 @@ export class World {
     f('color', Cc, 3);
     f('fx', F, 4);
     f('puv', Uv, 2);
-    g.setIndex(I);
-    const m = new THREE.Mesh(g, envMat);
-    m.receiveShadow = true;
-    this.g.add(m);
-    this.ter = m;
+    if (CP) {
+      // a riquadri che condividono i vertici: si disegna solo quello che si vede
+      this.carta = cartaMini(H, Cc, nx, nz);
+      const L = 40;
+      for (let J = 0; J < nz; J += L)
+        for (let K = 0; K < nx; K += L) {
+          const T = [];
+          let lo = 1e9,
+            hi = -1e9;
+          for (let j = J; j < Math.min(nz, J + L); j++)
+            for (let i = K; i < Math.min(nx, K + L); i++) {
+              const q = j * (nx + 1) + i;
+              T.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2);
+              lo = Math.min(lo, H[q]);
+              hi = Math.max(hi, H[q]);
+            }
+          const t = new THREE.BufferGeometry();
+          for (const n in g.attributes) t.setAttribute(n, g.attributes[n]);
+          t.setIndex(new THREE.Uint32BufferAttribute(T, 1));
+          t.boundingSphere = new THREE.Sphere(new THREE.Vector3(x0 + (K + L / 2) * st, (lo + hi) / 2, z0 + (J + L / 2) * st), L * st * 0.72 + (hi - lo) / 2);
+          const m = new THREE.Mesh(t, envMat);
+          m.receiveShadow = true;
+          this.g.add(m);
+        }
+    } else {
+      g.setIndex(I);
+      const m = new THREE.Mesh(g, envMat);
+      m.receiveShadow = true;
+      this.g.add(m);
+      this.ter = m;
+    }
     if (!this.L.inner) {
       const f = new THREE.Mesh(new THREE.CircleGeometry(880, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: this.Z.ground }));
       f.position.y = -6.3;
@@ -426,6 +483,23 @@ export class World {
     for (const s of this.shapes) if (s.length >= 5 && sdS(s, x, z) < 1) return false;
     return true;
   }
+  // ostacoli attorno a un punto: nella campagna aperta sono migliaia
+  vicini(x, z) {
+    const C = this.cols;
+    if (C.length < 160) return C;
+    if (this.reteC?.n !== C.length) {
+      const m = (this.reteC = { n: C.length, m: new Map() }).m;
+      for (const c of C) {
+        const q = c.r + 1.8;
+        for (let i = Math.floor((c.x - q) / 8); i <= Math.floor((c.x + q) / 8); i++)
+          for (let j = Math.floor((c.z - q) / 8); j <= Math.floor((c.z + q) / 8); j++) {
+            const k = i * 4096 + j;
+            m.get(k)?.push(c) || m.set(k, [c]);
+          }
+      }
+    }
+    return this.reteC.m.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8)) || [];
+  }
   // corregge un movimento: resta sul percorribile e fuori dagli ostacoli
   solve(p, r, fly) {
     for (let n = 0; n < 2; n++) {
@@ -440,7 +514,7 @@ export class World {
       }
     }
     if (!fly)
-      for (const c of this.cols) {
+      for (const c of this.vicini(p.x, p.z)) {
         if (c.off) continue;
         const dx = p.x - c.x,
           dz = p.z - c.z,
@@ -462,7 +536,7 @@ export class World {
     s.target.position.set(Math.round(p.x / g) * g, p.y, Math.round(p.z / g) * g);
     s.position.copy(s.target.position).addScaledVector(this.sunDir, 80);
     if (this.amb) this.amb.material.uniforms.o.value.copy(cam.position);
-    for (const a of this.anims) a(dt, t);
+    for (const a of this.anims) a(dt, t, p, cam);
     if (this.fx && dt > 0)
       for (const f of this.fonti)
         if (Math.hypot(f[0] - p.x, f[2] - p.z) < 40 && Math.random() < dt * 26) this.fx.emit(f[0], f[1], f[2], '#bfe8ff', { n: 2, sp: 1.4, up: 2.6, life: 1.1, size: 0.1, g: 7, spread: 0.05 });

@@ -6,7 +6,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- Pezzi ---------- */
 // insegna dipinta: si usa dentro k.at, le misure sono in metri
-function insegna(w, k, x, y, z, W, H, testo, o = {}) {
+export function insegna(w, k, x, y, z, W, H, testo, o = {}) {
   const c = document.createElement('canvas'),
     px = 512 / W;
   c.width = 512;

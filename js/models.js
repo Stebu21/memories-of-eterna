@@ -264,7 +264,7 @@ export class Kit {
     for (let t = 0; t < n; t++) {
       const x = this.P[t * 9],
         z = this.P[t * 9 + 2],
-        far = Math.hypot(x, z + 70) > 230,
+        far = Math.hypot(x, z + 70) > (this.lontano || 230),
         k = far ? 'f' + (Math.atan2(x, z + 70) * 1.3 | 0) : Math.floor(x / size) + ',' + Math.floor(z / size);
       let b = B.get(k);
       if (!b) B.set(k, (b = { t: [], far }));
@@ -1231,6 +1231,68 @@ export const ANIM = {
       if (s.talk) {
         r.set(6, -0.9 + S(t * 2.3) * 0.25, 0, -0.3);
         r.set(3, S(t * 2.1) * 0.07, S(t * 1.1) * 0.15);
+      }
+    } else if (st === 'sella') {
+      // a cavallo: ginocchia larghe, redini in mano, il busto segue il passo
+      const g = s.galoppo;
+      r.set(8, -1.02, 0, 0.5);
+      r.set(10, -1.02, 0, -0.5);
+      r.set(9, 1.05);
+      r.set(11, 1.05);
+      r.set(2, 0.06 + g * 0.32 + S(s.passo * 2) * 0.03);
+      r.set(3, -0.04 - g * 0.24);
+      r.set(4, -0.62 - g * 0.3 + S(s.passo) * 0.08 * g, 0, -0.1);
+      r.set(6, -0.62 - g * 0.3 + S(s.passo) * 0.08 * g, 0, 0.1);
+      r.set(5, -0.85 + g * 0.3);
+      r.set(7, -0.85 + g * 0.3);
+      r.set(14, 0.25 + g * 0.75 + S(t * 4) * (0.03 + g * 0.1));
+    } else if (st === 'bici') {
+      K = 26;
+      const q = s.ph,
+        u = S(q),
+        w = Math.cos(q);
+      r.set(8, -1.12 - w * 0.36, 0, 0.05);
+      r.set(9, 1.2 + w * 0.42 + u * 0.18);
+      r.set(10, -1.12 + w * 0.36, 0, -0.05);
+      r.set(11, 1.2 - w * 0.42 - u * 0.18);
+      r.set(2, 0.5 + s.galoppo * 0.14, 0, u * 0.03);
+      r.set(3, -0.34);
+      r.set(4, -1.22, 0, 0.12);
+      r.set(6, -1.22, 0, -0.12);
+      r.set(5, -0.28);
+      r.set(7, -0.28);
+      r.set(14, 0.3 + s.galoppo * 0.7 + S(t * 5) * 0.06);
+    } else if (st === 'moto') {
+      r.set(8, -1.42, 0, 0.13);
+      r.set(10, -1.42, 0, -0.13);
+      r.set(9, 1.28);
+      r.set(11, 1.28);
+      r.set(2, 0.12 + s.galoppo * 0.16);
+      r.set(3, -0.06 - s.galoppo * 0.1);
+      r.set(4, -1.12, 0, 0.1);
+      r.set(6, -1.12, 0, -0.1);
+      r.set(5, -0.42);
+      r.set(7, -0.42);
+      r.set(14, 0.3 + s.galoppo * 0.85 + S(t * 6) * 0.08);
+    } else if (st === 'remi' || st === 'panca') {
+      const v = st === 'remi' ? s.forza : 0,
+        c = Math.cos(s.voga);
+      r.set(8, -1.36, 0, 0.14);
+      r.set(10, -1.36, 0, -0.14);
+      r.set(9, 1.05);
+      r.set(11, 1.05);
+      r.set(2, 0.08 + c * 0.42 * v);
+      r.set(3, -c * 0.2 * v);
+      if (st === 'remi') {
+        r.set(4, -1.05 - c * 0.3 * v, 0, 0.16);
+        r.set(6, -1.05 - c * 0.3 * v, 0, -0.16);
+        r.set(5, -0.75 + c * 0.6 * v);
+        r.set(7, -0.75 + c * 0.6 * v);
+      } else {
+        r.set(4, -0.6, 0, 0.02);
+        r.set(6, -0.6, 0, -0.02);
+        r.set(5, -0.75);
+        r.set(7, -0.75);
       }
     } else if (st === 'cheer') {
       K = 12;

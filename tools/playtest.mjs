@@ -1,7 +1,8 @@
 // Gioca tutta la storia da solo, dall'Accademia alle nozze, e salva una foto per ogni luogo.
 //   node tools/playtest.mjs [indirizzo] [cartella delle foto]
 // ABILITA=0.2 (da 0 a 1) rende il giocatore piu' o meno bravo a schivare, SECONDI e' il tempo massimo,
-// EROE=fabri (riki, fabri o mirko) chi parte con Ste. Serve Playwright.
+// EROE=fabri (riki, fabri o mirko) chi parte con Ste,
+// PIEDI=1 va da un paese all'altro per strada e a cavallo invece che col carro. Serve Playwright.
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -27,7 +28,7 @@ try {
   await page.goto(url);
   await page.waitForFunction('window.ETERNA?.world?.g', null, { timeout: 60000 });
   // il gioco avanza a comando e disegna solo le foto: senza scheda video disegnare tutto sarebbe lentissimo
-  await page.evaluate(async ([abilita, eroe]) => {
+  await page.evaluate(async ([abilita, eroe, piedi]) => {
     const G = window.ETERNA,
       disegna = G.post.render.bind(G.post);
     let on = false;
@@ -41,9 +42,10 @@ try {
     };
     window.prova = await import(new URL('tools/bot.js', location.href).href);
     window.prova.bot.abilita = abilita;
+    window.prova.bot.piedi = piedi;
     G.newGame(eroe);
     G.UI.go();
-  }, [Number(process.env.ABILITA || 0.6), process.env.EROE || 'riki']);
+  }, [Number(process.env.ABILITA || 0.6), process.env.EROE || 'riki', !!process.env.PIEDI]);
   let zona = '',
     n = 0;
   for (const inizio = Date.now(); !finita && Date.now() - inizio < LIMITE; ) {

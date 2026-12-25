@@ -3,6 +3,7 @@ import { TAU, clamp, damp, dampAng, dist2 } from './core.js';
 import { build } from './models.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
+import { postoGatto } from './cavalcature.js';
 
 const DATI = [
   { n: 'Jin', lato: -1, look: { kind: 'gatto', coat: '#a3abb8', trim: '#8b94a3', petto: '#e9edf2', zampe: '#f2f4f7', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
@@ -16,7 +17,7 @@ export const togli = G => {
   G.gatti = [];
 };
 // il padrone: Fabri, chiunque lo guidi e in qualunque scena compaia
-const padrone = G => G.ents.find(e => (e.h || e.id) === 'fabri' && !e.nascosto && !e.gone);
+const padrone = G => G.ents.find(e => (e.h || e.id) === 'fabri' && (!e.nascosto || e.cav) && !e.gone);
 const terra = (G, c) => (c.p.y = G.world.height(c.p.x, c.p.z));
 
 // un posto libero accanto al padrone: dietro di lui quando cammina, davanti quando si parla
@@ -60,6 +61,26 @@ export function gattiSu(G, dt) {
       return c;
     });
   for (const c of G.gatti) {
+    // quando Fabri viaggia, i gatti viaggiano con lui: sulla groppa, nel cestino, sul cassone
+    const s = F.cav && postoGatto(G, F, c.i);
+    if (s) {
+      c.p.copy(s.p);
+      c.yaw = F.yaw + (G.P.cav?.k === 'barca' && c.i ? Math.PI : 0);
+      c.sp = 0;
+      c.poi = c.meta = null;
+      c.st = 'sit';
+      c.rig.group.position.copy(c.p);
+      c.rig.group.quaternion.copy(s.q);
+      if (G.P.cav?.k === 'barca' && c.i) c.rig.group.rotateY(Math.PI);
+      c.rig.group.visible = !(F === G.P && G.camIn);
+      c.rig.anim({ dt, st: 'sit', k: 0, sp: 0 });
+      c.inSella = 1;
+      continue;
+    }
+    if (c.inSella) {
+      c.inSella = 0;
+      c.rig.group.rotation.set(0, c.yaw, 0, 'XYZ');
+    }
     if (c.st === 'salto') {
       c.k += dt / 0.42;
       const u = clamp(c.k),

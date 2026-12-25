@@ -10,6 +10,8 @@ import { matrimonio, titoliDiCoda } from './scene.js';
 import { festa, obiettivoFesta } from './festa.js';
 import { PROPS } from './world.js';
 import { pc } from './pc.js';
+import { POSTI } from './provincia.js';
+import { abbattuto, arrivati, campagna, campagnaTick, diarioCampagna, obiettivoCampagna, uscita } from './campagna.js';
 import { glow } from './gfx.js';
 import * as snd from './audio.js';
 
@@ -354,6 +356,10 @@ export const STORY = {
     this.win = null;
     this.occupato = 0;
     s.seen[id] = 1;
+    if (id === 'provincia') {
+      this.carro = null;
+      return campagna(this);
+    }
     for (const r of PAESI[id] || []) this.abitante(r);
     if (FUORI[id]) {
       const [t, z] = { accademia: ['Esci in città', 19.6], officina: ['Esci in piazza', 6.3], casa_ste: ['Esci in giardino', 4.9] }[id];
@@ -378,6 +384,7 @@ export const STORY = {
     this.carro = c;
     G.thing('cart', c[0], c[1], { cr: 2.2, r: 4.6, ry: Math.atan2(-c[0], -c[1]) + 1.2, label: 'Parti col carro', glow: '#ffe0a0', gs: 1.2, gy: 3.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : UI.travel(true)) });
     this.edicola(e[0], e[1]);
+    uscita(id);
     if (id === 'daverio') return this.daverio(W, f);
     const PR = f.prologo && PROLOGO[G.pro];
     if (PR?.zona === id) {
@@ -1215,6 +1222,7 @@ export const STORY = {
   },
   enter(id) {
     const f = F();
+    arrivati();
     if (f.prologo && !S().prol && id === PROLOGO[G.pro].zona) return this.prologo();
     if (id === 'accademia' && !f.intro_done) return this.intro();
     if (id === 'varese' && !f.t_lotta) {
@@ -1232,6 +1240,7 @@ export const STORY = {
       if (k.count >= k.need) UI.toast('Tornate da ' + QUESTS[k.id].giver, '#8aff9a');
       for (const x of G.ents) if (x.segno) this.segna(x, k.id === x.segno.mark ? k.id : x.segno.mark);
     }
+    abbattuto(e);
     if (e.tag === 'taglia') {
       s.side[id] = 2;
       UI.banner(e.n, 'Ritirate la taglia alla bacheca della piazza');
@@ -1273,6 +1282,7 @@ export const STORY = {
         });
       }
     const id = G.zoneId;
+    if (id === 'provincia') return campagnaTick(this, dt);
     if (F().prologo) {
       const st = this.st;
       if (S().prol !== 1 || !st.pts) return;
@@ -1296,12 +1306,13 @@ export const STORY = {
       W = G.world,
       m = this.meta();
     if (G.bossE) return { t: G.bossE.n, d: 'Osservate i segni rossi a terra e schivate.' };
+    if (id === 'provincia') return obiettivoCampagna(this);
     if (f.prologo && id !== 'accademia') {
       const P = PROLOGO[G.pro],
         p = S().prol === 1 && this.st.pts?.find(p => !p.fatto);
       if (S().prol === 1 && id === P.zona) return { t: PROLOGHI[G.pro].nome, d: PROLOGHI[G.pro].obiettivo, p: p && [p.x, p.z], y: 3 };
       if (id === 'varese') return { t: 'L’Accademia del Sacro Monte', d: 'Raggiungete il Rettore Cid', p: [0, -58.6], y: 4 };
-      return { t: 'Verso Varese', d: 'Partite col carro, in piazza', p: this.carro, y: 4.6 };
+      return { t: 'Verso Varese', d: 'Partite col carro in piazza, o a piedi dalla porta', p: this.carro, y: 4.6 };
     }
     if (id === 'accademia') return f.intro_done ? { t: 'I Sigilli delle Ore', d: 'Uscite in città', p: [0, 19] } : { t: 'Accademia', d: 'Parlate col Rettore Cid', p: [0, -23.4] };
     const pc = nextGoal(f) === 'officina_vero';
@@ -1309,7 +1320,7 @@ export const STORY = {
     if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Scaldatevi al camino, poi uscite', p: [0, 4.9] };
     if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
     const L = this.luoghi[m];
-    if (id !== m) return { t: `Verso ${L[2]}`, d: f.mappa_ok ? 'Aprite la mappa, o partite col carro' : 'Partite col carro', p: this.carro, y: 4.6 };
+    if (id !== m) return { t: `Verso ${L[2]}`, d: f.mappa_ok ? 'Aprite la mappa, o prendete la strada' : 'Partite col carro, o a piedi dalla porta', p: this.carro, y: 4.6 };
     if (id === 'gallarate' && pc) return { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tornate da Ste e Mirk' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
     if (id === 'daverio') return { t: 'Il Giorno del Sì', d: 'Entrate in chiesa', p: W.S.chiesa, y: 4 };
     const gd = GUIDE[id],
@@ -1341,21 +1352,21 @@ export const STORY = {
       si = ['riki', 'fabri', 'mirko'].filter(h => f['si_' + h]);
     return `<div class="two"><div><h3>La vigilia${' di Ste e ' + HEROES[G.pro].n}</h3><p>${esc(missionText(f))}</p><h3>I Sigilli delle Ore</h3>${Object.entries(SIG)
       .map(([k, v]) => `<div class="it"><i style="background:${f['sigillo_' + k] ? v[1] : 'transparent'}"></i><div><b>${v[0]}</b><small>${f['sigillo_' + k] ? 'Recuperato' : `${this.luoghi[v[2]][2]}, ancora da recuperare`}</small></div></div>`)
-      .join('')}${r.length ? `<h3>Ricordi</h3>${r.map(k => `<div class="it"><i style="background:#e6c15a"></i><div><b>${RICORDI[k][0]}</b><small>${RICORDI[k][1]}</small></div></div>`).join('')}` : ''}${si.length ? `<h3>Testimoni dello sposo</h3><p>${si.map(h => HEROES[h].n).join(', ')}. Hanno detto sì.</p>` : ''}</div><div><h3>Missioni dei paesi</h3>${
+      .join('')}${r.length ? `<h3>Ricordi</h3>${r.map(k => `<div class="it"><i style="background:#e6c15a"></i><div><b>${RICORDI[k][0]}</b><small>${RICORDI[k][1]}</small></div></div>`).join('')}` : ''}${si.length ? `<h3>Testimoni dello sposo</h3><p>${si.map(h => HEROES[h].n).join(', ')}. Hanno detto sì.</p>` : ''}${diarioCampagna()}</div><div><h3>Missioni dei paesi</h3>${
       q.length
         ? q.map(k => `<div class="it"><i style="background:${questState(s, k).done ? '#7fc27a' : '#ffd24a'}"></i><div><b>${QUESTS[k].name}, ${QUESTS[k].town}</b><small>${questState(s, k).done ? 'Completata' : `${QUESTS[k].desc} <b>${questProgressText(s, k)}</b>`}</small></div></div>`).join('')
         : '<p class="muted">Nessuna, per ora. Gli abitanti con una luce dorata sopra la testa hanno bisogno di voi.</p>'
     }</div></div>`;
   },
   luoghi: {
-    sacromonte: [30, 13, 'Sacro Monte', f => (f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
-    varese: [45, 26, 'Varese', () => 'La città giardino'],
-    vedano: [65, 38, 'Vedano Olona', f => (f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
-    castiglione: [69, 57, 'Castiglione Olona', f => (f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
-    jerago: [53, 72, 'Jerago', f => (f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
-    gallarate: [55, 91, 'Gallarate', f => (f.mappa_ok ? 'L’officina di Vero' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
-    samarate: [36, 88, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
-    daverio: [31, 51, 'Daverio', f => (f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
+    sacromonte: [...POSTI.sacromonte, 'Sacro Monte', f => (f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
+    varese: [...POSTI.varese, 'Varese', () => 'La città giardino'],
+    vedano: [...POSTI.vedano, 'Vedano Olona', f => (f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
+    castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
+    jerago: [...POSTI.jerago, 'Jerago', f => (f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
+    gallarate: [...POSTI.gallarate, 'Gallarate', f => (f.mappa_ok ? 'L’officina di Vero' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
+    samarate: [...POSTI.samarate, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
+    daverio: [...POSTI.daverio, 'Daverio', f => (f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
   },
   // perche' non si puo' ancora andare in un luogo; vuoto se si puo'
   puoi(k) {
@@ -1382,10 +1393,10 @@ export const STORY = {
     for (let i = 0; i < 60; i++) {
       const x = 50 + ((Math.sin(i * 12.9898) * 43758.5) % 1 + 1) % 1 * 900,
         y = 130 + ((Math.sin(i * 78.233) * 24634.6) % 1 + 1) % 1 * 450;
-      if (Object.values(L).some(p => Math.hypot(p[0] - x, p[1] - y) < 74) || (x < 250 && y > 200 && y < 330)) continue;
+      if (Object.values(L).some(p => Math.hypot(p[0] - x, p[1] - y) < 74) || (x < 300 && y > 200 && y < 330) || Math.abs(x - 603 - Math.max(0, y - 400) * 0.18) < 24) continue;
       alberi += `<path d="M${x},${y} v-9 M${x - 8},${y - 8} a8,10 0 1 1 16,0z"/>`;
     }
-    return `<svg viewBox="0 0 1000 620" role="img" aria-label="Mappa della provincia di Varese"><defs><radialGradient id="pg" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#f1e0b2"/><stop offset=".7" stop-color="#dcc48c"/><stop offset="1" stop-color="#b8965a"/></radialGradient></defs><rect width="1000" height="620" fill="url(#pg)"/><g fill="#8fb0b8" stroke="#3f5a68" stroke-width="2.4"><path d="M0,120 C60,170 40,250 78,310 S60,430 40,520 L0,560z"/><path d="M118,262 C150,226 214,232 246,252 S262,300 226,310 S96,310 118,262z"/><path d="M150,346 q26,-12 44,4 q-6,18 -30,16 z"/></g><path d="M640,96 C600,190 720,214 726,300 S770,420 720,500 S740,590 716,620" fill="none" stroke="#5a8494" stroke-width="7" stroke-linecap="round"/><g fill="#d3b980" stroke="#6a4a2c" stroke-width="2.4" stroke-linejoin="round">${monti}</g><g fill="#a3a062" stroke="#5a5030" stroke-width="1.8">${alberi}</g><g fill="none" stroke="#7a3a20" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round">${via('sacromonte', 'varese', 20)}${via('varese', 'vedano', 20)}${via('vedano', 'castiglione', -14)}${via('castiglione', 'jerago', 20)}${via('jerago', 'gallarate', 12)}${via('gallarate', 'samarate', 10)}${via('varese', 'daverio', -22)}${via('daverio', 'samarate', -20)}</g><g font-family="Cinzel,serif" font-size="17" fill="#3f5a68" font-style="italic"><text x="140" y="283">Lago di Varese</text><text x="10" y="420" transform="rotate(-78 22 420)">Lago Maggiore</text><text x="742" y="470" transform="rotate(72 742 470)">Olona</text></g><g transform="translate(905 545)" stroke="#5a1c12" stroke-width="2.4" fill="#ecd9a4"><circle r="38"/><path d="M0,-32 L7,0 L0,32 L-7,0z" fill="#8e2f1e"/><path d="M-32,0 L0,-6 L32,0 L0,6z"/><text y="-42" text-anchor="middle" font-family="Cinzel,serif" font-size="17" fill="#5a1c12" stroke="none">N</text></g></svg>`;
+    return `<svg viewBox="0 0 1000 620" role="img" aria-label="Mappa della provincia di Varese"><defs><radialGradient id="pg" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#f1e0b2"/><stop offset=".7" stop-color="#dcc48c"/><stop offset="1" stop-color="#b8965a"/></radialGradient></defs><rect width="1000" height="620" fill="url(#pg)"/><g fill="#8fb0b8" stroke="#3f5a68" stroke-width="2.4"><path d="M0,120 C60,170 40,250 78,310 S60,430 40,520 L0,560z"/><path d="M140,264 C142,236 178,223 214,224 S284,238 284,262 S250,301 212,300 S138,292 140,264z"/><path d="M214,364 q2,-13 25,-13 t25,13 t-25,13 t-25,-13z"/></g><path d="M607,0 C606,60 574,170 574,210 S598,290 603,330 S612,420 628,470 S650,560 664,620" fill="none" stroke="#5a8494" stroke-width="7" stroke-linecap="round"/><g fill="#d3b980" stroke="#6a4a2c" stroke-width="2.4" stroke-linejoin="round">${monti}</g><g fill="#a3a062" stroke="#5a5030" stroke-width="1.8">${alberi}</g><g fill="none" stroke="#7a3a20" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round">${via('sacromonte', 'varese', 20)}${via('varese', 'vedano', 20)}${via('vedano', 'castiglione', -14)}${via('castiglione', 'jerago', 20)}${via('jerago', 'gallarate', 12)}${via('gallarate', 'samarate', 10)}${via('varese', 'daverio', -22)}${via('daverio', 'samarate', -20)}${via('varese', 'jerago', -30)}</g><g font-family="Cinzel,serif" font-size="17" fill="#3f5a68" font-style="italic"><text x="150" y="268" font-size="15">Lago di Varese</text><text x="10" y="420" transform="rotate(-78 22 420)">Lago Maggiore</text><text x="642" y="470" transform="rotate(74 642 470)">Olona</text></g><g transform="translate(905 545)" stroke="#5a1c12" stroke-width="2.4" fill="#ecd9a4"><circle r="38"/><path d="M0,-32 L7,0 L0,32 L-7,0z" fill="#8e2f1e"/><path d="M-32,0 L0,-6 L32,0 L0,6z"/><text y="-42" text-anchor="middle" font-family="Cinzel,serif" font-size="17" fill="#5a1c12" stroke="none">N</text></g></svg>`;
   },
 };
 const marca = () => glow('#ffd24a', 0.62, 1);

@@ -7,7 +7,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // alle domande del capitolo della mappa risponde giusto, alle altre la prima voce
 G.pickOpt = o => Math.max(0, o.findIndex(t => /PHP|QGIS/.test(t)));
 
-export const bot = { abilita: 0.6, sconfitte: 0, diario: [] };
+export const bot = { abilita: 0.6, piedi: 0, sconfitte: 0, diario: [] };
 let griglia = null,
   via = null,
   ingressi = 0,
@@ -21,7 +21,8 @@ function mappa() {
   const W = G.world;
   if (griglia?.n === ingressi) return griglia;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-  for (const s of W.shapes) {
+  if (W.L.campo) ({ x0, x1, z0, z1 } = W.L.campo);
+  else for (const s of W.shapes) {
     const [ax, az, bx, bz, r] = s.length < 5 ? [s[0], s[1], s[0], s[1], s[2]] : s;
     x0 = Math.min(x0, ax - r, bx - r);
     x1 = Math.max(x1, ax + r, bx + r);
@@ -35,7 +36,7 @@ function mappa() {
     for (let i = 0; i < w; i++) {
       const x = x0 + i,
         z = z0 + j;
-      if (W.sdf(x, z) < -0.7 && !W.cols.some(c => !c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.75)) libera[j * w + i] = 1;
+      if (W.sdf(x, z) < -0.7 && !(W.L.campo ? W.vicini(x, z) : W.cols).some(c => !c.off && Math.hypot(c.x - x, c.z - z) < c.r + 0.75)) libera[j * w + i] = 1;
     }
   return (griglia = { n: ingressi, x0, z0, w, h, libera });
 }
@@ -168,7 +169,17 @@ function cresci() {
 }
 
 function meta() {
-  const o = G.STORY.objective();
+  const o = G.STORY.objective(),
+    S = G.S;
+  if (bot.piedi) {
+    // prima i cavalli di Agnese, poi si esce dai paesi per la strada invece che col carro
+    if (G.zoneId === 'provincia' && !S.flags.cav_cavallo) {
+      const a = G.ents.find(e => e.id === 'agnese');
+      if (a) return [a.p.x, a.p.z];
+    }
+    const u = G.world.S?.uscita;
+    if (u && o && /^Verso /.test(o.t) && G.zoneId !== G.STORY.meta()) return u;
+  }
   if (o?.p) return o.p;
   // le campane di Castiglione non hanno una freccia: qui si suonano nell'ordine giusto
   const st = G.STORY.st;
@@ -206,13 +217,14 @@ function turno() {
   G.lock = null;
   const t = meta();
   if (!t) return fermo();
-  if (G.cur && Math.hypot(t[0] - P.p.x, t[1] - P.p.z) < 5 && attesa.usa <= 0) {
+  if (G.cur && !G.cur.inSella && Math.hypot(t[0] - P.p.x, t[1] - P.p.z) < 5 && attesa.usa <= 0) {
     attesa.usa = 0.8;
     fermo();
     return G.use();
   }
+  if (bot.piedi && G.zoneId === 'provincia' && !P.cav && !(G.fight > 0) && S.flags.cav_cavallo) G.press('KeyV');
   if (attesa.via <= 0) {
-    attesa.via = 1.2;
+    attesa.via = G.world.L.campo ? 5 : 1.2;
     via = strada(t[0], t[1]);
   }
   if (!via?.length) return verso(t[0], t[1]);
