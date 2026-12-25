@@ -562,7 +562,7 @@ export const UI = {
           H = HEROES[io],
           t = G.stats(io),
           camp = h => (h === S.who ? 'Guida' : S.team.includes(h) ? 'In campo' : 'In attesa'),
-          // Ste e Gnagno al PC: si vedono, ma non si possono scegliere
+          // Ste e Mirk al PC: si vedono, ma non si possono scegliere
           via = S.via?.h || [];
         const b = this.shell(
           id,
@@ -728,7 +728,7 @@ export const UI = {
     const S = G.S,
       F = S.flags,
       carro = go;
-    // con la mappa di Ste e Gnagno il Bisonte arriva dovunque
+    // con la mappa di Ste e Mirk il Bisonte arriva dovunque
     go ||= !!F.mappa_ok && G.mode === 'play' && !(G.fight > 0) && !G.bossE;
     const b = this.shell(
       carro ? 'viaggio' : 'mappa',

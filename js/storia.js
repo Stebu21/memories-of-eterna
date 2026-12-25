@@ -169,7 +169,7 @@ const PROVE = {
     },
   },
   jerago: {
-    t: 'Le barricate di Gnagno',
+    t: 'Le barricate di Mirk',
     d: st => (st.T > 0 ? `Smontate le altre barricate: ${st.n} su 4, restano ${Math.ceil(st.T)} secondi` : 'Smontate le quattro barricate prima che si richiudano'),
     apre: ['Le barricate cedono', 'Il portone del castello è spalancato'],
     su(W, st) {
@@ -181,7 +181,7 @@ const PROVE = {
         snd.sfx('incudine');
         if (!st.n++) {
           st.T = 90;
-          UI.toast('Gnagno le ha fatte a molla: 90 secondi e si richiudono');
+          UI.toast('Mirk le ha fatte a molla: 90 secondi e si richiudono');
         } else UI.toast(`Barricate smontate: ${st.n} su 4`);
         if (st.n === 4) {
           st.T = 0;
@@ -203,7 +203,7 @@ const PROVE = {
       UI.toast('Le barricate si sono richiuse. Ricominciate.');
     },
   },
-  // le paline si piantano solo dopo che Ste e Gnagno si sono seduti al PC
+  // le paline si piantano solo dopo che Ste e Mirk si sono seduti al PC
   gallarate: {
     t: 'Le paline del geniere',
     d: st => `Piantate le paline per la mappa: ${st.n} su 3`,
@@ -267,7 +267,7 @@ const PROVE = {
       const L = [
         ['Alba', 'Riki', 'L’Alba. Quella che non arriva da tre giorni. Ancora un poco, e te la restituiamo.'],
         ['Meriggio', 'Pasq', 'Il Meriggio. Il filo d’oro che manca è nelle fedi. Reggerà lo stesso.'],
-        ['Vespro', 'Gnagno', 'Il Vespro. L’ora in cui si smonta il cantiere e si torna a casa. Tutti.'],
+        ['Vespro', 'Mirk', 'Il Vespro. L’ora in cui si smonta il cantiere e si torna a casa. Tutti.'],
         ['Notte', 'Sofia', 'La Notte. Dopo la notte viene il sabato, Ste.'],
       ];
       st.n = 0;
@@ -308,7 +308,7 @@ const palina = (x, z) => G.world.obj(x, z, PROPS.palina, 0.5, { r: 0.6 });
 export const sigillo = (x, z, c, y = 1.5) => G.world.obj(x, z, k => k.cyl(0.42, 0.42, 0.1, 0, 0, 0, { c: '#d9a83c', rx: 1.57, mid: 1, s: 24 }).cyl(0.31, 0.31, 0.14, 0, 0, 0, { c, rx: 1.57, mid: 1, s: 24, e: 1.5 }).tor(0.5, 0.045, 0, 0, 0, { c: '#ffe9a0', s: 24, e: 0.5 }), 0, { y });
 
 /* ---------- Voci nei dialoghi ---------- */
-const chiE = who => Object.keys(HEROES).find(h => HEROES[h].n === who || (h === 'mirko' && who === 'Gnagno'));
+const chiE = who => Object.keys(HEROES).find(h => HEROES[h].n === who || (h === 'mirko' && who === 'Mirk'));
 
 export const STORY = {
   trig: [],
@@ -416,14 +416,14 @@ export const STORY = {
     const f = F(),
       [x, z] = G.world.S.pc,
       alPC = f.mappa_inizio && !f.mappa_ok;
-    // finché la mappa non è pronta, Ste e Gnagno restano seduti qui
+    // finché la mappa non è pronta, Ste e Mirk restano seduti qui
     if (alPC)
       for (const [h, dx] of [['ste', -0.85], ['mirko', 0.85]])
         G.npc(h, x + dx, -5.62, Math.PI, { ...HEROES[h].look, weapon: 0 }, HEROES[h].n, null, { st: 'sit', fisso: 1, libero: 1, dy: 0.1, lato: h === 'ste' ? 2.3 : -2.3 });
     G.thing(null, x, z + 0.5, {
       m: new THREE.Object3D(),
       r: 2.6,
-      label: !f.sigillo_vespro ? 'Il computer di Vero' : !f.mappa_inizio ? 'Guardate il computer' : alPC && !f.bisonte_ok ? 'Parla con Ste e Gnagno' : alPC ? 'Tracciate la mappa' : 'La mappa di Ste e Gnagno',
+      label: !f.sigillo_vespro ? 'Il computer di Vero' : !f.mappa_inizio ? 'Guardate il computer' : alPC && !f.bisonte_ok ? 'Parla con Ste e Mirk' : alPC ? 'Tracciate la mappa' : 'La mappa di Ste e Mirk',
       glow: '#bff0c8',
       gs: 0.2,
       gy: 2.1,
@@ -431,10 +431,10 @@ export const STORY = {
         if (!f.sigillo_vespro) return UI.talk(null, d => d.say('', EVENTS.mappa.lockedMsg));
         if (!f.mappa_inizio) return this.alPC('mappa');
         if (alPC && f.bisonte_ok) return this.alPC('mappa_finale');
-        if (alPC) return UI.talk(null, async d => { for (const [n, id] of [['Ste', 'mappa_ste'], ['Gnagno', 'mappa_gnagno']]) for (const t of this.righe(id)) await d.say(n, t); });
+        if (alPC) return UI.talk(null, async d => { for (const [n, id] of [['Ste', 'mappa_ste'], ['Mirk', 'mappa_gnagno']]) for (const t of this.righe(id)) await d.say(n, t); });
         let r = 0;
         await UI.talk(null, async d => {
-          await d.say('', 'Sullo schermo, la strada per Samarate è ferma al suo posto. In un angolo del foglio: «Ste e Gnagno, terza notte».');
+          await d.say('', 'Sullo schermo, la strada per Samarate è ferma al suo posto. In un angolo del foglio: «Ste e Mirk, terza notte».');
           r = await d.ask(['Apriamo la mappa della provincia.', 'Tracciamo di nuovo la strada.', 'Lasciamola lì, che funziona.']);
         });
         if (r === 0) return UI.travel(true);
@@ -972,7 +972,7 @@ export const STORY = {
     const f = F(),
       m = this.meta();
     if (f.eterna_vinta) UI.banner('Sabato', 'Entrate in chiesa: vi aspettano');
-    else if (f.bisonte_ok && !f.mappa_ok) UI.banner('Le paline sono a posto', 'Tornate da Ste e Gnagno, davanti al PC');
+    else if (f.bisonte_ok && !f.mappa_ok) UI.banner('Le paline sono a posto', 'Tornate da Ste e Mirk, davanti al PC');
     else if (f.mappa_inizio && !f.mappa_ok) UI.banner('Le tre paline', 'Guida Vero: in piazza, nella brughiera e al cotonificio');
     else if (m) {
       const come = f.mappa_ok ? (document.body.classList.contains('touch') ? 'Aprite la mappa e toccate il paese.' : 'Aprite la mappa (M) e scegliete il paese.') : 'Partite col carro.';
@@ -1150,7 +1150,7 @@ export const STORY = {
     if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
     const L = this.luoghi[m];
     if (id !== m) return { t: `Verso ${L[2]}`, d: f.mappa_ok ? 'Aprite la mappa, o partite col carro' : 'Partite col carro', p: this.carro, y: 4.6 };
-    if (id === 'gallarate' && pc) return { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tornate da Ste e Gnagno' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
+    if (id === 'gallarate' && pc) return { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tornate da Ste e Mirk' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
     if (id === 'daverio') return { t: 'Il Giorno del Sì', d: 'Entrate in chiesa', p: W.S.chiesa, y: 4 };
     const gd = GUIDE[id],
       g = gd && !f['v_' + gd] && !S().q[id] && G.ents.find(e => e.id === gd);

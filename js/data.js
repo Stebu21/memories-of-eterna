@@ -70,8 +70,8 @@ export const HEROES = {
     lim: ['Mani della Guaritrice', 'Nessuna ferita resiste: tutti si rialzano.'],
   },
   mirko: {
-    n: 'Gnagno', t: 'Geniere', c: '#ff9a3a', hp: 1.16, dm: 1.02, spd: 0.97, reach: 3.1, slash: '#ffc07a', sup: 'mine',
-    d: 'Mirko, per tutti Gnagno: elmetto con la lampada, gilet arancione e vanghetta sempre in mano. Ponti, strade, mine e barricate: dove c’è lui si passa sempre. Cuore d’oro, già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
+    n: 'Mirk', t: 'Geniere', c: '#ff9a3a', hp: 1.16, dm: 1.02, spd: 0.97, reach: 3.1, slash: '#ffc07a', sup: 'mine',
+    d: 'Mirko, per tutti Mirk: elmetto con la lampada, gilet arancione e vanghetta sempre in mano. Ponti, strade, mine e barricate: dove c’è lui si passa sempre. Cuore d’oro, già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
     look: { skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.8, hat: 'elmetto', coat: '#5f6a44', trim: '#2f3424', bare: 0, gilet: '#f07a1c', weapon: 'vanga', borsa: '#6f5a34', bulk: 1.15, pants: '#4a4a36', skirt: 0 },
     ab: [
       ['granata', 'Granata Stordente', 18, 7, 'Un lampo, un botto, e chi sta vicino al bersaglio resta stordito.', 1],
@@ -79,11 +79,11 @@ export const HEROES = {
       ['carica', 'Carica Cava', 30, 12, 'Apre un varco in linea retta. In qualunque cosa.', 3],
       ['ponte', 'Ponte Bailey', 42, 16, 'Un ponte intero montato in quattro minuti. Sopra il nemico.', 5],
     ],
-    lim: ['Grande Demolizione', 'Mirko conta all’indietro da tre. Al due sono già tutti a terra.'],
+    lim: ['Grande Demolizione', 'Mirk conta all’indietro da tre. Al due sono già tutti a terra.'],
   },
   vero: {
     n: 'Vero', t: 'Fata Meccanica', c: '#e08aff', hp: 0.95, dm: 1.02, spd: 1.03, ranged: '#e08aff', reach: 15, sup: 'cura',
-    d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirko, il suo Gnagno, e titolare dell’officina meccanica di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
+    d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirk e titolare dell’officina meccanica di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
     look: { skin: '#d8a27e', hair: '#0e0b10', eyes: '#2a1a10', eyeE: 0, fem: 1, hs: 'lunghi', coat: '#6f3a96', trim: '#e8c8ff', skirt: 0.72, ali: '#c07aff', hat: 'diadema', weapon: 'inglese', wg: '#e08aff', cintura: '#7a5230', h: 0.9, bulk: 1.08 },
     ab: [
       ['sonno', 'Sonno Fatato', 22, 10, 'Polvere dei sogni: i nemici davanti crollano addormentati.', 1],
@@ -164,7 +164,7 @@ export const RICORDI = {
   spartito: ['Spartito della Marcia Nuziale', 'Scritto da Fabri su un tovagliolo.'],
   fedi: ['Fedi Nuziali', 'Forgiate da Pasq con un filo d’oro del Sigillo del Meriggio.'],
   bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
-  mappa: ['Mappa di Ste e Gnagno', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
+  mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
 };
 
 /* ---------- Nemici ---------- */
