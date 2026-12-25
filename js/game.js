@@ -13,7 +13,7 @@ const V = new THREE.Vector3(),
   V2 = new THREE.Vector3(),
   up = new THREE.Vector3(0, 1, 0),
   KEY = 'eterna3d.salvataggio';
-// salvataggi delle versioni precedenti: abilità di Gnagno rinominate e capitolo della mappa
+// salvataggi delle versioni precedenti: abilità di Mirk rinominate e capitolo della mappa
 function migra(s) {
   if (!s?.flags) return s;
   const f = s.flags;

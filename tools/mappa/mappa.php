@@ -1,5 +1,5 @@
 <?php
-// La mappa di Ste e Gnagno: the map software of the Gallarate chapter, and it really runs.
+// La mappa di Ste e Mirk: the map software of the Gallarate chapter, and it really runs.
 // It reads strade.geojson (OpenStreetMap roads, opens in QGIS too), snaps the crossings of the
 // chapter to the road network, finds the road between them with Dijkstra and writes
 //   js/mappa-dati.js         the map traced on the PC inside the game

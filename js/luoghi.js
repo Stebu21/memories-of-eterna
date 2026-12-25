@@ -834,7 +834,7 @@ export const LAND = {
       k.box(l, 8.4, 1.6, 0, 0, 0, { c: '#a89478', p: 1 }).box(l + 0.1, 0.5, 2.3, 0, 8, 0, { c: '#8f7d66', p: 1 });
       for (let j = 0; j < 3; j++) k.box(l / 5, 1.1, 0.7, (j - 1) * (l / 3), 8.5, 0.6, { c: '#a89478', p: 1 });
       if (i % 4 === 1) k.box(1.7, 4.4, 0.14, 0, 2.6, 0.9, { c: '#5a2a80' }).box(0.8, 0.8, 0.18, 0, 4.6, 0.92, { c: '#e6c15a', rz: 0.78 });
-      // le difese di Gnagno: sacchi di sabbia e travi puntellate
+      // le difese di Mirk: sacchi di sabbia e travi puntellate
       if (i % 2 === 0) {
         for (let q = 0; q < 2; q++) for (let j = 0; j < 4 - q; j++) k.sph(0.42, -1.1 + j * 0.74 + q * 0.37, 0.55 + q * 0.34, 1.3, { c: (j + q) % 2 ? '#b8a478' : '#a08c62', ky: 0.5, kz: 0.75, s: 9 });
       } else for (const s of [-1, 1]) k.box(0.24, 4.6, 0.24, s * l * 0.28, 0.2, 1.5, { c: '#74502e', p: 2, rx: -0.3 }).box(l * 0.7, 0.2, 0.16, 0, 1.9 + s * 0.8, 1.05, { c: '#8a6238', p: 2 });

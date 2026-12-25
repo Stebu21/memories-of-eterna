@@ -1,6 +1,6 @@
 # Memories of Eterna — I Sigilli delle Ore
 
-Dedicated to Riki, Fabri and Gnagno. The game is how Ste asks them to be his best men: the title screen and the opening stay on the adventure, the ask comes once the friends are reunited, and the story ends with the wedding.
+Dedicated to Riki, Fabri and Mirk. The game is how Ste asks them to be his best men: the title screen and the opening stay on the adventure, the ask comes once the friends are reunited, and the story ends with the wedding.
 
 Play online: https://stebu21.github.io/memories-of-eterna/
 
@@ -12,12 +12,12 @@ On Friday evening, the eve of Ste and Sofia's wedding in the church of Daverio, 
 
 - **Riki**: Ste's oldest friend, with him from the start.
 - **Fabri and Elly**: they join at the Collegiata. Pasq, also met there, forges the rings.
-- **Vero and Gnagno (Mirko)**, her husband and the engineer of the group: they join at the Castello.
+- **Vero and Mirk (Mirko)**, her husband and the engineer of the group: they join at the Castello.
 - **Sofia**: she joins at the Officina.
 
-Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to her mechanic's workshop in Gallarate, where Ste and Gnagno remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
+Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to her mechanic's workshop in Gallarate, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
 
-Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Gnagno, one at a time, to be his witnesses, and Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
+Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Mirk, one at a time, to be his witnesses, and Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
 
 ## Platforms
 
@@ -51,10 +51,10 @@ Graphics quality can be changed in Menu → Opzioni.
 
 ## Features
 
-- **Eight playable heroes**, from Ste the mage to Gnagno the engineer (grenades, mines, charges and a falling bridge), each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight.
+- **Eight playable heroes**, from Ste the mage to Mirk the engineer (grenades, mines, charges and a falling bridge), each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight.
 - **Seven boss fights** with attacks marked on the ground, and 21 other enemies.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
-- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Gnagno's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
+- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
 - **Saves**: automatic, manual, and a code to move a game to another device. Saves of version 4.0 still work; those of version 3 do not carry over.

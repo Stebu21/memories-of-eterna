@@ -58,7 +58,7 @@ export const LOOKS = {
 const pg = (l, t, img) => ({ l, t, img });
 export const VOCI = {
   Ste: pg('ste', 'mago, promesso sposo', 'ste'), Riki: pg('riki', 'samurai', 'riki'), Fabri: pg('fabri', 'bardo', 'fabri'), Pasq: pg('pasq', 'fabbro templare', 'pasq'),
-  Elly: pg('elly', 'curatrice', 'elly'), Gnagno: pg('mirko', 'geniere', 'mirko'), Vero: pg('vero', 'fata meccanica', 'vero'), Sofia: pg('sofy', 'fata della luce', 'sofy'),
+  Elly: pg('elly', 'curatrice', 'elly'), Mirk: pg('mirko', 'geniere', 'mirko'), Vero: pg('vero', 'fata meccanica', 'vero'), Sofia: pg('sofy', 'fata della luce', 'sofy'),
   'Rettore Cid': pg('cid', 'Accademia del Sacro Monte', 'cid'), Eterna: pg('eterna', 'Strega del Tempo', 'eterna'), Martina: pg('martina', 'testimone della sposa', 'martina'), Alessia: pg('alessia', 'testimone della sposa', 'alessia'),
   Piera: pg('piera', 'mamma di Ste', 'piera'), Sergio: pg('sergio', 'papà di Ste', 'sergio'), 'Zia di Mirko': pg('zia', 'cartoleria Smoke One', 'zia'), 'Zio di Mirko': pg('zio', 'cartoleria Smoke One', 'zio'),
   Garzone: pg('garzone', 'officina di Vero'), Sarto: pg('sarto', 'sartoria di Gallarate'), Bisonte: pg('', ''),

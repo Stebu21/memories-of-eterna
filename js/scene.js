@@ -50,7 +50,7 @@ export function titolo() {
   const s = G.saved();
   this.scr = document.createElement('div');
   this.scr.className = 'title';
-  this.scr.innerHTML = `<h1>Memories<br>of Eterna</h1><h2>I Sigilli delle Ore</h2><nav class="menu">${s ? `<button data-a="cont">Continua, livello ${+s.lvl}</button>` : ''}<button data-a="new">Nuova avventura</button><button data-a="code">Carica da codice</button><button data-a="opt">Opzioni</button></nav><small>Per Riki, Fabri e Gnagno. Compagni di ogni avventura.</small>`;
+  this.scr.innerHTML = `<h1>Memories<br>of Eterna</h1><h2>I Sigilli delle Ore</h2><nav class="menu">${s ? `<button data-a="cont">Continua, livello ${+s.lvl}</button>` : ''}<button data-a="new">Nuova avventura</button><button data-a="code">Carica da codice</button><button data-a="opt">Opzioni</button></nav><small>Per Riki, Fabri e Mirk. Compagni di tante avventure.</small>`;
   R.append(this.scr);
   snd.music('titolo');
   this.on(this.scr, 'a', async a => {
@@ -264,7 +264,7 @@ export async function matrimonio() {
   };
   G.regia(0, G.cam);
   UI.apri();
-  const nome = { Ste: 'ste', Riki: 'riki', Fabri: 'fabri', Gnagno: 'mirko', Pasq: 'pasq', Sofia: 'sofy', 'Rettore Cid': 'cid' };
+  const nome = { Ste: 'ste', Riki: 'riki', Fabri: 'fabri', Mirk: 'mirko', Pasq: 'pasq', Sofia: 'sofy', 'Rettore Cid': 'cid' };
   const aspettaArrivo = async e => {
     for (let i = 0; i < 400 && e.goal; i++) await sleep(G.fast ? 1 : 60);
   };
@@ -334,7 +334,7 @@ export async function matrimonio() {
       UI.endTalk();
       await sagrato(t);
       return;
-    } else if (w && !(w === 'Gnagno' && T.segui)) su(T[nome[w]], nome[w] === 'ste' ? 0.5 : -0.5);
+    } else if (w && !(w === 'Mirk' && T.segui)) su(T[nome[w]], nome[w] === 'ste' ? 0.5 : -0.5);
     if (w === 'Rettore Cid' && t.startsWith('Siamo qui')) {
       await aspettaArrivo(sposa);
       T.segui = 0;
@@ -394,12 +394,12 @@ async function sagrato(t) {
 /* ---------- Titoli di coda nel parco di Villa Morotti ---------- */
 const CODA = [
   ['Memories of Eterna', 1], ['I Sigilli delle Ore'], ['Il Giorno del Sì'], [''],
-  ['Gli sposi'], ['Ste e Sofia', 1], ['Testimoni dello sposo'], ['Riki, Fabri, Gnagno', 1], ['Testimoni della sposa'], ['Vero, Martina, Alessia', 1],
+  ['Gli sposi'], ['Ste e Sofia', 1], ['Testimoni dello sposo'], ['Riki, Fabri, Mirk', 1], ['Testimoni della sposa'], ['Vero, Martina, Alessia', 1],
   ['Il più piccolo degli invitati'], ['Edo, figlio di Fabri ed Elly, con il suo draghetto blu', 1], ['Le fedi, battute a mano'], ['Pasq', 1], ['Celebrante'], ['Rettore Cid', 1],
   ['La chiesa'], ['Daverio, accanto a Villa Morotti', 1], ['La festa'], ['Nel parco di Villa Morotti, sotto le lucine', 1], ['La marcia nuziale, scritta su un tovagliolo'], ['Fabri', 1],
-  ['L’arco di fiori, collaudato fino a duecento chili'], ['Gnagno', 1], ['L’auto degli sposi'], ['Il Bisonte, guidato da Vero', 1], ['In prima fila'], ['Piera e Sergio, i genitori dello sposo', 1], ['Ospite inattesa'], ['Eterna, che ha ricominciato a contare le ore', 1],
-  ['Con la partecipazione di'], ['Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, Varese, Daverio', 1], ['Forniture di cancelleria'], ['Smoke One, gli zii di Mirko', 1], ['La mappa, in PHP e QGIS'], ['Ste e Gnagno. Strade © OpenStreetMap contributors', 1], ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»'], [''],
-  ['Questa avventura è dedicata a'], ['Riki, Fabri e Gnagno', 1], ['Compagni di ogni avventura, e ora i miei testimoni.'], ['Grazie per aver detto sì. Ste'], [''],
+  ['L’arco di fiori, collaudato fino a duecento chili'], ['Mirk', 1], ['L’auto degli sposi'], ['Il Bisonte, guidato da Vero', 1], ['In prima fila'], ['Piera e Sergio, i genitori dello sposo', 1], ['Ospite inattesa'], ['Eterna, che ha ricominciato a contare le ore', 1],
+  ['Con la partecipazione di'], ['Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, Varese, Daverio', 1], ['Forniture di cancelleria'], ['Smoke One, gli zii di Mirko', 1], ['La mappa, in PHP e QGIS'], ['Ste e Mirk. Strade © OpenStreetMap contributors', 1], ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»'], [''],
+  ['Questa avventura è dedicata a'], ['Riki, Fabri e Mirk', 1], ['Compagni di tante avventure, e ora i miei testimoni.'], ['Grazie per aver detto sì. Ste'], [''],
   ['E vissero felici, in un tempo che scorre.', 1], [''], ['Fine', 1],
 ];
 export async function titoliDiCoda() {

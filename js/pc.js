@@ -1,4 +1,4 @@
-// Lo schermo del PC nell'officina di Vero: Ste e Gnagno tracciano la mappa come all'università.
+// Lo schermo del PC nell'officina di Vero: Ste e Mirk tracciano la mappa come all'università.
 //   pc('prova')    il programma cerca la strada da solo, e la strada si riavvolge
 //   pc('traccia')  chi gioca traccia il percorso fino a Samarate, incrocio per incrocio
 // Le strade sono vere (OpenStreetMap): tools/mappa/mappa.php le trasforma in js/mappa-dati.js.
@@ -91,7 +91,7 @@ export function pc(modo) {
   if (G.fast && !G.pcLento) return Promise.resolve();
   const R = document.getElementById('ui'),
     t = document.createElement('template');
-  t.innerHTML = `<div class="pc" role="dialog" aria-label="Il PC di Ste e Gnagno"><section>
+  t.innerHTML = `<div class="pc" role="dialog" aria-label="Il PC di Ste e Mirk"><section>
     <header><b>mappa_brughiera.qgz, QGIS</b><i></i><i></i><i></i></header>
     <nav><span>Progetto</span><span>Modifica</span><span>Vista</span><span>Vettore</span><span>Plugin</span><span>Aiuto</span></nav>
     <aside><div class="liv"><h3>Livelli</h3>${[

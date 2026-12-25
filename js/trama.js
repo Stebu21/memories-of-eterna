@@ -2,7 +2,7 @@
 // Gli stessi luoghi, mostri e personaggi di The Menace of Eterna, ma con un altro motivo per partire:
 // Ste deve sposare Sofia nella chiesa di Daverio, vicino a Villa Morotti; Eterna, dal Santuario del Sacro Monte,
 // ha fermato il tempo alla vigilia delle nozze,
-// e prima del giorno del Sì Ste vuole riunire i suoi amici e chiedere a Riki, Fabri e Gnagno di fargli da testimoni.
+// e prima del giorno del Sì Ste vuole riunire i suoi amici e chiedere a Riki, Fabri e Mirk di fargli da testimoni.
 //
 // NPC: id -> lista di varianti; vince la prima il cui "if" è soddisfatto.
 //   if: { has:[flag...], not:[flag...] }
@@ -129,9 +129,9 @@ export const NPCS = {
   ],
   jerago_castellano: [
     { if:{ has:['sigillo_vespro'] }, name:'Castellano',
-      lines:['Il castello è di nuovo silenzioso. Vero e Gnagno vi hanno seguito? Lei avrà nostalgia della sua officina di Gallarate. E dove va lei, va suo marito.'] },
+      lines:['Il castello è di nuovo silenzioso. Vero e Mirk vi hanno seguito? Lei avrà nostalgia della sua officina di Gallarate. E dove va lei, va suo marito.'] },
     { name:'Castellano', lines:['Nel Castello di Jerago si è insediato un cavaliere che non appartiene a questo tempo. Vero, la fata meccanica di Gallarate, era salita a riparare l’orologio del mastio ed è rimasta dentro!',
-      'E suo marito Mirko, il geniere, quello che tutti chiamano Gnagno, è entrato a riprenderla con pala ed elmetto. Da allora dalle finestre escono scintille fatate, e il portone è tutto barricate.'] },
+      'E suo marito Mirko, il geniere, quello che tutti chiamano Mirk, è entrato a riprenderla con pala ed elmetto. Da allora dalle finestre escono scintille fatate, e il portone è tutto barricate.'] },
   ],
   jerago_contadina: [
     { name:'Contadina', lines:['Da Jerago, scendendo a sud, c’è Gallarate; e da lì, a ovest, Samarate. O almeno c’era: chi prende quella strada, ormai, torna indietro senza aver girato.'] },
@@ -196,9 +196,9 @@ export const NPCS = {
                          'Ci servono le tre paline: piazza, brughiera e cotonificio. Vero, siamo nelle tue mani.'] },
   ],
   mappa_gnagno: [
-    { if:{ has:['bisonte_ok'] }, name:'Gnagno', lines:['Amore, il minimo del Bisonte si sente da qui. Musica. Vieni, che finiamo.'] },
-    { if:{ has:['punto_piazza'] }, name:'Gnagno', lines:['Le paline tengono. Dritte come le pianto io. Quasi.'] },
-    { name:'Gnagno', lines:['Io detto i rilievi, Ste scrive il codice. Come all’università: solo che allora non avevo una moglie che mi portava il caffè.',
+    { if:{ has:['bisonte_ok'] }, name:'Mirk', lines:['Amore, il minimo del Bisonte si sente da qui. Musica. Vieni, che finiamo.'] },
+    { if:{ has:['punto_piazza'] }, name:'Mirk', lines:['Le paline tengono. Dritte come le pianto io. Quasi.'] },
+    { name:'Mirk', lines:['Io detto i rilievi, Ste scrive il codice. Come all’università: solo che allora non avevo una moglie che mi portava il caffè.',
                             'Vero, dicevo così. Per dire. Il caffè me lo faccio da solo.'] },
   ],
   gallarate_sarta: [
@@ -221,7 +221,7 @@ export const NPCS = {
     { if:{ has:['game_done'] }, name:'Rettore Cid',
       lines:['Il registro è firmato, la stola torna nell’armadio. Il più bel matrimonio che abbia mai celebrato. Non ditelo agli altri.'] },
     { if:{ has:['eterna_vinta'] }, name:'Rettore Cid',
-      lines:['Eccovi! La chiesa è pronta, gli invitati sono seduti e Gnagno ha già montato l’arco di fiori. Regge duecento chili, dice.',
+      lines:['Eccovi! La chiesa è pronta, gli invitati sono seduti e Mirk ha già montato l’arco di fiori. Regge duecento chili, dice.',
              'Ste, entra dalla porta e mettiti all’altare coi tuoi testimoni. La sposa arriverà quando deve: è la regola.'] },
     { if:{ has:['intro_done'] }, name:'Rettore Cid',
       lines:['Sono venuto a vedere la chiesa dove vi sposerò. È tutto pronto, tranne il sabato.',
@@ -263,7 +263,7 @@ export const EVENTS = {
     map:'accademia', when:'enter', if:{ not:['intro_done'] },
     steps:[
       { d:[
-        ['','Questa avventura è dedicata a Riki, Fabri e Gnagno. Compagni di ogni avventura, da sempre.'],
+        ['','Questa avventura è dedicata a Riki, Fabri e Mirk. Compagni di tante avventure.'],
         ['','Accademia del Sacro Monte — aula magna. Venerdì, ore 18:00. Di nuovo.'],
         ['Riki','Ste. Hai la faccia di chi deve dire una cosa importante e non sa da dove cominciare.'],
         ['Ste','Ho chiesto a Sofia di sposarmi.'],
@@ -279,8 +279,8 @@ export const EVENTS = {
         ['Rettore Cid','Il Santuario è protetto da una barriera che cede solo ai Quattro Sigilli delle Ore: Alba, Meriggio, Vespro e Notte.'],
         ['Rettore Cid','Sono custoditi a Vedano Olona, Castiglione Olona, Jerago e Samarate, da custodi corrotti dal potere di Eterna.'],
         ['Ste','Quattro sigilli, quattro mostri, una strega. E poi un matrimonio.'],
-        ['Ste','Riki, c’è un’altra cosa. Non mi sposo senza i miei amici: Fabri è in giro col liuto per la valle dell’Olona, Gnagno è a Jerago con Vero, sua moglie, Sofia tiene a bada le officine di Samarate.'],
-        ['Ste','Li ritroviamo tutti. E quando saremo tutti insieme, ho una domanda da fare. A te, a Fabri e a Gnagno.'],
+        ['Ste','Riki, c’è un’altra cosa. Non mi sposo senza i miei amici: Fabri è in giro col liuto per la valle dell’Olona, Mirk è a Jerago con Vero, sua moglie, Sofia tiene a bada le officine di Samarate.'],
+        ['Ste','Li ritroviamo tutti. E quando saremo tutti insieme, ho una domanda da fare. A te, a Fabri e a Mirk.'],
         ['Riki','Una domanda? A me? ...Ste, se è quello che penso, mi metto a piangere adesso.'],
         ['Ste','Non adesso. Quando saremo tutti insieme.'],
         ['Rettore Cid','Allora da oggi siete operativi. Trovate gli amici lungo la strada: da soli non arrivereste al Vespro.'],
@@ -351,15 +351,15 @@ export const EVENTS = {
   },
 
   castello: {
-    if:{ not:['sigillo_vespro'] }, need:'sigillo_meriggio', lockedMsg:'Una barricata di travi e sacchi di sabbia chiude il portone. Dall’altra parte, Gnagno urla: «Senza il Sigillo del Meriggio questa non la smonto!» Prima Castiglione Olona.',
+    if:{ not:['sigillo_vespro'] }, need:'sigillo_meriggio', lockedMsg:'Una barricata di travi e sacchi di sabbia chiude il portone. Dall’altra parte, Mirk urla: «Senza il Sigillo del Meriggio questa non la smonto!» Prima Castiglione Olona.',
     steps:[
       { d:[
         ['','Il portone del Castello di Jerago è spalancato. Dal mastio scende una polvere luccicante e il cortile è un labirinto di barricate, sacchi di sabbia e passerelle: qualcuno tiene a bada qualcosa.'],
         ['Vero','Ospiti! Perfetto tempismo: la mia polvere di fata sta finendo.'],
-        ['Gnagno','E le mie barricate reggono ancora dieci minuti. Undici, se nessuno respira. STE?! Che ci fa lo sposo qui, alla vigilia delle nozze?'],
-        ['Ste','La vigilia dura da tre giorni, Gnagno. Sono venuto a prendervi.'],
+        ['Mirk','E le mie barricate reggono ancora dieci minuti. Undici, se nessuno respira. STE?! Che ci fa lo sposo qui, alla vigilia delle nozze?'],
+        ['Ste','La vigilia dura da tre giorni, Mirk. Sono venuto a prendervi.'],
         ['Vero','Io ero qui per l’orologio del mastio. Un lavoretto, avevo detto a mio marito. Un’oretta.'],
-        ['Gnagno','Mia moglie non torna per cena, io prendo pala ed elmetto. Genio militare: dove si passa, si passa.'],
+        ['Mirk','Mia moglie non torna per cena, io prendo pala ed elmetto. Genio militare: dove si passa, si passa.'],
         ['Cavaliere Senza Tempo','...ho servito questo castello per ottocento anni. Il Vespro è MIO.'],
         ['Vero','È un cavaliere del Trecento, poverino. Eterna gli ha promesso di riavere la sua epoca.'],
         ['Riki','Un guerriero di ottocento anni. Finalmente un avversario con esperienza.'],
@@ -368,15 +368,15 @@ export const EVENTS = {
       { d:[
         ['','Il cavaliere si inginocchia, e per un istante l’armatura è di nuovo lucida, giovane. Poi, polvere. Resta il SIGILLO DEL VESPRO.'],
         ['Vero','Riposa, messere. ...Bene! Veniamo con voi. L’orologio del mastio è a posto, e c’è un matrimonio da salvare.'],
-        ['Gnagno','Aspettate. Uno sposo senza fiori non è uno sposo, è uno che passava di lì.'],
-        ['','Gnagno sparisce nel giardino del mastio con la tronchese e torna con un mazzo di rose e fiori della brughiera, legati con filo d’ottone e tre nodi da ponte.'],
-        ['Gnagno','Il bouquet per Sofia. Rose del mastio, erica e una spiga di grano per la fortuna. Non si smonta: l’ho collaudato.'],
+        ['Mirk','Aspettate. Uno sposo senza fiori non è uno sposo, è uno che passava di lì.'],
+        ['','Mirk sparisce nel giardino del mastio con la tronchese e torna con un mazzo di rose e fiori della brughiera, legati con filo d’ottone e tre nodi da ponte.'],
+        ['Mirk','Il bouquet per Sofia. Rose del mastio, erica e una spiga di grano per la fortuna. Non si smonta: l’ho collaudato.'],
         ['Vero','Ci ho messo la polvere di fata, così non appassisce. Lui progetta, io faccio funzionare: siamo sposati per questo.'],
-        ['Riki','Fabri, Gnagno... manca solo Sofia, Ste.'],
-        ['Gnagno','Manca Sofia per cosa? Perché tutti fanno quella faccia?'],
+        ['Riki','Fabri, Mirk... manca solo Sofia, Ste.'],
+        ['Mirk','Manca Sofia per cosa? Perché tutti fanno quella faccia?'],
         ['Ste','A Samarate. Quando saremo tutti insieme.'],
         ['Vero','Allora si passa da Gallarate, dalla mia officina: la strada per Samarate parte da lì. Solo che da quando il tempo è fermo non arriva più da nessuna parte.'],
-        ['','Vero e Gnagno si sono uniti alla squadra! Hai ottenuto il Sigillo del Vespro (3/4). Prossima meta: l’officina di Vero, a Gallarate.'],
+        ['','Vero e Mirk si sono uniti alla squadra! Hai ottenuto il Sigillo del Vespro (3/4). Prossima meta: l’officina di Vero, a Gallarate.'],
       ]},
       { item:'bouquet', qty:1 },
       { join:'vero' }, { join:'mirko' }, { flag:'vero_join' }, { flag:'mirko_join' }, { flag:'sigillo_vespro' }, { heal:true },
@@ -384,32 +384,32 @@ export const EVENTS = {
     doneSteps:[ { d:[['','Il castello è quieto. Sul mastio, una bandiera nuova saluta il tramonto.']] } ],
   },
 
-  // ---- Gallarate: la mappa. Ste e Gnagno restano al PC, Vero guida gli altri ----
+  // ---- Gallarate: la mappa. Ste e Mirk restano al PC, Vero guida gli altri ----
   mappa: {
     if:{ not:['mappa_inizio'] }, need:'sigillo_vespro', lockedMsg:'Il computer dell’officina di Vero. È spento, con un biglietto: «Torno subito. Vero». Meglio cercarla prima al castello di Jerago.',
     steps:[
       { d:[
         ['','L’officina meccanica di Vero, a Gallarate. Odore d’olio, un’auto sul ponte, una radio che passa sempre la stessa canzone.'],
         ['Vero','Benvenuti nel mio vero castello. Ali da fata, mani da meccanico: qui riparo tutto quello che ha un motore. E anche qualche incubo.'],
-        ['Gnagno','Io costruisco i ponti, lei ci fa passare sopra i camion. Un matrimonio solido.'],
+        ['Mirk','Io costruisco i ponti, lei ci fa passare sopra i camion. Un matrimonio solido.'],
         ['Vero','Il problema è là fuori. La brughiera tra qui e Samarate si è arrotolata: tre clienti partiti per Samarate, tre clienti tornati qui. Senza mai girare il volante.'],
         ['Riki','Eterna. Ha piegato le strade per tenerci lontani da Sofia.'],
         ['Fabri','E una mappa? Una mappa e si passa.'],
         ['Vero','Quelle di carta dicono com’era ieri. Ce ne vuole una che segua le strade mentre si spostano. Avrei solo quel computer là in fondo, ma lo uso per le fatture...'],
-        ['','Ste e Gnagno si voltano verso il PC. Poi, piano, si guardano.'],
-        ['Ste','Gnagno. L’esame di cartografia.'],
-        ['Gnagno','Università. Tre notti, due moka, e il progetto consegnato alle sette e cinquantotto.'],
+        ['','Ste e Mirk si voltano verso il PC. Poi, piano, si guardano.'],
+        ['Ste','Mirk. L’esame di cartografia.'],
+        ['Mirk','Università. Tre notti, due moka, e il progetto consegnato alle sette e cinquantotto.'],
         ['Ste','Una mappa tracciata al computer, strada per strada. L’abbiamo già fatto. Possiamo rifarlo.'],
-        ['Gnagno','Il genio militare traccia strade da sempre. Io faccio i rilievi, tu scrivi il codice. Siediti, Ste.'],
+        ['Mirk','Il genio militare traccia strade da sempre. Io faccio i rilievi, tu scrivi il codice. Siediti, Ste.'],
       ]},
       { quiz:{ q:'Su che base si disegna?', ok:0, options:[
         { label:'QGIS e mappe open source', reply:[['Ste','OpenStreetMap: strade vere, disegnate da chi ci abita, libere per tutti. Le apriamo in QGIS e ci lavoriamo sopra.']] },
-        { label:'La tovaglia dell’osteria', reply:[['Fabri','Io ce l’ho! C’è anche una macchia di vino a forma di Lago di Varese.'], ['Gnagno','No, Fabri.']] },
+        { label:'La tovaglia dell’osteria', reply:[['Fabri','Io ce l’ho! C’è anche una macchia di vino a forma di Lago di Varese.'], ['Mirk','No, Fabri.']] },
         { label:'La memoria di Riki', reply:[['Riki','Io ricordo ogni duello. Le rotonde, no.']] },
       ]}},
       { quiz:{ q:'E il programma, in che linguaggio?', ok:1, options:[
-        { label:'Rune dell’Accademia', reply:[['Ste','L’ultima volta che ho compilato delle rune è sparito il «Galateo del Matrimonio».'], ['Gnagno','Quindi eri stato TU.']] },
-        { label:'PHP', reply:[['Gnagno','PHP. Come all’università.'], ['Ste','Legge le strade, trova gli incroci, calcola il percorso. Non è elegante, ma la mattina dopo funziona ancora.']] },
+        { label:'Rune dell’Accademia', reply:[['Ste','L’ultima volta che ho compilato delle rune è sparito il «Galateo del Matrimonio».'], ['Mirk','Quindi eri stato TU.']] },
+        { label:'PHP', reply:[['Mirk','PHP. Come all’università.'], ['Ste','Legge le strade, trova gli incroci, calcola il percorso. Non è elegante, ma la mattina dopo funziona ancora.']] },
         { label:'Una ballata', reply:[['Fabri','In endecasillabi! ...Va bene, sto zitto.']] },
       ]}},
       { flag:'mappa_prova' },
@@ -417,15 +417,15 @@ export const EVENTS = {
       { d:[
         ['','Sullo schermo la riga rossa parte da Gallarate, arriva quasi a Samarate... e si riavvolge come un nastro.'],
         ['Ste','Il programma gira. Mancano i punti fissi: tre capisaldi veri, presi sul posto. Con quelli, la strada sta ferma.'],
-        ['Gnagno','Tre paline da geniere: una in piazza, una nella brughiera, una al vecchio cotonificio. Le pianterei io, ma se mi alzo da qui Ste scrive le coordinate al contrario.'],
+        ['Mirk','Tre paline da geniere: una in piazza, una nella brughiera, una al vecchio cotonificio. Le pianterei io, ma se mi alzo da qui Ste scrive le coordinate al contrario.'],
         ['Ste','È successo una volta sola.'],
-        ['Gnagno','Eravamo finiti in Somalia, Ste.'],
+        ['Mirk','Eravamo finiti in Somalia, Ste.'],
         ['Vero','Allora voi due non vi muovete da quella sedia. Alle paline ci pensiamo noi. Gallarate è casa mia: guido io.'],
         ['Ste','Un’altra cosa: la corrente va e viene. Se salta, perdiamo tutto.'],
         ['Vero','Il gruppo elettrogeno sta sul Bisonte, il mio carro attrezzi. L’ho lasciato al cotonificio la sera in cui si è fermato il tempo. Lo riporto a casa.'],
-        ['Gnagno','Vero... stai attenta.'],
+        ['Mirk','Vero... stai attenta.'],
         ['Vero','Sempre, amore. E tu salva ogni cinque minuti.'],
-        ['','Ste e Gnagno restano al PC: finché la mappa non è pronta non sono in squadra. Guida Vero! Piantate le tre paline: in piazza, nella brughiera fuori dal paese e al vecchio cotonificio, in fondo alla strada.'],
+        ['','Ste e Mirk restano al PC: finché la mappa non è pronta non sono in squadra. Guida Vero! Piantate le tre paline: in piazza, nella brughiera fuori dal paese e al vecchio cotonificio, in fondo alla strada.'],
       ]},
       { flag:'mappa_inizio' }, { away:['ste','mirko'], lead:'vero' }, { heal:true },
     ],
@@ -449,7 +449,7 @@ export const EVENTS = {
       { d:[
         ['','In mezzo all’erica la strada fa una curva, poi un’altra, poi torna su sé stessa. Vero pianta la palina e la strada si raddrizza di colpo, come un filo tirato.'],
         ['Elly','Ha funzionato! Guardate: l’incrocio ha smesso di muoversi.'],
-        ['Gnagno','(alla radio) Punto ricevuto. Ste ha scritto trecento righe di PHP e ne funzionano duecentonovantanove.'],
+        ['Mirk','(alla radio) Punto ricevuto. Ste ha scritto trecento righe di PHP e ne funzionano duecentonovantanove.'],
         ['Ste','(alla radio) Era un punto e virgola. È SEMPRE un punto e virgola.'],
         ['Vero','Adesso il cotonificio, in fondo alla strada. Arrivo, Bisonte.'],
       ]},
@@ -473,7 +473,7 @@ export const EVENTS = {
         ['Vero','Candele sporche di magia nera. Tre minuti. ...Due. Ecco, senti che minimo? Bentornato, bestione.'],
         ['Elly','L’ha curato. Come faccio io, ma con più olio.'],
         ['','Vero pianta l’ultima palina nel cortile e accende il gruppo elettrogeno. Alla radio, qualcuno esulta.'],
-        ['Gnagno','(alla radio) TRE PUNTI SU TRE! Vero, sei la donna della mia vita!'],
+        ['Mirk','(alla radio) TRE PUNTI SU TRE! Vero, sei la donna della mia vita!'],
         ['Vero','Lo so, amore: abbiamo anche il certificato. Salite tutti: si torna in officina.'],
       ]},
       { flag:'punto_cotonificio' }, { flag:'bisonte_ok' }, { heal:true },
@@ -487,17 +487,17 @@ export const EVENTS = {
       { d:[
         ['','In officina è tornata la corrente. Davanti al PC, sei tazze vuote e due facce da terza notte d’esame.'],
         ['Ste','I punti sono perfetti e la mappa sta in piedi. Manca solo l’ultima cosa: tracciare la strada.'],
-        ['Gnagno','Da qui a Samarate, toccando le tre paline. Come in aula, solo che stavolta all’esame c’è una strega.'],
+        ['Mirk','Da qui a Samarate, toccando le tre paline. Come in aula, solo che stavolta all’esame c’è una strega.'],
       ]},
       { pc:'traccia' },
       { d:[
         ['','La ventola urla, il programma macina, la riga rossa arriva a Samarate. E ci resta.'],
-        ['Ste','Funziona. FUNZIONA! Gnagno, al primo colpo!'],
-        ['Gnagno','Al settantatreesimo. Ma agli altri diciamo al primo.'],
+        ['Ste','Funziona. FUNZIONA! Mirk, al primo colpo!'],
+        ['Mirk','Al settantatreesimo. Ma agli altri diciamo al primo.'],
         ['Riki','Trenta e lode. E adesso alzatevi da quella sedia.'],
         ['Vero','La metto sul tablet del Bisonte. Voi toccate il paese sulla mappa, a guidare ci penso io.'],
-        ['Gnagno','Elmetto, piccone, moglie. C’è tutto: si riparte.'],
-        ['','Ste e Gnagno tornano in squadra! Hai ottenuto la Mappa di Ste e Gnagno: aprendo la mappa, da qualunque posto, si viaggia col Bisonte. La strada per Samarate è aperta!'],
+        ['Mirk','Elmetto, piccone, moglie. C’è tutto: si riparte.'],
+        ['','Ste e Mirk tornano in squadra! Hai ottenuto la Mappa di Ste e Mirk: aprendo la mappa, da qualunque posto, si viaggia col Bisonte. La strada per Samarate è aperta!'],
       ]},
       { item:'mappa', qty:1 }, { flag:'mappa_ok' }, { back:true }, { heal:true },
     ],
@@ -511,10 +511,10 @@ export const EVENTS = {
         ['Sofia','La barriera sta cedendo... Ste, Riki, tutti: quando si rompe, colpite insieme.'],
         ['Riki','Arrotolato come un gatto. Un gatto di quaranta tonnellate.'],
         ['Vero','Sentite il minimo: è scarburato. Quel drago non vede un’officina da anni.'],
-        ['Gnagno','Io dico di svegliarlo con una carica piccola. Piccolissima.'],
+        ['Mirk','Io dico di svegliarlo con una carica piccola. Piccolissima.'],
         ['Sofia','Il piano prevedeva SILENZIO—'],
         ['Drago d’Acciaio','...SISTEMI DI COMBATTIMENTO... RIATTIVATI...'],
-        ['Gnagno','Visto? Si è svegliato da solo. Esplosivo risparmiato.'],
+        ['Mirk','Visto? Si è svegliato da solo. Esplosivo risparmiato.'],
       ]},
       { battle:'boss_drago_acciaio' },
       { d:[
@@ -528,9 +528,9 @@ export const EVENTS = {
       { scene:'falo' },
       { d:[
         ['','Quella sera — la stessa sera, per la quarta volta — la squadra accende un fuoco nei prati di Samarate.'],
-        ['','Ste, Riki, Sofia, Fabri, Elly, Pasq, Gnagno e Vero. Per la prima volta da settimane, tutti insieme.'],
+        ['','Ste, Riki, Sofia, Fabri, Elly, Pasq, Mirk e Vero. Per la prima volta da settimane, tutti insieme.'],
         ['Fabri','Allora, Ste. Siamo tutti qui. Ci hai trascinati per mezza provincia dicendo «quando saremo tutti insieme».'],
-        ['Gnagno','Siamo tutti insieme. Parla, o ti mino le scarpe.'],
+        ['Mirk','Siamo tutti insieme. Parla, o ti mino le scarpe.'],
         ['Ste','...Va bene.'],
         ['Ste','Domani — quando domani arriverà — sposo Sofia. E per stare lì davanti all’altare mi servono tre persone accanto.'],
         ['Ste','Le tre persone che mi hanno visto cadere, rialzarmi, sbagliare e ricominciare. Quelle che ci sono sempre state.'],
@@ -565,7 +565,7 @@ export const EVENTS = {
         ['Eterna','Resta con me nella vigilia, Ste. Nessuno invecchia. Nessuno se ne va. Nessuna promessa si rompe.'],
         ['Ste','Nessuna promessa si mantiene, vuoi dire.'],
         ['Riki','Una promessa vale perché c’è un domani in cui mantenerla.'],
-        ['Gnagno','E un ponte serve se qualcuno arriva dall’altra parte. Lo dico da geniere.'],
+        ['Mirk','E un ponte serve se qualcuno arriva dall’altra parte. Lo dico da geniere.'],
         ['Fabri','E le canzoni finiscono. È questo che le rende belle.'],
         ['Eterna','...Allora scorrete via.'],
       ]},
@@ -595,7 +595,7 @@ export const EVENTS = {
     steps:[
       { d:[
         ['','La chiesa di Daverio, accanto a Villa Morotti. Le campane suonano a festa e le porte sono spalancate.'],
-        ['Gnagno','L’arco di fiori è montato e collaudato: duecento chili. Non appoggiatevi lo stesso.'],
+        ['Mirk','L’arco di fiori è montato e collaudato: duecento chili. Non appoggiatevi lo stesso.'],
         ['Vero','L’auto degli sposi è qua fuori: è il Bisonte, lucidato. Coi nastri bianchi sulla gru.'],
         ['Fabri','Ste, hai le fedi? No, aspetta, le ha Pasq. Hai il cuore? Quello sì, si vede.'],
         ['Riki','Andiamo. Tutti e quattro insieme, come sempre.'],
@@ -632,28 +632,28 @@ export const TESTIMONI = {
       ['Elly','Edo ha alzato il draghetto. Vuol dire sì anche lui.'],
     ],
     mirko:[
-      ['Ste','Gnagno. Mirko. Tu sei quello che dice le cose come stanno, e poi ti costruisce il ponte per arrivarci. Hai passato con me le notti d’esame e quella della mappa. Vuoi essere il mio testimone?'],
-      ['Gnagno','...Mi stai chiedendo di stare in piedi per un’ora, vestito bene, senza elmetto?'],
-      ['Vero','Gnagno.'],
-      ['Gnagno','Sì. Ovvio che sì, Ste. C’ero quando scrivevi le coordinate al contrario; ci sarò anche quando azzecchi la strada. E l’arco della chiesa lo monto io.'],
+      ['Ste','Mirk. Tu sei quello che dice le cose come stanno, e poi ti costruisce il ponte per arrivarci. Hai passato con me le notti d’esame e quella della mappa. Vuoi essere il mio testimone?'],
+      ['Mirk','...Mi stai chiedendo di stare in piedi per un’ora, vestito bene, senza elmetto?'],
+      ['Vero','Mirk.'],
+      ['Mirk','Sì. Ovvio che sì, Ste. C’ero quando scrivevi le coordinate al contrario; ci sarò anche quando azzecchi la strada. E l’arco della chiesa lo monto io.'],
     ],
   },
   done:[
     ['Riki','Allora siamo in tre.'],
     ['Fabri','Il trio dei testimoni. Ci scrivo una ballata.'],
-    ['Gnagno','Niente ballate. Un abbraccio, e basta.'],
-    ['','Riki, Fabri e Gnagno stringono Ste in un abbraccio che fa scricchiolare le spalle a tutti e quattro.'],
+    ['Mirk','Niente ballate. Un abbraccio, e basta.'],
+    ['','Riki, Fabri e Mirk stringono Ste in un abbraccio che fa scricchiolare le spalle a tutti e quattro.'],
   ],
 };
 
 // La cerimonia: battute in ordine, disegnate davanti all’altare della chiesa di Daverio.
 export const WEDDING = [
   ['','La chiesa di Daverio, vicino a Villa Morotti. Sabato, mezzogiorno. Il sole entra dalle vetrate e i banchi sono pieni.'],
-  ['','Accanto a Ste, all’altare: Riki, Fabri e Gnagno. Accanto alla sposa: Vero, Martina e Alessia. In prima fila Pasq custodisce le fedi, ed Elly tiene in braccio il piccolo Edo.'],
+  ['','Accanto a Ste, all’altare: Riki, Fabri e Mirk. Accanto alla sposa: Vero, Martina e Alessia. In prima fila Pasq custodisce le fedi, ed Elly tiene in braccio il piccolo Edo.'],
   ['Fabri','(sottovoce) Ste. Respira. È solo il giorno più importante della tua vita.'],
   ['Riki','(sottovoce) Fabri, se non stai zitto ti lego al campanile.'],
-  ['','Si aprono le porte. Sofia entra col bouquet di Gnagno, e le sue ali di luce illuminano tutta la navata.'],
-  ['Gnagno','(sottovoce) Il bouquet. Guardate il bouquet. Nemmeno un nodo si è mosso.'],
+  ['','Si aprono le porte. Sofia entra col bouquet di Mirk, e le sue ali di luce illuminano tutta la navata.'],
+  ['Mirk','(sottovoce) Il bouquet. Guardate il bouquet. Nemmeno un nodo si è mosso.'],
   ['Rettore Cid','Siamo qui riuniti, finalmente in un giorno che arriva, per unire Ste e Sofia.'],
   ['Rettore Cid','Ste, vuoi accogliere Sofia come tua sposa, nel tempo che scorre, in ogni ora che verrà?'],
   ['Ste','Sì. In ogni ora che verrà.'],
@@ -662,21 +662,21 @@ export const WEDDING = [
   ['Pasq','Le fedi.'],
   ['','Pasq apre il pugno: le due fedi d’oro brillano come il Sigillo del Meriggio. Ste e Sofia se le scambiano.'],
   ['Rettore Cid','I testimoni firmino il registro.'],
-  ['','Riki firma per primo, asciugandosi gli occhi. Fabri firma con uno svolazzo. Gnagno firma, e controlla che il tavolo sia in bolla.'],
+  ['','Riki firma per primo, asciugandosi gli occhi. Fabri firma con uno svolazzo. Mirk firma, e controlla che il tavolo sia in bolla.'],
   ['Rettore Cid','Per il potere delle Ore e dell’Accademia del Sacro Monte, vi dichiaro marito e moglie. Ste, puoi baciare la sposa.'],
   ['','...'],
   ['Fabri','MUSICA!'],
   ['','In braccio a Elly, Edo agita il suo draghetto blu a tempo di musica.'],
-  ['','Il liuto di Fabri attacca la marcia scritta sul tovagliolo. Gnagno fa brillare una carica di petali, che piovono dal soffitto. Vero e Sofia accendono mille lucciole.'],
+  ['','Il liuto di Fabri attacca la marcia scritta sul tovagliolo. Mirk fa brillare una carica di petali, che piovono dal soffitto. Vero e Sofia accendono mille lucciole.'],
   ['','Sul sagrato, Eterna guarda gli sposi uscire tra il riso e i petali. Poi si volta, e se ne va lungo il viale di Villa Morotti, verso un domani qualunque.'],
 ];
 
 // Il capitolo della mappa: che cosa manca, in ordine
 function mapMission(f){
   if (!f.mappa_inizio) return 'La strada per Samarate si è arrotolata su sé stessa. Andate a Gallarate, nell’officina meccanica di Vero.';
-  if (f.bisonte_ok) return 'Le tre paline sono al loro posto. Tornate al PC di Ste e Gnagno, nell’officina di Vero: la mappa è quasi pronta.';
+  if (f.bisonte_ok) return 'Le tre paline sono al loro posto. Tornate al PC di Ste e Mirk, nell’officina di Vero: la mappa è quasi pronta.';
   const m = [!f.punto_piazza && 'in piazza a Gallarate', !f.punto_brughiera && 'nella brughiera, fuori dal paese', 'al vecchio cotonificio, in fondo alla strada'].filter(Boolean);
-  return `Ste e Gnagno sono al PC: guida Vero. Paline ancora da piantare: ${m.join('; ')}.`;
+  return `Ste e Mirk sono al PC: guida Vero. Paline ancora da piantare: ${m.join('; ')}.`;
 }
 
 // Testo missione corrente per il menu
@@ -689,7 +689,7 @@ export function missionText(flags){
   const mancanti = [];
   if (!flags.sigillo_alba) mancanti.push('Vedano Olona (Sigillo dell’Alba)');
   if (!flags.sigillo_meriggio) mancanti.push('Castiglione Olona (Sigillo del Meriggio, Fabri)');
-  if (!flags.sigillo_vespro) mancanti.push('Jerago (Sigillo del Vespro, Gnagno)');
+  if (!flags.sigillo_vespro) mancanti.push('Jerago (Sigillo del Vespro, Mirk)');
   else if (!flags.mappa_ok) return mapMission(flags);
   if (!flags.sigillo_notte) mancanti.push('Samarate (Sigillo della Notte, Sofia)');
   return `Sigilli: ${sig}/4. Da recuperare: ${mancanti.join(', ')}.`;
