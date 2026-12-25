@@ -142,8 +142,8 @@ export const QUESTS = {
     offer:[
       ['Zia di Mirko','Benvenuti da Smoke One! Cartoleria, tabaccheria e, se capita, consigli di famiglia. Io e mio marito siamo gli zii di Mirko.','-mirko'],
       ['Zia di Mirko','Mirko, vai a vedere le penne nuove, là in fondo. ...(sottovoce) Voi altri, venite qui. È una sorpresa.','!mirko +mirko'],
-      ['Zia di Mirko','Gli avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno con l’elmetto.','!mirko'],
-      ['Zia di Mirko','Mirko! Ti avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno con l’elmetto.','mirko'],
+      ['Zia di Mirko','Gli avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno col camice.','!mirko'],
+      ['Zia di Mirko','Mirko! Ti avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno col camice.','mirko'],
       ['Zia di Mirko','Ma il corriere è scappato da un’arpia e l’ha lasciato nei prati fuori Jerago, chiuso in un forziere. Ce lo riportate?'],
     ],
     accepted:[ ['Zia di Mirko','Uscite dal paese e guardate a destra, nel primo prato. E se vedete il corriere, ditegli che può tornare.'] ],

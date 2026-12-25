@@ -2,6 +2,7 @@
 import { THREE, TAU, clamp, fbm, lerp, noise, smooth } from './core.js';
 import { U, glow, makeLiquid } from './gfx.js';
 import { Kit } from './models.js';
+import { mazzo, parco } from './villa.js';
 
 /* ---------- Atmosfera: sempre venerdì alle sei, finché il tempo non riparte ---------- */
 const sera = (top, hor, low, sunC, cl, cloud, sun = [-0.7, 0.16, -0.7], star = 0.25) => ({ top, hor, low, sunC, cl, cloud, sun, star });
@@ -161,7 +162,18 @@ const DAY = {
   amb: 'motes',
   win: '#9fc4dc',
 };
-export const zoneLook = (id, day) => (day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+// la festa di nozze: sabato, le sei di sera, e il sole che finalmente può tramontare
+const FESTA = {
+  sky: { top: '#3f62b0', hor: '#ffc890', low: '#8a8a78', sunC: '#ffcf8a', cl: '#f4c8b8', cloud: 0.44, sun: [-0.75, 0.2, 0.35], star: 0.12 },
+  fog: ['#c8a49a', 0.0036],
+  sun: ['#ffcf98', 2.2],
+  hemi: ['#a8b0ea', '#7a6a50', 1.25],
+  sh: '#d2ccf0',
+  hi: '#fff2de',
+  win: '#ffc860',
+  festa: 1,
+};
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -983,13 +995,10 @@ export const LAND = {
       k.box(15.6, 12.6, 26, 0, 0, -13.6, { c: '#f0e0bc' });
       k.roof(17.4, 4.8, 27, 0, 12.6, -13.6, { c: '#b5573a' });
       for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.box(0.3, 4.4, 1.6, s * 7.8, 4.6, -4.6 - i * 6, { c: '#ffd890', e: open ? 0.2 : 1.1 }).box(0.8, 11.6, 0.8, s * 7.9, 0, -1.6 - i * 6, { c: '#d9b890' });
-      if (open)
-        for (const s of [-1, 1])
-          for (let i = 0; i < 16; i++) {
-            const t = (i / 15) * Math.PI;
-            if (s > 0) k.sph(0.34 + w.r() * 0.12, Math.cos(t) * 2.7, 4.5 + S(t) * 2.5, 1.7, { c: w.r.pick(['#ffffff', '#ffd6e0', '#f6e2a0', '#5f9a48', '#f0a0b8']), s: 7 });
-            else if (i < 8) for (const q of [-1, 1]) k.sph(0.3 + w.r() * 0.1, q * 2.7, 0.8 + i * 0.52, 1.7, { c: w.r.pick(['#ffffff', '#ffd6e0', '#f6e2a0', '#5f9a48']), s: 7 });
-          }
+      if (open) {
+        for (const s of [-1, 1]) for (let i = 0; i < 7; i++) mazzo(w, k, s * (2.75 - i * 0.03), 0.3 + i * 0.6, 1.8, 0.56 - i * 0.035, 0.6, 20);
+        for (let i = 0; i < 15; i++) mazzo(w, k, Math.cos((i / 14) * Math.PI) * 2.6, 4.5 + S((i / 14) * Math.PI) * 2.4, 1.75, 0.32, 0.3, 9);
+      }
     });
     campanile(w, k, 13.5, -34, 25, 1.1, '#f0e0bc', '#d9b890', { p: 0 });
     fontana(w, k, 0, 5, 0.72);
@@ -1017,7 +1026,7 @@ export const LAND = {
         const z = Math.abs(i) < 2.5 ? 6.35 : 5.55;
         for (const y of [1.6, 7]) {
           if (y < 2 && Math.abs(i) < 1) continue;
-          k.box(1.15, 2.6, 0.16, i * 2.6, y, z, { c: w.Z.win, e: open ? 0.1 : 1.2 });
+          k.box(1.15, 2.6, 0.16, i * 2.6, y, z, { c: w.Z.win, e: w.Z.festa || !open ? 1.2 : 0.1 });
           for (const s of [-1, 1]) k.box(0.52, 2.7, 0.14, i * 2.6 + s * 0.88, y, z + 0.06, { c: '#4f7a5a' });
         }
       }
@@ -1030,6 +1039,8 @@ export const LAND = {
       for (const s of [-1, 1]) k.at(s * 11.6, 11.7, 0, Math.PI / 2, () => k.roof(12, 3, 11.8, 0, 0, 0, { c: '#b5573a' }));
       w.clock(k, 0, 13, 6.4, 0.9);
     });
+    w.orologioVilla = [vx, w.height(vx, vz) + 12.7, vz + 6.6];
+    parco(w, k);
     fontana(w, k, -74, 10, 1.05);
     for (const s of [-1, 1]) {
       for (const [x, z] of [[11, 2], [11, 17], [20, 9]]) {

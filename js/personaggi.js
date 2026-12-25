@@ -2,13 +2,13 @@
 import { HEROES } from './data.js';
 const H = k => HEROES[k].look;
 const EDO = { hair: '#5a3a22', coat: '#7fc0e8', trim: '#ffffff', pants: '#3f5a8a', drago: 1, h: 0.5, bimbo: 1, skin: '#edbf9f', skirt: 0 };
-export const SPOSO = { ...H('ste'), coat: '#23253c', trim: '#e8e2d0', cape: 0, weapon: 0, medal: 0, skirt: 0, frac: 1, beard: 3, pants: '#4a4c58', fiore: '#fff4e0' };
+export const SPOSO = { ...H('ste'), coat: '#23253c', trim: '#e8e2d0', cape: 0, weapon: 0, medal: 0, skirt: 0, frac: 1, beard: 3, pants: '#4a4c58', fiore: '#fff4e0', hat: 0, divisa: 0, glove: 0 };
 export const SPOSA = { ...H('sofy'), coat: '#fbf7ee', trim: '#f0e2c0', skirt: 0.93, gonna: 1.5, velo: 1, weapon: 0, bouquet: 1, belt: '#f0e2c0', hs: 'lunghi', bareSh: 1 };
-const elegante = (l, o) => ({ ...l, weapon: 0, cape: 0, strap: 0, borsa: 0, apron: 0, pauldron: 0, quiver: 0, ...o });
+const elegante = (l, o) => ({ ...l, weapon: 0, off: 0, cape: 0, strap: 0, borsa: 0, apron: 0, pauldron: 0, quiver: 0, ...o });
 export const FESTA = {
   riki: elegante(H('riki'), { bare: 0, coat: '#2a2c36', trim: '#c8443a', frac: 1, skirt: 0, pants: '#2a2c36', fiore: '#e0584a' }),
-  fabri: elegante(H('fabri'), { coat: '#2c4434', trim: '#e6c15a', frac: 1, skirt: 0, pants: '#26342c', fiore: '#f0d060', hat: 0 }),
-  mirko: elegante(H('mirko'), { coat: '#4a3a30', trim: '#f07a1c', frac: 1, skirt: 0, pants: '#3a3028', fiore: '#ffb060', hat: 0, hs: 'stempiato', gilet: 0 }),
+  fabri: elegante(H('fabri'), { coat: '#2c4434', trim: '#e6c15a', frac: 1, skirt: 0, pants: '#26342c', fiore: '#f0d060', hat: 0, glove: 0, gloved: 0 }),
+  mirko: elegante(H('mirko'), { coat: '#2c3440', trim: '#ff8a2a', frac: 1, skirt: 0, pants: '#262c36', fiore: '#ffb060', hat: 0, tech: 0, glove: 0, gloved: 0 }),
   pasq: elegante(H('pasq'), { coat: '#5a4030', trim: '#d9a83c', croce: 0, frac: 1, skirt: 0, sleeve: 0, pants: '#3c2f28', fiore: '#ffc070' }),
   elly: elegante(H('elly'), { coat: '#5aa88a', trim: '#e8f4ea', skirt: 0.84, bimboInBraccio: 1 }),
   vero: elegante(H('vero'), { coat: '#8a5ab0', trim: '#f0d8ff', skirt: 0.86, cintura: 0 }),
@@ -57,7 +57,7 @@ export const LOOKS = {
 // Nome nei dialoghi -> [aspetto, qualifica, ritratto]
 const pg = (l, t, img) => ({ l, t, img });
 export const VOCI = {
-  Ste: pg('ste', 'mago, promesso sposo', 'ste'), Riki: pg('riki', 'samurai', 'riki'), Fabri: pg('fabri', 'bardo', 'fabri'), Pasq: pg('pasq', 'fabbro templare', 'pasq'),
+  Ste: pg('ste', 'stregone, promesso sposo', 'ste'), Riki: pg('riki', 'samurai', 'riki'), Fabri: pg('fabri', 'ranger', 'fabri'), Pasq: pg('pasq', 'fabbro templare', 'pasq'),
   Elly: pg('elly', 'curatrice', 'elly'), Mirk: pg('mirko', 'geniere', 'mirko'), Vero: pg('vero', 'fata meccanica', 'vero'), Sofia: pg('sofy', 'fata della luce', 'sofy'),
   'Rettore Cid': pg('cid', 'Accademia del Sacro Monte', 'cid'), Eterna: pg('eterna', 'Strega del Tempo', 'eterna'), Martina: pg('martina', 'testimone della sposa', 'martina'), Alessia: pg('alessia', 'testimone della sposa', 'alessia'),
   Piera: pg('piera', 'mamma di Ste', 'piera'), Sergio: pg('sergio', 'papà di Ste', 'sergio'), 'Zia di Mirko': pg('zia', 'cartoleria Smoke One', 'zia'), 'Zio di Mirko': pg('zio', 'cartoleria Smoke One', 'zio'),

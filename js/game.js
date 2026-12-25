@@ -2,12 +2,15 @@
 import { THREE, TAU, clamp, lerp, damp, dampAng, angDiff, smooth, dist2, sleep } from './core.js';
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
-import { build } from './models.js';
+import { build, Kit } from './models.js';
 import { HEROES, FOES, genItem, money, RAR } from './data.js';
 import { usa, limite, supporto } from './abilita.js';
+import { gattiSu, togli } from './gatti.js';
+import { freccia } from './creature.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
 import { STORY } from './storia.js';
+import { fineFesta } from './festa.js';
 
 const V = new THREE.Vector3(),
   V2 = new THREE.Vector3(),
@@ -22,11 +25,21 @@ function migra(s) {
     s.flags.da_riki = 1;
   }
   const f = s.flags;
-  for (const [a, b] of [['liana', 'granata'], ['spore', 'mine'], ['radici', 'carica'], ['rovo', 'ponte']])
-    if (s.sk?.['mirko.' + a]) {
-      s.sk['mirko.' + b] = s.sk['mirko.' + a];
-      delete s.sk['mirko.' + a];
-    }
+  // abilità che hanno cambiato nome: i gradi già comprati restano
+  for (const [h, L] of [
+    ['mirko', [['liana', 'granata'], ['spore', 'mine'], ['radici', 'carica'], ['rovo', 'ponte']]],
+    ['fabri', [['ballata', 'raffica'], ['ninna', 'agguato'], ['accordo', 'pioggia'], ['ristoro', 'fusa']]],
+    ['ste', [['gelo', 'ora_blu'], ['folgore', 'ora_rossa'], ['incendio', 'istante'], ['meteora', 'crepuscolo']]],
+  ])
+    for (const [a, b] of L)
+      if (s.sk?.[`${h}.${a}`]) {
+        s.sk[`${h}.${b}`] = s.sk[`${h}.${a}`];
+        delete s.sk[`${h}.${a}`];
+      }
+  if (f.r_spartito) {
+    f.r_cuscino = 1;
+    delete f.r_spartito;
+  }
   if (f.sigillo_vespro && !f.mappa_ok && !f.mappa_inizio) {
     // chi aveva già liberato Samarate c'è arrivato: la mappa, per lui, è cosa fatta
     if (f.sigillo_notte) {
@@ -384,7 +397,7 @@ export const G = (window.ETERNA = {
   // T: passa la guida a un compagno. L'entita' del giocatore resta la stessa, cambiano corpo e posto.
   cambia(h) {
     const P = this.P;
-    if (!P || this.mode !== 'play' || ['roll', 'dash', 'hit'].includes(P.st) || P.dance) return;
+    if (!P || this.mode !== 'play' || this.festa || ['roll', 'dash', 'hit'].includes(P.st) || P.dance) return;
     const l = this.compagni().filter(e => !e.ally && e.st !== 'die');
     const c = h ? l.find(e => e.h === h) : l[0];
     if (!c) return P.st === 'die' ? null : UI.toast(this.compagni().length ? 'I compagni sono a terra' : 'Nessun compagno in campo');
@@ -554,12 +567,16 @@ export const G = (window.ETERNA = {
     const base = { varese: 0, vedano: 0, castiglione: 1, jerago: 2, gallarate: 2.5, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
     return 1 + Math.max(base, this.zoneId === 'varese' ? this.sigilli() * 0.6 : 0) * 1.6;
   },
+  // alla festa guida Ste da solo: nel salvataggio resta la squadra di prima
+  daSalvare() {
+    return this.festa ? { ...this.S, ...this.festa.s } : this.S;
+  },
   save(q) {
     const S = this.S;
     if (!S || this.noSave) return;
     if (this.zoneId && !this.scena) S.zone = this.zoneId;
     try {
-      localStorage.setItem(KEY, JSON.stringify(S));
+      localStorage.setItem(KEY, JSON.stringify(this.daSalvare()));
       if (!q) UI.toast('Partita salvata');
     } catch {
       if (!q) UI.toast('Il browser non permette di salvare: usa il codice nel menu');
@@ -573,7 +590,7 @@ export const G = (window.ETERNA = {
     }
   },
   code() {
-    return btoa(unescape(encodeURIComponent(JSON.stringify(this.S))));
+    return btoa(unescape(encodeURIComponent(JSON.stringify(this.daSalvare()))));
   },
   fromCode(c) {
     const s = JSON.parse(decodeURIComponent(escape(atob(c.trim()))));
@@ -586,6 +603,7 @@ export const G = (window.ETERNA = {
   async enter(id, o = {}) {
     this.mode = 'load';
     document.exitPointerLock?.();
+    if (this.festa && !o.scena) fineFesta();
     const S = this.S,
       day = !!S.flags.eterna_vinta,
       Z = { ...ZONES[id] };
@@ -593,7 +611,7 @@ export const G = (window.ETERNA = {
     await UI.loading(Z, true);
     if (UI.bk) UI.bk.style.opacity = 0;
     this.clearEnts();
-    this.world.load(id, day);
+    this.world.load(id, day, o.cielo);
     this.zoneId = id;
     this.scena = !!o.scena;
     if (!o.scena) S.zone = id;
@@ -646,6 +664,8 @@ export const G = (window.ETERNA = {
     F.hurt.value = 0;
   },
   clearEnts() {
+    togli(this);
+    this.nanna = 0;
     for (const e of this.ents) this.drop(e);
     this.ents = [];
     for (const s of this.shots) this.scene.remove(s.m);
@@ -1004,9 +1024,17 @@ export const G = (window.ETERNA = {
     const m = glow(o.c, o.s || 0.8, 1),
       c = new THREE.Mesh(shotG, new THREE.MeshBasicMaterial({ color: new THREE.Color(o.c).multiplyScalar(2.2) }));
     c.scale.setScalar(((o.s || 0.8) * 0.2) / (o.s || 0.8));
-    const g = new THREE.Group();
-    g.add(m, c);
-    c.scale.setScalar((0.14 * (o.s || 0.8)) / 0.8);
+    const g = new THREE.Group(),
+      fr = o.fr ?? HEROES[e.h]?.freccia;
+    if (fr) {
+      // le frecce di Fabri sono frecce vere, con appena un filo di luce
+      if (!frecciaM) freccia((frecciaM = new Kit())), (frecciaM = frecciaM.mesh(false));
+      g.add(m, frecciaM.clone());
+      m.scale.multiplyScalar(0.45);
+    } else {
+      g.add(m, c);
+      c.scale.setScalar((0.14 * (o.s || 0.8)) / 0.8);
+    }
     g.position.copy(o.at || V.set(e.p.x + dir.x * 0.7, e.p.y + (o.y || 1.25), e.p.z + dir.z * 0.7));
     this.scene.add(g);
     this.shots.push({
@@ -1015,6 +1043,7 @@ export const G = (window.ETERNA = {
       v: dir.clone().multiplyScalar(o.sp || 15),
       life: o.life || 1.8,
       dmg: o.dmg,
+      fr,
       team: e.team,
       src: e,
       c: o.c,
@@ -1191,7 +1220,7 @@ export const G = (window.ETERNA = {
                 .normalize()
                 .clone()
             : V.set(Math.sin(a), 0, Math.cos(a)).clone();
-          this.shot(P, dir, { c: C.ranged, dmg: d * 0.92, hom: 3.5, tgt: t, sp: 21, s: P.vr === 2 ? 1.2 : 0.8 });
+          this.shot(P, dir, { c: C.tinte?.[P.vr] || C.ranged, dmg: d * 0.92, hom: 3.5, tgt: t, sp: 21, s: P.vr === 2 ? 1.2 : 0.8 });
           P.vig = Math.min(st.vig, P.vig + 2);
         } else {
           const R = C.reach + (P.vr === 2 ? 0.5 : 0);
@@ -1679,7 +1708,7 @@ export const G = (window.ETERNA = {
             V.set(e.tg.p.x - e.p.x, 0.2, e.tg.p.z - e.p.z)
               .normalize()
               .clone(),
-            { c: C.ranged, dmg: dm, sp: 24, s: 0.55, hom: 4, tgt: e.tg },
+            { c: C.tinte?.[e.vr] || C.ranged, dmg: dm, sp: 24, s: 0.55, hom: 4, tgt: e.tg },
           );
         else {
           this.arc(e, RG + 0.3, 1, dm);
@@ -1698,7 +1727,7 @@ export const G = (window.ETERNA = {
     if (go && d < RG && e.cdT <= 0) {
       e.yaw = a;
       e.tg = t;
-      this.act(e, C.ranged ? 'cast' : 'atk', 0.6, (Math.random() * 3) | 0);
+      this.act(e, C.ranged && !C.freccia && !C.tinte ? 'cast' : 'atk', 0.6, (Math.random() * 3) | 0);
       e.cdT = 1.1 + Math.random() * 0.5;
       return;
     }
@@ -1750,6 +1779,7 @@ export const G = (window.ETERNA = {
       if (W.g) {
         W.update(dt, U.time.value, this.focus || V.set(0, 0, 0), this.cam);
         for (const e of this.ents) this.pose(e, dt);
+        gattiSu(this, dt);
         this.fx.update(dt);
         this.post.render(this.scene, this.cam);
       }
@@ -1816,6 +1846,7 @@ export const G = (window.ETERNA = {
         s.userData.t += dt * 4.4;
         s.material.uniforms.k.value = s.userData.t;
       } else s.visible = false;
+    gattiSu(this, dt);
     this.fx.update(dt);
     STORY.tick(dt);
     this.interact(dt);
@@ -1884,6 +1915,7 @@ export const G = (window.ETERNA = {
         s.v.lerp(V, clamp(s.hom * dt)).setLength(l);
       }
       s.p.addScaledVector(s.v, dt);
+      if (s.fr) s.m.lookAt(s.p.x + s.v.x, s.p.y + s.v.y, s.p.z + s.v.z);
       if (Math.random() < dt * 40) this.fx.emit(s.p.x, s.p.y, s.p.z, s.c, { n: 1, sp: 0.4, up: 0, g: 0, life: 0.35, size: 0.16, spread: 0.05 });
       if (this.world.sdf(s.p.x, s.p.z) > 1.5 || s.p.y < this.world.height(s.p.x, s.p.z)) s.life = 0;
       for (const e of this.ents) {
@@ -1984,7 +2016,7 @@ export const G = (window.ETERNA = {
             e.p.z += (z.z - e.p.z) * dt * 1.6;
           }
         const a = this.time * 9;
-        for (const q of [0, 2.1, 4.2]) this.fx.emit(z.x + Math.sin(a + q) * z.r * 0.7, y + 0.6 + Math.random() * 2, z.z + Math.cos(a + q) * z.r * 0.7, Math.random() < 0.5 ? '#ff9ad0' : '#fff0fa', { n: 1, sp: 0.6, up: 1, g: 0, life: 0.6, size: 0.24 });
+        for (const q of [0, 2.1, 4.2]) this.fx.emit(z.x + Math.sin(a + q) * z.r * 0.7, y + 0.6 + Math.random() * 2, z.z + Math.cos(a + q) * z.r * 0.7, Math.random() < 0.5 ? z.vc || '#ff9ad0' : '#fff0fa', { n: 1, sp: 0.6, up: 1, g: 0, life: 0.6, size: 0.24 });
       }
       if (z.star && !z.fired && z.t > z.delay - 0.4) {
         const u = (z.delay - z.t) / 0.4;
@@ -2134,3 +2166,4 @@ export const G = (window.ETERNA = {
   },
 });
 const shotG = new THREE.SphereGeometry(1, 8, 6);
+let frecciaM;

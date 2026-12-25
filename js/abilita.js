@@ -3,6 +3,8 @@ import { THREE, TAU, dist2, clamp } from './core.js';
 import { HEROES } from './data.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
+import { balza, fusa } from './gatti.js';
+import { freccia } from './creature.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const dir = a => V(Math.sin(a), 0, Math.cos(a));
@@ -23,40 +25,57 @@ const terreno = (G, x, z) => V(x, G.world.height(x, z), z);
 
 // x: { P chi lancia, pw potenza, F direzione, t bersaglio, pl opzioni del colpo, C posa e colore }
 const A = {
-  gelo({ G, P, pw, C, rk }) {
-    C('#a8e0ff');
-    G.zone({ x: P.p.x, z: P.p.z, r: 5.6, delay: 0.18, dmg: pw * 1.25, team: 0, c: '#9fdcff', pl: { pl: 1, slow: 4 + rk }, sfx: 'ice', burst: 1 });
+  // Ste: il blu riavvolge, il rosso accelera, l'istante ferma, il viola cancella
+  ora_blu({ G, P, pw, t, C, rk }) {
+    C('#8ac0ff');
+    const q = t ? t.p.clone() : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 7);
+    sfera(G, q.x, q.z, '#3f8aff', 2.9, 0.75, 1.5);
+    G.zone({ x: q.x, z: q.z, r: 4.8, delay: 0.28, live: 2.5, tick: 0.42, dmg: pw * 0.34, team: 0, c: '#5aa8ff', vc: '#5aa8ff', pl: { pl: 1, kb: 0, slow: 1 + rk }, sfx: 'risucchio', burst: 1, vortice: 1 });
   },
-  folgore({ G, P, pw, t, C }) {
-    C('#c8b0ff');
-    const l = vicini(G, t ? t.p : P.p, 9).sort((a, b) => (a === t ? -1 : b === t ? 1 : 0)).slice(0, 4);
-    if (!l.length) {
-      const f = dir(P.yaw);
-      G.zone({ x: P.p.x + f.x * 7, z: P.p.z + f.z * 7, r: 2.4, delay: 0.25, dmg: pw, team: 0, c: '#c8b0ff', burst: 1, sfx: 'tuono' });
+  ora_rossa({ G, P, pw, t, C }) {
+    C('#ff9aa8');
+    const q = t && dist2(t.p, P.p) < 15 ? t.p.clone() : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 5);
+    // il centro dell'urto sta un passo prima del bersaglio: tutto vola via da Ste
+    const a = Math.atan2(q.x - P.p.x, q.z - P.p.z);
+    q.x -= Math.sin(a) * 0.8;
+    q.z -= Math.cos(a) * 0.8;
+    sfera(G, q.x, q.z, '#ff3a55', 0.36, 0.5, 1.2);
+    G.zone({ x: q.x, z: q.z, r: 4.4, delay: 0.3, dmg: pw * 2.3, team: 0, c: '#ff5a72', pl: { pl: 1, stun: 0.7, kb: 13 }, sfx: 'boom', burst: 1 });
+    G.zone({ x: q.x, z: q.z, r: 6.4, hole: 4.2, delay: 0.42, dmg: pw * 0.9, team: 0, c: '#ffa0ac', pl: { pl: 1, kb: 9 }, burst: 1 });
+    G.later(0.3, () => (G.shake = 0.35));
+  },
+  istante({ G, P, pw, C, rk }) {
+    C('#e8ecff');
+    P.inv = Math.max(P.inv || 0, G.time + 3);
+    for (const e of amici(G)) e.shield = Math.max(e.shield || 0, e.max * 0.16);
+    P.shT = G.time + 9;
+    UI.num(P, 'Fermi tutti', '#e8ecff');
+    G.zone({ x: P.p.x, z: P.p.z, r: 7.2, delay: 0.12, dmg: pw * 1.2, team: 0, c: '#cfd8ff', pl: { pl: 1, stun: 2.4 + rk * 0.3, slow: 6, kb: 0 }, holy: 1, sfx: 'fermo', burst: 1 });
+    bolla(G, P, 3);
+  },
+  crepuscolo({ G, P, pw, C, F }) {
+    C('#d0a8ff');
+    P.dur = 0.75;
+    const n = V(F.z, 0, -F.x),
+      x0 = P.p.x + F.x * 1.6,
+      z0 = P.p.z + F.z * 1.6;
+    // i due colori si avvicinano davanti alle mani, si toccano, e parte il viola
+    for (const [s, c] of [[1, '#3f8aff'], [-1, '#ff3a55']]) {
+      const m = sfera(G, x0 + n.x * s * 1.5, z0 + n.z * s * 1.5, c, 0.5, 0.32, 1.35, (o, u) => o.position.set(x0 + n.x * s * 1.5 * (1 - u * u), o.position.y, z0 + n.z * s * 1.5 * (1 - u * u)));
+      m.position.y += 0;
     }
-    l.forEach((e, i) =>
-      G.later(0.2 + i * 0.14, () => {
-        if (e.st === 'die') return;
-        fulmine(G, e.p, i ? '#c8b0ff' : '#f0e8ff');
-        G.hurt(e, pw * (i ? 1.05 : 1.75), { pl: 1, stun: i ? 0.4 : 0.9, from: P.p });
-      }),
-    );
-  },
-  incendio({ G, P, pw, t, C }) {
-    C('#ff9a4a');
-    const f = dir(P.yaw),
-      q = t ? t.p : V(P.p.x + f.x * 7, 0, P.p.z + f.z * 7);
-    G.zone({ x: q.x, z: q.z, r: 4.6, delay: 0.35, live: 6, tick: 0.6, dmg: pw * 0.5, team: 0, c: '#ff8a3a', pl: { pl: 1, kb: 0 }, sfx: 'boom', burst: 1, fuoco: 1 });
-  },
-  meteora({ G, P, pw, t, C }) {
-    C('#ffb060');
-    const f = dir(P.yaw),
-      q = t ? t.p : V(P.p.x + f.x * 9, 0, P.p.z + f.z * 9);
-    G.zone({ x: q.x, z: q.z, r: 5, delay: 0.95, dmg: pw * 3.4, team: 0, c: '#ff9a4a', pl: { pl: 1, stun: 1.5, kb: 8 }, sfx: 'boom', burst: 1, star: 1 });
-    for (let k = 0; k < 4; k++) {
-      const a = Math.random() * TAU;
-      G.zone({ x: q.x + Math.sin(a) * 5, z: q.z + Math.cos(a) * 5, r: 2.4, delay: 0.6 + k * 0.2, dmg: pw * 0.9, team: 0, c: '#ffb86a', pl: { pl: 1 }, sfx: 'boom', burst: 1, star: 1 });
-    }
+    snd.sfx('risucchio');
+    G.later(0.46, () => {
+      sfera(G, x0, z0, '#9a4aff', 0.62, 1.15, 1.5, (o, u) => {
+        const x = x0 + F.x * 17 * u,
+          z = z0 + F.z * 17 * u;
+        o.position.set(x, G.world.height(x, z) + 1.5, z);
+        G.fx.emit(x, o.position.y, z, '#c08aff', { n: 5, sp: 3, up: 0, g: 0, life: 0.6, size: 0.3 });
+      });
+      snd.sfx('raggio');
+      G.shake = 0.6;
+    });
+    G.zone({ x: P.p.x + F.x * 9, z: P.p.z + F.z * 9, r: 9, w: 2.3, ry: P.yaw, shape: 1, delay: 0.62, dmg: pw * 5, team: 0, c: '#a86aff', pl: { pl: 1, stun: 1.4, kb: 7 }, sfx: 'boom', burst: 1 });
   },
   iaijutsu({ G, P, pw }) {
     G.act(P, 'dash', 0.3);
@@ -127,31 +146,43 @@ const A = {
     C('#ff8a3a');
     G.zone({ x: P.p.x + F.x * 7, z: P.p.z + F.z * 7, r: 7, w: 1.8, ry: P.yaw, shape: 1, delay: 0.3, live: 5, tick: 0.55, dmg: pw * 0.72, team: 0, c: '#ff7a2a', pl: { pl: 1, kb: 0, slow: 1 }, sfx: 'boom', burst: 1, fuoco: 1 });
   },
-  ballata({ G, P, C, rk }) {
-    C('#ffe07a');
-    G.tb.forza = 9 + rk * 1.5;
-    for (const e of amici(G)) {
-      G.fx.emit(e.p.x, e.p.y + 1.4, e.p.z, '#ffd76a', { n: 26, sp: 2, up: 3, g: -1, life: 1.2 });
-      UI.num(e, 'Coraggio!', '#ffd76a');
-    }
-    snd.sfx('liuto');
+  // Fabri: arco, e due gatti
+  raffica({ G, P, pw, t }) {
+    for (let k = 0; k < 5; k++)
+      G.later(k * 0.11, () => {
+        if (P.st === 'die') return;
+        if (P.st !== 'roll') {
+          G.act(P, 'atk', 0.3);
+          P.did = 1;
+          P.k = 0.36;
+        }
+        const e = t && t.st !== 'die' ? t : G.near(P.p, 16);
+        G.shot(P, dir(P.yaw + (k - 2) * 0.13), { c: '#c8ff9a', dmg: pw * 0.62, sp: 25, s: 0.9, hom: 7, tgt: e, life: 1.3 });
+        snd.sfx('arco');
+      });
   },
-  ninna({ G, P, pw, C, rk }) {
-    C('#a0c8ff');
-    G.zone({ x: P.p.x, z: P.p.z, r: 7.5, delay: 0.3, dmg: pw * 0.35, team: 0, c: '#a8c8ff', pl: { pl: 1, stun: 2.6 + rk * 0.3, slow: 5, kb: 0 }, holy: 1, sfx: 'liuto' });
+  agguato({ G, P, pw, t, C, rk }) {
+    C('#e4f0d0');
+    snd.sfx('fischio');
+    const q = t ? t.p : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 6);
+    for (const i of [0, 1]) balza(G, i, t || q.clone(), c => G.fx.emit(c.p.x, c.p.y + 0.7, c.p.z, i ? '#ffb43a' : '#8ae08a', { n: 26, sp: 5, up: 2, life: 0.6 }), i * 0.16);
+    for (const i of [0, 1]) G.zone({ x: q.x, z: q.z, f: t, r: 3.4 + i * 0.5, delay: 0.42 + i * 0.16, dmg: pw * (1.25 - i * 0.2), team: 0, c: i ? '#ffc85a' : '#a8f08a', pl: { pl: 1, stun: 2 + rk * 0.25, slow: 3, kb: 1 }, sfx: i ? 0 : 'crit', burst: 1 });
+    G.tb.forza = Math.max(G.tb.forza || 0, 6 + rk);
+    G.later(0.5, () => UI.num(P, 'Preda!', '#d8ff9a'));
   },
-  accordo({ G, P, pw, C }) {
-    C('#8ff0a0');
-    G.zone({ x: P.p.x, z: P.p.z, r: 4.5, delay: 0.12, dmg: pw * 1.5, team: 0, c: '#8ff0a0', pl: { pl: 1, kb: 9 }, sfx: 'boom', burst: 1 });
-    G.zone({ x: P.p.x, z: P.p.z, r: 9, hole: 4.3, delay: 0.36, dmg: pw * 1.2, team: 0, c: '#d8ff9a', pl: { pl: 1, stun: 0.8, kb: 6 }, sfx: 'tuono', burst: 1 });
-    G.shake = 0.3;
-    snd.sfx('liuto');
+  pioggia({ G, P, pw, t, C }) {
+    G.act(P, 'atk', 0.6);
+    P.did = 1;
+    snd.sfx('arco');
+    const q = t ? t.p.clone() : V(P.p.x, 0, P.p.z).addScaledVector(dir(P.yaw), 8);
+    piovono(G, q.x, q.z, 5, 5, 0.3);
+    G.zone({ x: q.x, z: q.z, r: 5.2, delay: 0.55, live: 2.2, tick: 0.42, dmg: pw * 0.52, team: 0, c: '#b8f08a', pl: { pl: 1, kb: 0, slow: 2 }, sfx: 'hit', burst: 1 });
   },
-  ristoro({ G, pw, C }) {
-    C('#a8ffb0');
+  fusa({ G, pw, C }) {
+    C('#ffd0dc');
     curaTutti(G, 0.26, pw * 0.6);
     for (let k = 1; k < 4; k++) G.later(k * 1.5, () => curaTutti(G, 0.05, pw * 0.1));
-    snd.sfx('liuto');
+    fusa(G);
   },
   cura({ G, pw, C }) {
     C('#ffe9a0');
@@ -296,10 +327,55 @@ function provvisorio(G, x, z, dura, fai, passo, ry = 0) {
   G.world.anims.push(f);
   return m;
 }
+// una sfera di luce: cresce, resta, si spegne. moto(m, u) la sposta, u da 0 a 1
+function sfera(G, x, z, c, dura, r, y, moto) {
+  const m = provvisorio(
+    G, x, z, dura,
+    k => k.sph(1, 0, 0, 0, { c, e: 2.2, s: 18 }).tor(1.35, 0.035, 0, 0, 0, { c: '#ffffff', e: 1.6, rx: 1.2, s: 28 }).tor(1.55, 0.03, 0, 0, 0, { c, e: 2.4, rx: -0.9, ry: 0.6, s: 28 }),
+    (o, t, y0) => {
+      const u = clamp(t / dura);
+      if (!moto) o.position.y = y0 + y;
+      o.scale.setScalar(Math.max(0.01, r * Math.min(1, u * 7, (1 - u) * 7 + 0.05) * (1 + Math.sin(t * 22) * 0.05)));
+      o.rotation.set(t * 3, t * 7, 0);
+      moto?.(o, u);
+    },
+  );
+  m.position.y = G.world.height(x, z) + y;
+  return m;
+}
+// l'istante fermo: anelli d'orologio sospesi attorno a chi lo lancia
+function bolla(G, P, dura) {
+  provvisorio(
+    G, P.p.x, P.p.z, dura,
+    k => {
+      k.tor(1.75, 0.022, 0, 0, 0, { c: '#cfd8ff', e: 2, s: 48 }).tor(1.75, 0.022, 0, 0, 0, { c: '#9ab4ff', e: 2, rx: 1.57, s: 48 }).tor(1.6, 0.018, 0, 0, 0, { c: '#c08aff', e: 2, ry: 1.57, s: 48 });
+      for (let i = 0; i < 12; i++) k.at(0, 0, 0, (i * TAU) / 12, () => k.box(0.03, i % 3 ? 0.12 : 0.26, 0.03, 0, i % 3 ? -0.06 : -0.13, 1.75, { c: '#ffffff', e: 2 }));
+    },
+    (m, t) => {
+      const u = clamp(t / dura);
+      m.position.set(P.p.x, P.p.y + 1.1, P.p.z);
+      m.scale.setScalar(Math.max(0.01, Math.min(1, u * 14, (1 - u) * 9)));
+      m.rotation.y = t * 0.5;
+    },
+  );
+}
+// frecce che cadono dal cielo, a ondate
+function piovono(G, x, z, R, n, da = 0) {
+  for (let w = 0; w < n; w++)
+    G.later(da + w * 0.4, () => {
+      const L = Array.from({ length: 9 }, () => [Math.random() * TAU, Math.sqrt(Math.random()) * R, Math.random() * 3]);
+      provvisorio(
+        G, x, z, 0.75,
+        k => L.forEach(([a, r, h]) => k.at(Math.sin(a) * r, h, Math.cos(a) * r, 0, () => freccia(k), 1.42)),
+        (m, t, y) => (m.position.y = y + Math.max(-2.6, 11 - t * 38)),
+      );
+      G.later(0.3, () => snd.sfx('arco'));
+    });
+}
 // una mina: si accende, lampeggia e salta
 function mina(G, x, z, attesa, dmg, pl) {
   if (G.world.sdf(x, z) > 0) return;
-  provvisorio(G, x, z, attesa, k => k.cyl(0.34, 0.42, 0.12, 0, 0, 0, { c: '#4a5238', p: 4, s: 14 }).cyl(0.13, 0.16, 0.08, 0, 0.11, 0, { c: '#ff5a2a', e: 2.4, s: 10 }).tor(0.36, 0.025, 0, 0.1, 0, { c: '#2a2e20', rx: 1.57, s: 16 }), (m, t, y) => (m.position.y = y - 0.2 * (1 - clamp(t * 9))));
+  provvisorio(G, x, z, attesa, k => k.cyl(0.34, 0.42, 0.12, 0, 0, 0, { c: '#e9eef2', p: 4, s: 14 }).cyl(0.13, 0.16, 0.08, 0, 0.11, 0, { c: '#ff7a2a', e: 2.4, s: 10 }).tor(0.36, 0.025, 0, 0.1, 0, { c: '#5ae0ff', e: 1.6, rx: 1.57, s: 16 }), (m, t, y) => (m.position.y = y - 0.2 * (1 - clamp(t * 9))));
   G.zone({ x, z, r: 2.3, delay: attesa, dmg, team: 0, c: '#ffae4a', pl: { pl, stun: 0.7, slow: 2, kb: 4 }, sfx: 'boom', burst: 1 });
 }
 // lancio a parabola di una granata
@@ -307,7 +383,7 @@ function lancio(G, da, x, z, c, dura) {
   const x0 = da.x,
     z0 = da.z,
     fine = G.world.height(x, z) - G.world.height(x0, z0);
-  provvisorio(G, x0, z0, dura, k => k.sph(0.13, 0, 0, 0, { c: '#4a5238', ky: 1.25, p: 4, s: 10 }).cyl(0.05, 0.06, 0.1, 0, 0.14, 0, { c: '#c9a24a', s: 8 }).sph(0.05, 0, 0.27, 0, { c, e: 3, s: 7 }), (m, t, y) => {
+  provvisorio(G, x0, z0, dura, k => k.sph(0.13, 0, 0, 0, { c: '#e9eef2', ky: 1.25, p: 4, s: 10 }).tor(0.13, 0.018, 0, 0, 0, { c: '#5ae0ff', e: 2, rx: 1.57, s: 14 }).cyl(0.05, 0.06, 0.1, 0, 0.14, 0, { c: '#20262e', s: 8 }).sph(0.05, 0, 0.27, 0, { c, e: 3, s: 7 }), (m, t, y) => {
     const u = clamp(t / dura);
     m.position.set(x0 + (x - x0) * u, y + 1.3 * (1 - u) + fine * u + Math.sin(u * Math.PI) * 2.6, z0 + (z - z0) * u);
     m.rotation.x = t * 14;
@@ -371,10 +447,13 @@ export function limite(G, P) {
       su(5.2, { stun: 2, kb: 9 });
     },
     fabri() {
-      anello('#8ff0a0');
+      anello('#a8f08a');
       G.tb.forza = 14;
-      snd.sfx('liuto');
-      su(4.4, { stun: 2.4, kb: 8 });
+      snd.sfx('fischio');
+      const l = tutti();
+      for (const i of [0, 1]) if (l.length) balza(G, i, l[i % l.length], null, i * 0.1);
+      for (const e of l.slice(0, 5)) piovono(G, e.p.x, e.p.z, 1.6, 2);
+      G.later(0.3, () => su(4.4, { stun: 2.4, kb: 4 }));
     },
     elly() {
       anello('#d8ffe0');
@@ -431,11 +510,13 @@ export function supporto(G, e, t) {
       fai(e.h === 'vero' ? 'Rugiada!' : 'Curara!');
       curaTutti(G, 0.17, 0);
       return true;
-    case 'canto':
-      if (G.tb.forza > 0) break;
-      fai('Ballata!');
+    case 'gatti':
+      if (!t || G.tb.forza > 0) return false;
+      fai('Jin! Whiskey!');
       G.tb.forza = 7;
-      snd.sfx('liuto');
+      snd.sfx('fischio');
+      for (const i of [0, 1]) balza(G, i, t, null, i * 0.12);
+      G.zone({ x: t.p.x, z: t.p.z, f: t, r: 2.8, delay: 0.45, dmg: pw * 0.7, team: 0, c: '#c8f08a', pl: { stun: 1 }, burst: 1, sfx: 'hit' });
       return true;
     case 'forza':
       if (P.shield > 0 || !t) break;
@@ -463,8 +544,8 @@ export function supporto(G, e, t) {
       return true;
     case 'area':
       if (!t) return false;
-      fai(e.h === 'sofy' ? 'Aurora!' : 'Gelo!');
-      G.zone({ x: t.p.x, z: t.p.z, r: 3.8, delay: 0.45, dmg: pw * 1.4, team: 0, c: e.h === 'sofy' ? '#ffe07a' : '#9fdcff', pl: { slow: 3 }, burst: 1, sfx: 'ice' });
+      fai(e.h === 'sofy' ? 'Aurora!' : 'Ora Blu!');
+      G.zone({ x: t.p.x, z: t.p.z, r: 3.8, delay: 0.45, dmg: pw * 1.4, team: 0, c: e.h === 'sofy' ? '#ffe07a' : '#5aa8ff', pl: { slow: 3 }, burst: 1, sfx: e.h === 'sofy' ? 'fata' : 'risucchio' });
       return true;
   }
   return false;

@@ -112,9 +112,9 @@ export class World {
     return new THREE.Vector3(x, this.height(x, z) + y, z);
   }
 
-  load(id, day) {
+  load(id, day, cielo) {
     this.clear();
-    const Z = (this.Z = zoneLook(id, day)),
+    const Z = (this.Z = zoneLook(id, day, cielo)),
       L = (this.L = LAY[id]);
     this.id = id;
     this.g = new THREE.Group();
@@ -301,7 +301,9 @@ export class World {
       k.cyl(R, R, 0.18, 0, 0, 0, { c: '#b8863a', rx: 1.57, mid: 1, s: 28 }).cyl(R * 0.87, R * 0.87, 0.22, 0, 0, 0.01, { c: this.Z.day ? '#fff4d8' : '#ffc470', rx: 1.57, mid: 1, s: 28, e: this.Z.day ? 0.1 : 1.15 });
       for (let i = 0; i < 12; i++) k.at(0, 0, 0.13, 0, () => k.box(R * 0.05, R * 0.16, 0.03, 0, R * 0.66, 0, { c: '#2a1c14' }), 0, (i * TAU) / 12);
       // le sei in punto; a mezzogiorno del sabato le lancette tornano insieme
-      k.box(R * 0.06, R * 0.72, 0.04, 0, 0, 0.15, { c: '#2a1c14' }).box(R * 0.08, R * 0.5, 0.05, 0, this.Z.day ? 0 : -R * 0.5, 0.15, { c: '#2a1c14' });
+      // alla festa la lancetta dei minuti è vera, e si muove (festa.js)
+      if (!this.Z.festa) k.box(R * 0.06, R * 0.72, 0.04, 0, 0, 0.15, { c: '#2a1c14' });
+      k.box(R * 0.08, R * 0.5, 0.05, 0, this.Z.day && !this.Z.festa ? 0 : -R * 0.5, 0.15, { c: '#2a1c14' });
     });
   }
   city(k) {

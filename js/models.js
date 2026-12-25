@@ -595,7 +595,7 @@ export function humanoid(o) {
         k.sph(F ? 0.03 : 0.026, s * 0.052, 1.685, 0.119, { c: '#f4eee2', ky: F ? 0.78 : 0.62, kz: 0.6, s: 12, ni: 1 })
           .sph(F ? 0.0205 : 0.017, s * 0.05, 1.685, 0.13, { c: o.eyes || '#3a2a20', ky: F ? 0.95 : 0.85, kz: 0.5, s: 10, e: o.eyeE ?? (o.eyes ? 1.1 : 0), ni: 1 })
           .sph(0.0055, s * 0.05 + 0.006, 1.692, 0.142, { c: '#fff', e: 0.6, s: 5, ni: 1 })
-          .box(F ? 0.052 : 0.062, F ? 0.009 : 0.016, 0.02, s * 0.055, F ? 1.734 : 1.72, 0.126, { c: o.hair, rz: s * -0.2, ni: 1 });
+          .box(F ? 0.052 : 0.062, F ? 0.009 : 0.016, 0.02, s * 0.055, F ? 1.734 : 1.72, 0.126, { c: o.barba || o.hair, rz: s * -0.2, ni: 1 });
         if (o.elf) k.cyl(0, 0.032, 0.17, s * 0.155, 1.7, -0.03, { c: sk, rz: s * -1.05, rx: -0.35, s: 5, mid: 1, fz: 0.5 });
         else k.sph(0.03, s * 0.138 * dw, 1.67, -0.005, { c: sk, kx: 0.5, s: 8 });
       }
@@ -617,7 +617,7 @@ export function humanoid(o) {
           });
         }
       const H = { c: o.hair },
-        hs = ['elmo', 'cimiero', 'cappuccio', 'mitra', 'elmetto'].includes(o.hat) ? 'n' : o.hs || 'corti';
+        hs = ['elmo', 'cimiero', 'cappuccio', 'mitra', 'ranger'].includes(o.hat) ? 'n' : o.hs || 'corti';
       if (hs === 'stempiato') {
         k.sph(0.146 * dw, 0, 1.685, -0.04, { ...H, ky: 0.8, kz: 0.98 });
         for (const s of [-1, 1]) k.box(0.028, 0.1, 0.08, s * 0.137, 1.64, 0.02, H);
@@ -625,7 +625,7 @@ export function humanoid(o) {
         k.sph(0.151 * dw, 0, 1.722, -0.022, { ...H, ky: 1.0, kz: 1.03 })
           .sph(0.075, 0.06, 1.8, 0.07, { ...H, ky: 0.6 })
           .sph(0.075, -0.05, 1.805, 0.075, { ...H, ky: 0.55 });
-        if (!o.scaly) k.box(0.03, 0.1, 0.07, 0.135, 1.64, 0.03, H).box(0.03, 0.1, 0.07, -0.135, 1.64, 0.03, H);
+        if (!o.scaly && hs !== 'ritti') k.box(0.03, 0.1, 0.07, 0.135, 1.64, 0.03, H).box(0.03, 0.1, 0.07, -0.135, 1.64, 0.03, H);
       }
       if (hs === 'lunghi')
         k.cyl(0.13, 0.1, 0.4, 0, 1.33, -0.085, { ...H, fz: 0.5 })
@@ -634,11 +634,19 @@ export function humanoid(o) {
       if (hs === 'raccolti') k.sph(0.085, 0, 1.85, -0.09, H).sph(0.05, 0, 1.92, -0.1, H);
       if (hs === 'cresta')
         for (let i = 0; i < 5; i++) k.cyl(0, 0.045, 0.17, 0, 1.8 + 0.03 * Math.sin(i * 0.8), 0.09 - i * 0.055, { ...H, rx: 0.35 - i * 0.32, s: 5, fz: 1.4 });
+      if (hs === 'ritti')
+        // ciocche grosse e morbide: davanti ricadono sulla fronte, dietro e ai lati vanno all'insu'
+        for (const [a, q, h, w, t] of [
+          [0.15, 0.085, 0.15, 0.085, 1.5], [-0.55, 0.085, 0.14, 0.08, 1.6], [0.85, 0.09, 0.15, 0.08, 1.45], [-1.2, 0.09, 0.14, 0.08, 1.5],
+          [1.6, 0.085, 0.17, 0.085, 1.1], [-1.75, 0.085, 0.17, 0.085, 1.1], [2.4, 0.085, 0.17, 0.09, 1.15], [-2.5, 0.085, 0.17, 0.09, 1.15], [3.14, 0.085, 0.16, 0.09, 1.3],
+          [0.4, 0.045, 0.2, 0.095, 0.75], [-0.8, 0.045, 0.21, 0.095, 0.62], [1.5, 0.045, 0.2, 0.09, 0.6], [2.6, 0.045, 0.21, 0.095, 0.7], [-2.2, 0.045, 0.2, 0.095, 0.7], [-0.2, 0.0, 0.2, 0.1, 0.22],
+        ])
+          k.at(Math.sin(a) * q, 1.795 - q * 0.42, Math.cos(a) * q - 0.018, a, () => k.cyl(0.003, w, h, 0, -0.03, 0, { ...H, s: 7, fz: 0.8 }), t);
       if (hs === 'treccia') {
         for (let i = 0; i < 6; i++) k.sph(0.048 - i * 0.003, 0.02 * (i % 2), 1.62 - i * 0.075, -0.145 - 0.012 * i, { ...H, s: 8 });
       }
       if (o.beard === 3) {
-        const B = { c: o.hair };
+        const B = { c: o.barba || o.hair };
         k.sph(0.108 * dw, 0, 1.583, 0.026, { ...B, ky: 0.72 }).box(0.075, 0.016, 0.02, 0, 1.601, 0.138, B);
         for (const s of [-1, 1]) k.box(0.02, 0.08, 0.06, s * 0.124, 1.6, 0.03, B);
       } else if (o.beard) {
@@ -1042,7 +1050,7 @@ export const ANIM = {
     r.set(10, sw - 0.05 * mv);
     r.set(9, clamp(S(p + 1.9)) * a * 1.5 + 0.06);
     r.set(11, clamp(S(p + 1.9 + Math.PI)) * a * 1.5 + 0.06);
-    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra', 'vanga'].includes(r.o.weapon);
+    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra', 'asta'].includes(r.o.weapon);
     r.set(4, sw * 0.85 + S(t * 1.7) * 0.02, 0, 0.13);
     r.set(5, -0.25 - run * 0.8);
     r.set(6, -sw * (two ? 0.4 : 0.85) - (r.o.weapon ? 0.22 : 0), 0, -0.13);
@@ -1054,7 +1062,49 @@ export const ANIM = {
     if (r.o.off === 'scudo') {
       r.set(5, -0.9);
     }
-    if (st === 'atk') {
+    const arco = r.o.off === 'arco';
+    if (arco) r.set(13, 0.35 - run * 0.3);
+    // a mani nude e senza fretta: da fermo tiene le mani in tasca
+    if (r.o.mani && mv < 0.1 && !s.talk) {
+      r.set(4, 0.2 + S(t * 1.1) * 0.015, 0.35, 0.3);
+      r.set(5, -0.5);
+      r.set(6, 0.2 + S(t * 1.1) * 0.015, -0.35, -0.3);
+      r.set(7, -0.5);
+    }
+    if (st === 'atk' && arco) {
+      // tende l'arco fino alla guancia, poi lascia andare
+      K = 30;
+      const u = k < 0.44 ? eo(k / 0.44) : 0;
+      r.set(4, -1.5, 0.1, -0.05);
+      r.set(5, 0);
+      r.set(6, -1.45, k < 0.44 ? 0.55 - u * 0.75 : 0.1, -0.2 - u * 0.5);
+      r.set(7, k < 0.44 ? -0.4 - u * 1.75 : -1.1);
+      r.set(13, 0);
+      r.set(2, 0.02, -0.3 - u * 0.15);
+      r.set(3, 0, 0.35);
+      r.set(8, -0.25);
+      r.set(10, 0.3);
+      r.set(9, 0.15);
+      r.set(11, 0.2);
+    } else if (st === 'atk' && r.o.mani) {
+      // un gesto secco del palmo: destra, sinistra, tutte e due
+      K = 32;
+      const a = swing(k, 0.5, -1.55),
+        b = swing(k, -1.9, -0.1);
+      if (v !== 1) {
+        r.set(6, a, 0, -0.12);
+        r.set(7, b);
+      }
+      if (v !== 0) {
+        r.set(4, a, 0, 0.12);
+        r.set(5, b);
+      }
+      r.set(2, 0.05, v === 2 ? 0 : swing(k, v ? 0.5 : -0.5, v ? -0.45 : 0.45));
+      r.set(8, swing(k, 0.1, -0.3));
+      r.set(10, swing(k, -0.1, 0.25));
+      r.set(9, 0.2);
+      r.set(11, 0.2);
+    } else if (st === 'atk') {
       K = 34;
       if (v === 0) {
         r.set(6, swing(k, -2.7, -0.35), 0, swing(k, -0.7, 0.55));
@@ -1190,6 +1240,11 @@ export const ANIM = {
       r.set(7, -0.3);
       r.set(3, -0.2);
       y = Math.abs(S(t * 6)) * 0.12;
+    } else if (st === 'brinda') {
+      r.set(6, -1.75 + S(t * 1.6) * 0.06, 0, -0.6);
+      r.set(7, -0.6);
+      r.set(4, -0.05, 0, 0.1);
+      r.set(3, -0.1 + (s.talk ? S(t * 2.1) * 0.06 : 0), 0);
     } else if (st === 'hold') {
       r.set(4, -0.75, 0, -0.25);
       r.set(5, -0.95);

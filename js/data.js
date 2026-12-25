@@ -10,20 +10,20 @@ export const ATTR = {
 // hp e dm: moltiplicatori di vita e danno. ranged: colore del colpo a distanza. sup: cosa fa da compagno quando non lo guidi.
 export const HEROES = {
   ste: {
-    n: 'Ste', t: 'Mago', c: '#a98aff', hp: 0.95, dm: 1.08, spd: 1, ranged: '#a98aff', reach: 16, sup: 'area',
-    d: 'Allievo prodigio dell’Accademia del Sacro Monte, migliore amico di Riki da sempre, promesso sposo di Sofia. Calmo, ironico, letale con la magia.',
-    look: { skin: '#dba585', hair: '#2c2118', beard: 3, hs: 'ciuffo', coat: '#34358c', trim: '#d9b45a', cape: '#1d1e58', skirt: 0.68, weapon: 'bastone', wg: '#a98aff', h: 1.07, bulk: 0.96, medal: '#a98aff' },
+    n: 'Ste', t: 'Stregone', c: '#a98aff', hp: 0.95, dm: 1.08, spd: 1, ranged: '#a98aff', tinte: ['#5aa8ff', '#ff5a72', '#b07aff'], reach: 16, sup: 'area',
+    d: 'Il più forte stregone uscito dall’Accademia del Sacro Monte, e lo sa. Divisa nera, capelli bianchi dritti in testa e una benda sugli occhi: le ore le vede lo stesso. Niente bastone, bastano le mani. Promesso sposo di Sofia, l’unica che lo fa arrossire.',
+    look: { skin: '#dba585', hair: '#eef1f8', barba: '#2c2118', beard: 3, hs: 'ritti', eyes: '#5ac0ff', eyeE: 1, hat: 'benda', coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
     ab: [
-      ['gelo', 'Gelo', 22, 7, 'Un anello di ghiaccio ferisce e rallenta chi ti circonda.', 1],
-      ['folgore', 'Folgore', 24, 6, 'Un fulmine cala dal cielo e salta su altri tre nemici.', 1],
-      ['incendio', 'Incendio', 30, 13, 'Un mare di fiamme brucia il terreno per sei secondi.', 3],
-      ['meteora', 'Meteora', 45, 18, 'Frammenti di stelle cadono sul bersaglio.', 5],
+      ['ora_blu', 'Ora Blu', 22, 7, 'Riavvolge il tempo in un punto: i nemici ci vengono trascinati dentro.', 1],
+      ['ora_rossa', 'Ora Rossa', 24, 6, 'Fa scorrere un’ora in un istante: l’urto spazza via tutti.', 1],
+      ['istante', 'Istante Infinito', 30, 13, 'Tra te e loro il tempo non passa: niente ti raggiunge per tre secondi, e chi è vicino si ferma.', 3],
+      ['crepuscolo', 'Crepuscolo', 45, 18, 'Il blu e il rosso si toccano. Resta un viola che cancella tutto in linea retta.', 5],
     ],
-    lim: ['Fine del Tempo', 'Ste piega le ore: tutto si spezza.'],
+    lim: ['Fine del Tempo', 'Ste si abbassa la benda. Le ore si fermano a guardare.'],
   },
   riki: {
     n: 'Riki', t: 'Samurai', c: '#ff6a5a', hp: 1.08, dm: 1.1, spd: 1.04, reach: 2.8, slash: '#ffc0b0', sup: 'taglio',
-    d: 'Capelli lunghi legati indietro, braccia tatuate e barba lunga. Migliore amico di Ste: dove va uno, va l’altro. La sua katana dello stile Shura non conosce esitazione.',
+    d: 'Capelli lunghi legati indietro, braccia tatuate e barba lunga. Amico di Ste da una vita: dove va uno, va l’altro. La sua katana dello stile Shura non conosce esitazione.',
     look: { skin: '#cf9870', hair: '#101010', beard: 1, beardL: 0.6, hs: 'coda', coat: '#8c1f24', trim: '#e6d2a8', bare: 1, tattoo: '#28384c', skirt: 0.5, weapon: 'katana', wc: '#dfe8f0', h: 0.95, bulk: 1.18, strap: 1, pants: '#23232c' },
     ab: [
       ['iaijutsu', 'Iaijutsu', 18, 5, 'Estrazione fulminea: scatti in avanti e tagli chi trovi.', 1],
@@ -46,16 +46,16 @@ export const HEROES = {
     lim: ['Forgia Ardente', 'Pasq accende la forgia nel cuore della battaglia.'],
   },
   fabri: {
-    n: 'Fabri', t: 'Bardo', c: '#6fe08a', hp: 1, dm: 0.96, spd: 1.08, ranged: '#8ff0a0', reach: 15, sup: 'canto',
-    d: 'Cappello con la piuma e liuto a tracolla. Bardo girovago della valle dell’Olona, fidanzato di Elly e papà del piccolo Edo. Dice di non aver mai stonato una nota. Mente.',
-    look: { skin: '#cf9a78', hair: '#1a1512', beard: 3, coat: '#2f7a45', trim: '#e6c15a', hat: 'piuma', weapon: 'liuto', skirt: 0.5, strap: 1, pants: '#4a3a2c', cape: '#1d5230', capeL: 0.7, bulk: 0.93 },
+    n: 'Fabri', t: 'Ranger', c: '#6fe08a', hp: 1, dm: 0.96, spd: 1.08, ranged: '#a8f08a', freccia: 1, reach: 15, sup: 'gatti',
+    d: 'Ranger della valle dell’Olona: cappuccio verde, arco e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Jin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
+    look: { skin: '#cf9a78', hair: '#1a1512', beard: 3, coat: '#4d6b3a', trim: '#a8763c', hat: 'ranger', off: 'arco', skirt: 0.34, gonna: 0.7, quiver: 1, pants: '#4a3a2c', boots: '#3a271a', belt: '#5a3a20', glove: '#5a3a20', gloved: 1, cape: '#2c5a34', capeL: 0.72, bulk: 0.95 },
     ab: [
-      ['ballata', 'Ballata del Coraggio', 24, 16, 'Una canzone da osteria: tutti colpiscono più forte per 9 secondi.', 1],
-      ['ninna', 'Ninna Nanna del Viandante', 24, 11, 'I nemici vicini si addormentano per tre secondi.', 1],
-      ['accordo', 'Accordo del Tuono', 30, 9, 'Un accordo così forte che scoppia come un temporale.', 3],
-      ['ristoro', 'Canto del Ristoro', 36, 17, 'Un ritornello che rimette in piedi la compagnia.', 5],
+      ['raffica', 'Raffica', 22, 6, 'Cinque frecce, una dietro l’altra. Trovano la strada da sole.', 1],
+      ['agguato', 'Jin e Whiskey!', 26, 12, 'I gatti saltano addosso al bersaglio e lo stordiscono. Per sei secondi tutti colpiscono più forte.', 1],
+      ['pioggia', 'Pioggia di Frecce', 32, 11, 'Il cielo si riempie di frecce: chi resta lì sotto se ne pente.', 3],
+      ['fusa', 'Fusa', 36, 17, 'Jin e Whiskey fanno le fusa. Funziona meglio delle bende: guarisce tutta la squadra.', 5],
     ],
-    lim: ['Gran Finale', 'Tre accordi, tutto il pubblico al tappeto.'],
+    lim: ['Caccia Grossa', 'Jin a sinistra, Whiskey a destra. E non si scappa.'],
   },
   elly: {
     n: 'Elly', t: 'Curatrice', c: '#a8ffc0', hp: 1, dm: 0.88, spd: 1, ranged: '#d8ffe0', reach: 14, sup: 'cura',
@@ -71,11 +71,11 @@ export const HEROES = {
   },
   mirko: {
     n: 'Mirk', t: 'Geniere', c: '#ff9a3a', hp: 1.16, dm: 1.02, spd: 0.97, reach: 3.1, slash: '#ffc07a', sup: 'mine',
-    d: 'Mirko, per tutti Mirk: elmetto con la lampada, gilet arancione e vanghetta sempre in mano. Ponti, strade, mine e barricate: dove c’è lui si passa sempre. Cuore d’oro, già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
-    look: { skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.8, hat: 'elmetto', coat: '#5f6a44', trim: '#2f3424', bare: 0, gilet: '#f07a1c', weapon: 'vanga', borsa: '#6f5a34', bulk: 1.15, pants: '#4a4a36', skirt: 0 },
+    d: 'Mirko, per tutti Mirk: camice tecnico, visore sulla fronte, computer al polso e un’asta laser per misurare qualunque cosa. Geniere, ma del tipo che i ponti prima li simula. Cuore d’oro, già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
+    look: { skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.5, hs: 'corti', hat: 'visore', coat: '#eef2f5', trim: '#ff8a2a', tech: '#5ae0ff', weapon: 'asta', wg: '#5ae0ff', bulk: 1.1, pants: '#2a3038', boots: '#20262e', belt: '#20262e', glove: '#20262e', gloved: 1, skirt: 0.52, gonna: 0.6 },
     ab: [
-      ['granata', 'Granata Stordente', 18, 7, 'Un lampo, un botto, e chi sta vicino al bersaglio resta stordito.', 1],
-      ['mine', 'Campo Minato', 24, 11, 'Cinque mine attorno al nemico: chi si muove se ne accorge.', 1],
+      ['granata', 'Granata a Impulso', 18, 7, 'Un lampo azzurro, un botto, e chi sta vicino al bersaglio resta stordito.', 1],
+      ['mine', 'Mine Intelligenti', 24, 11, 'Cinque mine attorno al nemico: chi si muove se ne accorge. Loro se ne sono già accorte.', 1],
       ['carica', 'Carica Cava', 30, 12, 'Apre un varco in linea retta. In qualunque cosa.', 3],
       ['ponte', 'Ponte Bailey', 42, 16, 'Un ponte intero montato in quattro minuti. Sopra il nemico.', 5],
     ],
@@ -161,7 +161,7 @@ export const OGG = {
 };
 export const RICORDI = {
   anello: ['Anello di Fidanzamento', 'Ste lo tiene in tasca da venerdì. Tutti i venerdì.'],
-  spartito: ['Spartito della Marcia Nuziale', 'Scritto da Fabri su un tovagliolo.'],
+  cuscino: ['Cuscino delle Fedi', 'Lo porteranno all’altare Jin e Whiskey, i gatti di Fabri. Se quel giorno ne avranno voglia.'],
   fedi: ['Fedi Nuziali', 'Forgiate da Pasq con un filo d’oro del Sigillo del Meriggio.'],
   bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
   mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],

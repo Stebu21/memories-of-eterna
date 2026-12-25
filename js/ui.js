@@ -16,10 +16,10 @@ const R = document.getElementById('ui'),
   V = new THREE.Vector3();
 const IC = {
   // icone delle abilità, tracciate a mano in SVG
-  gelo: '<path d="M21 4v34M6 12l30 18M36 12L6 30M16 6l5 5 5-5M16 36l5-5 5 5"/>',
-  folgore: '<path d="M25 3L10 23h9l-4 16 17-22h-10z"/>',
-  incendio: '<path d="M21 4c2 8 11 11 11 21a11 11 0 0 1-22 0c0-5 3-7 5-11 1 4 3 5 4 5 1-5 0-9 2-15z"/><path d="M21 38c-4 0-5-3-5-6s3-4 5-8c2 4 5 5 5 8s-1 6-5 6z"/>',
-  meteora: '<circle cx="15" cy="27" r="9"/><path d="M22 20L38 4M17 15L27 4M27 26l11-10"/>',
+  ora_blu: '<circle cx="21" cy="21" r="5"/><path d="M21 3c10 0 18 8 18 18M21 39C11 39 3 31 3 21M21 10c6 0 11 5 11 11M21 32c-6 0-11-5-11-11M35 25l4-4-6-3M7 17l-4 4 6 3"/>',
+  ora_rossa: '<circle cx="21" cy="21" r="6"/><path d="M21 11V3M21 39v-8M11 21H3M39 21h-8M14 14L8 8M28 28l6 6M28 14l6-6M14 28l-6 6M18 6l3-3 3 3M36 18l3 3-3 3M24 36l-3 3-3-3M6 24l-3-3 3-3"/>',
+  istante: '<circle cx="21" cy="21" r="17"/><path d="M14 13h14M14 29h14M15 13c0 5 6 5 6 8s-6 3-6 8M27 13c0 5-6 5-6 8s6 3 6 8"/>',
+  crepuscolo: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="28" r="7"/><path d="M19 21h20M24 14l9 1M24 28l9-1M33 15l6 6-6 6"/>',
   iaijutsu: '<path d="M5 37C18 30 30 18 37 4c0 14-9 27-32 33z"/><path d="M9 26l-5-5M16 20l-6-7"/>',
   vento: '<path d="M4 15h22a5 5 0 1 0-5-6M4 22h30a5 5 0 1 1-5 6M4 29h15a5 5 0 1 1-4 7"/>',
   danza: '<path d="M6 36L30 6M36 36L12 6M4 28l10 10M38 28L28 38"/>',
@@ -28,10 +28,10 @@ const IC = {
   scudo: '<path d="M21 4l14 5v11c0 9-6 15-14 18C13 35 7 29 7 20V9z"/><path d="M21 12v17M14 20h14"/>',
   maglio: '<path d="M6 38L24 16M16 6c4 6 4 10 0 16 8 0 16-4 20-12-6 0-12 0-20-4z"/>',
   colata: '<path d="M8 6h26l-4 12H12zM21 18v8M8 36c4-6 7 2 13-4s8 2 13-1M8 40h26"/>',
-  ballata: '<path d="M15 32V9l19-4v22"/><circle cx="10" cy="32" r="5"/><circle cx="29" cy="27" r="5"/>',
-  ninna: '<path d="M28 6a16 16 0 1 0 8 24A14 14 0 0 1 28 6z"/><path d="M29 14h7l-7 7h7"/>',
-  accordo: '<circle cx="14" cy="28" r="9"/><circle cx="14" cy="28" r="2.5"/><path d="M20 21L35 6M31 4l7 7M28 24c4 2 6 5 7 9"/>',
-  ristoro: '<path d="M21 36C8 28 5 20 8 13c3-6 10-6 13 1 3-7 10-7 13-1 3 7 0 15-13 23z"/><path d="M13 21h5l2-4 3 8 2-4h4"/>',
+  raffica: '<path d="M4 12h24M4 21h32M4 30h24M23 7l5 5-5 5M31 16l5 5-5 5M23 25l5 5-5 5M7 9l-3 3 3 3M7 18l-3 3 3 3M7 27l-3 3 3 3"/>',
+  agguato: '<path d="M8 17L7 5l8 5h12l8-5-1 12c2 4 1 9-1 12-3 5-7 8-12 8S12 34 9 29c-2-3-3-8-1-12z"/><path d="M14 20l4 2M28 20l-4 2M19 27h4l-2 2zM4 25l6 1M4 31l6-2M38 25l-6 1M38 31l-6-2"/>',
+  pioggia: '<path d="M12 3v22M21 9v24M30 3v22M8 21l4 5 4-5M17 29l4 5 4-5M26 21l4 5 4-5M9 6l3-3 3 3M18 12l3-3 3 3M27 6l3-3 3 3M5 39h32"/>',
+  fusa: '<path d="M21 22c-5-4-8-7-6-10 1-3 5-3 6 0 1-3 5-3 6 0 2 3-1 6-6 10z"/><path d="M5 29c3-3 5 3 8 0s5 3 8 0 5 3 8 0 5 3 8 0M9 36c3-3 5 3 8 0s5 3 8 0 5 3 8 0"/>',
   cura: '<path d="M17 6h8v11h11v8H25v11h-8V25H6v-8h11z"/>',
   raggio: '<circle cx="21" cy="11" r="6"/><path d="M15 17L9 38M27 17l6 21M21 18v20"/>',
   cerchio: '<ellipse cx="21" cy="28" rx="17" ry="8"/><path d="M21 4v18M14 10l7-6 7 6"/>',
@@ -749,6 +749,7 @@ export const UI = {
     }
   },
   travel(go) {
+    if (G.festa) return this.toast('La festa è qui! La strada può aspettare.');
     const S = G.S,
       F = S.flags,
       carro = go;
