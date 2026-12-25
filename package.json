@@ -1,13 +1,12 @@
 {
   "name": "memories-of-eterna",
-  "version": "3.1.0",
-  "description": "Memories of Eterna — I Sigilli delle Ore: 3D RPG set in the province of Varese (Three.js), web and Android app",
+  "version": "4.5.0",
+  "description": "Memories of Eterna — I Sigilli delle Ore: 3D turn-based RPG set in the province of Varese (Three.js), Android app",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node tools/serve.mjs 8080",
     "test": "node tools/playtest.mjs",
-    "icons": "node tools/icons.mjs",
     "www": "node tools/build-www.mjs",
     "sync": "node tools/build-www.mjs && npx cap sync android",
     "apk": "node tools/build-www.mjs && npx cap sync android && cd android && ./gradlew assembleDebug"

@@ -16,7 +16,7 @@ import com.getcapacitor.BridgeActivity;
 /**
  * Hosts the game in a full-screen, hardware-accelerated WebView (WebGL 2).
  * Immersive mode hides the status and navigation bars, the screen stays on while playing,
- * and the system Back gesture acts as the game's B button instead of closing the app.
+ * and the system Back gesture acts as the Esc key (go back, open the menu) instead of closing the app.
  */
 public class MainActivity extends BridgeActivity {
     @Override
@@ -41,7 +41,7 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void handleOnBackPressed() {
                 web.evaluateJavascript(
-                    "(()=>{const o={code:'KeyX',key:'x',bubbles:true};" +
+                    "(()=>{const o={code:'Escape',key:'Escape',bubbles:true};" +
                     "dispatchEvent(new KeyboardEvent('keydown',o));" +
                     "setTimeout(()=>dispatchEvent(new KeyboardEvent('keyup',o)),90);})()", null);
             }
