@@ -19,6 +19,7 @@ const Z = {
   officina: [58, [0, 2, 3, 5, 7, 9, 10], 96, 'liuto'],
   casa_ste: [60, [0, 2, 4, 5, 7, 9, 11], 64, 'liuto'],
   casa_sofy: [62, [0, 2, 3, 5, 7, 9, 10], 66, 'liuto'],
+  casa_pasq: [55, [0, 2, 4, 7, 9], 70, 'liuto'],
   caffe: [57, [0, 2, 4, 5, 7, 9, 10], 88, 'liuto'],
   samarate: [50, [0, 1, 3, 5, 7, 8, 10], 84, 'low'],
   sacromonte: [48, [0, 2, 3, 5, 7, 8, 11], 60, 'clock'],
@@ -307,6 +308,12 @@ const FX = {
     sw(233, 233, 0.42, 0.09, 'square');
     sw(294, 294, 0.42, 0.07, 'square');
   },
+  ruggito: t => {
+    sw(150, 62, 1.1, 0.2, 'sawtooth');
+    sw(96, 44, 1.3, 0.16, 'square');
+    nz(t, 1.2, 0.35, 420, 1.2, 'lowpass', SF, 160);
+  },
+  ali: t => nz(t, 0.34, 0.16, 260, 0.9, 'lowpass', SF, 90),
   remo: t => nz(t, 0.5, 0.1, 900, 0.8, 'bandpass', SF, 300),
   fischio: () => {
     sw(1500, 2300, 0.13, 0.07);

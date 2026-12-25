@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '4.6.1';
+export const VERSIONE = '4.7.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -90,8 +90,8 @@ export const HEROES = {
   },
   sofy: {
     n: 'Sofia', t: 'Strega', el: 'incanto', arti: 'Incanti', pm: 1.15, c: '#36e2b4', hp: 0.97, dm: 1.1, spd: 1.06, ranged: '#5affc8', reach: 16,
-    d: 'Lunghi capelli rossi e mossi, occhi verdi e una scopa che le dà retta, quasi sempre. Strega di Samarate, di quelle buone: guarisce con un calderone, trasforma i prepotenti in rospi e tra un incantesimo e l’altro sposa Ste.',
-    look: { skin: '#f4cdb2', hair: '#b8371a', ciocche: '#dc5a28', ombra: '#8e2412', eyes: '#2fae5e', fem: 1, bella: 1, hs: 'mossi', strega: 1, coat: '#1d4a44', corpetto: '#14262c', trim: '#e09a60', pants: '#1a2024', boots: '#2a1c1c', belt: '#5a3424', skirt: 0.78, gonna: 1.35, hat: 'luna', weapon: 'scopa', wg: '#5affc8', h: 0.94, bulk: 0.84 },
+    d: 'Lunghi capelli rossi e mossi, occhi verdi, un bastone antico che fa luce da solo e una scopa per volare. Strega di Samarate, di quelle buone: guarisce con un calderone, trasforma i prepotenti in rospi e tra un incantesimo e l’altro sposa Ste.',
+    look: { skin: '#f4cdb2', hair: '#b8371a', ciocche: '#dc5a28', ombra: '#8e2412', eyes: '#2fae5e', fem: 1, bella: 1, hs: 'mossi', strega: 1, coat: '#1d4a44', corpetto: '#14262c', trim: '#e09a60', pants: '#1a2024', boots: '#2a1c1c', belt: '#5a3424', skirt: 0.78, gonna: 1.35, hat: 'luna', weapon: 'antico', wg: '#5affc8', h: 0.94, bulk: 0.84 },
     ab: [
       ['rospo', 'Rospo!', 16, 'Un nemico diventa un rospo per due turni: colpisce pianissimo e subisce più danni. I capi resistono, ma si indeboliscono.', 1],
       ['calderone', 'Calderone', 24, 'Un mestolo a testa: cura tutta la squadra, e per tre turni si colpisce più forte.', 1],
@@ -164,6 +164,7 @@ export const OGG = {
 export const RICORDI = {
   anello: ['Anello di Fidanzamento', 'Ste lo tiene in tasca da venerdì. Tutti i venerdì.'],
   cuscino: ['Cuscino delle Fedi', 'Lo porteranno all’altare Gin e Whiskey, i gatti di Fabri. Se quel giorno ne avranno voglia.'],
+  portafedi: ['Portafedi di Noce', 'Intagliato da Pasq, con Laura a tenere la lanterna: una clessidra, due gatti e due nicchie per le fedi. L’orecchio di Whiskey è storto, come quello vero.'],
   fedi: ['Fedi Nuziali', 'Forgiate da Pasq con un filo d’oro del Sigillo del Meriggio.'],
   bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
   mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],

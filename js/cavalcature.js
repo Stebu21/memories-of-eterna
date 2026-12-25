@@ -1,7 +1,7 @@
 // Cavalli, biciclette, motorini, il Bisonte e la barca: come sono fatti, come si guidano, chi ci sale.
 import { THREE, angDiff, clamp, damp, dampAng, dist2, lerp } from './core.js';
-import { ANIM, Kit, MODELS, Rig, build } from './models.js';
-import { HEROES } from './data.js';
+import { ANIM, ARMI, Kit, MODELS, Rig, build } from './models.js';
+import { FOES, HEROES } from './data.js';
 import { LOOKS } from './personaggi.js';
 import { MOLI } from './provincia.js';
 import * as snd from './audio.js';
@@ -15,14 +15,19 @@ const S = Math.sin,
 // v velocita', su/fuori quanto rende su strada e nei campi, gira prontezza dello sterzo, sella posto di chi guida
 export const MEZZI = {
   cavallo: {
-    n: 'Cavalli', uno: 'cavallo', d: 'Vanno bene dappertutto: strade, prati e boschi. Spazio per saltare.', come: 'Li presta Agnese, alla Cascina dei Cavalli fra Varese e Vedano',
+    n: 'Cavalli', uno: 'cavallo', d: 'Vanno bene dappertutto: strade, prati e boschi. Spazio per saltare.', come: 'Aspettano nel chiostro del Lazzaretto, a Vedano. Oppure li presta Agnese, alla Cascina dei Cavalli',
     si: f => f.cav_cavallo, v: 12, su: 1, fuori: 1, gira: 4.6, acc: 2.2, r: 0.7, sella: [0, 1.56, -0.08], st: 'sella', testa: 2.75, dist: 1.6, salto: 4.6,
     gatti: [[0.02, 1.53, -0.52], [0.0, 1.56, 0.4]], colpo: 0.7,
   },
   bici: {
-    n: 'Biciclette', uno: 'bicicletta', d: 'Leggere e agili. Volano sulle strade, faticano nei campi. Spazio per un saltello.', come: 'Le presta il postino, alla Grande Quercia, a posta consegnata',
+    n: 'Biciclette', uno: 'bicicletta', d: 'Leggere e agili. Volano sulle strade, faticano nei campi. Spazio per un saltello.', come: 'Le hanno rimesse a nuovo Pasq e Laura, a Castiglione. Oppure le presta il postino, a posta consegnata',
     si: f => f.cav_bici, v: 11.5, su: 1.12, fuori: 0.72, gira: 5.4, acc: 2.6, r: 0.5, sella: [0, 0.98, -0.3], st: 'bici', testa: 1.95, dist: 1, salto: 3.2,
     gatti: [[0, 0.86, 0.66], [0, 0.82, -0.66]], colpo: 0,
+  },
+  scopa: {
+    n: 'Scope volanti', uno: 'scopa', d: 'Una a testa, dalla rastrelliera di Sofia. Filano a un metro da terra, e l’erba non le rallenta. Spazio per un volteggio.', come: 'Le porta Sofia, quando arriva da Samarate',
+    si: f => f.cav_scopa && !f.strega, v: 13.5, su: 1, fuori: 1, gira: 5.2, acc: 2.4, r: 0.5, sella: [0, 1.36, -0.1], st: 'sella', testa: 2.6, dist: 1.5, salto: 6.2,
+    gatti: [[0, 1.4, -0.62], [0, 1.4, 0.52]], colpo: 0.4,
   },
   moto: {
     n: 'Motorini', uno: 'motorino', d: 'I motorini delle Officine Scavello: i più svelti su strada, meno contenti sull’erba.', come: 'Li prepara Vero, quando il Bisonte torna in sé',
@@ -33,6 +38,11 @@ export const MEZZI = {
     n: 'Il Bisonte', uno: 'Bisonte', d: 'Il carro attrezzi di Vero, con tutta la squadra a bordo. Chi si mette in mezzo vola via. Spazio per il clacson.', come: 'Vero vi dà le chiavi quando la mappa di Ste e Mirk funziona',
     si: f => f.mappa_ok, v: 18, su: 1.05, fuori: 0.82, gira: 2.6, acc: 1.3, r: 1.45, dentro: 1, testa: 3.1, dist: 4,
     gatti: [[0.5, 1.17, -1.15], [-0.42, 1.33, -0.6]], colpo: 2.2,
+  },
+  drago: {
+    n: 'Il Drago d’Acciaio', uno: 'Drago', d: 'Vola a mezz’altezza con tutta la squadra in groppa. Nessuno corre di più, e chi si mette in mezzo se ne pente. Spazio per il ruggito.', come: 'Lo rimettono in sesto Vero e Sofia, alle officine di Samarate',
+    si: f => f.cav_drago && !f.strega, v: 20, su: 1, fuori: 1, gira: 2.8, acc: 1.4, r: 1.45, sella: [0, 1.42, 0.34], st: 'sella', testa: 3.9, dist: 5.2, vola: 1.7,
+    posti: [[0, 1.42, -0.04, 0], [0, 1.42, -0.42, 0], [0, 1.42, -0.8, 0]], gatti: [[0.17, 1.66, 0.62], [-0.02, 1.1, -1.12]], colpo: 2.4,
   },
   barca: {
     n: 'Barche', uno: 'barca', d: 'Per il Lago di Varese e l’Isolino. Si prendono e si lasciano ai moli.', come: 'Ormeggiate ai tre moli del lago',
@@ -52,7 +62,7 @@ const MANTI = {
 };
 export const manto = h => ({ kind: 'cavallo', ...(MANTI[h] || MANTI.fabri) });
 const mezzo = (k, h) =>
-  k === 'cavallo' ? manto(h) : k === 'bici' || k === 'moto' ? { kind: k, coat: HEROES[h]?.c || '#3a86d8', trim: '#e8e4dc' } : k === 'bisonte' ? { ...LOOKS.bisonte, h: 1.5 } : { kind: 'barca', coat: '#3a6a8a', trim: '#e8dcc0' };
+  k === 'cavallo' ? manto(h) : k === 'bici' || k === 'moto' ? { kind: k, coat: HEROES[h]?.c || '#3a86d8', trim: '#e8e4dc' } : k === 'bisonte' ? { ...LOOKS.bisonte, h: 1.5 } : k === 'scopa' ? { kind: 'scopa', coat: HEROES[h]?.c || '#5affc8' } : k === 'drago' ? { ...FOES.boss_drago_acciaio.m, h: 1.6, sella: 1, luce: '#5affa0' } : { kind: 'barca', coat: '#3a6a8a', trim: '#e8dcc0' };
 
 /* ---------- Modelli ---------- */
 const reg = (id, make, anim) => ((MODELS[id] = make), (ANIM[id] = anim));
@@ -216,6 +226,19 @@ reg(
     r.bob = 0;
   },
 );
+// la scopa di Sofia: sospesa a un metro da terra, con la lanterna del colore di chi la cavalca
+reg(
+  'scopa',
+  o => {
+    const k = new Kit();
+    k.b(1, () => k.at(0, 1.36, 0.1, 0, () => ARMI.scopa(k, 0, o.coat), 1.5708));
+    return new Rig(k, [[-1, 0, 0, 0], [0, 0, 1, 0]], 'scopa', { ...o, scale: 1, bound: 1.6 });
+  },
+  (r, s) => {
+    r.bob = S(r.t * 2.1) * 0.06 + 0.04;
+    r.inner.position.y = r.bob;
+  },
+);
 reg(
   'moto',
   o => {
@@ -306,6 +329,64 @@ reg(
   },
 );
 
+/* ---------- Trovati lungo la trama ---------- */
+// la card che dice che cosa si e' trovato e come si usa
+export function trova(G, k) {
+  const f = G.S.flags,
+    M = MEZZI[k];
+  f['v_' + k] = 1;
+  if (k !== 'moto' && k !== 'bisonte') f['cav_' + k] = 1;
+  G.S.cavU = k;
+  UI.dirty = 1;
+  G.trovato({ n: M.n, d: `${tocco() ? 'Toccate la sella per montare e smontare' : 'Tasto V per montare e smontare'}. ${tocco() ? M.d.replace('Spazio per', 'Capriola per') : M.d}`, c: '#7ad0ff', t: 'Cavalcatura', ic: k });
+}
+const tocco = () => document.body.classList.contains('touch');
+// chi era gia' oltre quel punto della storia li riceve appena riprende la partita
+const DOVE = { cavallo: f => f.sigillo_alba, bici: f => f.sigillo_meriggio, scopa: f => f.sofy_join && !f.sofia_arriva, drago: f => f.sigillo_notte };
+export function arretrati(G) {
+  const f = G.S.flags;
+  if (f.strega || f.sofia_arriva) return;
+  for (const k in DOVE) if (DOVE[k](f) && !f['cav_' + k]) trova(G, k);
+}
+// i mezzi in mostra davanti alla squadra, mentre se ne parla
+const VETRINA = {
+  cavallo: () => ['fabri', 'mirko', 'elly', 'ste'].map((h, i) => [manto(h), (i - 1.5) * 2.1, 5.4 + (i % 2) * 0.7, -0.5]),
+  bici: () => ['#d8483a', '#3a9a5a', '#e0a030', '#3a86d8'].map((coat, i) => [{ kind: 'bici', coat, trim: '#e8e4dc' }, (i - 1.5) * 1.5, 4.6, 0.9]),
+  moto: () => ['#3a86d8', '#d8483a', '#3f9a5a', '#ff8a2a'].map((coat, i) => [{ kind: 'moto', coat, trim: '#e8e4dc' }, (i - 1.5) * 1.6 - 2.4, 4.4, 0.7]),
+  drago: () => [[mezzo('drago'), 0, 8.2, 0.25]],
+};
+export async function dono(G, ST, k, d) {
+  const W = G.world,
+    A = W.S.arena,
+    a = W.S.gateA,
+    ux = S(a),
+    uz = Math.cos(a),
+    L = VETRINA[k]?.() || [],
+    E = [];
+  if (A && L.length) {
+    await UI.nero(1);
+    G.fx.clear?.();
+    ST.raduna(A[0] + ux * 1.6, A[1] + uz * 1.6, a + Math.PI, ST.ordine(G.S.party));
+    for (const [o, x, z, ry] of L) E.push(G.npc('dono', A[0] - ux * z + uz * x, A[1] - uz * z - ux * x, a + ry, o, 'dono', null, { libero: 1, fisso: 1 }));
+    if (k === 'bici') E.push(G.npc('dono_laura', A[0] - ux * 2.6 + uz * 1.9, A[1] - uz * 2.6 - ux * 1.9, a - 0.2, LOOKS.laura, 'Laura', null, { libero: 1, fisso: 1 }));
+    G.fuoco = { p: new THREE.Vector3(A[0] - ux * 4, 0, A[1] - uz * 4) };
+    const g = k === 'drago';
+    G.wide = { x: A[0] - ux * (g ? 4 : 2.4), z: A[1] - uz * (g ? 4 : 2.4), a: a + 0.62, r: g ? 13 : 8.6, h: g ? 3.4 : 2.7, y: g ? 2.3 : 1.2 };
+    UI.apri();
+    await UI.nero(0);
+  }
+  snd.sfx({ cavallo: 'nitrito', bici: 'campanello', moto: 'motore', bisonte: 'clacson', scopa: 'fischio', drago: 'ruggito' }[k]);
+  await ST.dì(d);
+  if (E.length) {
+    await UI.nero(1);
+    E.forEach(e => G.drop(e));
+    G.ents = G.ents.filter(e => !E.includes(e));
+    G.fuoco = G.wide = null;
+    await UI.nero(0);
+  }
+  trova(G, k);
+}
+
 /* ---------- Salire e scendere ---------- */
 export const disponibili = G => Object.keys(MEZZI).filter(k => k !== 'barca' && MEZZI[k].si(G.S.flags));
 // si puo' andare in sella qui?
@@ -316,7 +397,7 @@ export function sella(G) {
 function sali(G, e, k, i) {
   const M = MEZZI[k],
     c = (e.cav = { k, i, pit: 0, giro: 0, alz: 0, vy: 0, r0: e.r });
-  if (i < 0 || (!M.dentro && !M.acqua)) {
+  if (i < 0 || (!M.dentro && !M.acqua && !M.posti)) {
     c.rig = build(mezzo(k, e.h));
     G.scene.add(c.rig.group);
     e.r = M.r;
@@ -350,7 +431,7 @@ export function monta(G, k, o = {}) {
   [P, ...G.compagni().filter(e => e.st !== 'die')].forEach((e, i) => sali(G, e, k, i - 1));
   G.camSnap = o.zitto ? 1 : 0;
   UI.dirty = 1;
-  if (!o.zitto) snd.sfx({ cavallo: 'nitrito', bici: 'campanello', moto: 'motore', bisonte: 'clacson', barca: 'remo' }[k]);
+  if (!o.zitto) snd.sfx({ cavallo: 'nitrito', bici: 'campanello', moto: 'motore', bisonte: 'clacson', barca: 'remo', scopa: 'fischio', drago: 'ruggito' }[k]);
 }
 export function smonta(G, e) {
   const c = e.cav;
@@ -448,14 +529,15 @@ export function guida(G, P, m, corre, dt) {
   c.px = P.p.x - S(P.yaw) * P.sp * dt;
   c.pz = P.p.z - Math.cos(P.yaw) * P.sp * dt;
   salto(c, dt);
+  if (M.vola) c.quota = damp(c.quota || 0, P.sp > 3.5 ? M.vola : 0, 1.7, dt);
   // rumori e polvere
   c.passo = (c.passo || 0) - dt * P.sp;
   if (c.passo < 0 && P.sp > 1.5 && !c.alz) {
-    c.passo = { cavallo: P.sp > 7 ? 3.1 : 1.7, bici: 9, moto: 4.5, bisonte: 5, barca: 5.5 }[c.k];
-    if (c.k !== 'bici') snd.sfx({ cavallo: 'zoccoli', moto: 'ronzio', bisonte: 'rombo', barca: 'remo' }[c.k]);
+    c.passo = { cavallo: P.sp > 7 ? 3.1 : 1.7, bici: 9, moto: 4.5, bisonte: 5, barca: 5.5, scopa: 14, drago: 9 }[c.k];
+    if (!['bici', 'scopa'].includes(c.k)) snd.sfx({ cavallo: 'zoccoli', moto: 'ronzio', bisonte: 'rombo', barca: 'remo', drago: 'ali' }[c.k]);
     if (c.k === 'barca') G.fx.emit(P.p.x, P.p.y + 0.1, P.p.z, '#d8f0ff', { n: 8, sp: 1.6, up: 0.8, life: 0.8, size: 0.1, g: 3, spread: 1.4 });
   }
-  if (P.sp > 5 && !M.acqua && !c.alz && Math.random() < dt * (P.sp * 1.6)) {
+  if (P.sp > 5 && !M.acqua && !M.vola && c.k !== 'scopa' && !c.alz && Math.random() < dt * (P.sp * 1.6)) {
     const q = -M.r - 0.3;
     G.fx.emit(P.p.x + S(P.yaw) * q, P.p.y + 0.08, P.p.z + Math.cos(P.yaw) * q, su ? '#b8a482' : '#7a7a4a', { n: 2, sp: 0.8, up: 0.8, life: 0.6, size: 0.13 + M.r * 0.06, g: 1.2 });
   }
@@ -482,10 +564,18 @@ export function sprona(G) {
   if (G.time < (c.dopo || 0)) return;
   c.dopo = G.time + 0.9;
   if (c.k === 'bisonte') return snd.sfx('clacson');
+  if (c.k === 'drago') {
+    // una fiammata verde, per salutare
+    snd.sfx('ruggito');
+    G.shake = Math.max(G.shake, 0.25);
+    for (let i = 0; i < 9; i++) G.later(i * 0.05, () => P.cav === c && G.fx.emit(P.p.x + S(P.yaw) * (3 + i * 0.5), P.p.y + 3 + (c.quota || 0), P.p.z + Math.cos(P.yaw) * (3 + i * 0.5), i % 2 ? '#c8ffb0' : '#5affa0', { n: 9, sp: 1.6 + i * 0.2, up: 0.6, life: 0.7, g: -0.4, size: 0.3 }));
+    return;
+  }
   if (!M.salto || c.alz) return;
   c.vy = M.salto;
   c.alz = 0.01;
   if (c.k === 'bici') snd.sfx('campanello');
+  if (c.k === 'scopa') snd.sfx('fischio');
   G.fx.emit(P.p.x, P.p.y + 0.1, P.p.z, '#b8a482', { n: 10, sp: 2, up: 1, life: 0.4 });
 }
 // i compagni cavalcano dietro, uno per lato
@@ -557,12 +647,14 @@ export function posa(G, e, dt, vis) {
       fz = Math.cos(e.yaw) * 0.9,
       pend = M.acqua ? 0 : Math.atan2(W.height(e.p.x - fx, e.p.z - fz) - W.height(e.p.x + fx, e.p.z + fz), 1.8);
     c.pit = damp(c.pit, clamp(pend, -0.5, 0.5) - clamp(c.vy * 0.06, -0.3, 0.3), 9, dt);
-    g.position.set(e.p.x, e.p.y + c.alz, e.p.z);
-    const piega = { cavallo: 0.1, bici: 0.42, moto: 0.45, bisonte: -0.07, barca: 0.08 }[c.k];
+    g.position.set(e.p.x, e.p.y + c.alz + (c.quota || 0), e.p.z);
+    const piega = { cavallo: 0.1, bici: 0.42, moto: 0.45, bisonte: -0.07, barca: 0.08, scopa: 0.5, drago: 0.3 }[c.k];
     g.rotation.set(c.pit, e.yaw, -c.giro * piega, 'YXZ');
     g.visible = true;
     c.rig.flash(Math.max(0, (e.fl || 0) * 0.5));
-    c.rig.anim({ dt, st: 'idle', sp: e.sp, alz: c.alz });
+    c.rig.anim({ dt, st: 'idle', sp: M.vola ? e.sp * (1 - clamp(c.quota)) : e.sp, alz: c.alz, vola: M.vola ? clamp((c.quota || 0) / M.vola) : 0 });
+    // la scia delle scope, del colore di ognuno
+    if (c.k === 'scopa' && e.sp > 2.5 && Math.random() < dt * 34) G.fx.emit(e.p.x - S(e.yaw) * 0.95, e.p.y + 1.38 + c.alz, e.p.z - Math.cos(e.yaw) * 0.95, Math.random() < 0.5 ? c.rig.o.coat : '#fff4d8', { n: 1, sp: 0.35, up: 0.1, g: 0.3, life: 0.9, size: 0.11, spread: 0.12 });
     g.updateMatrixWorld();
   }
   e.fl = Math.max(0, (e.fl || 0) - dt * 7);
@@ -574,7 +666,7 @@ export function posa(G, e, dt, vis) {
   if (!cap?.rig) return;
   const g = cap.rig.group,
     h = r.group.scale.y,
-    s = c.pass ? BANCHI[c.i] || BANCHI[0] : M.sella,
+    s = c.pass ? (M.posti || BANCHI)[c.i] || BANCHI[0] : M.sella,
     sg = g.scale.y;
   // il bacino della figura sta a 0.94: lo si appoggia sulla sella
   V.set(s[0], s[1] + (cap.rig.bob || 0) / sg + (0.1 - 0.94 * h) / sg, s[2]);
@@ -585,7 +677,7 @@ export function posa(G, e, dt, vis) {
   if (M.acqua && !c.pass) r.group.rotateY(Math.PI);
   r.group.visible = vis && !(c.pass && G.camIn);
   r.flash(e.fl * 0.75);
-  r.anim({ dt, st: c.pass ? 'panca' : M.st, k: 0, sp: 0, ph: c.rig?.pedali || 0, voga: cap.rig.ph, forza: cap.rig.voga || 0, galoppo: clamp((e.sp - 5) / 5), passo: cap.rig.ph });
+  r.anim({ dt, st: c.pass && !M.posti ? 'panca' : M.st, k: 0, sp: 0, ph: c.rig?.pedali || 0, voga: cap.rig.ph, forza: cap.rig.voga || 0, galoppo: clamp((e.sp - 5) / 5), passo: cap.rig.ph });
 }
 // dove si accoccola il gatto i quando Fabri viaggia
 export function postoGatto(G, F, i) {
@@ -596,4 +688,4 @@ export function postoGatto(G, F, i) {
   V.set(s[0], s[1] + (c.rig.bob || 0) / sg, s[2]);
   return { p: c.rig.group.localToWorld(V), q: c.rig.group.quaternion };
 }
-export const alt = P => (P.cav ? MEZZI[P.cav.k].testa : 0);
+export const alt = P => (P.cav ? MEZZI[P.cav.k].testa + (P.cav.quota || 0) : 0);

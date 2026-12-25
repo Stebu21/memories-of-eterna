@@ -79,7 +79,32 @@ Object.assign(ARMI, {
     k.sph(0.045, 0, 0.6, 0, { c: '#fff', e: 2.2, s: 8 });
     for (let i = 0; i < 4; i++) k.at(0, 0.6, 0, 0, () => k.cyl(0, 0.026, 0.13, 0, 0.02, 0, { c: gl, e: 1.8, s: 4 }), 0, (i * TAU) / 4 + 0.4);
   },
-  // la scopa di Sofia: manico storto di nocciolo, saggina legata col rame e una lanterna a mezzaluna
+  // il bastone antico di Sofia: radice nodosa più alta di lei, che in cima si attorciglia intorno a un cristallo
+  antico(k, wc, gl) {
+    const L = ['#6a4a32', '#7d5a3e', '#58402c'],
+      P = i => [0.022 * S(i * 1.7) + 0.008 * S(i * 3.1), -0.78 + i * 0.158, 0.02 * S(i * 1.2 + 1)];
+    for (let i = 0; i < 10; i++) {
+      const [x, y, z] = P(i),
+        [X, Y, Z] = P(i + 1),
+        r = 0.02 + i * 0.0014;
+      k.cyl(r + 0.001, r, 0.166, (x + X) / 2, (y + Y) / 2, (z + Z) / 2, { c: L[i % 3], s: 9, mid: 1, rz: -Math.atan2(X - x, 0.158), rx: Math.atan2(Z - z, 0.158) });
+      if (i % 3 === 1) k.sph(r * 1.35, X, Y, Z, { c: L[(i + 1) % 3], ky: 0.8, s: 9 }).sph(r * 0.8, X + 0.018, Y + 0.02, Z + 0.012, { c: L[2], s: 7 });
+    }
+    // la punta consumata dalla strada, e l'impugnatura di cuoio
+    k.cyl(0.021, 0.012, 0.07, 0, -0.84, 0.016, { c: '#3e2c20', s: 9 });
+    for (let i = 0; i < 6; i++) k.tor(0.027, 0.0075, 0.012, -0.12 + i * 0.04, 0.004, { c: i % 2 ? '#8a5a34' : '#74482a', rx: 1.5, s: 14 });
+    // le radici in cima: salgono, si aprono e si richiudono sopra la luce
+    for (let i = 0; i < 5; i++) {
+      const a = (i * TAU) / 5,
+        Q = (u, R) => [Math.cos(a + u * 2.1) * R, 0.78 + u * 0.4, S(a + u * 2.1) * R],
+        T = [Q(0, 0.016), Q(0.2, 0.07), Q(0.44, 0.112), Q(0.7, 0.104), Q(0.9, 0.058), Q(1.02 + (i % 2) * 0.12, 0.012 + i * 0.006)];
+      ciocca(k, T, 0.023, { c: L[i % 3], onda: 0, n: 12 });
+    }
+    k.rock(0.066, 0, 0.985, 0, { c: gl || '#5affc8', p: 0, e: 2.4 }).rock(0.022, 0.03, 0.915, 0.02, { c: gl || '#5affc8', p: 0, e: 1.7 });
+    // un laccio col rame e due foglie che non seccano
+    k.tor(0.03, 0.006, 0.006, 0.735, 0.01, { c: '#e09a60', rx: 1.5, s: 16, e: 0.2 }).sph(0.026, 0.05, 0.7, 0.02, { c: '#5a9a4a', ky: 0.35, kx: 1.3, s: 8 }).sph(0.022, -0.035, 0.76, 0.045, { c: '#78b85a', ky: 0.35, kz: 1.3, s: 8 });
+  },
+  // la scopa volante di Sofia: manico storto di nocciolo, saggina legata col rame e una lanterna a mezzaluna
   scopa(k, wc, gl) {
     const c = '#7a5434',
       r = '#e09a60';
@@ -150,6 +175,11 @@ Object.assign(HATS, {
   basco(k) {
     k.cyl(0.2, 0.15, 0.075, 0.03, 1.8, -0.01, { c: '#7a2438', rz: -0.16, s: 18 }).sph(0.18, 0.04, 1.86, -0.01, { c: '#7a2438', ky: 0.28 }).cyl(0.01, 0.01, 0.05, 0.05, 1.9, 0, { c: '#7a2438', s: 5 });
   },
+  // occhiali tondi, con le stanghette
+  tondi(k) {
+    for (const s of [-1, 1]) k.tor(0.041, 0.0052, s * 0.053, 1.684, 0.152, { c: '#4a2a1c', s: 24, ni: 1 }).box(0.006, 0.007, 0.15, s * 0.114, 1.692, 0.078, { c: '#4a2a1c', ry: s * -0.3, ni: 1 });
+    k.box(0.024, 0.006, 0.006, 0, 1.69, 0.156, { c: '#4a2a1c', ni: 1 });
+  },
   occhialini(k) {
     for (const s of [-1, 1]) k.tor(0.036, 0.006, s * 0.052, 1.687, 0.152, { c: '#c9a24a', s: 14 });
     k.box(0.03, 0.007, 0.007, 0, 1.69, 0.155, { c: '#c9a24a' });
@@ -184,7 +214,7 @@ VISO.dolce = function (k, o, sk) {
       k.sph(0.0315, 0, 0, 0, { ...BIANCO, ky: 0.8, kz: 0.36, s: 20 });
       // iride: bordo scuro, verde, luce in basso; poi pupilla e due riflessi
       const x = s * -0.0015;
-      k.sph(0.0242, x, 0, 0.0048, { c: '#0f3a24', ky: 1.02, kz: 0.36, s: 18, ni: 1 }).sph(0.021, x, -0.0008, 0.0072, { c: o.eyes, ky: 1.02, kz: 0.36, s: 18, ni: 1, e: 0.12 }).sph(0.0136, x, -0.0085, 0.0098, { c: '#86eaa0', ky: 0.58, kz: 0.36, s: 14, ni: 1, e: 0.18 });
+      k.sph(0.0242, x, 0, 0.0048, { c: o.iride?.[0] || '#0f3a24', ky: 1.02, kz: 0.36, s: 18, ni: 1 }).sph(0.021, x, -0.0008, 0.0072, { c: o.eyes, ky: 1.02, kz: 0.36, s: 18, ni: 1, e: 0.12 }).sph(0.0136, x, -0.0085, 0.0098, { c: o.iride?.[1] || '#86eaa0', ky: 0.58, kz: 0.36, s: 14, ni: 1, e: 0.18 });
       k.sph(0.0102, x, 0.001, 0.0116, { c: '#0b1410', kz: 0.4, s: 12, ni: 1 }).sph(0.006, x + 0.0078, 0.0085, 0.0148, { c: '#ffffff', kz: 0.5, e: 0.9, s: 9, ni: 1 }).sph(0.003, x - 0.0072, -0.008, 0.0142, { c: '#ffffff', kz: 0.5, e: 0.6, s: 7, ni: 1 });
       // la palpebra scende un poco: sguardo morbido
       k.sph(0.0335, 0, 0.0115, -0.0012, { c: '#e8b094', ky: 0.5, kz: 0.42, s: 18, ni: 1 });
@@ -198,7 +228,7 @@ VISO.dolce = function (k, o, sk) {
     // sopracciglia sottili ad arco
     for (let i = 0; i < 6; i++) {
       const u = i / 5;
-      k.box(0.0112, 0.0056 - u * 0.003, 0.006, s * (0.026 + u * 0.047), 1.7205 + S(u * 2.5) * 0.0065 - u * 0.002, 0.1312 - u * u * 0.022, { c: '#8c3a1c', rz: s * (0.32 - u * 0.85), ry: s * (0.12 + u * 0.6), mid: 1, ni: 1 });
+      k.box(0.0112, 0.0056 - u * 0.003, 0.006, s * (0.026 + u * 0.047), 1.7205 + S(u * 2.5) * 0.0065 - u * 0.002, 0.1312 - u * u * 0.022, { c: o.ciglia || '#8c3a1c', rz: s * (0.32 - u * 0.85), ry: s * (0.12 + u * 0.6), mid: 1, ni: 1 });
     }
     k.sph(0.025, s * 0.132, 1.655, -0.008, { c: sk, kx: 0.45, s: 12 }).sph(0.007, s * 0.137, 1.624, 0.002, { c: o.wg || '#5affc8', s: 9, e: 1.2 });
     // labbra: l'arco di sopra, il sorriso agli angoli
@@ -206,6 +236,28 @@ VISO.dolce = function (k, o, sk) {
   }
   k.sph(0.0158, 0, 1.5868, 0.1246, { c: '#dd646b', ky: 0.42, kz: 0.42, s: 16, ni: 1 }).box(0.034, 0.0016, 0.004, 0, 1.591, 0.1292, { c: '#8a2a36', mid: 1, ni: 1 }).sph(0.004, 0.004, 1.5875, 0.1308, { c: '#f8b0ae', ky: 0.35, kz: 0.3, s: 8, ni: 1 });
 };
+// capelli lisci e lunghi fino in vita, con la riga in mezzo
+function lisci(k, o) {
+  const L = [o.hair, o.ciocche || o.hair],
+    g = o.bulk;
+  for (const s of [-1, 1]) {
+    // dalla riga alle tempie
+    for (let i = 0; i < 5; i++) {
+      const z = 0.082 - i * 0.036,
+        h = Math.sqrt(Math.max(0.002, 0.0252 - (z + 0.026) ** 2));
+      ciocca(k, [[0.004 * s, 1.722 + h * 1.04, z], [s * h * 0.55, 1.722 + h * 0.93, z], [s * h * 0.96, 1.722 + h * 0.36, z - 0.006], [s * (h + 0.006), 1.64, z - 0.014], [s * (h + 0.004), 1.54, z - 0.02]], 0.036, { c: L[i % 2], onda: 0, n: 10 });
+    }
+    // davanti alle spalle: due ciocche dritte per lato
+    for (let i = 0; i < 2; i++) ciocca(k, [[s * (0.142 - i * 0.004), 1.7, 0.04 - i * 0.045], [s * (0.15 + i * 0.004), 1.56, 0.044 - i * 0.04], [s * (0.15 * (0.4 + g * 0.6)), 1.4, 0.1 - i * 0.03], [s * (0.128 - i * 0.012), 1.14 - i * 0.03, 0.125 - i * 0.012]], 0.034, { c: L[i], onda: 0.002, n: 11 });
+  }
+  // la cascata sulla schiena: dritta, compatta, finita in punta
+  for (let i = 0; i < 9; i++) {
+    const a = ((i - 4) / 4) * 1.35,
+      x = S(a),
+      z = -Math.cos(a);
+    ciocca(k, [[x * 0.12, 1.79, -0.026 + z * 0.11], [x * 0.15, 1.62, -0.03 + z * 0.128], [x * 0.165, 1.4, -0.05 + z * 0.13], [x * 0.155, 1.18, -0.06 + z * 0.125], [x * 0.14, 1.0 - 0.02 * (i % 2), -0.062 + z * 0.115]], 0.052, { c: L[i % 2], onda: 0.003, n: 11 });
+  }
+}
 // capelli lunghi e mossi: calotta, riga di lato, ciocche fino alla vita e due che scendono davanti
 function mossi(k, o) {
   const L = [o.hair, o.ciocche || o.hair, o.ombra || o.hair],
@@ -334,6 +386,7 @@ EXTRA.push((k, o, g, sk) => {
       if (!o.sposa) k.tor(0.19 * g, 0.018, 0, 1.395, 0, { c: o.trim, rx: 1.57, fz: 1 });
     });
   if (o.hs === 'mossi') k.b(3, () => mossi(k, o));
+  if (o.hs === 'lisci') k.b(3, () => lisci(k, o));
   if (o.strega) strega(k, o, g);
   if (o.sposa) abito(k, o, g);
   k.b(3, () => {
@@ -1072,7 +1125,7 @@ reg(
     const k = new Kit(),
       c = o.coat,
       d = o.trim,
-      hot = '#ff7a2a',
+      hot = o.luce || '#ff7a2a',
       P = { p: 4 },
       B = [
         [-1, 0, 0, 0],
@@ -1096,8 +1149,12 @@ reg(
     k.b(1, () => {
       k.sph(0.42, 0, 1.02, 0.18, { c, ky: 0.95, kz: 1.35, ...P }).sph(0.36, 0, 0.98, -0.35, { c, kz: 1.25, ...P }).sph(0.32, 0, 0.82, 0.05, { c: d, kz: 1.9, ky: 0.8 });
       k.cyl(0.13, 0.13, 0.1, 0, 1.0, 0.72, { c: '#3a3634', rx: 1.4, mid: 1 }).sph(0.11, 0, 1.0, 0.74, { c: hot, e: 2.6 });
-      for (let i = 0; i < 6; i++) k.cyl(0, 0.075, 0.28, 0, 1.34 - Math.abs(i - 2) * 0.03, 0.42 - i * 0.2, { c: d, rx: -0.6, s: 4 });
-      for (const s of [-1, 1]) k.cyl(0.05, 0.06, 0.34, s * 0.16, 1.28, -0.5, { c: '#4a4f52', rx: -0.8 }).cyl(0.045, 0.045, 0.03, s * 0.16, 1.5, -0.74, { c: hot, rx: -0.8, e: 2 });
+      if (o.sella) {
+        // quattro posti di cuoio al posto delle creste, col maniglione
+        k.box(0.3, 0.07, 1.5, 0, 1.34, -0.24, { c: '#5a3222', p: 2 }).box(0.62, 0.03, 0.12, 0, 1.3, 0.3, { c: '#3a2418' }).box(0.6, 0.03, 0.12, 0, 1.28, -0.55, { c: '#3a2418' });
+        for (let i = 0; i < 4; i++) k.sph(0.15, 0, 1.4, 0.34 - i * 0.38, { c: '#7a4830', ky: 0.36, kz: 1.05, s: 12 }).cyl(0.016, 0.016, 0.2, 0, 1.5, 0.5 - i * 0.38, { c: '#c4ccd0', rz: 1.57, mid: 1, s: 6 });
+      } else for (let i = 0; i < 6; i++) k.cyl(0, 0.075, 0.28, 0, 1.34 - Math.abs(i - 2) * 0.03, 0.42 - i * 0.2, { c: d, rx: -0.6, s: 4 });
+      if (!o.sella) for (const s of [-1, 1]) k.cyl(0.05, 0.06, 0.34, s * 0.16, 1.28, -0.5, { c: '#4a4f52', rx: -0.8 }).cyl(0.045, 0.045, 0.03, s * 0.16, 1.5, -0.74, { c: hot, rx: -0.8, e: 2 });
       for (let i = 0; i < 7; i++) for (const s of [-1, 1]) k.sph(0.022, s * 0.4, 1.08, 0.5 - i * 0.15, { c: '#d0d8da', s: 6 });
     });
     k.b(2, () => {
@@ -1175,6 +1232,22 @@ reg(
     r.set(13, S(p) * a);
     for (let i = 0; i < 3; i++) r.set(14 + i, S(t * 0.9 + i) * 0.06, S(t * 1.1 - i * 0.8) * 0.28);
     let K = 8;
+    if (s.vola > 0.15) {
+      // in volo: ali larghe che battono lente, zampe raccolte, coda distesa
+      const v = clamp(s.vola),
+        b = S(t * 5.2);
+      K = 12;
+      for (const [i, q] of [[6, 1], [8, -1]]) {
+        r.set(i, 0, 0, q * (0.12 + b * 0.42 * v));
+        r.set(i + 1, 0, 0, q * (-0.28 + S(t * 5.2 - 0.9) * 0.4 * v));
+      }
+      r.set(2, 0.28 * v, S(t * 0.7) * 0.06);
+      r.set(3, 0.16 * v);
+      r.set(4, -0.3 * v);
+      for (const i of [10, 11]) r.set(i, 0.95 * v);
+      for (const i of [12, 13]) r.set(i, 1.15 * v);
+      for (let i = 0; i < 3; i++) r.set(14 + i, 0.05 + b * 0.05, S(t * 1.4 - i * 0.8) * 0.12);
+    }
     if (st === 'wind') {
       r.set(1, -0.22);
       r.set(2, -0.45);

@@ -210,7 +210,7 @@ export const A = {
   // Sofia
   rospo({ G, P, F, t, C }) {
     C('#b4f070');
-    // un colpo di scopa per aria, una scintilla verde, e puff
+    // un colpo di bastone per aria, una scintilla verde, e puff
     G.shot(P, verso(P, t), { c: '#b4f070', s: 1.3, sp: Math.max(12, dist2(P.p, t.p) / 0.32), hom: 9, tgt: t, y: 1.5, life: 0.6 });
     G.later(0.46, () => {
       for (let i = 0; i < 4; i++) G.fx.emit(t.p.x, t.p.y + 0.4 + i * 0.5, t.p.z, i % 2 ? '#d8ffb0' : '#7ad84a', { n: 26, sp: 3.4, up: 1, g: -0.4, life: 0.9, size: 0.42, spread: 0.5 });

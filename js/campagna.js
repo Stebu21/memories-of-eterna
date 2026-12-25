@@ -79,10 +79,15 @@ const GENTE = {
       UI.banner('Avete i cavalli', V_());
       return;
     }
+    if (f.v_cavallo && !f.agnese_sa) {
+      f.agnese_sa = 1;
+      await d.say(n, 'Ma quelli sono i miei! Li cerco dappertutto da venerdì.');
+      await d.say(n, 'Al Lazzaretto, dite? Hanno più giudizio di me. Teneteli voi finché il tempo non riparte: con voi corrono, e a loro piace.');
+    }
     await d.say(n, f.eterna_vinta ? 'È sabato, e il fieno è finito. Non sono mai stata così contenta di doverne comprare.' : 'Li trattate bene, si vede. Quello col muso lungo è lungo di natura.');
     const r = S().gara;
     if (!(await d.ask([r ? `Un’altra corsa. (Il vostro tempo: ${r.toFixed(1)} s)` : 'Si può correre, qui?', 'Solo un saluto.']))) {
-      if (!r) await d.say(n, 'Nove cerchi: giù verso Varese, su per i prati, un giro largo e ritorno. Va bene tutto quello che ha zampe o due ruote. Il Bisonte no, che mi spiana i cerchi.');
+      if (!r) await d.say(n, 'Nove cerchi: giù verso Varese, su per i prati, un giro largo e ritorno. Va bene tutto quello che ha zampe o due ruote. Il Bisonte no, che mi spiana i cerchi. E niente draghi.');
       if (!r) await d.say(n, `Sotto i ${ORI[0]} secondi c’è l’oro. Il tempo parte dal primo cerchio: per una volta, parte.`);
       st.via = 1;
     }
@@ -90,26 +95,29 @@ const GENTE = {
   async postino(d) {
     const f = F(),
       n = 'Postino';
-    if (f.cav_bici) return d.say(n, f.eterna_vinta ? 'Ieri ho consegnato la posta di oggi. Mi sembra giusto: ero in anticipo di tre giorni.' : 'Le biciclette vanno? In salita spingono indietro, ma quello è il loro mestiere.');
+    if (f.posta_ok) return d.say(n, f.eterna_vinta ? 'Ieri ho consegnato la posta di oggi. Mi sembra giusto: ero in anticipo di tre giorni.' : 'Le biciclette vanno? In salita spingono indietro, ma quello è il loro mestiere.');
     if (!f.lettere) {
       await d.say(n, 'Quattro lettere: affrancate, timbrate e ferme da venerdì. Io pedalo, ma appena suonano le sei mi ritrovo qui sotto la quercia con la borsa piena.');
       await d.say(n, 'Agnese alla cascina, il mugnaio sull’Olona, il pilota al campo di volo e un pittore al belvedere, sopra il lago.');
       if (await d.ask(['Le consegniamo noi.', 'Adesso non possiamo.'])) return d.say(n, 'Vi aspetto. Tanto dove vado.');
       f.lettere = 1;
       snd.sfx('quest');
-      await d.say(n, 'Grazie! Sono segnate sulla mappa tonda. L’ufficio ha tre biciclette ferme in rimessa: a giro finito sono vostre.');
+      await d.say(n, 'Grazie! Sono segnate sulla mappa tonda. ' + (f.cav_bici ? 'L’ufficio ha un premio chiuso in un cassetto: a giro finito è vostro.' : 'L’ufficio ha quattro biciclette ferme in rimessa: a giro finito sono vostre.'));
       UI.toast('Nuova missione: La posta di venerdì', '#ffd24a');
       return segnaLettere();
     }
     if (consegnate() < 4) return d.say(n, `Ne restano ${4 - consegnate()}. Senza fretta: le lettere d’amore reggono, le bollette pure.`);
     await d.say(n, 'Quattro su quattro! La prima posta consegnata da venerdì. Se lo sa la direzione, vi assume.');
-    await d.say(n, 'Ecco le biciclette. Il cestino davanti è per i pacchi, ma vedo che avete già dei passeggeri.');
-    f.cav_bici = 1;
-    S().cavU = 'bici';
+    const gia = f.cav_bici;
+    if (gia) await d.say(n, 'Le biciclette le avete già, e più belle delle nostre. Allora ecco il premio del cassetto: affrancato, timbrato e vostro.');
+    else await d.say(n, 'Ecco le biciclette. Il cestino davanti è per i pacchi, ma vedo che avete già dei passeggeri.');
+    f.posta_ok = f.cav_bici = 1;
     snd.sfx('seal');
     G.gainXp(60 + S().lvl * 20);
-    G.gainMoney(150);
+    G.gainMoney(gia ? 300 : 150);
     UI.dirty = 1;
+    if (gia) return G.STORY.dai('elisir', 2);
+    S().cavU = 'bici';
     UI.banner('Avete le biciclette', V_());
   },
   async mugnaio(d) {
@@ -189,7 +197,7 @@ function corsaTick(dt) {
   const g = st.gara,
     P = G.P;
   if (g.i) g.t += dt;
-  if (P.cav?.k === 'bisonte' || P.cav?.k === 'barca') return corsaFine(null);
+  if (['bisonte', 'barca', 'drago'].includes(P.cav?.k)) return corsaFine(null);
   if (g.t > 100) return corsaFine(false);
   g.m.forEach((m, i) => {
     m.visible = i >= g.i && i < g.i + 3;
@@ -348,7 +356,7 @@ export function arrivati() {
     f.v_provincia = 1;
     setTimeout(() => UI.toast('Ogni strada porta a un paese: seguite la freccia o andate dove vi pare'), G.fast ? 1 : 4600);
   }
-  for (const [k, t, u] of [['moto', 'I motorini di Vero', 'Tre, col pieno'], ['bisonte', 'Le chiavi del Bisonte', 'Vero dice: riportatelo intero']])
+  for (const [k, t, u] of [['moto', 'I motorini di Vero', 'Quattro, col pieno'], ['bisonte', 'Le chiavi del Bisonte', 'Vero dice: riportatelo intero']])
     if (MEZZI[k].si(f) && !f['v_' + k]) {
       f['v_' + k] = 1;
       s.cavU = k;
@@ -439,7 +447,7 @@ export function obiettivoCampagna(ST) {
 export function diarioCampagna() {
   const f = F();
   if (!f.v_provincia) return '';
-  const mezzi = disponibili(G).map(k => MEZZI[k].n.toLowerCase().replace('il bisonte', 'Bisonte'));
+  const mezzi = disponibili(G).map(k => MEZZI[k].n.toLowerCase().replace('il bisonte', 'il Bisonte').replace('il drago d’acciaio', 'il Drago d’Acciaio'));
   return `<h3>Per le strade della provincia</h3><p>${mezzi.length ? `Avete ${mezzi.join(', ')}. ` : ''}${S().gara ? `Corsa delle ore: ${S().gara.toFixed(1)} secondi. ` : ''}${f.lettere && !f.cav_bici ? `La posta di venerdì: ${consegnate()} lettere su 4. ` : ''}Luoghi scoperti: ${scoperti()} su ${Object.keys(LUOGHI).length}.</p>${Object.entries(LUOGHI)
     .map(([k, l]) => `<div class="it"><i style="background:${f['luogo_' + k] ? '#7fc27a' : 'transparent'}"></i><div><b>${f['luogo_' + k] ? l.n : 'Da scoprire'}</b>${f['luogo_' + k] ? `<small>${l.d}</small>` : ''}</div></div>`)
     .join('')}`;
