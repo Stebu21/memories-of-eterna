@@ -18,9 +18,11 @@ Ste is always in the party. The player chooses who sets out with him, and leads 
 | **Fabri** | Castiglione Olona | Elly is locked in the Collegiata, partly through his fault: follow the ghosts' tracks with his two cats, drive them away, go for help |
 | **Mirk** (Mirko) | Jerago | His wife Vero is stuck in the castle: build two barricades, go for help |
 
-The three openings meet at the Academy, in front of Rettore Cid, and from there the story is one. The friends who were not chosen join on the way: Riki at the Lazzaretto, Pasq, Fabri and Elly at the Collegiata, Vero and Mirk at the Castello, Sofia at the Officina. Dialogues change with the choice. All eight are at the campfire every time.
+The three openings meet at the Academy, in front of Rettore Cid, and from there the story is one. The friends who were not chosen join on the way: Riki at the Lazzaretto, Pasq, Fabri and Elly at the Collegiata, Vero and Mirk at the Castello. Dialogues change with the choice. All eight are at the campfire every time.
 
-Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to her mechanic's workshop in Gallarate, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party, so whoever leads Mirk leads Vero for a while: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
+Sofia does not wait to be rescued. After the first Seal the story moves to Samarate, to the house of her parents Cinzia and Mario: the player leads her alone, relights the three green lanterns that keep the dragon asleep, then takes off on her broom and lands next to Ste. From there she is in the party, and can be the one who leads.
+
+Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to Officine Scavello, the mechanic's workshop in Gallarate where she works, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party, so whoever leads Mirk leads Vero for a while: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
 
 Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Mirk, one at a time, to be his witnesses. The friend who set out with him is asked last, and the player picks the answer. Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church for the wedding, where Fabri's cats carry the rings. The party is in the park of Villa Morotti: walk among the guests, greet the three friends, dance, cut the cake. The credits roll over the dance floor. Church and party can be replayed later.
 
@@ -73,21 +75,22 @@ Enemies are visible in the field. Strike one and the party moves first; be caugh
 | Pasq | Fornace Viva | *Tutto sull’Incudine*, *Forgia Ardente* |
 | Elly | Codice Rosso | *Mani della Guaritrice*, *Giuramento Infranto* |
 | Vero | Fuori Giri | *Motore Fuso*, *Regno delle Fate* |
-| Sofia | Cuore d’Alba | *Promessa*, *Danza delle Lucciole* |
+| Sofia | Ora delle Streghe | *Promessa*, *Gran Sabba* |
 
 Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
 
 ## Features
 
-- **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Jin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
+- **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Sofia is a witch, with long wavy red hair, green eyes and a broom (she turns enemies into toads, heals from a cauldron, calls green fire and pulls down the moon). Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Jin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
 - **Seven boss fights** with patterns of their own, and 21 other enemies, each with a special move.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
 - **Mounts and vehicles**: horses, bicycles, Vero's scooters, the Bisonte tow truck and rowing boats. Companions ride alongside, and the cats sit on the croup, in the basket or on the flatbed.
-- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
+- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Officine Scavello in Gallarate, where Vero works; Caffè Lucioni in the square of Castiglione Olona, with Gianna, Carluccio and their daughter Elena; the Università degli Studi dell'Insubria in Varese; the house of Cinzia and Mario, Sofia's parents, in Samarate.
+- **Equipment made plain**: whatever is found shows up on a card of its own, compared with what is being worn and with a button to wear it at once. The bag marks better pieces, and one button wears the best of everything.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
-- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.4 still work; those of version 3 do not carry over.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.5 still work; those of version 3 do not carry over.
 - **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
 
 ## Structure
@@ -104,10 +107,11 @@ js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
 js/provincia.js the open countryside between the towns; js/campagna.js what happens there
 js/cavalcature.js  mounts and vehicles
 js/villa.js     the park of Villa Morotti and the party decorations
-js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano
+js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the university, Sofia's home
 js/models.js, js/creature.js   characters and enemies
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world
+js/strega.js    Sofia's own chapter in Samarate
 js/gatti.js     Jin and Whiskey
 js/scene.js     title, opening, wedding, credits; js/festa.js the party
 js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets

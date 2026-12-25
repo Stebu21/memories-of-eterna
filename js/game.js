@@ -3,13 +3,14 @@ import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, altezza } from './cor
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
 import { build, Kit } from './models.js';
-import { HEROES, FOES, genItem, money, RAR } from './data.js';
+import { HEROES, FOES, genItem, money, RAR, POSTO, pregio } from './data.js';
 import { abbandona, camera as camBattaglia, intesa, passo, scontro } from './turni.js';
 import { gattiSu, togli } from './gatti.js';
 import { freccia } from './creature.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
 import { STORY } from './storia.js';
+import { comincia, livelloStrega, tocca } from './strega.js';
 import { fineFesta } from './festa.js';
 import { MEZZI, alt, alterna, guida, posa, scendi, scorta, smonta, sprona } from './cavalcature.js';
 import { livello, posizione } from './campagna.js';
@@ -40,6 +41,7 @@ function migra(s) {
   for (const [h, L] of [
     ['mirko', [['liana', 'granata'], ['spore', 'mine'], ['radici', 'carica'], ['rovo', 'ponte']]],
     ['fabri', [['ballata', 'raffica'], ['ninna', 'agguato'], ['accordo', 'pioggia'], ['ristoro', 'fusa']]],
+    ['sofy', [['abbaglio', 'rospo'], ['petaliluce', 'calderone'], ['raggio', 'fatuo'], ['stelle', 'lunarossa']]],
     ['ste', [['gelo', 'ora_blu'], ['folgore', 'ora_rossa'], ['incendio', 'istante'], ['meteora', 'crepuscolo']]],
   ])
     for (const [a, b] of L)
@@ -490,24 +492,49 @@ export const G = (window.ETERNA = {
     snd.sfx('coin');
     UI.toast(`+${money(n)}`);
   },
+  // quello che si trova finisce in una scheda che si apre appena c'e' calma: niente passa inosservato
+  trovato(e) {
+    if (!this.fast) (this.trovati ||= []).push({ ...e, S: this.S });
+    UI.dirty = 1;
+  },
   gainItem(i) {
-    this.S.inv.push(i);
+    this.riponi(i);
     snd.sfx('pick');
-    UI.toast(`${i.name}`, RAR[i.rar][1]);
-    if (this.S.inv.length > 40) {
-      this.S.inv.sort((a, b) => a.val - b.val);
-      this.S.oro += this.S.inv.shift().val;
-    }
+    this.trovato({ i });
+  },
+  riponi(i) {
+    const S = this.S;
+    i.nuovo = 1;
+    S.inv.push(i);
+    if (S.inv.length <= 40) return;
+    // zaino pieno: si vende il pezzo piu' modesto, mai quello appena trovato
+    const v = S.inv.filter(x => x !== i).sort((a, b) => a.val - b.val)[0];
+    S.inv = S.inv.filter(x => x !== v);
+    S.oro += v.val;
+    UI.toast(`Zaino pieno: venduto ${v.name}`);
+  },
+  // il pezzo migliore dello zaino per ogni posto, se batte quello indossato
+  migliori() {
+    const S = this.S;
+    return Object.keys(POSTO)
+      .map(k => S.inv.filter(i => i.slot === k).sort((a, b) => pregio(b) - pregio(a))[0])
+      .filter(i => i && pregio(i) > pregio(S.eq[i.slot]));
   },
   equip(i) {
     const S = this.S,
       o = S.eq[i.slot];
     S.inv = S.inv.filter(x => x !== i);
     if (o) S.inv.push(o);
+    delete i.nuovo;
     S.eq[i.slot] = i;
     if (i.slot === 'arma') this.reskin();
     this.P.max = this.stats().hp;
     this.P.hp = Math.min(this.P.hp, this.P.max);
+    for (const c of this.compagni()) {
+      c.max = this.stats(c.h).hp;
+      c.hp = Math.min(c.hp, c.max);
+    }
+    UI.dirty = 1;
     snd.sfx('pick');
   },
   reskin() {
@@ -526,6 +553,7 @@ export const G = (window.ETERNA = {
   },
   zlvl() {
     if (this.S.flags.prologo) return 1;
+    if (this.S.flags.strega) return livelloStrega();
     if (this.zoneId === 'provincia') return livello(this.P?.p.x || 0, this.P?.p.z || 0);
     const base = { varese: 0, vedano: 0, castiglione: 1, jerago: 2, gallarate: 2.5, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
     return 1 + Math.max(base, this.zoneId === 'varese' ? this.sigilli() * 0.6 : 0) * 1.6;
@@ -565,6 +593,7 @@ export const G = (window.ETERNA = {
   /* ---------- Caricamento zona ---------- */
   // o: at posto d'arrivo, scena luogo di una scena (senza nemici e missioni), look aspetto di chi guida, soli niente compagni
   async enter(id, o = {}) {
+    if (tocca(id, o)) return comincia(id, o);
     this.mode = 'load';
     document.exitPointerLock?.();
     if (this.festa && !o.scena) fineFesta();
@@ -643,6 +672,7 @@ export const G = (window.ETERNA = {
   },
   drop(e) {
     smonta(this, e);
+    e.rigV?.dispose();
     e.sciolto?.dispose();
     this.scene.remove(e.rig.group);
     e.rig.dispose();
@@ -689,6 +719,11 @@ export const G = (window.ETERNA = {
     });
     e.max = e.hp = Math.round(D.hp * el * (1 + 0.3 * (l - 1)) * (1 + 0.085 * (l - 1)) * (D.boss ? 3.4 : 2.7));
     e.dmg = D.d * (1 + 0.24 * (l - 1)) * (o.elite ? 3.6 : D.boss ? 3.5 : 3.4);
+    if (o.mite) {
+      // chi combatte da sola incontra nemici piu' fiacchi
+      e.max = e.hp = Math.round(e.max * 0.55);
+      e.dmg *= 0.45;
+    }
     if (o.aggro) {
       this.fx.emit(x, e.p.y + 1, z, '#9a5aff', { n: 30, sp: 4, life: 0.8, g: -1 });
     }

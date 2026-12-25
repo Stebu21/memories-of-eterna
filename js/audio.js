@@ -18,6 +18,8 @@ const Z = {
   gallarate: [53, [0, 2, 4, 5, 7, 9, 10], 92, 'pluck'],
   officina: [58, [0, 2, 3, 5, 7, 9, 10], 96, 'liuto'],
   casa_ste: [60, [0, 2, 4, 5, 7, 9, 11], 64, 'liuto'],
+  casa_sofy: [62, [0, 2, 3, 5, 7, 9, 10], 66, 'liuto'],
+  caffe: [57, [0, 2, 4, 5, 7, 9, 10], 88, 'liuto'],
   samarate: [50, [0, 1, 3, 5, 7, 8, 10], 84, 'low'],
   sacromonte: [48, [0, 2, 3, 5, 7, 8, 11], 60, 'clock'],
   finale: [45, [0, 1, 3, 6, 7, 8, 11], 72, 'low'],
@@ -317,6 +319,12 @@ const FX = {
   fermo: () => {
     sw(1200, 60, 0.5, 0.2, 'triangle');
     arp([84, 79, 72], 0.08, 0.11, 'sine');
+  },
+  gracida: () => {
+    for (const [i, f] of [150, 118].entries()) setTimeout(() => sw(f, f * 0.72, 0.17, 0.13, 'sawtooth'), i * 190);
+  },
+  bolle: () => {
+    for (let i = 0; i < 7; i++) setTimeout(() => sw(260 + ((i * 97) % 240), 620 + ((i * 53) % 260), 0.08, 0.06, 'sine'), i * 85);
   },
   fata: () => arp([81, 86, 90, 93, 98], 0.06, 0.05, 'sine'),
   raggio: t => {

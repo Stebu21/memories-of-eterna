@@ -1,10 +1,11 @@
 // La trama in gioco: abitanti, missioni, prove dei quattro Sigilli, scene e capi.
+import { aCasa, allestisci, arrivo, obiettivo as obiettivoStrega, tick as stregaTick } from './strega.js';
 import { THREE, TAU, lerp, sleep, esc } from './core.js';
 import { G } from './game.js';
 import { UI, D } from './ui.js';
 import { HEROES, GROUPS, OGG, RICORDI, genItem } from './data.js';
 import { LOOKS, VOCI, FESTA, SPOSO } from './personaggi.js';
-import { NPCS, EVENTS, PROLOGHI, TESTIMONI, missionText, nextGoal } from './trama.js';
+import { NPCS, EVENTS, PROLOGHI, TESTIMONI, missionText, nextGoal, STREGA } from './trama.js';
 import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
 import { matrimonio, titoliDiCoda } from './scene.js';
 import { festa, obiettivoFesta } from './festa.js';
@@ -28,18 +29,24 @@ export const SIG = {
   vespro: ['Vespro', '#ff7a5a', 'jerago', 'castello'],
   notte: ['Notte', '#8aa0ff', 'samarate', 'officina'],
 };
-const COL = { vedano: '#ffb07a', castiglione: '#ffd84a', jerago: '#ff7a5a', gallarate: '#ffb04a', samarate: '#ffe07a', sacromonte: '#c08aff' };
+const COL = { vedano: '#ffb07a', castiglione: '#ffd84a', jerago: '#ff7a5a', gallarate: '#ffb04a', samarate: '#5affc8', sacromonte: '#c08aff' };
 // evento dell'arena, capo, chi ci aspetta dentro
 const ARENA = {
   vedano: { ev: 'lazzaretto', capo: 'boss_golem', con: [] },
   castiglione: { ev: 'collegiata', capo: 'boss_cardinale', con: ['pasq', 'fabri', 'elly'] },
   jerago: { ev: 'castello', capo: 'boss_cavaliere', con: ['vero', 'mirko'] },
   gallarate: { ev: 'bisonte', capo: 'boss_bisonte', con: [] },
-  samarate: { ev: 'officina', capo: 'boss_drago_acciaio', con: ['sofy'] },
+  samarate: { ev: 'officina', capo: 'boss_drago_acciaio', con: [] },
   sacromonte: { ev: 'finale', capo: 'boss_eterna', con: [], tutti: 1 },
 };
 // luoghi al chiuso: il paese a cui appartengono e il posto davanti alla porta
-const FUORI = { accademia: ['varese', [0, -50, 0]], officina: ['gallarate', [24.5, -6, -1.57]], casa_ste: ['vedano', [20, 22.5, -2.4]] };
+const FUORI = {
+  accademia: ['varese', [0, -50, 0], 'Esci in città', 19.6, 3],
+  officina: ['gallarate', [24.5, -6, -1.57], 'Esci in piazza', 6.3, 2.7],
+  casa_ste: ['vedano', [20, 22.5, -2.4], 'Esci in giardino', 4.9, 2],
+  casa_sofy: ['samarate', [20, 22.5, -2.4], 'Esci in giardino', 5, 2],
+  caffe: ['castiglione', [-18.4, -19.2, 0.77], 'Esci in piazza', 5, 2],
+};
 export const paeseDi = id => FUORI[id]?.[0] || id;
 const fatto = z => F()[{ vedano: 'sigillo_alba', castiglione: 'sigillo_meriggio', jerago: 'sigillo_vespro', gallarate: 'bisonte_ok', samarate: 'sigillo_notte', sacromonte: 'eterna_vinta' }[z]];
 
@@ -53,6 +60,7 @@ const PAESI = {
     ['varese_casa2', 'passante1', 'Cittadina', -10, 13, 2.4],
     ['abitante', 'passante2', 'Abitante', 5, -9, 2.8],
     ['varese_giardiniere', 'giardiniere', 'Giardiniere', -66, 16, 1.4, 'varese_lumache'],
+    ['varese_studentessa', 'studentessa', 'Studentessa', 15, 54, -1.2],
   ],
   accademia: [
     ['rettore_cid', 'cid', 'Rettore Cid', 0, -23.4, 0],
@@ -69,6 +77,12 @@ const PAESI = {
     ['ste_sergio', 'sergio', 'Sergio', 16.6, 25.6, -2],
   ],
   casa_ste: [['ste_piera', 'piera', 'Piera', 2.7, -2.4, -0.5]],
+  casa_sofy: [['sofy_cinzia', 'cinzia', 'Cinzia', 2.7, -2.4, -0.5]],
+  caffe: [
+    ['caffe_gianna', 'gianna', 'Gianna', 0, -4.6, 0, 0, 'caffe'],
+    ['caffe_carluccio', 'carluccio', 'Carluccio', 3.6, 0.4, -0.7],
+    ['caffe_elena', 'elena', 'Elena', -3.4, 1.4, 0.9, 0, 'bottega'],
+  ],
   castiglione: [
     ['castiglione_palazzo', 'castellano', 'Custode del Palazzo', -14, -13, 0.8],
     ['castiglione_pittore', 'pittore', 'Pittore', -18, 3, 1.4, 'castiglione_spettri'],
@@ -97,6 +111,7 @@ const PAESI = {
     ['samarate_meccanico', 'meccanico', 'Meccanico', -18, 2, 1.4, 'samarate_automi'],
     ['samarate_nonna', 'nonna', 'Nonna del parco', 11, 16, -2.5],
     ['samarate_pilota', 'pilota', 'Vecchio Pilota', -11, -14, 0.8],
+    ['sofy_mario', 'mario', 'Mario', 16.6, 25.6, -2],
     ['oste', 'oste', 'Oste', -9, 12, 2.2, 0, 'ristoro'],
     ['bottegaio', 'bottegaio', 'Bottegaio', 18, 7, -1.8, 0, 'bottega'],
   ],
@@ -111,7 +126,7 @@ const PAESI = {
   ],
 };
 // [luogo del Sigillo nel paese, chi dà le indicazioni]
-const GUIDE = { vedano: 'vedano_custode', castiglione: 'pasq', jerago: 'jerago_castellano', samarate: 'sofy' };
+const GUIDE = { vedano: 'vedano_custode', castiglione: 'pasq', jerago: 'jerago_castellano' };
 const CARRO = { varese: [-13, 20], sacromonte: [-9.5, 8], daverio: [-13, 14] },
   AVVISI = { varese: [9, 21], sacromonte: [-3, 13], daverio: [12, 14] },
   EDICOLA = { varese: [-19, 13], vedano: [-3, -22], castiglione: [-1, -22], jerago: [-1, -22], gallarate: [-2, -22], samarate: [2, -22], sacromonte: [9, -8], daverio: [16, 4] };
@@ -356,18 +371,23 @@ export const STORY = {
     // una scena interrotta da una sconfitta non deve bloccare quella nuova
     this.occupato = 0;
     s.seen[id] = 1;
+    // Sofia deve ancora atterrare
+    if (s.flags.sofia_arriva) for (const e of G.compagni()) if (e.h === 'sofy') e.nascosto = 1;
     if (id === 'provincia') {
       this.carro = null;
       return campagna(this);
     }
-    for (const r of PAESI[id] || []) this.abitante(r);
+    // la sera delle lanterne Mario è in casa, non in giardino
+    const gente = (PAESI[id] || []).filter(r => !(s.flags.strega && r[0] === 'sofy_mario'));
+    if (s.flags.strega && id === 'casa_sofy') gente.push(['sofy_mario', 'mario', 'Mario', -2.6, 0.4, 1.9]);
+    for (const r of gente) this.abitante(r);
     if (FUORI[id]) {
-      const [t, z] = { accademia: ['Esci in città', 19.6], officina: ['Esci in piazza', 6.3], casa_ste: ['Esci in giardino', 4.9] }[id];
-      G.thing(null, 0, z, { m: new THREE.Object3D(), r: { accademia: 3, officina: 2.7, casa_ste: 2 }[id], label: t, glow: '#ffd08a', gs: id === 'accademia' ? 1.6 : 0.2, gy: id === 'accademia' ? 2.6 : 2.2, fn: () => G.enter(FUORI[id][0], { at: FUORI[id][1] }) });
+      const [dove, at, t, z, r] = FUORI[id];
+      G.thing(null, 0, z, { m: new THREE.Object3D(), r, label: t, glow: '#ffd08a', gs: id === 'accademia' ? 1.6 : 0.2, gy: id === 'accademia' ? 2.6 : 2.2, fn: () => G.enter(dove, { at }) });
       if (id === 'officina') this.officina();
-      if (id === 'casa_ste') {
-        G.thing(null, 0, -3.9, { m: new THREE.Object3D(), r: 2.4, label: 'Scaldatevi al camino', glow: '#ffb060', gs: 0.1, gy: 1, fn: () => { this.ristora(); UI.toast('La squadra è riposata', '#ffcf8a'); G.save(true); } });
-        this.forziere('casa0', -3.6, -3.7, 1, 'granpozione');
+      if (id === 'casa_ste' || id === 'casa_sofy') {
+        G.thing(null, 0, -3.9, { m: new THREE.Object3D(), r: 2.4, label: s.flags.strega ? 'Scaldati al camino' : 'Scaldatevi al camino', glow: '#ffb060', gs: 0.1, gy: 1, fn: () => { this.ristora(); UI.toast(s.flags.strega ? 'Sofia è riposata' : 'La squadra è riposata', '#ffcf8a'); G.save(true); } });
+        if (!s.flags.strega) this.forziere(id === 'casa_ste' ? 'casa0' : 'casa1', -3.6, -3.7, id === 'casa_ste' ? 1 : 2, id === 'casa_ste' ? 'granpozione' : 'elisir');
       }
       return;
     }
@@ -375,9 +395,21 @@ export const STORY = {
     if (G.pro === 'mirko' && id === 'jerago' && !(f.prologo && s.prol !== 2)) for (const [x, z] of PROLOGO.mirko.punti) this.barricata(x, z);
     if (id === 'varese') G.thing(null, 0, -58.6, { m: new THREE.Object3D(), r: 3.6, label: 'Entra nell’Accademia', glow: '#ffd08a', gs: 1.8, gy: 2.6, fn: () => G.enter('accademia') });
     if (id === 'vedano') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: 'Entra da Piera e Sergio', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => G.enter('casa_ste') });
+    if (id === 'samarate') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: f.strega ? 'Torna in casa' : 'Entra da Cinzia e Mario', glow: '#8affc8', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Prima i nemici') : G.enter('casa_sofy')) });
+    if (f.strega && id === 'samarate') {
+      // il capitolo di Sofia: il paese, le lanterne e nient'altro
+      const [gx, gz] = W.S.gate,
+        [ux, uz] = W.S.uscita;
+      this.carro = null;
+      this.edicola(...EDICOLA[id]);
+      G.gateV = { x: gx, z: gz, a: W.S.gateA, open: false, v: W.veil(gx, gz, W.S.gateA, 11, COL[id]) };
+      G.thing(null, ux, uz, { m: new THREE.Object3D(), r: 3, label: 'La strada per Gallarate', fn: () => UI.toast('La strada si è arrotolata: per terra non si esce') });
+      return allestisci(this.st);
+    }
     if (id === 'gallarate') this.gallarate(W, f);
+    if (id === 'castiglione') G.thing(null, W.S.caffe[0], W.S.caffe[1], { m: new THREE.Object3D(), r: 3, label: 'Entra al Caffè Lucioni', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('caffe')) });
+    if (id === 'varese') G.thing(null, 12.4, 61, { m: new THREE.Object3D(), r: 3.4, label: 'Guarda l’Università', glow: '#8ad0a8', gs: 1.2, gy: 1.8, fn: () => this.ateneo() });
     if (id === 'castiglione' && !f.pasq_join) this.amico('castiglione_pasq_npc', 'pasq', 7, -14, -0.1);
-    if (id === 'samarate' && !f.sofy_join) this.amico('samarate_sofy_npc', 'sofy', 7, -14, -0.1);
     const c = CARRO[id] || [-16, 14],
       b = AVVISI[id] || [-7, 20],
       e = EDICOLA[id];
@@ -527,7 +559,7 @@ export const STORY = {
   /* ---------- Gallarate: l'officina, la mappa, il Bisonte ---------- */
   gallarate(W, f) {
     const [x, z] = W.S.officina;
-    G.thing(null, x, z, { m: new THREE.Object3D(), r: 3.8, label: 'Entra nell’officina di Vero', glow: '#e0b0ff', gs: 2, gy: 2.4, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('officina')) });
+    G.thing(null, x, z, { m: new THREE.Object3D(), r: 3.8, label: 'Entra nelle Officine Scavello', glow: '#e0b0ff', gs: 2, gy: 2.4, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('officina')) });
     for (const k of ['piazza', 'brughiera']) if (f['punto_' + k]) palina(...W.S[k]);
     if (!f.bisonte_ok) return;
     const [ax, az] = W.S.arena;
@@ -647,6 +679,7 @@ export const STORY = {
   abitante([id, l, n, x, z, ry, q, r]) {
     // nel prologo si va di fretta: le missioni del paese aspettano il ritorno
     if (F().prologo && PROLOGO[G.pro].zona === G.zoneId) q = 0;
+    if (F().strega) q = r = 0;
     const p = G.world.solve(new THREE.Vector3(x, 0, z), 0.7),
       o = {};
     if (q) o.mark = q;
@@ -659,6 +692,8 @@ export const STORY = {
       G.scene.add(gl);
       this.segna(e, q);
     }
+    // dietro il bancone: le si parla da davanti
+    if (id === 'caffe_gianna') G.inter[G.inter.length - 1].r = 3.7;
     return e;
   },
   segna(e, q) {
@@ -686,7 +721,28 @@ export const STORY = {
       s.flags['v_' + e.id] = 1;
     });
     if (r === 'bottega') await UI.shop(e.n);
-    if (r === 'ristoro') this.ristora();
+    if (r === 'ristoro' || r === 'caffe') this.ristora();
+    if (r === 'caffe') {
+      const n = s.lim < 100;
+      s.lim = Math.min(100, (s.lim || 0) + 30);
+      UI.toast(n ? 'Un caffè insieme: squadra riposata, Intesa in salita' : 'Un caffè insieme: squadra riposata', '#ffcf8a');
+      UI.dirty = 1;
+    }
+  },
+  // Varese: davanti all'Università dell'Insubria
+  ateneo() {
+    const f = F();
+    return UI.talk(null, async d => {
+      await d.say('', `Università degli Studi dell’Insubria. ${f.eterna_vinta ? 'Le aule si svuotano: è sabato, finalmente.' : 'Le luci dell’aula computer sono accese. L’orologio sulla torretta segna le sei.'}`);
+      if (!S().party.includes('mirko') || !S().party.includes('ste')) return;
+      if (f.mappa_ok) {
+        await d.say('Ste', 'Mirk, quella mappa dovremmo portargliela.');
+        await d.say('Mirk', 'Settantatré tentativi, tre paline e un carro attrezzi. Ci danno trenta lo stesso.');
+      } else {
+        await d.say('Mirk', 'Un’aula computer accesa di venerdì sera. A te non viene in mente niente?');
+        await d.say('Ste', 'Un esame, due moka e nessuna voglia di parlarne.');
+      }
+    });
   },
   async missione(d, e, id, q) {
     const Q = QUESTS[q],
@@ -727,13 +783,13 @@ export const STORY = {
     const s = S();
     if (RICORDI[it]) {
       s.flags['r_' + it] = 1;
-      UI.toast(RICORDI[it][0], '#ffd76a');
+      G.trovato({ n: RICORDI[it][0], d: RICORDI[it][1], c: '#e6c15a', t: 'Ricordo' });
     } else if (it === 'pozione') {
       s.pot = Math.min(12, s.pot + n);
-      UI.toast(`+${n} pozioni`, '#7aff9a');
+      G.trovato({ n: `Pozioni ×${n}`, d: 'In battaglia, metà della vita a un compagno. In cammino, un terzo a tutti.', c: '#7aff9a', t: 'Scorte' });
     } else {
       s.items[it] = (s.items[it] || 0) + n;
-      UI.toast(OGG[it].n + (n > 1 ? ` ×${n}` : ''), OGG[it].c);
+      G.trovato({ n: OGG[it].n + (n > 1 ? ` ×${n}` : ''), d: OGG[it].d, c: OGG[it].c, t: OGG[it].uso ? 'Scorte' : 'Oggetto' });
     }
     UI.dirty = 1;
   },
@@ -959,7 +1015,7 @@ export const STORY = {
       G.peace = true;
       await UI.nero(1);
       for (const x of G.foes()) x.aggro = 0;
-      G.ents = G.ents.filter(e => !((e.id === 'pasq' || e.id === 'sofy') && e.npc) || (G.drop(e), false));
+      G.ents = G.ents.filter(e => !(e.id === 'pasq' && e.npc) || (G.drop(e), false));
       G.gateV.inside = 1;
       G.gateV.open = false;
       G.gateV.v.visible = true;
@@ -1218,6 +1274,15 @@ export const STORY = {
   enter(id) {
     const f = F();
     arrivati();
+    if (f.strega) {
+      if (id === 'casa_sofy' && !f.strega_casa) return aCasa(this);
+      return;
+    }
+    if (f.sofia_arriva) return arrivo(this);
+    if (id === 'samarate' && f.sofy_join && !f.sigillo_notte && !f.v_samarate) {
+      f.v_samarate = 1;
+      return UI.talk(null, () => this.dì(STREGA.samarate));
+    }
     if (f.prologo && !S().prol && id === PROLOGO[G.pro].zona) return this.prologo();
     if (id === 'accademia' && !f.intro_done) return this.intro();
     if (id === 'varese' && !f.t_lotta) {
@@ -1261,6 +1326,10 @@ export const STORY = {
   },
   tick(dt) {
     if (G.mode !== 'play' || UI.open || this.occupato) return;
+    if (G.trovati?.length && !G.fast && !(G.fight > 0) && G.P.hp > 0 && (this.mani = (this.mani || 0) + dt) > 0.7) {
+      this.mani = 0;
+      if (UI.raccolto()) return;
+    }
     if (S().cresce && !G.fast && !(G.fight > 0) && G.P.hp > 0 && (this.calma = (this.calma || 0) + dt) > 0.45) {
       this.calma = 0;
       if (UI.cresci()) return;
@@ -1275,6 +1344,7 @@ export const STORY = {
         });
       }
     const id = G.zoneId;
+    if (F().strega) return stregaTick(this.st);
     if (id === 'provincia') return campagnaTick(this, dt);
     if (F().prologo) {
       const st = this.st;
@@ -1299,6 +1369,7 @@ export const STORY = {
       W = G.world,
       m = this.meta();
     if (G.bossE) return { t: G.bossE.n, d: 'Quando prepara un colpo, difendetevi.' };
+    if (f.strega) return obiettivoStrega(this.st);
     if (id === 'provincia') return obiettivoCampagna(this);
     if (f.prologo && id !== 'accademia') {
       const P = PROLOGO[G.pro],
@@ -1309,12 +1380,14 @@ export const STORY = {
     }
     if (id === 'accademia') return f.intro_done ? { t: 'I Sigilli delle Ore', d: 'Uscite in città', p: [0, 19] } : { t: 'Accademia', d: 'Parlate col Rettore Cid', p: [0, -23.4] };
     const pc = nextGoal(f) === 'officina_vero';
-    if (id === 'officina') return pc ? { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'L’officina di Vero', d: 'Uscite in piazza', p: [0, 6.3] };
+    if (id === 'officina') return pc ? { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'Officine Scavello', d: 'Uscite in piazza', p: [0, 6.3] };
     if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Scaldatevi al camino, poi uscite', p: [0, 4.9] };
+    if (id === 'casa_sofy') return { t: 'La casa di Cinzia e Mario', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
+    if (id === 'caffe') return { t: 'Caffè Lucioni', d: 'Un caffè da Gianna, poi in piazza', p: [0, 5] };
     if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
     const L = this.luoghi[m];
     if (id !== m) return { t: `Verso ${L[2]}`, d: f.mappa_ok ? 'Aprite la mappa, o prendete la strada' : 'Partite col carro, o a piedi dalla porta', p: this.carro, y: 4.6 };
-    if (id === 'gallarate' && pc) return { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tornate da Ste e Mirk' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
+    if (id === 'gallarate' && pc) return { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tornate da Ste e Mirk' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
     if (id === 'daverio') return { t: 'Il Giorno del Sì', d: 'Entrate in chiesa', p: W.S.chiesa, y: 4 };
     const gd = GUIDE[id],
       g = gd && !f['v_' + gd] && !S().q[id] && G.ents.find(e => e.id === gd);
@@ -1357,13 +1430,14 @@ export const STORY = {
     vedano: [...POSTI.vedano, 'Vedano Olona', f => (f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
     castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
     jerago: [...POSTI.jerago, 'Jerago', f => (f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
-    gallarate: [...POSTI.gallarate, 'Gallarate', f => (f.mappa_ok ? 'L’officina di Vero' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
+    gallarate: [...POSTI.gallarate, 'Gallarate', f => (f.mappa_ok ? 'Le Officine Scavello' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
     samarate: [...POSTI.samarate, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
     daverio: [...POSTI.daverio, 'Daverio', f => (f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
   },
   // perche' non si puo' ancora andare in un luogo; vuoto se si puo'
   puoi(k) {
     const f = F();
+    if (f.strega) return 'La strada si è arrotolata';
     if (f.prologo && k !== 'varese') return 'Prima Varese';
     if (k === 'castiglione' && !f.sigillo_alba) return 'Prima Vedano Olona';
     if (k === 'jerago' && !f.sigillo_meriggio) return 'Prima Castiglione Olona';

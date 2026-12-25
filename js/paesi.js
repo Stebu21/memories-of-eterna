@@ -69,7 +69,7 @@ LAND.gallarate = (w, k) => {
   });
   campanile(w, k, -37, 12, 24, 1, '#b4745a', '#e0ceac');
   w.solidi.push([-42, -5, 13], [-37, 12, 5]);
-  // l'officina di Vero
+  // le Officine Scavello, dove lavora Vero
   k.at(38, 0, -6, -1.57, () => {
     const b = '#7a4aa8';
     k.box(20, 7, 14, 0, -0.3, 0, { c: '#ece4f0' }).box(20.2, 1.1, 14.2, 0, -0.3, 0, { c: b }).box(20.6, 0.5, 14.6, 0, 6.7, 0, { c: '#5a3a80' }).box(20, 0.9, 0.5, 0, 7.1, 6.9, { c: '#ece4f0' });
@@ -80,7 +80,7 @@ LAND.gallarate = (w, k) => {
     k.box(1.1, 2, 0.08, -6.4, 0, 7.12, { c: '#4a3550' }).box(2.4, 1.1, 0.08, -3.4, 0, 7.12, { c: '#4a3550' }).box(1.9, 0.5, 0.08, -3.5, 1.1, 7.12, { c: '#4a3550' });
     k.box(1.5, 2.6, 0.2, 1.8, 0, 7.02, { c: '#f4eef8' }).box(1.2, 2.35, 0.24, 1.8, 0, 7.05, { c: b, p: 2 }).box(0.8, 0.8, 0.28, 1.8, 1.3, 7.05, { c: '#ffd890', e: w.Z.day ? 0.2 : 1.1 });
     for (const x of [4.8, 7.6]) k.box(2.3, 1.7, 0.2, x, 1.2, 7.02, { c: '#f4eef8' }).box(2, 1.4, 0.24, x, 1.35, 7.04, { c: w.Z.win, e: w.Z.day ? 0.15 : 1.2 }).box(0.08, 1.4, 0.3, x, 1.35, 7.05, { c: '#f4eef8' });
-    insegna(w, k, 0, 5.75, 7.18, 11, 1.7, 'OFFICINA VERO', { sfondo: '#4a2a72', c: '#ffe9b8', sub: 'meccanica e buoni sogni', luce: w.Z.day ? '#f0ece4' : '#fff4e4' });
+    insegna(w, k, 0, 5.75, 7.18, 11, 1.7, 'OFFICINE SCAVELLO', { sfondo: '#4a2a72', c: '#ffe9b8', sub: 'meccanica e buoni sogni', luce: w.Z.day ? '#f0ece4' : '#fff4e4' });
     // la chiave inglese con le ali
     k.at(8, 8.2, 6.8, 0, () => {
       k.box(0.34, 2.6, 0.2, 0, 0, 0, { c: '#c4ccd4', p: 4 }).cyl(0.55, 0.55, 0.22, 0, 2.8, 0, { c: '#c4ccd4', rx: 1.57, mid: 1, s: 18, p: 4 }).box(0.42, 0.7, 0.3, 0, 2.9, 0, { c: '#5a3a80' });
@@ -255,16 +255,28 @@ const VILLA = [29.4, 34.2],
 const vedano = LAND.vedano;
 LAND.vedano = (w, k) => {
   vedano(w, k);
+  villetta(w, k, {
+    muro: '#f0dfba', tetto: '#b5573a', persiane: '#4a7050', basso: 0, civico: '22', via: 'via Monetti', telaio: '#2f4f86',
+    fiori: [['#e0463a', '#f6f0e0', '#f0b0c8'], ['#b070d0', '#f6f0e0', '#ffd050']],
+    albero: (kk, r) => {
+      latif('#6f9444', '#86a850')(kk, r);
+      for (let i = 0; i < 8; i++) kk.sph(0.13, Math.sin(i * 2.4) * 1.3, 2.3 + (i % 4) * 0.4, Math.cos(i * 2.4) * 1.3, { c: '#d83a2a', s: 7, e: 0.1 });
+    },
+  });
+};
+// villetta singola con giardino, siepe e cancello: la usano le due famiglie degli sposi
+export function villetta(w, k, o) {
   const [gx, gz] = w.S.casa,
     [hx, hz] = VILLA,
     y = w.height(gx, gz);
   k.at(hx, y - 0.2, hz, VERSO, () => {
     const luce = { c: w.Z.day ? '#8fb0c4' : '#ffc878', e: w.Z.day ? 0.1 : 1.3 },
-      verde = '#4a7050';
-    k.box(12.4, 0.6, 8.4, 0, 0, 0, { c: '#a89c8a', p: 1 }).box(12, 6, 8, 0, 0.5, 0, { c: '#f0dfba', ao: 0.2 }).box(12.2, 0.16, 8.2, 0, 3.4, 0, { c: '#fbf4e2' });
+      verde = o.persiane;
+    k.box(12.4, 0.6, 8.4, 0, 0, 0, { c: '#a89c8a', p: 1 }).box(12, 6, 8, 0, 0.5, 0, { c: o.muro, ao: 0.2 }).box(12.2, 0.16, 8.2, 0, 3.4, 0, { c: '#fbf4e2' });
+    if (o.basso) k.box(12.1, 2.9, 8.1, 0, 0.5, 0, { c: o.basso, p: 1 });
     // tetto a padiglione, con la gronda e il comignolo del camino
     k.box(13.4, 0.22, 9.4, 0, 6.5, 0, { c: '#7a5a40' });
-    k.at(0, 6.7, 0, 1.57, () => k.roof(9.6, 2.7, 13.6, 0, 0, 0, { c: '#b5573a' }));
+    k.at(0, 6.7, 0, 1.57, () => k.roof(9.6, 2.7, 13.6, 0, 0, 0, { c: o.tetto }));
     k.box(0.9, 3, 0.9, 3.4, 7.2, -0.6, { c: '#b07a5c', p: 1 }).box(1.2, 0.2, 1.2, 3.4, 10.2, -0.6, { c: '#7a5a40' });
     const fin = (x, yy, ww = 1.1, h = 1.45, z = 4.02) => {
       k.box(ww + 0.24, h + 0.24, 0.08, x, yy - 0.12, z, { c: '#fbf4e2' }).box(ww, h, 0.12, x, yy, z, luce).box(0.06, h, 0.16, x, yy, z, { c: '#fbf4e2' });
@@ -276,7 +288,7 @@ LAND.vedano = (w, k) => {
     for (const x of [-4.2, 0, 4.2]) fin(x, 4.4);
     // portico con due colonne e la porta di casa
     k.box(3.8, 0.24, 2, 0, 3.3, 5, { c: '#fbf4e2' });
-    k.at(0, 3.5, 5, 0, () => k.roof(4.2, 1, 2.3, 0, 0, 0, { c: '#b5573a' }));
+    k.at(0, 3.5, 5, 0, () => k.roof(4.2, 1, 2.3, 0, 0, 0, { c: o.tetto }));
     for (const s of [-1, 1]) k.cyl(0.16, 0.19, 2.8, s * 1.55, 0.5, 5.7, { c: '#fbf4e2', s: 12 }).cyl(0.3, 0.24, 0.42, s * 2.2, 0.3, 5.8, { c: '#b0603f' }).sph(0.42, s * 2.2, 0.95, 5.8, { c: '#4f7a3a', p: 5, s: 9 });
     k.box(3.8, 0.36, 2.2, 0, 0.1, 5, { c: '#c8b898', p: 1 }).box(2.8, 0.2, 0.7, 0, 0.1, 6.3, { c: '#c8b898', p: 1 });
     k.box(1.6, 2.6, 0.12, 0, 0.5, 4.02, { c: '#fbf4e2' }).box(1.24, 2.35, 0.16, 0, 0.5, 4.04, { c: '#6a3c24', p: 2 }).box(0.7, 0.5, 0.2, 0, 2, 4.04, luce).sph(0.06, 0.45, 1.6, 4.16, { c: '#e6c15a', s: 8 });
@@ -312,13 +324,13 @@ LAND.vedano = (w, k) => {
         for (const q of [0.2, 1.15]) k.box(1.8, 0.06, 0.06, -s * 0.95, q, 0, { c: '#2c3a34' });
       });
     }
-    insegna(w, k, 2.6, 1.15, 0.37, 0.62, 0.42, '22', { sfondo: '#f4f0e6', c: '#2f4f86', telaio: '#2f4f86', sub: 'via Monetti' });
+    insegna(w, k, 2.6, 1.15, 0.37, 0.62, 0.42, o.civico, { sfondo: '#f4f0e6', c: o.telaio, telaio: o.telaio, sub: o.via });
     k.box(0.4, 0.3, 0.26, -2.6, 0.95, 0.46, { c: '#b83a2c', p: 4 }).box(0.3, 0.03, 0.04, -2.6, 1.14, 0.6, { c: '#2a1a14' });
   });
   for (const s of [-1, 1]) {
     const x = gx + Math.sin(verso + s * 1.85) * 5.3,
       z = gz + Math.cos(verso + s * 1.85) * 5.3;
-    aiuola(w, k, x, z, 3.6, 1.7, s > 0 ? ['#e0463a', '#f6f0e0', '#f0b0c8'] : ['#b070d0', '#f6f0e0', '#ffd050'], verso + 1.57);
+    aiuola(w, k, x, z, 3.6, 1.7, o.fiori[s > 0 ? 0 : 1], verso + 1.57);
     w.prop(x, z, 1.4);
   }
   // tavolino, sedie e il melo del giardino
@@ -330,11 +342,10 @@ LAND.vedano = (w, k) => {
   });
   w.prop(tx, tz, 1.3);
   k.at(gx + 5.4, y, gz - 3.4, 0, () => {
-    latif('#6f9444', '#86a850')(k, w.r);
-    for (let i = 0; i < 8; i++) k.sph(0.13, Math.sin(i * 2.4) * 1.3, 2.3 + (i % 4) * 0.4, Math.cos(i * 2.4) * 1.3, { c: '#d83a2a', s: 7, e: 0.1 });
+    o.albero(k, w.r);
   });
   w.prop(gx + 5.4, gz - 3.4, 0.5);
-};
+}
 
 /* ---------- Dentro casa: soggiorno col camino ---------- */
 LAND.casa_ste = (w, k) => {
