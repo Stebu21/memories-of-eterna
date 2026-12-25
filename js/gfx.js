@@ -306,6 +306,35 @@ export function makeAmbient(kind) {
 
 /* ---------- Pipeline finale ---------- */
 const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+// Certi telefoni perdono l'immagine quando un bersaglio HDR con antialias si risolve insieme alla sua
+// profondita': la scena resta nera, senza errori. Si disegna un colore noto a una profondita' nota, e si rilegge.
+function antialiasOk(r) {
+  const S = 8,
+    a = new THREE.WebGLRenderTarget(S, S, { type: THREE.HalfFloatType, samples: 4 }),
+    b = new THREE.WebGLRenderTarget(S, S, { depthBuffer: false });
+  a.depthTexture = new THREE.DepthTexture(S, S, THREE.UnsignedIntType);
+  const mat = (fragmentShader, uniforms = {}) => new THREE.ShaderMaterial({ uniforms, fragmentShader, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }' }),
+    dis = mat('void main(){ gl_FragColor = vec4(0.5, 0.25, 0.75, 1.0); }'),
+    leg = mat('varying vec2 vUv; uniform sampler2D c, d; void main(){ gl_FragColor = vec4(texture2D(c, vUv).rgb, texture2D(d, vUv).x); }', { c: { value: a.texture }, d: { value: a.depthTexture } }),
+    m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dis),
+    cam = new THREE.Camera(),
+    px = new Uint8Array(4);
+  leg.blending = THREE.NoBlending;
+  leg.depthTest = false;
+  m.frustumCulled = false;
+  r.setRenderTarget(a);
+  r.clear();
+  r.render(m, cam);
+  m.material = leg;
+  r.setRenderTarget(b);
+  r.clear();
+  r.render(m, cam);
+  r.readRenderTargetPixels(b, S / 2, S / 2, 1, 1, px);
+  r.setRenderTarget(null);
+  for (const x of [a.depthTexture, a, b, dis, leg, m.geometry]) x.dispose();
+  return [128, 64, 191, 128].every((v, i) => Math.abs(px[i] - v) < 6);
+}
+
 export class Post {
   constructor(r) {
     this.r = r;
@@ -360,7 +389,7 @@ export class Post {
     this.b?.forEach(x => x.dispose());
     this.u?.forEach(x => x.dispose());
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
-    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.samples });
+    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: (this.msaa ??= antialiasOk(this.r)) ? this.samples : 0 });
     this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
     this.b = [];
     this.u = [];
