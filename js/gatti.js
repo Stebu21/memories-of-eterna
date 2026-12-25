@@ -1,4 +1,4 @@
-// Jin e Whiskey: i due gatti grigi di Fabri. Lo seguono dovunque sia, in gioco e nelle scene.
+// Gin e Whiskey: i due gatti grigi di Fabri. Lo seguono dovunque sia, in gioco e nelle scene.
 import { clamp, damp, dampAng } from './core.js';
 import { build } from './models.js';
 import * as snd from './audio.js';
@@ -6,7 +6,7 @@ import { UI } from './ui.js';
 import { postoGatto } from './cavalcature.js';
 
 const DATI = [
-  { n: 'Jin', lato: -1, look: { kind: 'gatto', coat: '#84878c', trim: '#6c6f75', petto: '#a2a5aa', zampe: '#94979c', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
+  { n: 'Gin', lato: -1, look: { kind: 'gatto', coat: '#84878c', trim: '#6c6f75', petto: '#a2a5aa', zampe: '#94979c', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
   { n: 'Whiskey', lato: 1, look: { kind: 'gatto', coat: '#66686d', trim: '#3f4145', petto: '#85878c', occhi: '#ffb43a', collare: '#d9822b', tigre: 1, h: 1.08, fase: 2.4 } },
 ];
 export const togli = G => {
@@ -129,7 +129,7 @@ export function gattiSu(G, dt) {
       terra(G, c);
       if (gioca && G.fight <= 0 && c.fermo > 3 && (c.voce -= dt) < 0) {
         c.voce = 26 + Math.random() * 30;
-        UI.num({ p: c.p, rig: { o: { h: 0.45 } } }, c.n === 'Jin' ? 'Miao' : 'Mrao', '#e4e8ee');
+        UI.num({ p: c.p, rig: { o: { h: 0.45 } } }, c.n === 'Gin' ? 'Miao' : 'Mrao', '#e4e8ee');
         snd.sfx('miao');
       }
     }

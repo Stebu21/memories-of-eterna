@@ -106,7 +106,7 @@ export const ZONES = {
     inner: 1,
     amb: 'ember',
   }),
-  casa_sofy: Z('Casa di Cinzia e Mario', 'Samarate, via Contardo Ferrini 105', {
+  casa_sofy: Z('Casa dei genitori di Sofia', 'Samarate, via Ferrini', {
     sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
     fog: ['#3f3a34', 0.006],
     sun: ['#ffd4a4', 2],

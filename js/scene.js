@@ -434,7 +434,7 @@ const CODA = [
   ['Memories of Eterna', 1], ['I Sigilli delle Ore'], ['Il Giorno del Sì'], [''],
   ['Gli sposi'], ['Ste e Sofia', 1], ['Testimoni dello sposo'], ['Riki, Fabri, Mirk', 1], ['Testimoni della sposa'], ['Vero, Martina, Alessia', 1],
   ['Il più piccolo degli invitati'], ['Edo, figlio di Fabri ed Elly, con il suo draghetto blu', 1], ['Le fedi, battute a mano da'], ['Pasq', 1], ['Celebrante'], ['Rettore Cid', 1],
-  ['La chiesa'], ['Daverio, accanto a Villa Morotti', 1], ['La festa'], ['Nel parco di Villa Morotti, sotto le lucine', 1], ['Le fedi, portate all’altare da'], ['Jin e Whiskey, gatti di Fabri', 1],
+  ['La chiesa'], ['Daverio, accanto a Villa Morotti', 1], ['La festa'], ['Nel parco di Villa Morotti, sotto le lucine', 1], ['Le fedi, portate all’altare da'], ['Gin e Whiskey, gatti di Fabri', 1],
   ['L’arco di fiori, collaudato fino a duecento chili'], ['Mirk', 1], ['L’auto degli sposi'], ['Il Bisonte, guidato da Vero', 1], ['In prima fila'], ['Piera e Sergio, i genitori dello sposo', 1], ['Ospite inattesa'], ['Eterna, che ha ricominciato a contare le ore', 1],
   ['Con la partecipazione di'], ['Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, Varese, Daverio', 1], ['Forniture di cancelleria'], ['Smoke One, gli zii di Mirko', 1], ['La mappa, in PHP e QGIS'], ['Ste e Mirk. Strade © OpenStreetMap contributors', 1], ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»'], [''],
   ['Questa avventura è dedicata a'], ['Riki, Fabri e Mirk', 1], ['Compagni di tante avventure, e ora i miei testimoni.'], ['Grazie per aver detto sì. Ste'], [''],

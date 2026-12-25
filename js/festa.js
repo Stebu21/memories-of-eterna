@@ -52,8 +52,8 @@ function invitati() {
   ]);
   amico('fabri', -11.4, 22.6, 2, [
     ['Fabri', 'Ho seguito tracce in tutta la provincia, e la più facile è stata quella del tonno. Portava a Whiskey.'],
-    ['Ste', 'E Jin?'],
-    ['Fabri', 'Jin faceva il palo. Senti, Ste: quando serve, fischia. Arrivo io, e arrivano anche loro. Se ne hanno voglia.'],
+    ['Ste', 'E Gin?'],
+    ['Fabri', 'Gin faceva il palo. Senti, Ste: quando serve, fischia. Arrivo io, e arrivano anche loro. Se ne hanno voglia.'],
   ]);
   amico('mirko', 10.4, 22, -1.9, [
     ['Mirk', 'Duecento lampadine, un quadro solo, zero cali di tensione. E sotto la pista ho messo i giunti elastici.'],
@@ -156,7 +156,7 @@ export async function festa() {
   R.su(T.riki, -0.4);
   await D.say('Riki', 'Se si ferma di nuovo, stavolta lo taglio.');
   R.su(T.fabri, 0.4);
-  await D.say('Fabri', 'Jin ha le orecchie dritte, Whiskey fissa il buffet. Direi che siamo tranquilli.');
+  await D.say('Fabri', 'Gin ha le orecchie dritte, Whiskey fissa il buffet. Direi che siamo tranquilli.');
   R.taglia([1.6, 12.4, -15.4], [0, 13.2, -22.6], V(-0.5, 0.2, -1));
   let g = 0;
   R.ogni = dt => {
@@ -240,7 +240,7 @@ function posti(T, sposa) {
       sposa.st0 = sposa.st = 'dance';
       Rg.taglia([3.6, 2, 30.2], [0, 1.3, 25], V(-3.4, 0.2, 0));
       await UI.nero(0);
-      await D.say('', 'Ste e Sofia girano piano sotto le lucine. Jin e Whiskey girano intorno a loro, ma per il tonno.');
+      await D.say('', 'Ste e Sofia girano piano sotto le lucine. Gin e Whiskey girano intorno a loro, ma per il tonno.');
       await D.say('Sofia', 'Non mi stai pestando i piedi.');
       await D.say('Ste', 'Sto fermando il tempo un attimo prima. Un istante per volta, nessuno se ne accorge.');
       P.st0 = 0;

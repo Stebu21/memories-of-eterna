@@ -81,7 +81,7 @@ Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
 
 ## Features
 
-- **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Sofia is a witch, with long wavy red hair, green eyes and a broom (she turns enemies into toads, heals from a cauldron, calls green fire and pulls down the moon). Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Jin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
+- **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Sofia is a witch, with long wavy red hair, green eyes and a broom (she turns enemies into toads, heals from a cauldron, calls green fire and pulls down the moon). Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Gin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
 - **Seven boss fights** with patterns of their own, and 21 other enemies, each with a special move.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
@@ -112,7 +112,7 @@ js/models.js, js/creature.js   characters and enemies
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world
 js/strega.js    Sofia's own chapter in Samarate
-js/gatti.js     Jin and Whiskey
+js/gatti.js     Gin and Whiskey
 js/scene.js     title, opening, wedding, credits; js/festa.js the party
 js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets
 js/ui.js, js/audio.js, js/data.js

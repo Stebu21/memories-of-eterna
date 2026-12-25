@@ -115,10 +115,10 @@ export const MODI = {
     ],
   },
   fabri: {
-    n: 'Istinto del Branco', d: 'Con le spalle al muro si caccia meglio. Chiedere a Jin e Whiskey.',
+    n: 'Istinto del Branco', d: 'Con le spalle al muro si caccia meglio. Chiedere a Gin e Whiskey.',
     arti: [
-      ['nove_vite', 'Nove Vite', 'I gatti gliene prestano qualcuna: per tre turni Fabri non può cadere, e a ogni colpo che riceve Jin e Whiskey rispondono.'],
-      ['caccia', 'Caccia Grossa', 'Jin a sinistra, Whiskey a destra, frecce dappertutto. Poi la squadra colpisce più forte.'],
+      ['nove_vite', 'Nove Vite', 'I gatti gliene prestano qualcuna: per tre turni Fabri non può cadere, e a ogni colpo che riceve Gin e Whiskey rispondono.'],
+      ['caccia', 'Caccia Grossa', 'Gin a sinistra, Whiskey a destra, frecce dappertutto. Poi la squadra colpisce più forte.'],
     ],
   },
   elly: {

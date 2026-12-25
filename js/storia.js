@@ -337,7 +337,7 @@ const PROLOGO = {
 /* ---------- Voci nei dialoghi ---------- */
 const chiE = who => Object.keys(HEROES).find(h => HEROES[h].n === who || (h === 'mirko' && who === 'Mirk'));
 
-// Jin e Whiskey vanno a fiutare il punto e poi tornano da Fabri
+// Gin e Whiskey vanno a fiutare il punto e poi tornano da Fabri
 const fiuta = o => {
   for (const c of G.gatti) {
     c.meta = { x: o.x + c.lato * 0.45, z: o.z, guarda: { x: o.x, z: o.z } };
@@ -395,7 +395,7 @@ export const STORY = {
     if (G.pro === 'mirko' && id === 'jerago' && !(f.prologo && s.prol !== 2)) for (const [x, z] of PROLOGO.mirko.punti) this.barricata(x, z);
     if (id === 'varese') G.thing(null, 0, -58.6, { m: new THREE.Object3D(), r: 3.6, label: 'Entra nell’Accademia', glow: '#ffd08a', gs: 1.8, gy: 2.6, fn: () => G.enter('accademia') });
     if (id === 'vedano') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: 'Entra da Piera e Sergio', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => G.enter('casa_ste') });
-    if (id === 'samarate') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: f.strega ? 'Torna in casa' : 'Entra da Cinzia e Mario', glow: '#8affc8', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Prima i nemici') : G.enter('casa_sofy')) });
+    if (id === 'samarate') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: f.strega ? 'Torna in casa' : 'Entra dai genitori di Sofia', glow: '#8affc8', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Prima i nemici') : G.enter('casa_sofy')) });
     if (f.strega && id === 'samarate') {
       // il capitolo di Sofia: il paese, le lanterne e nient'altro
       const [gx, gz] = W.S.gate,
@@ -1382,7 +1382,7 @@ export const STORY = {
     const pc = nextGoal(f) === 'officina_vero';
     if (id === 'officina') return pc ? { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'Officine Scavello', d: 'Uscite in piazza', p: [0, 6.3] };
     if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Scaldatevi al camino, poi uscite', p: [0, 4.9] };
-    if (id === 'casa_sofy') return { t: 'La casa di Cinzia e Mario', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
+    if (id === 'casa_sofy') return { t: 'La casa dei genitori di Sofia', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'caffe') return { t: 'Caffè Lucioni', d: 'Un caffè da Gianna, poi in piazza', p: [0, 5] };
     if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
     const L = this.luoghi[m];
