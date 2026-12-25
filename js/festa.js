@@ -17,7 +17,8 @@ const X = -74,
     elly: ['Elly', -13, 23.6, 2.1, [['Elly', 'Edo ha deciso che il draghetto è il quarto testimone. Non ho avuto il coraggio di dirgli di no.'], ['Elly', 'Siate felici, voi due. È una prescrizione della curatrice.']]],
     martina: ['Martina', 15.6, -7.4, -2.2, [['Martina', 'Sofia ha già ballato con tutti gli zii. La sposa è lei, ma la maratona è nostra.']]],
     alessia: ['Alessia', 14.2, -8.6, -1.9, [['Alessia', 'Il bouquet lo prendo io. Non è una speranza, è un piano: ho già studiato la traiettoria con Mirk.']]],
-    pasq: ['Pasq', -18.6, -12.4, 0.75, [['Pasq', 'Risotto. Mescolato con la pala della fucina. Pulita. Quasi.'], ['Pasq', 'Le fedi tengono? Bene. Le ho battute per durare.']]],
+    pasq: ['Pasq', -18.6, -12.4, 0.75, [['Pasq', 'Risotto. Mescolato con la pala della fucina. Pulita. Quasi.'], ['Pasq', 'Le fedi tengono? Bene. Le ho battute per durare. E il portafedi tenetelo in casa: il noce vuole compagnia.']]],
+    laura: ['Laura', -20.1, -11.6, 1.1, [['Laura', 'L’orecchio storto di Whiskey l’hanno fotografato tutti. Pasq è diventato rosso come la fucina.'], ['Laura', 'Io il portafedi l’avevo solo disegnato. Lui l’ha fatto respirare.']]],
     cid: ['Rettore Cid', -8.4, -1.6, 1.9, [['Rettore Cid', 'In tutta l’Accademia non c’è un solo libro che spieghi una festa così. Domani ne scrivo uno.'], ['Rettore Cid', 'Domani! Che parola meravigliosa.']]],
   };
 
@@ -275,7 +276,7 @@ async function torta(T, sposa) {
   metti(P, 0.36, -1.5, -0.12);
   metti(sposa, -0.36, -1.5, 0.12, 'hold');
   P.st0 = 'hold';
-  [['riki', 2.2, -1.5, -0.5], ['fabri', 3.2, -0.7, -0.8], ['mirko', 4, 0.4, -1.1], ['vero', -2.2, -1.5, 0.5], ['martina', -3.2, -0.7, 0.8], ['alessia', -4, 0.4, 1.1], ['piera', -2.4, -3, 0.3], ['sergio', -3.6, -2.6, 0.4], ['elly', 3.5, -2.5, -0.4], ['pasq', 2.4, -3, -0.3]].forEach(([h, x, z, a]) => metti(T[h], x, z, a));
+  [['riki', 2.2, -1.5, -0.5], ['fabri', 3.2, -0.7, -0.8], ['mirko', 4, 0.4, -1.1], ['vero', -2.2, -1.5, 0.5], ['martina', -3.2, -0.7, 0.8], ['alessia', -4, 0.4, 1.1], ['piera', -2.4, -3, 0.3], ['sergio', -3.6, -2.6, 0.4], ['elly', 3.5, -2.5, -0.4], ['pasq', 2.4, -3, -0.3], ['laura', 1.3, -3.3, -0.15]].forEach(([h, x, z, a]) => metti(T[h], x, z, a));
   const R = regia();
   let scintille = 0;
   R.ogni = dt => {
@@ -293,10 +294,10 @@ async function torta(T, sposa) {
   scintille = 1;
   snd.sfx('seal');
   R.taglia([-0.8, 2.25, tz + 2.9], [0, 1.25, tz - 1.2], V(0.8, 0, -0.3));
-  for (const h of ['riki', 'fabri', 'mirko', 'vero', 'martina', 'alessia', 'piera', 'pasq']) T[h].st0 = T[h].st = 'cheer';
+  for (const h of ['riki', 'fabri', 'mirko', 'vero', 'martina', 'alessia', 'piera', 'pasq', 'laura']) T[h].st0 = T[h].st = 'cheer';
   await D.say('', 'La lama affonda nella panna. Tutto intorno, l’oro sale più alto delle siepi, e nel prato nessuno guarda l’orologio.');
   await D.say('Sofia', 'Discorso!');
-  for (const h of ['riki', 'fabri', 'mirko', 'vero', 'martina', 'alessia', 'piera', 'pasq']) T[h].st0 = T[h].st = 'brinda';
+  for (const h of ['riki', 'fabri', 'mirko', 'vero', 'martina', 'alessia', 'piera', 'pasq', 'laura']) T[h].st0 = T[h].st = 'brinda';
   P.st0 = P.st = 'brinda';
   R.su(P, 0.45, 2.2);
   await D.say('Ste', 'Volevo solo farvi una domanda. Ci abbiamo messo un venerdì lungo quanto un inverno, per trovarci tutti e quattro.');

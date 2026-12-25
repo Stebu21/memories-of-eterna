@@ -80,6 +80,148 @@ LAND.castiglione = (w, k) => {
   }
 };
 
+/* ---------- La casa di Pasq e Laura, fra il caffè e la Chiesa di Villa ---------- */
+// il portafedi: noce, due nicchie per le fedi, una clessidra in mezzo e due gatti ai lati
+export function portafedi(k, s = 1) {
+  const n = '#7a4a2a',
+    n2 = '#9a6238',
+    B = (w, h, d, x, y, z, o) => k.box(w * s, h * s, d * s, x * s, y * s, z * s, o),
+    P = (r, x, y, z, o) => k.sph(r * s, x * s, y * s, z * s, o);
+  B(0.44, 0.045, 0.24, 0, 0, 0, { c: n, p: 2 });
+  B(0.4, 0.014, 0.2, 0, 0.045, 0, { c: n2, p: 2 });
+  // le due nicchie, con le fedi
+  for (const q of [-1, 1]) {
+    k.cyl(0.05 * s, 0.05 * s, 0.006 * s, q * 0.075 * s, 0.059 * s, 0.04 * s, { c: '#4a2a18', s: 20 }).tor(0.032 * s, 0.0085 * s, q * 0.075 * s, 0.094 * s, 0.04 * s, { c: '#ffd24a', e: 0.55, s: 24, ry: q * 0.35 });
+    // i gatti, seduti a guardarle
+    const x = q * 0.16;
+    P(0.034, x, 0.092, -0.035, { c: n2, ky: 1.25, s: 12 });
+    P(0.026, x, 0.15, -0.026, { c: n2, s: 12 });
+    for (const e of [-1, 1]) k.cyl(0.001, 0.01 * s, 0.026 * s, (x + e * 0.015) * s, 0.168 * s, -0.026 * s, { c: n2, s: 4, rz: e * -0.2 + (q > 0 && e > 0 ? -0.95 : 0) });
+    k.tor(0.03 * s, 0.007 * s, (x + q * 0.012) * s, 0.066 * s, -0.012 * s, { c: n2, rx: 1.57, arc: 3.6, s: 14 });
+  }
+  // la clessidra
+  for (const y of [0.059, 0.186]) k.cyl(0.036 * s, 0.036 * s, 0.01 * s, 0, y * s, -0.045 * s, { c: n, s: 16 });
+  k.cyl(0.006 * s, 0.028 * s, 0.058 * s, 0, 0.069 * s, -0.045 * s, { c: '#ffe2a0', e: 0.35, s: 14 }).cyl(0.028 * s, 0.006 * s, 0.058 * s, 0, 0.127 * s, -0.045 * s, { c: '#f4ead4', e: 0.15, s: 14 });
+  for (const q of [-1, 1]) k.cyl(0.004 * s, 0.004 * s, 0.12 * s, q * 0.03 * s, 0.068 * s, -0.045 * s, { c: n, s: 6 });
+}
+const conCaffe = LAND.castiglione;
+LAND.castiglione = (w, k) => {
+  const [X, Z, a] = [-30.8, -17, 1.02];
+  w.solidi.push([X, Z, 4.6]);
+  conCaffe(w, k);
+  const luce = { c: '#ffcf8c', e: w.Z.day ? 0.25 : 0.95 },
+    verde = '#4a6a58';
+  k.at(X, w.height(-26, -14) - 0.15, Z, a, () => {
+    // una casetta stretta: sasso sotto, intonaco sopra
+    k.box(6.3, 0.6, 6.2, 0, -0.35, 0, { c: '#8a8078', p: 1 }).box(6, 2.9, 5.9, 0, 0, 0, { c: '#a89a8a', p: 1, ao: 0.2 }).box(6, 2.9, 5.9, 0, 2.9, 0, { c: '#ecc9a0', ao: 0.15 }).box(6.16, 0.16, 6.06, 0, 2.86, 0, { c: '#7a5238', p: 2 });
+    k.box(6.7, 0.2, 6.9, 0, 5.78, 0, { c: '#6a4630', p: 2 });
+    k.at(0, 5.95, 0, Math.PI / 2, () => k.roof(7.2, 2, 6.9, 0, 0, 0, { c: '#a04a34' }));
+    k.box(0.7, 1.9, 0.7, -1.7, 6.7, -0.7, { c: '#a88a70', p: 1 }).box(0.9, 0.12, 0.9, -1.7, 8.6, -0.7, { c: '#6a5a50' });
+    // porta, con la tettoia e la lanterna
+    k.box(1.5, 2.45, 0.2, 0.9, 0, 2.96, { c: '#d8ccb4' }).box(1.12, 2.2, 0.26, 0.9, 0, 2.97, { c: '#7a3f2a', p: 2 }).box(0.5, 0.5, 0.3, 0.9, 1.45, 2.97, luce).sph(0.05, 1.3, 1.05, 3.13, { c: '#e6c15a', s: 8 });
+    for (let i = 0; i < 5; i++) k.box(0.42, 0.06, 1.1, 0.06 + i * 0.42, 2.72, 3.4, { c: i % 2 ? '#8a5a3a' : '#7a4c30', rx: 0.3, p: 2 });
+    k.box(0.06, 0.06, 0.4, 2.1, 2.35, 3.1, { c: '#26242a' }).cyl(0.12, 0.09, 0.26, 2.1, 1.98, 3.28, { c: '#ffd890', e: 2.4, s: 6 }).cyl(0.02, 0.15, 0.1, 2.1, 2.24, 3.28, { c: '#26242a', s: 6 });
+    // finestre: sotto, la luce del banco; sopra, i gerani
+    const fin = (x, y, l = 1) => {
+      k.box(1.1 * l, 1.45, 0.1, x, y - 0.08, 2.96, { c: '#efe6d2' }).box(0.9 * l, 1.25, 0.14, x, y, 2.97, luce).box(0.05, 1.25, 0.18, x, y, 2.97, { c: '#efe6d2' }).box(0.9 * l, 0.05, 0.18, x, y + 0.6, 2.97, { c: '#efe6d2' });
+      for (const s of [-1, 1]) k.box(0.42, 1.4, 0.07, x + s * (0.45 * l + 0.28), y - 0.05, 3.03, { c: verde, ry: s * -0.16 });
+      k.box(1.25 * l, 0.22, 0.3, x, y - 0.32, 3.14, { c: '#7a4a30', p: 2 });
+      for (let i = 0; i < 5; i++) k.sph(0.13, x + (i - 2) * 0.23 * l, y - 0.04, 3.18, { c: ['#e0463a', '#f0a0b8', '#e0463a', '#f4f0e0', '#d83a6a'][i], s: 7, e: 0.08 }).sph(0.1, x + (i - 1.5) * 0.23 * l, y - 0.12, 3.24, { c: '#4f7a48', s: 6 });
+    };
+    fin(-1.45, 0.95, 1.15);
+    fin(-1.45, 3.75);
+    fin(1.45, 3.75);
+    insegna(w, k, 0.9, 3.12, 3.03, 2.2, 0.42, 'PASQ E LAURA', { sfondo: '#6a4228', c: '#ffe3ac', bordo: 0, telaio: '#4a2c1a' });
+    // davanti a casa: la panca, il ceppo con l'accetta, le biciclette ancora da verniciare
+    k.box(1.7, 0.08, 0.42, -1.5, 0.44, 3.62, { c: '#8a5e3c', p: 2 });
+    for (const s of [-1, 1]) k.box(0.1, 0.45, 0.36, -1.5 + s * 0.7, 0, 3.62, { c: '#6a4630', p: 2 });
+    for (let i = 0; i < 9; i++) k.cyl(0.11, 0.11, 0.7, 2.55, 0.12 + ((i / 3) | 0) * 0.2, 3.2 + (i % 3) * 0.22, { c: i % 2 ? '#8a6240' : '#7a5434', rz: 1.57, mid: 1, s: 8, p: 2 });
+  });
+  w.prop(X + Math.sin(a) * 3.6, Z + Math.cos(a) * 3.6, 1.4);
+  w.lamps.push([X + Math.sin(a) * 4.2 + Math.cos(a) * 2, w.height(-26, -14) + 2.4, Z + Math.cos(a) * 4.2 - Math.sin(a) * 2, '#ffcf8c']);
+};
+LAND.casa_pasq = (w, k) => {
+  const X = 9.8,
+    Zf = 6.4,
+    H = 4.7,
+    legno = '#5a3826',
+    verde = '#4a6a58',
+    ferro = '#34343c';
+  stanza(w, k, { X, Z: Zf, H, muro: '#f0d4ae', zocc: '#b88a5c', legno, pav: '#a87c50', doghe: '#80583a', soff: '#ecd8b4' });
+  // il camino, con gli alari battuti da Pasq
+  k.at(0, 0, -Zf, 0, () => {
+    k.box(3.8, 0.2, 1.7, 0, 0, 0.7, { c: '#9a9088', p: 1 });
+    for (const s of [-1, 1]) k.box(0.8, 2, 1, s * 1.35, 0.2, 0.45, { c: '#a49484', p: 1 }).box(0.06, 0.5, 0.06, s * 0.7, 0.2, 0.95, { c: ferro }).tor(0.09, 0.022, s * 0.7, 0.78, 0.95, { c: ferro, s: 16 });
+    k.box(2, 1.8, 0.2, 0, 0.2, 0.06, { c: '#2a2020', p: 1 }).box(3.9, 0.24, 1.3, 0, 2.1, 0.55, { c: legno, p: 2 }).box(2.6, 2.4, 0.9, 0, 2.3, 0.35, { c: '#f0d4ae' });
+    for (let i = 0; i < 4; i++) k.cyl(0.09, 0.11, 1, (i % 2) * 0.1 - 0.05, 0.3 + (i > 1 ? 0.16 : 0), 0.42 + (i % 2) * 0.2, { c: '#4a2c1a', rz: 1.57, ry: (i - 1.5) * 0.35, mid: 1, s: 8, p: 2 });
+    // sulla mensola: gattini intagliati e una lanterna
+    for (let i = 0; i < 4; i++) k.sph(0.07, -1.35 + i * 0.32, 2.42, 0.8, { c: ['#9a6238', '#7a4a2a', '#b88050', '#8a5630'][i], ky: 1.3, s: 10 }).sph(0.052, -1.35 + i * 0.32, 2.55, 0.82, { c: ['#9a6238', '#7a4a2a', '#b88050', '#8a5630'][i], s: 10 });
+    k.cyl(0.12, 0.1, 0.28, 1.2, 2.36, 0.8, { c: '#ffd890', e: 2, s: 6 }).cyl(0.03, 0.16, 0.12, 1.2, 2.64, 0.8, { c: ferro, s: 6 }).cyl(0.14, 0.14, 0.04, 1.2, 2.33, 0.8, { c: ferro, s: 6 });
+    // lo scudo appeso sopra
+    k.cyl(0.52, 0.52, 0.06, 0, 3.4, 0.84, { c: '#8a949c', rx: 1.57, mid: 1, s: 26, p: 4 }).tor(0.52, 0.04, 0, 3.4, 0.86, { c: '#c99a3a', s: 28 }).sph(0.13, 0, 3.4, 0.88, { c: '#c99a3a', kz: 0.6, s: 14 });
+  });
+  w.prop(0, -Zf + 0.7, 1.6);
+  fiamma(w, 0, 0.34, -Zf + 0.5, 0.55);
+  w.lamps.push([0, 1.6, -Zf + 2.6, '#e8894a']);
+  k.box(4.6, 0.03, 3, 0, 0.01, -2.6, { c: '#8a3a30', ao: 0 }).box(4.2, 0.035, 2.6, 0, 0.012, -2.6, { c: '#ecd0a0', ao: 0 }).box(3.8, 0.04, 2.2, 0, 0.014, -2.6, { c: '#a84a3a', ao: 0 });
+  // il banco da intaglio, contro la parete di sinistra
+  k.at(-7.4, 0, -1.4, 1.5708, () => {
+    k.box(3.4, 0.14, 1.1, 0, 0.82, 0, { c: '#a87648', p: 2 });
+    for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(0.16, 0.84, 0.16, s * 1.5, 0, q * 0.4, { c: '#6a4630', p: 2 });
+    k.box(3.1, 0.08, 0.9, 0, 0.22, 0, { c: '#8a5e3c', p: 2 }).box(0.5, 0.3, 0.3, -1.35, 0.66, 0.66, { c: '#8a5e3c', p: 2 }).cyl(0.03, 0.03, 0.5, -1.35, 0.76, 0.86, { c: ferro, rz: 1.57, mid: 1, s: 7 });
+    // gli scalpelli in fila, dal più largo al più sottile
+    for (let i = 0; i < 6; i++) k.cyl(0.026, 0.03, 0.15, 0.55 + i * 0.16, 0.985, 0.26, { c: '#c08a4a', rx: 1.57, mid: 1, s: 8 }).box(0.048 - i * 0.006, 0.012, 0.19, 0.55 + i * 0.16, 0.975, 0.08, { c: '#c8d0d6', p: 4 });
+    // la prova, il mazzuolo, il disegno di Laura
+    k.at(-0.15, 0.96, 0.05, 0.25, () => portafedi(k, 1.15));
+    k.cyl(0.075, 0.09, 0.2, -0.85, 1.03, 0.2, { c: '#b88050', rx: 1.57, mid: 1, s: 10, p: 2 }).cyl(0.022, 0.026, 0.3, -0.66, 0.99, 0.2, { c: '#7a5434', rz: 1.57, mid: 1, s: 7 });
+    k.box(0.5, 0.008, 0.36, -0.95, 0.96, -0.24, { c: '#f8f0dc', ry: 0.2 }).box(0.2, 0.01, 0.012, -0.97, 0.962, -0.2, { c: '#5a4a3a', ry: 0.2 }).box(0.28, 0.01, 0.012, -0.95, 0.962, -0.28, { c: '#5a4a3a', ry: 0.2 });
+    for (let i = 0; i < 26; i++) k.tor(0.03 + (i % 3) * 0.008, 0.007, S1(i * 2.4) * 1.5, i % 3 ? 0.03 : 0.97, S1(i * 4.1 + 1) * (i % 3 ? 0.95 : 0.4), { c: i % 2 ? '#d8a868' : '#c08a50', arc: 4.4, ry: i, rx: i * 0.7, s: 9 });
+    // gli attrezzi appesi alla parete
+    k.at(0, 1.55, -1.95, 0, () => {
+      k.box(3, 1.4, 0.08, 0, 0, 0, { c: '#7a5434', p: 2 });
+      for (let i = 0; i < 5; i++) k.cyl(0.024, 0.028, 0.62, -1.15 + i * 0.56, 0.3, 0.08, { c: '#a87648', s: 7 });
+      k.box(0.3, 0.14, 0.12, -1.15, 0.9, 0.09, { c: ferro, p: 4 }).box(0.36, 0.1, 0.1, -0.59, 0.92, 0.09, { c: '#6a727a', p: 4 }).cyl(0.02, 0.13, 0.26, -0.03, 0.9, 0.09, { c: '#8a949c', s: 4, p: 4 }).box(0.5, 0.2, 0.02, 0.56, 0.86, 0.09, { c: '#b8c0c6', p: 4 }).tor(0.13, 0.03, 1.09, 0.98, 0.09, { c: ferro, arc: 4.6, s: 14 });
+    });
+    // la lanterna di Laura
+    k.cyl(0.11, 0.09, 0.26, 1.35, 1.0, -0.3, { c: '#ffd890', e: 2.2, s: 6 }).cyl(0.02, 0.14, 0.12, 1.35, 1.26, -0.3, { c: ferro, s: 6 }).tor(0.07, 0.01, 1.35, 1.42, -0.3, { c: ferro, s: 14 });
+  });
+  for (const z of [-2.6, -1.4, -0.2]) w.prop(-7.4, z, 0.95);
+  w.lamps.push([-5.2, 2.9, -1.4, '#c89a60']);
+  // la tavola per due (e per chi capita)
+  k.at(5.7, 0, 1.9, 1.57, () => {
+    k.box(2.6, 0.09, 1.2, 0, 0.76, 0, { c: '#9a6a40', p: 2 }).box(2.62, 0.02, 0.5, 0, 0.845, 0, { c: '#f4e8d0' });
+    for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(0.11, 0.76, 0.11, s * 1.15, 0, q * 0.48, { c: legno });
+    for (const s of [-1, 1]) for (const x of [-0.6, 0.6]) sedia(k, x, s * 1, s > 0 ? Math.PI : 0, legno, '#d8b078');
+    for (const x of [-0.6, 0.6]) tazza(k, x, 0.86, 0.3);
+    k.cyl(0.1, 0.07, 0.22, 0, 0.86, 0, { c: '#5a8aa0', s: 12 });
+    for (let i = 0; i < 7; i++) k.sph(0.055, Math.sin(i * 0.9) * 0.12, 1.2 + (i % 2) * 0.07, Math.cos(i * 0.9) * 0.12, { c: ['#f0a0b8', '#fff2d8', '#e0705a'][i % 3], s: 8 }).cyl(0.007, 0.007, 0.2, Math.sin(i * 0.9) * 0.07, 1.02, Math.cos(i * 0.9) * 0.07, { c: '#5a8a4a', s: 4 });
+  });
+  for (const z of [1, 2.8]) w.prop(5.7, z, 1.25);
+  lampada(w, k, 5.7, 1.9, H, '#a84a3a');
+  // i libri di Laura, con la poltrona e la coperta
+  k.at(X - 0.45, 0, -3, -1.57, () => {
+    k.box(3, 3, 0.5, 0, 0, -0.05, { c: '#7a5236', p: 2 });
+    for (let q = 0; q < 4; q++) {
+      k.box(2.7, 0.6, 0.1, 0, 0.12 + q * 0.72, 0.18, { c: '#3a2418' }).box(2.8, 0.06, 0.4, 0, 0.08 + q * 0.72, 0.12, { c: '#a0703f', p: 2 });
+      for (let b = 0; b < 21; b++) if ((b * 7 + q * 5) % 11 > 1) k.box(0.085 + (b % 3) * 0.012, 0.36 + ((b * 5 + q) % 4) * 0.04, 0.24, -1.22 + b * 0.122, 0.14 + q * 0.72, 0.2, { c: ['#8a2f2a', '#2f5a68', '#6a3f7a', '#c08a3a', '#4a6a48', '#d8c8a8'][(b * 3 + q) % 6] });
+    }
+  });
+  w.prop(X - 0.6, -3, 1.45);
+  k.at(6.6, 0, -3.6, -0.9, () => {
+    k.box(1, 0.4, 0.9, 0, 0.1, 0, { c: verde }).box(1, 0.9, 0.24, 0, 0.3, -0.42, { c: verde, rx: -0.14 }).box(0.8, 0.14, 0.72, 0, 0.48, 0.04, { c: '#e8d0a4' });
+    for (const s of [-1, 1]) k.box(0.2, 0.66, 0.9, s * 0.5, 0.1, 0, { c: verde });
+    k.box(0.56, 0.05, 0.9, 0.2, 0.64, 0.06, { c: '#c8604a', rx: 0.1 });
+  });
+  w.prop(6.6, -3.6, 0.85);
+  finestra(k, -X + 0.06, 3, 1.57, ['#c8604a', '#f0dcb8'], legno);
+  finestra(k, 4.8, Zf - 0.06, Math.PI, ['#c8604a', '#f0dcb8'], legno);
+  finestra(k, -4.8, Zf - 0.06, Math.PI, ['#c8604a', '#f0dcb8'], legno);
+  // i barattoli di vernice delle biciclette
+  for (const [x, c] of [[-5.4, '#d8483a'], [-5.05, '#3a9a5a'], [-4.72, '#3a86d8']]) k.cyl(0.14, 0.14, 0.28, x, 0, 5.5, { c: '#b8c0c6', s: 14, p: 4 }).cyl(0.125, 0.125, 0.02, x, 0.275, 5.5, { c, s: 14 });
+  k.box(1.9, 2.9, 0.1, 0, 0, Zf - 0.05, { c: '#fbf4e2' }).box(1.5, 2.65, 0.16, 0, 0, Zf - 0.07, { c: '#7a3f2a', p: 2 }).box(0.9, 0.7, 0.2, 0, 1.6, Zf - 0.07, { c: '#ffa878', e: 0.8 });
+};
+const S1 = Math.sin;
+
 /* ---------- Dentro il caffè ---------- */
 LAND.caffe = (w, k) => {
   const X = 10.2,

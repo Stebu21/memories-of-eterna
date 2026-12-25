@@ -3,9 +3,11 @@ import { HEROES } from './data.js';
 const H = k => HEROES[k].look;
 const EDO = { hair: '#5a3a22', coat: '#7fc0e8', trim: '#ffffff', pants: '#3f5a8a', drago: 1, h: 0.5, bimbo: 1, skin: '#edbf9f', skirt: 0 };
 export const SPOSO = { ...H('ste'), coat: '#23253c', trim: '#e8e2d0', cape: 0, weapon: 0, medal: 0, skirt: 0, frac: 1, beard: 3, pants: '#4a4c58', fiore: '#fff4e0', hat: 0, divisa: 0, glove: 0 };
-export const SPOSA = { ...H('sofy'), coat: '#fbf7ee', trim: '#f0e2c0', skirt: 0.93, gonna: 1.5, velo: 1, weapon: 0, bouquet: 1, belt: '#f0e2c0', hat: 'luna', strega: 0, sposa: 1, bareSh: 1 };
+export const SPOSA = { ...H('sofy'), coat: '#fbf7ee', trim: '#f0e2c0', skirt: 0.93, gonna: 1.5, velo: 1, weapon: 0, bouquet: 1, belt: '#f0e2c0', hat: 'luna', strega: 0, sposa: 1, bareSh: 1, pants: '#f6f1e6', boots: '#efe6d4' };
 const elegante = (l, o) => ({ ...l, weapon: 0, off: 0, cape: 0, strap: 0, borsa: 0, apron: 0, pauldron: 0, quiver: 0, ...o });
+const LAURA = { skin: '#efc8aa', coat: '#b85c68', trim: '#f8ead8', hair: '#54392a', ciocche: '#67483a', eyes: '#7a3f1c', iride: ['#2e160a', '#c08850'], ciglia: '#46291b', wg: '#e6c15a', eyeE: 0, fem: 1, bella: 1, hs: 'lisci', hat: 'tondi', skirt: 0.76, h: 0.87, bulk: 0.86 };
 export const FESTA = {
+  laura: elegante(LAURA, { coat: '#d98a6a', trim: '#fff0dc', skirt: 0.88 }),
   riki: elegante(H('riki'), { bare: 0, coat: '#2a2c36', trim: '#c8443a', frac: 1, skirt: 0, pants: '#2a2c36', fiore: '#e0584a' }),
   fabri: elegante(H('fabri'), { coat: '#2c4434', trim: '#e6c15a', frac: 1, skirt: 0, pants: '#26342c', fiore: '#f0d060', hat: 0, glove: 0, gloved: 0 }),
   mirko: elegante(H('mirko'), { coat: '#2c3440', trim: '#ff8a2a', frac: 1, skirt: 0, pants: '#262c36', fiore: '#ffb060', hat: 0, tech: 0, glove: 0, gloved: 0 }),
@@ -51,6 +53,7 @@ export const LOOKS = {
   elena: { skin: '#efc4a4', coat: '#c85a48', trim: '#fbf0dc', hair: '#5a3420', eyes: '#5a3a22', eyeE: 0, fem: 1, hs: 'raccolti', apron: '#4a2a24', skirt: 0.76, h: 0.97, bulk: 0.92 },
   cinzia: { skin: '#f0c8ac', coat: '#3f8a80', trim: '#f6ead4', hair: '#b86a42', eyes: '#4a6a4a', eyeE: 0, fem: 1, hs: 'raccolti', skirt: 0.78, h: 0.93, bulk: 0.98 },
   mario: { skin: '#dcaa88', coat: '#4a5f78', trim: '#e8dcc0', hair: '#a8a29a', eyes: '#4a4a3a', eyeE: 0, hs: 'corti', beard: 3, skirt: 0, pants: '#4a4238', h: 1.02, bulk: 1.08 },
+  laura: LAURA,
   studentessa: { skin: '#e8b898', coat: '#1f6a4a', trim: '#f4ecd8', hair: '#3a2418', fem: 1, hs: 'treccia', hat: 'occhialini', skirt: 0.5, pants: '#2f3a5a', h: 0.96, bulk: 0.9 },
   zio: { coat: '#2f4f7a', trim: '#e8d8b0', hair: '#7a746c', hs: 'stempiato', beard: 1, beardL: 0.2, hat: 'occhialini', apron: '#c8a878', skirt: 0, bulk: 1.18 },
   zia: { coat: '#a8483a', trim: '#f0e0c0', hair: '#4a2c1c', fem: 1, hs: 'raccolti', apron: '#efe2c4', skirt: 0.76, h: 0.92, bulk: 1.08 },
@@ -69,6 +72,7 @@ export const VOCI = {
   Piera: pg('piera', 'mamma di Ste', 'piera'), Sergio: pg('sergio', 'papà di Ste', 'sergio'), 'Zia di Mirko': pg('zia', 'cartoleria Smoke One', 'zia'), 'Zio di Mirko': pg('zio', 'cartoleria Smoke One', 'zio'),
   Cinzia: pg('cinzia', 'mamma di Sofia', 'cinzia'), Mario: pg('mario', 'papà di Sofia', 'mario'),
   Gianna: pg('gianna', 'Caffè Lucioni', 'gianna'), Carluccio: pg('carluccio', 'Caffè Lucioni', 'carluccio'), Elena: pg('elena', 'Caffè Lucioni', 'elena'),
+  Laura: pg('laura', 'ragazza di Pasq', 'laura'),
   Studentessa: pg('studentessa', 'Università dell’Insubria'), Garzone: pg('garzone', 'Officine Scavello'), Sarto: pg('sarto', 'sartoria di Gallarate'), Bisonte: pg('', ''),
   '???': pg('', ''), 'Cavaliere Senza Tempo': pg('', ''), 'Drago d’Acciaio': pg('', ''),
 };

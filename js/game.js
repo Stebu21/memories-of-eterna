@@ -53,6 +53,9 @@ function migra(s) {
     f.r_cuscino = 1;
     delete f.r_spartito;
   }
+  // chi ha già le fedi ha anche il portafedi; chi ha già le bici del postino non gliele chiede due volte
+  if (f.r_fedi) f.r_portafedi = 1;
+  if (f.cav_bici && !f.v_bici) f.posta_ok = 1;
   if (f.sigillo_vespro && !f.mappa_ok && !f.mappa_inizio) {
     // chi aveva già liberato Samarate c'è arrivato: la mappa, per lui, è cosa fatta
     if (f.sigillo_notte) {
@@ -575,10 +578,23 @@ export const G = (window.ETERNA = {
     }
   },
   saved() {
+    // se l'ultimo salvataggio non si legge, vale la copia fatta prima di un aggiornamento
+    for (const k of [KEY, KEY + '.copia'])
+      try {
+        const s = JSON.parse(localStorage.getItem(k));
+        if (s?.flags && ZONES[s.zone]) return migra(s);
+      } catch {}
+    return null;
+  },
+  // la partita e' davvero scritta sul dispositivo? In tal caso se ne tiene anche una copia
+  salvato() {
     try {
-      return migra(JSON.parse(localStorage.getItem(KEY)));
+      const t = localStorage.getItem(KEY);
+      if (t !== JSON.stringify(this.daSalvare())) return false;
+      localStorage.setItem(KEY + '.copia', t);
+      return true;
     } catch {
-      return null;
+      return false;
     }
   },
   code() {

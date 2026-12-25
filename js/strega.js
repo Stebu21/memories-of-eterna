@@ -6,6 +6,7 @@ import { ARMI } from './models.js';
 import { HEROES } from './data.js';
 import { STREGA } from './trama.js';
 import * as snd from './audio.js';
+import { trova } from './cavalcature.js';
 import { glow } from './gfx.js';
 
 const S = () => G.S,
@@ -284,6 +285,7 @@ export async function arrivo(STORY) {
     await sleep(G.fast ? 1 : 1500);
     await STORY.dì(STREGA.arrivo);
     snd.sfx('seal');
+    trova(G, 'scopa');
     const n = P.n;
     G.talkE = e;
     e.scelta = await D.ask([`Continua con ${n}.`, 'Guida Sofia, da adesso.']);

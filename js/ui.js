@@ -73,6 +73,8 @@ for (const [k, d] of Object.entries({
   bici: '<circle cx="10" cy="28" r="7"/><circle cx="32" cy="28" r="7"/><path d="M10 28l6-13h12l4 13M16 15l5 13h-11M21 28l7-13M26 10h5M13 13h6"/>',
   moto: '<circle cx="10" cy="31" r="5"/><circle cx="32" cy="31" r="5"/><path d="M15 31h9l4-17h-5M28 14l4 12M5 24c2-5 7-7 14-6l3 6M8 18h11"/>',
   bisonte: '<path d="M4 30V14h14l6 8h12v8zM10 14v8h11M26 22l8-13M34 9v6"/><circle cx="12" cy="32" r="4"/><circle cx="30" cy="32" r="4"/>',
+  scopa: '<path d="M37 5L17 25M19 21l4 4M20 22c-7 0-12 5-15 15 10-3 15-8 15-15zM8 34l7-7M12 36l5-6"/>',
+  drago: '<path d="M4 35C6 18 16 7 37 5c-4 4-6 8-6 13-5-1-8 1-9 6-5-2-8 0-9 5-4-1-7 1-9 6z"/><path d="M37 5L13 29M31 18l-5-3M22 24l-3-5"/>',
   barca: '<path d="M4 24h34l-6 10H10zM14 24L6 8M28 24l8-16M4 39c4-2 6 1 10 0s6-1 10 0 6 1 14-1"/>',
 }))
   IC[k] = d;
@@ -698,12 +700,12 @@ export const UI = {
             return `<article class="tro ${su(e) ? 'fatto' : ''}" style="--c:${RAR[i.rar][1]}">${this.pezzo(i)}<div><small>${POSTO[i.slot]}, ${RAR[i.rar][0].toLowerCase()}</small><b>${esc(i.name)}</b>${su(e) ? `<span class="vs"><span>${esc(statLine(i))}</span></span>` : this.cambi(i)}<small>${su(e) ? 'Indossato: vale per tutta la squadra.' : v ? `Adesso indossate: ${esc(v.name)}` : 'Per ora qui non indossate niente.'}</small></div>${su(e) ? '<em>✓ Indossato</em>' : `<button class="btn ${meglio(e) ? 'on' : ''}" data-in="${n}">${meglio(e) ? 'Indossa' : 'Indossa lo stesso'}</button>`}</article>`;
           }).join('')}${this.tr
             .filter(e => !e.i)
-            .map(e => `<article class="tro" style="--c:${e.c}"><div class="ic pz" style="--c:${e.c}">${svg('sacca')}</div><div><small>${e.t}</small><b>${esc(e.n)}</b><small>${esc(e.d)}</small></div></article>`)
+            .map(e => `<article class="tro" style="--c:${e.c}"><div class="ic pz" style="--c:${e.c}">${svg(e.ic || 'sacca')}</div><div><small>${e.t}</small><b>${esc(e.n)}</b><small>${esc(e.d)}</small></div></article>`)
             .join('')}`,
           false,
         );
         this.pn.firstChild.classList.add('stretto');
-        const f = $(`<footer class="fc"><span>${P.length ? (resta ? 'Quello che non indossate resta nello zaino' : 'Il resto è nello zaino') : 'Tutto nello zaino'}</span><button class="btn ${resta ? '' : 'on'}">${resta ? 'Più tardi' : 'Avanti'}</button></footer>`, q('.pan', this.pn));
+        const f = $(`<footer class="fc"><span>${P.length ? (resta ? 'Quello che non indossate resta nello zaino' : 'Il resto è nello zaino') : this.tr.every(e => e.ic) ? 'La cambiate quando volete dal menu, in Mezzi e cavalcature' : 'Tutto nello zaino'}</span><button class="btn ${resta ? '' : 'on'}">${resta ? 'Più tardi' : 'Avanti'}</button></footer>`, q('.pan', this.pn));
         q('button', f).onclick = () => {
           snd.sfx('ui');
           q('.x', this.pn).click();
@@ -814,7 +816,7 @@ export const UI = {
               .map(([k, m]) => {
                 const ho = L.includes(k),
                   su = G.P?.cav?.k === k;
-                return `<div class="mz ${ho || m.acqua ? '' : 'no'}">${svg(m.acqua ? 'barca' : k)}<div><b>${m.n}</b><small>${ho || m.acqua ? (alTocco() ? m.d.replace('Spazio per', 'Capriola per') : m.d) : m.come + '.'}</small><i><u style="width:${Math.round((m.v * Math.max(m.su, m.fuori)) / 0.19)}%"></u></i></div>${m.acqua ? '' : `<button class="btn s" data-mz="${k}" ${ho && (su || sella(G) || (G.P?.cav && G.P.cav.k !== 'barca')) ? '' : 'disabled'}>${su ? 'Scendi' : 'In sella'}</button>`}</div>`;
+                return `<div class="mz ${ho || m.acqua ? '' : 'no'}">${svg(m.acqua ? 'barca' : k)}<div><b>${m.n}</b><small>${ho || m.acqua ? (alTocco() ? m.d.replace('Spazio per', 'Capriola per') : m.d) : m.come + '.'}</small><i><u style="width:${Math.round((m.v * Math.max(m.su, m.fuori)) / 0.2)}%"></u></i></div>${m.acqua ? '' : `<button class="btn s" data-mz="${k}" ${ho && (su || sella(G) || (G.P?.cav && G.P.cav.k !== 'barca')) ? '' : 'disabled'}>${su ? 'Scendi' : 'In sella'}</button>`}</div>`;
               })
               .join('')}`,
           );

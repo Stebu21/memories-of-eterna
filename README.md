@@ -22,6 +22,10 @@ The three openings meet at the Academy, in front of Rettore Cid, and from there 
 
 Sofia does not wait to be rescued. After the first Seal the story moves to Samarate, to the house of her parents Cinzia and Mario: the player leads her alone, relights the three green lanterns that keep the dragon asleep, then takes off on her broom and lands next to Ste. From there she is in the party, and can be the one who leads.
 
+In Castiglione, Pasq forges the wedding rings from the gold of the Seal, then goes home, next to Caffè Lucioni, and carves the ring holder out of walnut: two niches, an hourglass and the two cats. His girlfriend Laura draws it and holds the lantern. On the wedding day Gin carries it to the altar.
+
+The main story also gives the party its mounts, one chapter at a time: horses found in the cloister of the Lazzaretto, bicycles repaired by Pasq and Laura, Sofia's flying brooms, Vero's scooters, the keys of the Bisonte, and in the end the Steel Dragon itself, which Vero repairs and Sofia frees from the spell. It flies low, with the whole party on its back.
+
 Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to Officine Scavello, the mechanic's workshop in Gallarate where she works, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party, so whoever leads Mirk leads Vero for a while: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
 
 Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Mirk, one at a time, to be his witnesses. The friend who set out with him is asked last, and the player picks the answer. Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church for the wedding, where Fabri's cats carry the rings. The party is in the park of Villa Morotti: walk among the guests, greet the three friends, dance, cut the cake. The credits roll over the dance floor. Church and party can be replayed later.
@@ -32,6 +36,7 @@ Plain ES modules on top of [Three.js](https://threejs.org) r187 (WebGL 2), vendo
 
 - **Browser**, desktop or mobile. Serve the folder and open `index.html`.
 - **PWA**: installable, and playable offline after the first visit.
+- **Automatic updates**: when the game is reopened and a new release is online, it saves, reloads and resumes from the same spot. It never does so during a battle, a dialogue or a trial left half done, and never without a verified save.
 
 ```sh
 npm start          # node tools/serve.mjs 8080 → http://localhost:8080
@@ -81,12 +86,12 @@ Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
 
 ## Features
 
-- **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Sofia is a witch, with long wavy red hair, green eyes and a broom (she turns enemies into toads, heals from a cauldron, calls green fire and pulls down the moon). Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Gin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
+- **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Sofia is a witch, with long wavy red hair, green eyes, an ancient gnarled staff with a glowing crystal and a broom for flying (she turns enemies into toads, heals from a cauldron, calls green fire and pulls down the moon). Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Gin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
 - **Seven boss fights** with patterns of their own, and 21 other enemies, each with a special move.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
-- **Mounts and vehicles**: horses, bicycles, Vero's scooters, the Bisonte tow truck and rowing boats. Companions ride alongside, and the cats sit on the croup, in the basket or on the flatbed.
-- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Officine Scavello in Gallarate, where Vero works; Caffè Lucioni in the square of Castiglione Olona, with Gianna, Carluccio and their daughter Elena; the Università degli Studi dell'Insubria in Varese; the house of Cinzia and Mario, Sofia's parents, in Samarate.
+- **Mounts and vehicles**: horses, bicycles, flying brooms, Vero's scooters, the Bisonte tow truck, the Steel Dragon and rowing boats, all found along the main story (boats are free for everyone). Companions ride alongside, or all together on the dragon, and the cats find a seat everywhere.
+- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Officine Scavello in Gallarate, where Vero works; Caffè Lucioni in the square of Castiglione Olona, with Gianna, Carluccio and their daughter Elena; next door, the house of Pasq and Laura, with the carving bench and a fireplace; the Università degli Studi dell'Insubria in Varese; the house of Cinzia and Mario, Sofia's parents, in Samarate.
 - **Equipment made plain**: whatever is found shows up on a card of its own, compared with what is being worn and with a button to wear it at once. The bag marks better pieces, and one button wears the best of everything.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
@@ -106,8 +111,9 @@ js/lotta.js     battle interface
 js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
 js/provincia.js the open countryside between the towns; js/campagna.js what happens there
 js/cavalcature.js  mounts and vehicles
+js/aggiorna.js  automatic updates that keep the game in progress
 js/villa.js     the park of Villa Morotti and the party decorations
-js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the university, Sofia's home
+js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the university, Sofia's home, the home of Pasq and Laura
 js/models.js, js/creature.js   characters and enemies
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world

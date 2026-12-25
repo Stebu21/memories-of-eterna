@@ -1,11 +1,12 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v15';
+const CACHE = 'memories-of-eterna-3d-v16';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/gioco.css',
   'js/abilita.js', 'js/arti.js', 'js/turni.js', 'js/lotta.js',
+  'js/aggiorna.js',
   'js/audio.js',
   'js/campagna.js',
   'js/cavalcature.js',
@@ -37,6 +38,7 @@ const FILES = [
   'img/alessia.jpg',
   'img/caffe.jpg',
   'img/carluccio.jpg',
+  'img/casa_pasq.jpg',
   'img/casa_sofy.jpg',
   'img/casa_ste.jpg',
   'img/castiglione.jpg',
@@ -53,6 +55,7 @@ const FILES = [
   'img/gianna.jpg',
   'img/jerago.jpg',
   'img/lago.jpg',
+  'img/laura.jpg',
   'img/mario.jpg',
   'img/martina.jpg',
   'img/mirko.jpg',
@@ -94,7 +97,7 @@ self.addEventListener('activate', e => {
     (async () => {
       const old = (await caches.keys()).filter(k => k !== CACHE);
       await Promise.all(old.map(k => caches.delete(k)));
-      await self.clients.claim(); // js/main.js then reloads the page, if no game is going on
+      await self.clients.claim(); // js/aggiorna.js then saves, reloads and resumes, at a quiet moment
     })(),
   );
 });

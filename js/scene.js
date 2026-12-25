@@ -5,7 +5,14 @@ import { UI, D } from './ui.js';
 import { HEROES, FOES, VERSIONE } from './data.js';
 import { LOOKS, FESTA, SPOSO, SPOSA } from './personaggi.js';
 import { WEDDING } from './trama.js';
+import { portafedi } from './ritrovi.js';
 import * as snd from './audio.js';
+
+const portafediInGroppa = k => {
+  k.box(0.3, 0.05, 0.24, 0, 0, 0, { c: '#f6efe2', p: 0 }).box(0.32, 0.018, 0.26, 0, 0.016, 0, { c: '#e6c15a' });
+  for (const z of [-0.07, 0.07]) k.tor(0.135, 0.011, 0, -0.02, z, { c: '#e6c15a', s: 22 });
+  k.at(0, 0.05, 0, 0, () => portafedi(k, 0.62));
+};
 
 const V = (a, b, c) => new THREE.Vector3(a, b, c),
   R = document.getElementById('ui');
@@ -27,7 +34,6 @@ export function titolo() {
   document.getElementById('boot')?.remove();
   document.querySelectorAll('.end,.cine').forEach(e => e.remove());
   G.mode = 'title';
-  G.aggiorna?.();
   G.regia = null;
   this.titolo = 1;
   this.hudE.classList.add('off');
@@ -244,10 +250,11 @@ export async function matrimonio() {
       attore({ ...LOOKS.piera, weapon: 0 }, -3.1, -10.3, Math.PI - 0.1, { n: 'Piera' });
       attore({ ...LOOKS.sergio, weapon: 0 }, -4.4, -10.2, Math.PI - 0.1, { n: 'Sergio' });
       T.pasq = attore(FESTA.pasq, 3.1, -10.3, Math.PI + 0.1, { n: 'Pasq', h: 'pasq' });
-      T.elly = attore(FESTA.elly, 4.4, -10.2, Math.PI + 0.1, { n: 'Elly', h: 'elly' });
+      T.laura = attore(FESTA.laura, 4.3, -10.25, Math.PI + 0.1, { n: 'Laura' });
+      T.elly = attore(FESTA.elly, 5.5, -10.2, Math.PI + 0.1, { n: 'Elly', h: 'elly' });
       sposa = T.sofy = attore(SPOSA, 0, 19.4, Math.PI, { n: 'Sofia', h: 'sofy', st: 'hold', nascosto: 1 });
       // invitati nei banchi
-      const L = Object.keys(LOOKS).filter(k => !HEROES[k] && !['edo', 'cid', 'eterna', 'martina', 'alessia', 'sacerdote', 'guardia', 'bottegaio', 'piera', 'sergio', 'bisonte'].includes(k));
+      const L = Object.keys(LOOKS).filter(k => !HEROES[k] && !['edo', 'cid', 'eterna', 'martina', 'alessia', 'sacerdote', 'guardia', 'bottegaio', 'piera', 'sergio', 'bisonte', 'laura'].includes(k));
       let n = 0;
       T.invitati = [];
       for (let i = 0; i < 5; i++)
@@ -282,6 +289,11 @@ export async function matrimonio() {
       c.position.lerp(camP, T.salto ? 1 : 1 - Math.exp(-3 * dt));
       T.salto = 0;
       c.lookAt(camL);
+    } else if (T.gin && (T.passi += dt) < 3.7) {
+      // accanto a Gin, all'altezza del portafedi
+      const g = T.gin.p;
+      c.position.set(g.x - 1.15, 0.86, g.z - 0.75);
+      c.lookAt(g.x, 0.42, g.z);
     } else {
       c.position.copy(Q[0]).addScaledVector(Q[2] || V(0, 0, -0.6), k);
       c.lookAt(Q[1]);
@@ -318,8 +330,16 @@ export async function matrimonio() {
         c.p.set(c.lato * 0.35, 0, -6.5);
         c.meta = { x: c.lato * 0.32, z: -12.1, v: 1.9, guarda: { x: 0, z: -14.5 } };
       }
+      // Gin porta il cuscino, e sul cuscino c'è il portafedi di Pasq
+      if (G.gatti[0]) {
+        const m = G.world.obj(0, 0, portafediInGroppa);
+        m.position.set(0, 0.145, -0.04);
+        G.gatti[0].rig.b[1].add(m);
+        T.gin = G.gatti[0];
+        T.passi = 0;
+      }
       G.fx.emit(0, 1.35, -13.5, '#ffd76a', { n: 60, sp: 1, up: 1, g: -0.4, life: 2.4 });
-      taglia(V(-1.9, 1.6, -11.6), V(0.3, 1.15, -13.5), V(0.5, 0, -0.3));
+      taglia(V(0.15, 2.1, -9.2), V(0, 0.95, -13.4), V(-0.15, -0.2, -0.7));
     } else if (t.startsWith('Riki firma')) {
       [['riki', -4.1, -17.9], ['fabri', -5.4, -17.2], ['mirko', -6.2, -16.3]].forEach(([h, x, z]) => {
         T[h].p.set(x, G.world.height(x, z), z);
@@ -396,8 +416,8 @@ async function sagrato(t) {
       const P = G.P;
       P.st0 = 'cheer';
       attore(SPOSA, -0.55, -13, 0, { st: 'hold' });
-      const L = [[FESTA.riki, 3], [LOOKS.martina, -3], [FESTA.vero, -3.6], [FESTA.mirko, 3.5], [FESTA.fabri, 4], [LOOKS.alessia, -4.2], [FESTA.elly, 4.2], [FESTA.pasq, -4.4], [LOOKS.bimba2, 2.6], [LOOKS.giardiniere, -2.8]];
-      L.forEach(([l, x], i) => attore(l, x, -14 + i * 0.95, x > 0 ? -1.4 : 1.4, { st: i === 6 ? 0 : 'cheer', id: i === 4 ? 'fabri' : undefined }));
+      const L = [[FESTA.riki, 3], [LOOKS.martina, -3], [FESTA.vero, -3.6], [FESTA.mirko, 3.5], [FESTA.fabri, 4], [LOOKS.alessia, -4.2], [FESTA.elly, 4.2], [FESTA.pasq, -4.4], [LOOKS.bimba2, 2.6], [LOOKS.giardiniere, -2.8], [FESTA.laura, -5.2]];
+      L.forEach(([l, x], i) => attore(l, x, -14 + (l === FESTA.laura ? 7.4 : i * 0.95), x > 0 ? -1.4 : 1.4, { st: i === 6 ? 0 : 'cheer', id: i === 4 ? 'fabri' : undefined }));
       attore(LOOKS.piera, -2.6, -4.4, 2.6, { st: 'cheer' });
       attore(LOOKS.sergio, 2.5, -4.2, -2.6);
       // l'auto degli sposi: il Bisonte, coi nastri bianchi sulla gru
@@ -433,7 +453,7 @@ async function sagrato(t) {
 const CODA = [
   ['Memories of Eterna', 1], ['I Sigilli delle Ore'], ['Il Giorno del Sì'], [''],
   ['Gli sposi'], ['Ste e Sofia', 1], ['Testimoni dello sposo'], ['Riki, Fabri, Mirk', 1], ['Testimoni della sposa'], ['Vero, Martina, Alessia', 1],
-  ['Il più piccolo degli invitati'], ['Edo, figlio di Fabri ed Elly, con il suo draghetto blu', 1], ['Le fedi, battute a mano da'], ['Pasq', 1], ['Celebrante'], ['Rettore Cid', 1],
+  ['Il più piccolo degli invitati'], ['Edo, figlio di Fabri ed Elly, con il suo draghetto blu', 1], ['Le fedi, battute a mano da'], ['Pasq', 1], ['Il portafedi, intagliato da'], ['Pasq, con Laura a tenere ferma la lanterna', 1], ['Celebrante'], ['Rettore Cid', 1],
   ['La chiesa'], ['Daverio, accanto a Villa Morotti', 1], ['La festa'], ['Nel parco di Villa Morotti, sotto le lucine', 1], ['Le fedi, portate all’altare da'], ['Gin e Whiskey, gatti di Fabri', 1],
   ['L’arco di fiori, collaudato fino a duecento chili'], ['Mirk', 1], ['L’auto degli sposi'], ['Il Bisonte, guidato da Vero', 1], ['In prima fila'], ['Piera e Sergio, i genitori dello sposo', 1], ['Ospite inattesa'], ['Eterna, che ha ricominciato a contare le ore', 1],
   ['Con la partecipazione di'], ['Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, Varese, Daverio', 1], ['Forniture di cancelleria'], ['Smoke One, gli zii di Mirko', 1], ['La mappa, in PHP e QGIS'], ['Ste e Mirk. Strade © OpenStreetMap contributors', 1], ['Tratto da «The Menace of Eterna ~ Chronicles of Varese»'], [''],
@@ -452,7 +472,7 @@ export async function titoliDiCoda() {
       const P = G.P;
       P.st0 = 'dance';
       attore(SPOSA, X - 0.55, Z, Math.PI / 2, { st: 'dance' });
-      const L = [FESTA.riki, FESTA.vero, FESTA.mirko, FESTA.elly, FESTA.fabri, FESTA.pasq, LOOKS.martina, LOOKS.alessia, LOOKS.bimba2, { ...LOOKS.cid, weapon: 0 }, LOOKS.anziano, LOOKS.dama];
+      const L = [FESTA.riki, FESTA.vero, FESTA.mirko, FESTA.elly, FESTA.fabri, FESTA.pasq, LOOKS.martina, LOOKS.alessia, LOOKS.bimba2, FESTA.laura, { ...LOOKS.cid, weapon: 0 }, LOOKS.anziano, LOOKS.dama];
       L.forEach((l, i) => {
         const a = (i / L.length) * TAU + 0.25,
           r = 4 + (i % 2) * 0.9;

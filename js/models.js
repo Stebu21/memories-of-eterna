@@ -1147,7 +1147,7 @@ export const ANIM = {
     r.set(10, sw - 0.05 * mv);
     r.set(9, clamp(S(p + 1.9)) * a * 1.5 + 0.06);
     r.set(11, clamp(S(p + 1.9 + Math.PI)) * a * 1.5 + 0.06);
-    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra', 'asta', 'scopa'].includes(r.o.weapon);
+    const two = ['martello', 'alabarda', 'lancia', 'bastone', 'falce', 'ascia', 'spadone', 'pastorale', 'verga', 'clessidra', 'asta', 'antico'].includes(r.o.weapon);
     r.set(4, sw * 0.85 + S(t * 1.7) * 0.02, 0, 0.13);
     r.set(5, -0.25 - run * 0.8);
     r.set(6, -sw * (two ? 0.4 : 0.85) - (r.o.weapon ? 0.22 : 0), 0, -0.13);

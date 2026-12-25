@@ -106,6 +106,17 @@ export const ZONES = {
     inner: 1,
     amb: 'ember',
   }),
+  casa_pasq: Z('Casa di Pasq e Laura', 'Castiglione Olona, accanto al caffè', {
+    sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
+    fog: ['#40322a', 0.006],
+    sun: ['#ffd0a0', 1.9],
+    hemi: ['#c4b4a8', '#8a5a3c', 1.65],
+    ground: '#b08a60',
+    ground2: '#b08a60',
+    road: '#b08a60',
+    inner: 1,
+    amb: 'ember',
+  }),
   casa_sofy: Z('Casa dei genitori di Sofia', 'Samarate, via Ferrini', {
     sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
     fog: ['#3f3a34', 0.006],
@@ -202,7 +213,7 @@ const FESTA = {
   win: '#ffc860',
   festa: 1,
 };
-export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'caffe'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'caffe'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -274,13 +285,14 @@ export const LAY = {
     rise: colline(0.8, 12),
     river: { w: 6, p: [[190, -20], [120, -44], [60, -52], [10, -46], [-40, -52], [-90, -36], [-170, -50]] },
     walls: 'gotico',
-    posti: { caffe: [-20.2, -21] },
+    posti: { caffe: [-20.2, -21], casa_pasq: [-25.4, -14] },
   }),
   jerago: chain({ A: [16, -78, 21], B: [-30, -120, 20], arena: [4, -180, 24], n1: [56, -92, 9], n2: [-72, -130, 9], rise: colline(0.8, 10), walls: 'castello' }),
   gallarate: chain({ A: [18, -80, 22], B: [-28, -122, 21], arena: [2, -186, 25], n1: [62, -94, 9], n2: [-72, -132, 9], rise: colline(0.3, 4), walls: 'cotonificio', posti: { piazza: [-21.5, -5], brughiera: [27, -89], officina: [27.4, -6] } }),
   officina: { shapes: [[-6, 0, 6, 0, 6.6, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], pc: [7, -4] }, inner: 0.7, alto: 6, rise: () => 0 },
   casa_ste: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
+  casa_pasq: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   caffe: { shapes: [[-3.8, 0, 3.8, 0, 5.4, 0]], paved: [], S: { spawn: [0, 3.4], hub: [0, 0] }, inner: 0.6, alto: 4, rise: () => 0 },
   samarate: chain({
     A: [-14, -80, 22],
