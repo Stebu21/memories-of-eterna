@@ -11,6 +11,8 @@ import * as snd from './audio.js';
 import { UI } from './ui.js';
 import { STORY } from './storia.js';
 import { fineFesta } from './festa.js';
+import { MEZZI, alt, alterna, guida, posa, scendi, scorta, smonta, sprona } from './cavalcature.js';
+import { livello, posizione } from './campagna.js';
 
 const V = new THREE.Vector3(),
   V2 = new THREE.Vector3(),
@@ -151,6 +153,7 @@ export const G = (window.ETERNA = {
     const q = this.set.q;
     if (this.post) {
       this.post.samples = q > 1 ? 4 : 0;
+      this.world.q = q;
       this.world.sunL.shadow.mapSize.setScalar(q > 1 ? 2048 : 1024);
       this.world.sunL.shadow.map?.dispose();
       this.world.sunL.shadow.map = null;
@@ -308,6 +311,7 @@ export const G = (window.ETERNA = {
       Tab: () => this.lockOn(),
       KeyT: () => this.cambia(),
       KeyG: () => this.limit(),
+      KeyV: () => alterna(this),
       Digit1: () => this.ability(0),
       Digit2: () => this.ability(1),
       Digit3: () => this.ability(2),
@@ -410,7 +414,8 @@ export const G = (window.ETERNA = {
     const P = this.P,
       S = this.S;
     (this.cds ||= {})[P.h] = [P.cd, this.time];
-    for (const k of ['h', 'rig', 'p', 'yaw', 'hp', 'max', 'n', 'shield', 'st', 'k', 'dur', 'v', 'sp']) [P[k], c[k]] = [c[k], P[k]];
+    if (P.cav) scendi(this);
+    for (const k of ['h', 'rig', 'sciolto', 'p', 'yaw', 'hp', 'max', 'n', 'shield', 'st', 'k', 'dur', 'v', 'sp']) [P[k], c[k]] = [c[k], P[k]];
     if (P.st !== 'die') P.st = 'idle';
     if (c.st !== 'die') c.st = 'idle';
     c.C = HEROES[c.h];
@@ -483,7 +488,7 @@ export const G = (window.ETERNA = {
   limit() {
     const S = this.S,
       P = this.P;
-    if (!P || P.st === 'die' || this.mode !== 'play') return;
+    if (!P || P.st === 'die' || P.cav || this.mode !== 'play') return;
     if (S.lim < 100) return UI.toast('La mossa limite si carica combattendo');
     if (!this.foes().some(e => dist2(e.p, P.p) < 24)) return UI.toast('Nessun nemico vicino');
     S.lim = 0;
@@ -553,6 +558,9 @@ export const G = (window.ETERNA = {
   },
   reskin() {
     const P = this.P;
+    if (P.cav) scendi(this);
+    P.sciolto?.dispose();
+    P.sciolto = null;
     this.scene.remove(P.rig.group);
     P.rig.dispose();
     P.rig = build(this.look3d(P.h));
@@ -564,6 +572,7 @@ export const G = (window.ETERNA = {
   },
   zlvl() {
     if (this.S.flags.prologo) return 1;
+    if (this.zoneId === 'provincia') return livello(this.P?.p.x || 0, this.P?.p.z || 0);
     const base = { varese: 0, vedano: 0, castiglione: 1, jerago: 2, gallarate: 2.5, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
     return 1 + Math.max(base, this.zoneId === 'varese' ? this.sigilli() * 0.6 : 0) * 1.6;
   },
@@ -575,6 +584,7 @@ export const G = (window.ETERNA = {
     const S = this.S;
     if (!S || this.noSave) return;
     if (this.zoneId && !this.scena) S.zone = this.zoneId;
+    if (this.zoneId === 'provincia' && this.P && !this.scena) S.prov = posizione();
     try {
       localStorage.setItem(KEY, JSON.stringify(this.daSalvare()));
       if (!q) UI.toast('Partita salvata');
@@ -626,7 +636,7 @@ export const G = (window.ETERNA = {
     P.vig = st.vig;
     P.cd = [0, 0, 0, 0];
     this.tb = {};
-    const s = o.at || this.world.S.spawn;
+    const s = o.at || (id === 'provincia' && S.prov) || this.world.S.spawn;
     P.p.set(s[0], 0, s[1]);
     if (!o.scena) this.world.solve(P.p, 0.5);
     P.yaw = s[2] ?? (Math.abs(s[0]) < 0.5 ? (s[1] > 0 ? Math.PI : 0) : Math.atan2(-s[0], -s[1]));
@@ -675,10 +685,13 @@ export const G = (window.ETERNA = {
     this.inter = [];
     this.rings.forEach(r => (r.visible = false));
     this.P = null;
+    this.world.barca = 0;
     this.timers = [];
     this.boss = null;
   },
   drop(e) {
+    smonta(this, e);
+    e.sciolto?.dispose();
     this.scene.remove(e.rig.group);
     e.rig.dispose();
   },
@@ -767,6 +780,7 @@ export const G = (window.ETERNA = {
     if (i.gl && !keep) this.scene.remove(i.gl);
   },
   spawnComps() {
+    if (this.P?.cav) scendi(this);
     for (const e of this.compagni()) this.drop(e);
     this.ents = this.ents.filter(e => !e.comp);
     this.S.team.forEach((h, i) => this.compagno(h, i ? -1.5 : 1.5, 1.3));
@@ -828,6 +842,8 @@ export const G = (window.ETERNA = {
   },
   attack() {
     const P = this.P;
+    // in sella si combatte solo smontando; dal Bisonte e dalla barca no
+    if (P?.cav && (MEZZI[P.cav.k].dentro || MEZZI[P.cav.k].acqua || this.mode !== 'play' || !scendi(this))) return;
     if (!P || !['idle', 'atk'].includes(P.st) || P.npcT) return;
     if (P.st === 'atk') {
       if (P.k > 0.42) P.queue = 1;
@@ -853,6 +869,7 @@ export const G = (window.ETERNA = {
   dodge() {
     const P = this.P;
     if (!P || P.st === 'die' || P.st === 'roll' || this.time < (P.rollT || 0)) return;
+    if (P.cav) return sprona(this);
     const m = this.moveDir();
     if (m.lengthSq() > 0.01) P.yaw = Math.atan2(m.x, m.z);
     this.act(P, 'roll', 0.46);
@@ -910,13 +927,20 @@ export const G = (window.ETERNA = {
           return 0;
         }
       }
+      if (P.cav && MEZZI[P.cav.k].dentro) dmg *= 0.4;
       dmg = Math.round(dmg * (0.9 + Math.random() * 0.2));
       P.hp -= dmg;
       this.carica((dmg / P.max) * 60);
       UI.hurt = 1;
       this.shake = Math.max(this.shake, 0.25);
       snd.sfx('hurt');
-      if (dmg > P.max * 0.14 && P.st !== 'roll' && !this.blocking()) this.act(P, 'hit', 0.28);
+      if (P.cav) {
+        // un colpo forte disarciona, il Bisonte invece protegge
+        if (!MEZZI[P.cav.k].dentro && !MEZZI[P.cav.k].acqua) {
+          scendi(this);
+          UI.toast('Giù di sella!', '#ff9a8a');
+        }
+      } else if (dmg > P.max * 0.14 && P.st !== 'roll' && !this.blocking()) this.act(P, 'hit', 0.28);
       UI.num(e, dmg, '#ff7a6a');
       if (P.hp <= 0) this.caduta();
       return dmg;
@@ -1095,11 +1119,12 @@ export const G = (window.ETERNA = {
   },
 
   ability(i) {
+    if (this.P?.cav && !scendi(this)) return;
     usa(this, i);
   },
   blocking() {
     const P = this.P;
-    return (this.blockM || this.blockK) && P.st === 'idle' && this.mode === 'play' && !UI.open;
+    return (this.blockM || this.blockK) && !P.cav && P.st === 'idle' && this.mode === 'play' && !UI.open;
   },
   moveDir() {
     const K = this.keys;
@@ -1118,6 +1143,8 @@ export const G = (window.ETERNA = {
     const i = this.cur;
     if (!i || UI.open || this.mode !== 'play') return;
     snd.sfx('ui');
+    // si parla e si raccoglie con i piedi per terra
+    if (this.P.cav && !i.inSella && !scendi(this)) return;
     const r = i.fn(i);
     r?.catch?.(e => {
       console.error(e);
@@ -1129,6 +1156,7 @@ export const G = (window.ETERNA = {
   caduta() {
     const P = this.P,
       c = this.compagni().find(e => !e.ally && e.st !== 'die');
+    if (P.cav) scendi(this);
     P.hp = 0;
     P.dance = null;
     if (c) {
@@ -1250,7 +1278,8 @@ export const G = (window.ETERNA = {
       P.dash = 0;
       P.dashHit = null;
     }
-    if (P.st === 'roll' || P.st === 'dash') {
+    if (P.cav) guida(this, P, m, run, dt);
+    else if (P.st === 'roll' || P.st === 'dash') {
       const f = P.st === 'roll' ? 9.8 : P.dash;
       P.p.x += Math.sin(P.yaw) * f * dt;
       P.p.z += Math.cos(P.yaw) * f * dt;
@@ -1329,7 +1358,7 @@ export const G = (window.ETERNA = {
     const ang = Math.atan2(t.p.x - e.p.x, t.p.z - e.p.z),
       sl = e.slow > 0 ? 0.5 : 1;
     if (!e.aggro) {
-      if (td < 12.5) {
+      if (td < 12.5 && P.cav?.k !== 'barca') {
         e.aggro = 1;
         for (const o of this.foes()) if (dist2(o.p, e.p) < 9) o.aggro = 1;
       } else {
@@ -1352,7 +1381,8 @@ export const G = (window.ETERNA = {
         return;
       }
     }
-    if (!e.boss && dist2(e.p, e.home) > 46 && td > 18) {
+    // sull'acqua non ci arrivano, e un cavallo lanciato non lo riprendono
+    if (!e.boss && ((dist2(e.p, e.home) > 46 && td > 18) || (P.cav && (P.cav.k === 'barca' || td > 24)))) {
       e.aggro = 0;
       e.hp = e.max;
       e.home.copy(e.p);
@@ -1804,20 +1834,21 @@ export const G = (window.ETERNA = {
     for (const e of [...this.ents]) {
       if (e.player) this.player(e, dt);
       else if (e.team === 1) this.foeAI(e, dt);
-      else if (e.comp) this.ally(e, dt);
+      else if (e.comp) e.cav ? scorta(this, e, dt) : this.ally(e, dt);
       else this.npcUp(e, dt);
       if (!e.npc) {
         e.p.x += e.v.x * dt;
         e.p.z += e.v.z * dt;
         e.v.multiplyScalar(Math.exp(-7 * dt));
-        if (e.st !== 'die') W.solve(e.p, Math.min(e.r, 1), e.D?.fl);
+        W.barca = e.cav?.k === 'barca' ? 1 : 0; // solo chi è in barca sta sull'acqua
+        if (e.st !== 'die' && !e.cav?.pass) W.solve(e.p, e.cav ? e.r : Math.min(e.r, 1), e.D?.fl);
         if (e.D?.sp === 0) {
           e.p.x = e.home.x;
           e.p.z = e.home.z;
         }
         if (this.gateV && !this.gateV.open) this.gate(e);
       }
-      const h = W.height(e.p.x, e.p.z);
+      const h = e.cav?.k === 'barca' ? -1.62 : W.height(e.p.x, e.p.z);
       e.p.y = damp(e.p.y, h, 18, dt);
       this.pose(e, dt);
     }
@@ -1825,11 +1856,12 @@ export const G = (window.ETERNA = {
       if (e.boss || e.st !== 'dash') {
         const d = dist2(e.p, P.p),
           m = e.r + P.r;
-        if (d < m && d > 0.001 && P.st !== 'roll') {
+        if (d < m && d > 0.001 && P.st !== 'roll' && !(P.cav && P.sp > 7)) {
           P.p.x += ((P.p.x - e.p.x) / d) * (m - d);
           P.p.z += ((P.p.z - e.p.z) / d) * (m - d);
         }
       }
+    W.barca = P.cav?.k === 'barca' ? 1 : 0;
     W.solve(P.p, P.r);
     for (const e of this.ents) if (e.gone) this.drop(e);
     this.ents = this.ents.filter(e => !e.gone);
@@ -1876,6 +1908,7 @@ export const G = (window.ETERNA = {
     }
   },
   pose(e, dt) {
+    if (e.cav) return posa(this, e, dt, !(e.player && this.camIn));
     const r = e.rig;
     r.group.position.copy(e.p);
     if (e.dy) r.group.position.y += e.dy;
@@ -2081,6 +2114,12 @@ export const G = (window.ETERNA = {
     const P = this.P,
       c = this.cam;
     this.camIn = false;
+    // in velocita' il campo si apre
+    const fov = (innerWidth < innerHeight ? 72 : 58) + (P.cav ? clamp((P.sp - 6) / 10) * 9 : 0);
+    if (Math.abs(c.fov - fov) > 0.05) {
+      c.fov = damp(c.fov, fov, 3, dt);
+      c.updateProjectionMatrix();
+    }
     if (this.regia) {
       this.regia(dt, c);
       this.camP = c.position.clone();
@@ -2129,9 +2168,9 @@ export const G = (window.ETERNA = {
     } else if ((this.noLock || document.body.classList.contains('touch')) && P.sp > 2 && this.time - (this.lookT || 0) > 1.2)
       this.yaw = dampAng(this.yaw, P.yaw + Math.PI, 1.1, dt);
     const cp = Math.cos(this.pitch),
-      D = this.dist + (this.bossE ? 2.4 : 0),
+      D = this.dist + (this.bossE ? 2.4 : 0) + (P.cav ? MEZZI[P.cav.k].dist + P.sp * 0.07 : 0),
       hx = P.p.x,
-      hy = P.p.y + 1.62 * Math.min(1.05, HEROES[P.h].look.h || 1),
+      hy = P.p.y + (P.cav ? alt(P) + P.cav.alz * 0.6 : 1.62 * Math.min(1.05, HEROES[P.h].look.h || 1)),
       hz = P.p.z;
     let L = D;
     for (let t = 1; t <= 10; t++) {

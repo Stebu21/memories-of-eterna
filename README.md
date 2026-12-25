@@ -47,12 +47,13 @@ Graphics quality can be changed in Menu → Opzioni.
 | Block; at the last instant it stuns | right click, Q | shield, hold |
 | Dodge | Space | round arrow |
 | Abilities | 1 2 3 4 | the four icons |
+| Mount and dismount; Space jumps while riding | V | horse |
 | Limit move, when the hourglass is full | G | hourglass |
 | Switch hero | T | portrait of a companion |
 | Potion | R | flask |
 | Lock on an enemy | Tab | crosshair |
 | Talk, use | E | tap the prompt |
-| Party, bag, abilities, journal, map | C, I, K, J, M | menu button, round map |
+| Party, bag, abilities, journal, map, mounts | C, I, K, J, M; the panel has a tab for mounts | menu button, round map |
 
 On a phone the buttons sit in an arc around the right thumb and work while the left one is moving. Both orientations are supported; landscape shows more.
 
@@ -61,10 +62,12 @@ On a phone the buttons sit in an arc around the right thumb and work while the l
 - **Eight playable heroes**, each with a combo, four abilities and a limit move. One leads and two follow; switch during a fight. Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Jin and Whiskey, who follow him everywhere and pounce on enemies. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
 - **Seven boss fights** with attacks marked on the ground, and 21 other enemies.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
+- **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
+- **Mounts and vehicles**: horses, bicycles, Vero's scooters, the Bisonte tow truck and rowing boats. Companions ride alongside, and the cats sit on the croup, in the basket or on the flatbed.
 - **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
-- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.2 still work; those of version 3 do not carry over.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.3 still work; those of version 3 do not carry over.
 - **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
 
 ## Structure
@@ -76,6 +79,8 @@ js/main.js      start-up
 js/game.js      game loop, combat, camera, saves
 js/abilita.js   abilities and limit moves
 js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
+js/provincia.js the open countryside between the towns; js/campagna.js what happens there
+js/cavalcature.js  mounts and vehicles
 js/villa.js     the park of Villa Morotti and the party decorations
 js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano
 js/models.js, js/creature.js   characters and enemies
@@ -108,6 +113,7 @@ php tools/mappa/mappa.php        # strade.geojson → percorsi.geojson and js/ma
 npm install --no-save playwright
 npm test                 # sets out with Riki
 EROE=fabri npm test      # or mirko
+PIEDI=1 npm test         # goes from town to town by road, on foot and on horseback
 ```
 
 ## Credits and licences

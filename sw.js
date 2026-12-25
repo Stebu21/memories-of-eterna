@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v5';
+const CACHE = 'memories-of-eterna-3d-v6';
 const FILES = [
   './',
   'index.html',
@@ -7,6 +7,8 @@ const FILES = [
   'css/gioco.css',
   'js/abilita.js',
   'js/audio.js',
+  'js/campagna.js',
+  'js/cavalcature.js',
   'js/core.js',
   'js/creature.js',
   'js/data.js',
@@ -22,6 +24,7 @@ const FILES = [
   'js/paesi.js',
   'js/pc.js',
   'js/personaggi.js',
+  'js/provincia.js',
   'js/scene.js',
   'js/storia.js',
   'js/trama.js',
@@ -47,6 +50,7 @@ const FILES = [
   'img/officina.jpg',
   'img/pasq.jpg',
   'img/piera.jpg',
+  'img/provincia.jpg',
   'img/riki.jpg',
   'img/sacromonte.jpg',
   'img/samarate.jpg',

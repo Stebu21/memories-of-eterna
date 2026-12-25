@@ -3,6 +3,9 @@ import { THREE, clamp, esc, sleep } from './core.js';
 import { G } from './game.js';
 import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem } from './data.js';
 import { STORY, paeseDi } from './storia.js';
+import { MEZZI, alterna, disponibili, monta, scendi, sella } from './cavalcature.js';
+import { segni } from './campagna.js';
+import { suMappa } from './provincia.js';
 import * as snd from './audio.js';
 const R = document.getElementById('ui'),
   $ = (h, p = R) => {
@@ -54,6 +57,15 @@ const IC = {
   pot: '<path d="M16 5h10M18 5v9L9 29a7 7 0 0 0 6 9h12a7 7 0 0 0 6-9l-9-15V5M12 27h18"/>',
   lim: '<path d="M9 4h24M9 38h24M11 4c0 9 10 11 10 17S11 29 11 38M31 4c0 9-10 11-10 17s10 8 10 17"/>',
 };
+for (const [k, d] of Object.entries({
+  cavallo: '<path d="M12 38c0-8 2-12 1-18l-6 3-3-4 9-11 3-5 3 4c9 2 14 9 14 18v13M19 38v-7h9v7"/><circle cx="15" cy="14" r="1.2"/>',
+  bici: '<circle cx="10" cy="28" r="7"/><circle cx="32" cy="28" r="7"/><path d="M10 28l6-13h12l4 13M16 15l5 13h-11M21 28l7-13M26 10h5M13 13h6"/>',
+  moto: '<circle cx="10" cy="31" r="5"/><circle cx="32" cy="31" r="5"/><path d="M15 31h9l4-17h-5M28 14l4 12M5 24c2-5 7-7 14-6l3 6M8 18h11"/>',
+  bisonte: '<path d="M4 30V14h14l6 8h12v8zM10 14v8h11M26 22l8-13M34 9v6"/><circle cx="12" cy="32" r="4"/><circle cx="30" cy="32" r="4"/>',
+  barca: '<path d="M4 24h34l-6 10H10zM14 24L6 8M28 24l8-16M4 39c4-2 6 1 10 0s6-1 10 0 6 1 14-1"/>',
+}))
+  IC[k] = d;
+IC.sella = IC.cavallo;
 const svg = k =>
   `<svg viewBox="0 0 42 42" fill="none" stroke="#f0c878" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -77,7 +89,7 @@ const tocca = (e, giu, su) => {
     if (!su) e.onclick = giu;
     return e;
   },
-  TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>attacco in tre colpi</span><b>Clic destro, Q</b><span>parare; all'ultimo istante stordisce</span><b>Spazio</b><span>schivare</span><b>1 2 3 4</b><span>abilità</span><b>R</b><span>pozione</span><b>Tab</b><span>agganciare un nemico</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>G</b><span>mossa limite, quando la clessidra è piena</span><b>C I K J M</b><span>squadra, zaino, abilità, diario, mappa</span>`,
+  TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>attacco in tre colpi</span><b>Clic destro, Q</b><span>parare; all'ultimo istante stordisce</span><b>Spazio</b><span>schivare</span><b>1 2 3 4</b><span>abilità</span><b>R</b><span>pozione</span><b>Tab</b><span>agganciare un nemico</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>G</b><span>mossa limite, quando la clessidra è piena</span><b>V</b><span>montare in sella e smontare; in sella, Spazio per saltare</span><b>C I K J M</b><span>squadra, zaino, abilità, diario, mappa</span>`,
   DITA = [
     ['', 'Pollice a sinistra: ti muovi; fino al bordo, corri'],
     ['', 'Dito a destra: giri la telecamera'],
@@ -85,6 +97,7 @@ const tocca = (e, giu, su) => {
     ['schiva', 'schivare'],
     ['scudo', 'parare, tenendo premuto; all\'ultimo istante stordisce'],
     ['mira', 'agganciare un nemico'],
+    ['sella', 'montare in sella e smontare; in sella, schivare fa saltare'],
     ['lim', 'mossa limite, quando la clessidra è piena'],
     ['pot', 'pozione'],
   ]
@@ -142,6 +155,7 @@ export const UI = {
       ['schiva', 'Schiva', () => G.dodge()],
       ['para', 'Para', () => ((G.blockK = 1), (G.blockT = G.time)), () => (G.blockK = 0)],
       ['mira', 'Mira', () => G.lockOn()],
+      ['sella', 'Sella', () => alterna(G)],
     ])
       tocca($(`<button class="b-${k}" aria-label="${t}">${svg(k === 'para' ? 'scudo' : k)}</button>`, tb), giu, su);
     this.ld = $('<div class="load"><img alt=""><div><h2></h2><p></p></div></div>');
@@ -238,6 +252,9 @@ export const UI = {
         return [e, q('i', b), b];
       });
     }
+    const cs = !!P.cav || (sella(G) && !(G.fight > 0));
+    if (cs !== this.cs) document.body.classList.toggle('puosella', (this.cs = cs));
+    if (!!P.cav !== this.insella) document.body.classList.toggle('insella', (this.insella = !!P.cav));
     E.li.style.transform = `scaleY(${1 - S.lim / 100})`;
     E.lm.classList.toggle('pronto', S.lim >= 100);
     E.cd.forEach(([b, i, c], k) => {
@@ -324,7 +341,7 @@ export const UI = {
     const x = this.e.mc,
       P = G.P,
       W = G.world,
-      k = 2.6;
+      k = W.carta ? 1.25 : 2.6;
     x.clearRect(0, 0, 264, 264);
     x.save();
     x.beginPath();
@@ -334,6 +351,11 @@ export const UI = {
     x.rotate(G.yaw);
     x.scale(k, k);
     x.translate(-P.p.x, -P.p.z);
+    if (W.carta) {
+      x.fillStyle = '#26303c';
+      x.fillRect(P.p.x - 200, P.p.z - 200, 400, 400);
+      x.drawImage(W.carta.c, W.carta.x, W.carta.z, W.carta.w, W.carta.h);
+    } else
     for (const [c, w] of [
       ['#0b0607', 1.6],
       ['#b79f76', 0],
@@ -359,15 +381,17 @@ export const UI = {
       x.arc(a, b, r, 0, 7);
       x.fill();
     };
-    for (const i of G.inter) if (!i.show || i.show()) dot(i.e ? i.e.p.x : i.x, i.e ? i.e.p.z : i.z, i.e ? '#2f6a9a' : '#6a4a2a', 1.5);
-    for (const e of G.foes()) if (e.p.distanceTo(P.p) < 55) dot(e.p.x, e.p.z, '#b02a1e', e.boss ? 3.4 : 1.7);
+    const g = 2.6 / k;
+    for (const i of G.inter) if (!i.segue && (!i.show || i.show())) dot(i.e ? i.e.p.x : i.x, i.e ? i.e.p.z : i.z, i.e ? '#2f6a9a' : '#6a4a2a', 1.5 * g);
+    if (W.carta) for (const [a, b] of segni()) dot(a, b, '#3a1c14', 7), dot(a, b, '#fff4d0', 5);
+    for (const e of G.foes()) if (e.p.distanceTo(P.p) < 55 * g) dot(e.p.x, e.p.z, '#b02a1e', (e.boss ? 3.4 : 1.7) * g);
     if (G.hasT) {
       let dx = G.target.x - P.p.x,
         dz = G.target.z - P.p.z;
       const d = Math.hypot(dx, dz),
-        m = Math.min(1, 46 / d);
-      dot(P.p.x + dx * m, P.p.z + dz * m, '#8e2f1e', 3.6);
-      dot(P.p.x + dx * m, P.p.z + dz * m, '#ffd76a', 2.4);
+        m = Math.min(1, (46 * g) / d);
+      dot(P.p.x + dx * m, P.p.z + dz * m, '#8e2f1e', 3.6 * g);
+      dot(P.p.x + dx * m, P.p.z + dz * m, '#ffd76a', 2.4 * g);
     }
     x.restore();
     x.save();
@@ -545,6 +569,7 @@ export const UI = {
       ['talenti', 'Abilità'],
       ['diario', 'Diario'],
       ['mappa', 'Mappa'],
+      ['mezzi', 'Mezzi'],
       ['menu', 'Menu'],
     ];
     this.pn = $(
@@ -683,6 +708,26 @@ export const UI = {
       case 'mappa':
         this.travel(false);
         break;
+      case 'mezzi': {
+        const L = disponibili(G),
+          b = this.shell(
+            id,
+            'Mezzi e cavalcature',
+            `<p class="muted">${alTocco() ? 'Il pulsante con la sella fa montare e smontare' : 'V per montare e smontare'} sull’ultimo mezzo scelto. Si combatte a piedi, ma chi si para davanti a un cavallo lanciato se ne pente.</p>${Object.entries(MEZZI)
+              .map(([k, m]) => {
+                const ho = L.includes(k),
+                  su = G.P?.cav?.k === k;
+                return `<div class="mz ${ho || m.acqua ? '' : 'no'}">${svg(m.acqua ? 'barca' : k)}<div><b>${m.n}</b><small>${ho || m.acqua ? (alTocco() ? m.d.replace('Spazio per', 'Schivata per') : m.d) : m.come + '.'}</small><i><u style="width:${Math.round((m.v * Math.max(m.su, m.fuori)) / 0.19)}%"></u></i></div>${m.acqua ? '' : `<button class="btn s" data-mz="${k}" ${ho && (su || sella(G) || (G.P?.cav && G.P.cav.k !== 'barca')) ? '' : 'disabled'}>${su ? 'Scendi' : 'In sella'}</button>`}</div>`;
+              })
+              .join('')}`,
+          );
+        this.on(b, 'mz', k => {
+          this.closeAll();
+          if (G.P.cav?.k === k) scendi(G);
+          else monta(G, k);
+        });
+        break;
+      }
       case 'menu': {
         const b = this.shell(
           id,
@@ -764,7 +809,7 @@ export const UI = {
             qui = k === paeseDi(G.zoneId);
           return `<button data-z="${k}" class="${STORY.meta() === k ? 'ok' : ''}" style="left:${p[0]}%;top:${p[1]}%" ${go && !m && !qui ? '' : 'disabled'}>${p[2]}<small>${qui ? 'Siete qui' : m || p[3](F)}</small></button>`;
         })
-        .join('')}</div><p class="muted" style="margin-top:8px">${carro && !F.mappa_ok ? 'Il carro parte subito.' : go ? 'Toccate un paese: Vero vi porta col Bisonte.' : F.mappa_ok ? 'Finché combattete il Bisonte non parte.' : 'Per viaggiare raggiungete il carro in piazza.'}</p>`,
+        .join('')}${G.zoneId === 'provincia' && G.P ? `<i class="qui" style="left:${suMappa(G.P.p.x, G.P.p.z)[0]}%;top:${suMappa(G.P.p.x, G.P.p.z)[1]}%"></i>` : ''}</div><p class="muted" style="margin-top:8px">${carro && !F.mappa_ok ? 'Il carro parte subito.' : go ? 'Toccate un paese: Vero vi porta col Bisonte.' : F.mappa_ok ? 'Finché combattete il Bisonte non parte.' : G.zoneId === 'provincia' ? 'Il punto rosso siete voi. Le strade portano alle porte dei paesi.' : 'Per viaggiare raggiungete il carro in piazza, o uscite a piedi dalla porta del paese.'}</p>`,
       !carro,
     );
     // su un telefono in verticale la mappa e' piu' larga dello schermo: si apre sul paese che conta

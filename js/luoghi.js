@@ -104,6 +104,13 @@ export const ZONES = {
     ground2: '#8a5f6a',
     road: '#8f8a88',
   }),
+  provincia: Z('La provincia', 'Strade, campi e un fiume che va piano', {
+    sky: sera('#29245a', '#f0985e', '#6a4a5a', '#ffb870', '#96688a', 0.52),
+    fog: ['#a87678', 0.0034],
+    road: '#b8a482',
+    ground: '#6c7f42',
+    ground2: '#8b9350',
+  }),
   falo: Z('I prati di Samarate', 'Quella sera, la stessa sera, per la quarta volta', {
     sky: sera('#0c0c2c', '#5a3a68', '#2a2038', '#c08ab0', '#2f2850', 0.44, [-0.7, 0.05, -0.7], 0.95),
     fog: ['#2c2444', 0.0088],
@@ -182,11 +189,11 @@ function chain({ r = 29, m = 6, A, B, arena, n1, n2, w = 4.5, oltre = [], posti 
     k = (arena[2] + 1) / u,
     h = [0, 0, r, m];
   return {
-    shapes: [h, [...A, 2], [...B, 2], [...arena, 3.5], [...n1, 1], [...n2, 1], link(h, A, w), link(A, B, w), link(B, arena, w), link(A, n1, 3), link(B, n2, 3), ...oltre],
+    shapes: [h, [...A, 2], [...B, 2], [...arena, 3.5], [...n1, 1], [...n2, 1], link(h, A, w), link(A, B, w), link(B, arena, w), link(A, n1, 3), link(B, n2, 3), ...oltre, [0, r, 0, r + 15, 3.6]],
     arena,
     paved: [0, 3],
     dirt: [3],
-    S: { spawn: [0, r - 5], hub: [0, 0], A, B, arena, n1, n2, gate: [lerp(arena[0], B[0], k), lerp(arena[1], B[1], k)], gateA: Math.atan2(B[0] - arena[0], B[1] - arena[1]), ...posti },
+    S: { spawn: [0, r - 5], hub: [0, 0], A, B, arena, n1, n2, gate: [lerp(arena[0], B[0], k), lerp(arena[1], B[1], k)], gateA: Math.atan2(B[0] - arena[0], B[1] - arena[1]), uscita: [0, r + 13], ...posti },
     city: [[0, 0, r, 2, 8.4]],
     ...o,
   };
@@ -209,10 +216,11 @@ export const LAY = {
       [84, 42, 8, 1],
       [138, -78, 156, -90, 3],
       [160, -93, 8, 1],
+      [0, 70, 0, 83, 3.6],
     ],
     paved: [0, 3],
     dirt: [5],
-    S: { spawn: [0, 58], hub: [0, 0], A: [82, -6, 22], B: [124, -68, 20], n1: [84, 42, 8], n2: [160, -93, 8], acc: [0, -57], gia: [-76, 12] },
+    S: { spawn: [0, 58], hub: [0, 0], A: [82, -6, 22], B: [124, -68, 20], n1: [84, 42, 8], n2: [160, -93, 8], acc: [0, -57], gia: [-76, 12], uscita: [0, 80] },
     city: [
       [0, 0, 30, 3, 9],
       [0, 60, 12, 2, 8],
@@ -269,10 +277,11 @@ export const LAY = {
       [0, 48, 10, 5],
       [-22, 2, -46, 6, 4.6],
       [-74, 8, 29, 5],
+      [0, 57, 0, 68, 3.6],
     ],
     paved: [0, 2],
     dirt: [4],
-    S: { spawn: [0, 46], hub: [0, 0], chiesa: [0, -19], villa: [-74, -14], parco: [-74, 8] },
+    S: { spawn: [0, 46], hub: [0, 0], chiesa: [0, -19], villa: [-74, -14], parco: [-74, 8], uscita: [0, 65] },
     city: [
       [0, 0, 24, 2, 8],
       [0, 48, 10, 1, 7.5],
@@ -773,8 +782,9 @@ export const LAND = {
   },
   castiglione(w, k) {
     ponte(w, k, -7, -47, 0.2, 16, '#b08a68');
-    // Palazzo Branda e portico
-    k.at(0, 0, 38, Math.PI, () => {
+    // Palazzo Branda e portico, a lato della strada per la provincia
+    w.solidi.push([33.5, 17.8, 9], [28.6, 27, 7], [38.4, 8.6, 7]);
+    k.at(33.5, 0, 17.8, Math.PI + 1.082, () => {
       k.box(34, 11, 10, 0, -0.4, 0, { c: '#c98a5c', p: 1 }).box(35, 0.5, 11, 0, 10.4, 0, { c: '#e6d6b4' });
       for (let i = -4; i <= 4; i++) {
         k.box(1.4, 2.8, 0.2, i * 3.6, 6, 5.05, { c: w.Z.win, e: w.Z.day ? 0.1 : 1.3 }).tor(0.8, 0.16, i * 3.6, 8.8, 5.1, { c: '#e6d6b4', arc: Math.PI, s: 12 }).cyl(0.09, 0.09, 2.8, i * 3.6, 6, 5.2, { c: '#efe4cc', s: 6 });
@@ -821,12 +831,14 @@ export const LAND = {
     alpi(w, k);
   },
   jerago(w, k) {
-    k.at(0, 0, 39, Math.PI, () => {
+    // la chiesa sta di lato: davanti passa la strada per la provincia
+    w.solidi.push([-26.5, 26.5, 7], [-33.5, 33.5, 8], [-14.5, 38, 4]);
+    k.at(-25.5, 0, 25.5, Math.PI - Math.PI / 4, () => {
       facciata(w, k, 13, 11, { c: '#e6d0a4', c2: '#b89a74' });
       k.box(12.6, 10.6, 18, 0, 0, -9.4, { c: '#e6d0a4' });
       k.roof(14, 4, 19, 0, 10.6, -9.4, { c: '#a84c34' });
     });
-    campanile(w, k, 12, 44, 23, 1, '#c8a87c', '#9a805e');
+    campanile(w, k, -14.5, 38, 23, 1, '#c8a87c', '#9a805e');
     fontana(w, k, 0, 0, 0.95);
     for (let i = 0; i < 4; i++) panca(w, k, Math.sin(i * 1.57 + 0.8) * 8, Math.cos(i * 1.57 + 0.8) * 8, i * 1.57 + 0.8);
     // covoni e spaventapasseri nei campi
@@ -1256,13 +1268,13 @@ export const latif = (a, b, t = '#6a4a34') => (k, r) => {
   k.cyl(0.16, 0.3, 2.4, 0, 0, 0, { c: t, s: 7 });
   for (let i = 0; i < 5; i++) k.sph(1.1 + r() * 0.5, (r() - 0.5) * 1.9, 2.7 + r() * 1.6, (r() - 0.5) * 1.9, { c: i % 2 ? a : b, p: 5, ky: 0.8, s: 9 });
 };
-const pino = (a, b) => (k, r) => {
+export const pino = (a, b) => (k, r) => {
   k.cyl(0.12, 0.22, 1.6, 0, 0, 0, { c: '#4a3426', s: 6 });
   for (let i = 0; i < 4; i++) k.cyl(0.02, 1.65 - i * 0.34, 1.7, (r() - 0.5) * 0.15, 1.1 + i * 1.05, 0, { c: i % 2 ? a : b, p: 5, s: 7 });
 };
-const cipresso = k => k.cyl(0.1, 0.16, 0.8, 0, 0, 0, { c: '#5a4030', s: 6 }).sph(0.85, 0, 3.4, 0, { c: '#3a5a3a', p: 5, ky: 3.4, s: 9 });
-const pioppo = (k, r) => k.cyl(0.13, 0.2, 1.6, 0, 0, 0, { c: '#8a7a68', s: 6 }).sph(0.95, 0, 4.4, 0, { c: r() > 0.5 ? '#7a9a48' : '#6a8a40', p: 5, ky: 3.6, s: 9 });
-const erica = (k, r) => {
+export const cipresso = k => k.cyl(0.1, 0.16, 0.8, 0, 0, 0, { c: '#5a4030', s: 6 }).sph(0.85, 0, 3.4, 0, { c: '#3a5a3a', p: 5, ky: 3.4, s: 9 });
+export const pioppo = (k, r) => k.cyl(0.13, 0.2, 1.6, 0, 0, 0, { c: '#8a7a68', s: 6 }).sph(0.95, 0, 4.4, 0, { c: r() > 0.5 ? '#7a9a48' : '#6a8a40', p: 5, ky: 3.6, s: 9 });
+export const erica = (k, r) => {
   for (let i = 0; i < 5; i++) k.sph(0.4 + r() * 0.2, (r() - 0.5) * 1.6, 0.25, (r() - 0.5) * 1.6, { c: r.pick(['#a85a8a', '#b87098', '#7a6a4a']), p: 5, ky: 0.7, s: 7 });
 };
 const mix = (...l) => (k, r, R = 1) => r.pick(l)(k, r, R);

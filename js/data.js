@@ -121,7 +121,7 @@ export const RAR = [
   ['Raro', '#6aa8f0'],
   ['Leggendario', '#f0a63c'],
 ];
-const LUOGO = { varese: 'di Varese', vedano: 'dell’Olona', castiglione: 'di Castiglione', jerago: 'di Jerago', gallarate: 'di Gallarate', samarate: 'delle Officine', sacromonte: 'del Sacro Monte', daverio: 'di Daverio' };
+const LUOGO = { varese: 'di Varese', vedano: 'dell’Olona', castiglione: 'di Castiglione', jerago: 'di Jerago', gallarate: 'di Gallarate', samarate: 'delle Officine', sacromonte: 'del Sacro Monte', daverio: 'di Daverio', provincia: 'delle strade' };
 const ADJ = [['consunta', 'da viaggio', 'semplice'], ['lucente', 'fidata', 'ben battuta'], ['runica', 'del Capitano', 'cesellata'], ['dell’Alba', 'delle Ore', 'del Giorno del Sì']];
 const r = Math.random, pick = a => a[(r() * a.length) | 0];
 export function genItem(slot, lvl, rar, zone) {

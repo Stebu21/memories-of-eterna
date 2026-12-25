@@ -22,6 +22,7 @@ const Z = {
   sacromonte: [48, [0, 2, 3, 5, 7, 8, 11], 60, 'clock'],
   finale: [45, [0, 1, 3, 6, 7, 8, 11], 72, 'low'],
   daverio: [60, [0, 2, 4, 5, 7, 9, 11], 80, 'pluck'],
+  provincia: [55, [0, 2, 4, 7, 9, 11, 12], 96, 'flute'],
   titolo: [57, [0, 2, 3, 5, 7, 8, 10], 58, 'bell'],
   falo: [55, [0, 2, 4, 5, 7, 9, 10], 62, 'liuto'],
   nozze: [62, [0, 2, 4, 5, 7, 9, 11], 76, 'nozze'],
@@ -283,6 +284,28 @@ const FX = {
     for (let i = 0; i < 26; i++) nz(t + i * 0.055, 0.045, i % 13 < 11 ? 0.32 : 0.1, 95, 2, 'lowpass', SF, 60);
     arp([67, 71, 74, 79], 0.07, 0.12, 'sine');
   },
+  zoccoli: t => {
+    for (const [d, f] of [[0, 620], [0.09, 480], [0.19, 560]]) nz(t + d, 0.045, 0.16, f, 5, 'bandpass', SF, f * 0.7);
+  },
+  nitrito: () => {
+    for (let i = 0; i < 7; i++) setTimeout(() => sw(1150 - i * 95 + (i % 2) * 130, 900 - i * 90, 0.09, 0.05, 'sawtooth'), i * 75);
+  },
+  campanello: () => {
+    for (const d of [0, 130]) setTimeout(() => (sw(2350, 2340, 0.35, 0.06), sw(3510, 3500, 0.2, 0.03)), d);
+  },
+  motore: () => {
+    for (let i = 0; i < 9; i++) setTimeout(() => sw(70 + i * 9, 52 + i * 7, 0.07, 0.09, 'square'), i * 58);
+  },
+  ronzio: () => sw(118, 96, 0.3, 0.03, 'sawtooth'),
+  rombo: t => {
+    nz(t, 0.3, 0.12, 120, 1.4, 'lowpass', SF, 70);
+    sw(62, 48, 0.3, 0.05, 'square');
+  },
+  clacson: () => {
+    sw(233, 233, 0.42, 0.09, 'square');
+    sw(294, 294, 0.42, 0.07, 'square');
+  },
+  remo: t => nz(t, 0.5, 0.1, 900, 0.8, 'bandpass', SF, 300),
   fischio: () => {
     sw(1500, 2300, 0.13, 0.07);
     setTimeout(() => sw(2300, 1900, 0.2, 0.07), 140);
