@@ -29,6 +29,8 @@ function migra(s) {
     s.lim = Math.min(100, s.lim || 0);
   }
   s.t45 = 1;
+  // punti rimasti da spendere: si ricordano appena si riprende
+  if (s.pts > 0 || s.sp > 0) s.cresce ||= s.lvl;
   if (!['riki', 'fabri', 'mirko'].includes(s.pro)) {
     s.pro = 'riki';
     s.flags.da_riki = 1;
@@ -463,6 +465,8 @@ export const G = (window.ETERNA = {
   gainXp(n, zitto) {
     const S = this.S;
     S.xp += Math.round(n);
+    // il livello da cui si parte: finche' c'e', appena torna la calma si apre la schermata per crescere
+    if (S.xp >= this.xpNeed()) S.cresce ||= S.lvl;
     while (S.xp >= this.xpNeed()) {
       S.xp -= this.xpNeed();
       S.lvl++;
@@ -476,7 +480,7 @@ export const G = (window.ETERNA = {
       }
       snd.sfx('lvl');
       this.fx.emit(P.p.x, P.p.y + 1, P.p.z, '#ffd76a', { n: 70, sp: 5, up: 4, life: 1.2, g: 3 });
-      if (!zitto) UI.banner(`Livello ${S.lvl}`, document.body.classList.contains('touch') ? 'Tocca il tuo nome per spendere i punti.' : 'Premi K per spendere i punti.');
+      if (!zitto) UI.banner(`Livello ${S.lvl}`, 'Punti da spendere');
     }
     UI.dirty = 1;
   },
