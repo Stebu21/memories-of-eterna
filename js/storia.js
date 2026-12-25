@@ -4,7 +4,7 @@ import { G } from './game.js';
 import { UI, D } from './ui.js';
 import { HEROES, FOES, GROUPS, OGG, RICORDI, genItem } from './data.js';
 import { LOOKS, VOCI, FESTA, SPOSO } from './personaggi.js';
-import { NPCS, EVENTS, TESTIMONI, missionText, nextGoal } from './trama.js';
+import { NPCS, EVENTS, PROLOGHI, TESTIMONI, missionText, nextGoal } from './trama.js';
 import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
 import { matrimonio, titoliDiCoda } from './scene.js';
 import { PROPS } from './world.js';
@@ -307,6 +307,14 @@ const ok = (st, p, c, su) => {
 const palina = (x, z) => G.world.obj(x, z, PROPS.palina, 0.5, { r: 0.6 });
 export const sigillo = (x, z, c, y = 1.5) => G.world.obj(x, z, k => k.cyl(0.42, 0.42, 0.1, 0, 0, 0, { c: '#d9a83c', rx: 1.57, mid: 1, s: 24 }).cyl(0.31, 0.31, 0.14, 0, 0, 0, { c, rx: 1.57, mid: 1, s: 24, e: 1.5 }).tor(0.5, 0.045, 0, 0, 0, { c: '#ffe9a0', s: 24, e: 0.5 }), 0, { y });
 
+/* ---------- I prologhi: Ste e l'amico scelto, nel paese di lui ---------- */
+// posto: chi parla, dove sta e dove guarda; punti: le tappe; g: i nemici di ogni tappa
+const PROLOGO = {
+  riki: { zona: 'varese', posto: [2.4, 33.6], guarda: [5, 31], punti: [[0, -27], [0, -45]], g: [['ratto', 'corvo'], ['corvo', 'ratto', 'corvo']] },
+  fabri: { zona: 'castiglione', posto: [5.2, -11.6], guarda: [7, -14], punti: [[9, 12], [-13, 7]], g: [['spettro'], ['spettro', 'spettro']], label: 'Suona per il borgo', gesto: 'play' },
+  mirko: { zona: 'jerago', posto: [-22.8, -6], guarda: [-26, -6], punti: [[6.5, -25], [-6.5, -28]], g: [['arpia'], ['cinghiale', 'arpia']], label: 'Monta la barricata' },
+};
+
 /* ---------- Voci nei dialoghi ---------- */
 const chiE = who => Object.keys(HEROES).find(h => HEROES[h].n === who || (h === 'mirko' && who === 'Mirk'));
 
@@ -350,6 +358,7 @@ export const STORY = {
       return;
     }
     const f = F();
+    if (G.pro === 'mirko' && id === 'jerago' && !(f.prologo && s.prol !== 2)) for (const [x, z] of PROLOGO.mirko.punti) this.barricata(x, z);
     if (id === 'varese') G.thing(null, 0, -58.6, { m: new THREE.Object3D(), r: 3.6, label: 'Entra nell’Accademia', glow: '#ffd08a', gs: 1.8, gy: 2.6, fn: () => G.enter('accademia') });
     if (id === 'vedano') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: 'Entra da Piera e Sergio', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => G.enter('casa_ste') });
     if (id === 'gallarate') this.gallarate(W, f);
@@ -362,6 +371,16 @@ export const STORY = {
     G.thing('cart', c[0], c[1], { cr: 2.2, r: 4.6, ry: Math.atan2(-c[0], -c[1]) + 1.2, label: 'Parti col carro', glow: '#ffe0a0', gs: 1.2, gy: 3.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : UI.travel(true)) });
     this.edicola(e[0], e[1]);
     if (id === 'daverio') return this.daverio(W, f);
+    const PR = f.prologo && PROLOGO[G.pro];
+    if (PR?.zona === id) {
+      if (s.prol === 1) this.tappe(PR);
+      // il resto della campagna si apre col ritorno: fuori dal borgo, per ora, non c'è nulla da fare
+      if (id !== 'varese') {
+        const [x, z] = W.S.gate;
+        G.gateV = { x, z, a: W.S.gateA, open: false, v: W.veil(x, z, W.S.gateA, 11, COL[id]) };
+        return;
+      }
+    }
     const g = GROUPS[id],
       { A, B, n1, n2, hub } = W.S;
     // avvisi e taglia
@@ -398,6 +417,96 @@ export const STORY = {
     this.edicola(sh[0] + Math.cos(a) * 3.4, sh[1] - Math.sin(a) * 3.4);
     if (!aperto) PROVE[id].su(W, this.st);
     this.arena(id);
+  },
+  /* ---------- Il prologo del protagonista ---------- */
+  barricata(x, z) {
+    const p = G.world.solve(new THREE.Vector3(x, 0, z), 1.2);
+    return G.world.obj(p.x, p.z, PROPS.barricata, 0.2, { r: 1.1 });
+  },
+  async prologo() {
+    const P = PROLOGO[G.pro],
+      T = PROLOGHI[G.pro],
+      p = G.P;
+    if (this.occupato) return;
+    this.occupato = 1;
+    try {
+      G.mode = 'talk';
+      const q = G.world.solve(new THREE.Vector3(P.posto[0], 0, P.posto[1]), 0.5);
+      p.p.set(q.x, G.world.height(q.x, q.z), q.z);
+      p.yaw = Math.atan2(P.guarda[0] - q.x, P.guarda[1] - q.z);
+      // Ste gli sta accanto
+      const s = G.compagni()[0];
+      if (s) {
+        s.p.set(q.x + Math.cos(p.yaw) * 1.5, 0, q.z - Math.sin(p.yaw) * 1.5);
+        G.world.solve(s.p, 0.4);
+        s.p.y = G.world.height(s.p.x, s.p.z);
+        s.yaw = p.yaw - 0.3;
+        s.st = 'idle';
+      }
+      G.fuoco = { p: new THREE.Vector3(P.guarda[0], 0, P.guarda[1]) };
+      G.camSnap = 1;
+      UI.apri();
+      G.wide = { x: (q.x + P.guarda[0]) / 2, z: (q.z + P.guarda[1]) / 2, a: p.yaw + 2.5, r: 7.5, h: 2.9, y: 1.4 };
+      await this.dì(T.d);
+      S().prol = 1;
+      F().t_lotta = 1;
+      this.tappe(P);
+    } finally {
+      this.occupato = 0;
+      G.fuoco = null;
+      UI.endTalk();
+    }
+    const [x, z] = this.st.pts[0] ? [this.st.pts[0].x, this.st.pts[0].z] : [0, 0];
+    p.yaw = Math.atan2(x - p.p.x, z - p.p.z);
+    G.yaw = p.yaw + Math.PI;
+    G.camSnap = 1;
+    G.mode = 'play';
+    G.save(true);
+    UI.banner(T.nome, document.body.classList.contains('touch') ? 'Trascina a sinistra per muoverti, a destra per guardare. Segui il segno dorato.' : 'WASD per muoverti, mouse per guardare, clic per colpire. Segui il segno dorato.');
+  },
+  // le tappe: Riki trova i nemici sulla strada, Fabri suona, Mirk monta le barricate
+  tappe(P) {
+    const st = this.st;
+    st.pts = P.punti.map(([x, z], i) => {
+      const via = o => {
+        o.fatto = 1;
+        G.group(P.g[i], [o.x, o.z], 5, { aggro: 1, tag: 'prologo' });
+      };
+      const p = G.world.solve(new THREE.Vector3(x, 0, z), 1.3);
+      if (!P.label) return { x: p.x, z: p.z, via };
+      const o = G.thing(null, p.x, p.z, {
+        m: new THREE.Object3D(),
+        r: 3.4,
+        glow: '#ffd08a',
+        gs: 1.6,
+        gy: 1.5,
+        label: P.label,
+        show: () => !o.fatto,
+        fn: () => {
+          if (o.fatto || G.fight > 0) return G.fight > 0 && UI.toast('Non mentre combatti');
+          ok(st, o, '#ffd08a');
+          if (P.gesto) {
+            snd.sfx('quest');
+            G.act(G.P, P.gesto, 1.1);
+          } else {
+            snd.sfx('ferro');
+            this.barricata(x, z);
+          }
+          G.later(P.gesto ? 1.1 : 0.5, () => via(o));
+          o.fatto = 1;
+          st.attesa = G.time + 1.6;
+        },
+      });
+      return o;
+    });
+  },
+  async finePrologo() {
+    S().prol = 2;
+    const P = PROLOGO[G.pro];
+    await UI.talk(null, d => this.dì(PROLOGHI[G.pro].fine));
+    G.save(true);
+    if (P.zona === 'varese') UI.banner('Strada libera', 'Entrate nell’Accademia, in fondo alla salita');
+    else UI.banner('Verso Varese', 'Partite col carro, in piazza');
   },
   /* ---------- Gallarate: l'officina, la mappa, il Bisonte ---------- */
   gallarate(W, f) {
@@ -507,7 +616,8 @@ export const STORY = {
     s.via = { h: L, who: s.who, team: [...s.team] };
     s.party = s.party.filter(h => !L.includes(h));
     s.who = capo;
-    s.team = [...s.team.filter(h => h !== capo && !L.includes(h)), ...s.party.filter(h => h !== capo && !s.team.includes(h))].slice(0, 2);
+    // Vero conosce la strada: in campo c'è sempre
+    s.team = [...new Set([...(capo === 'vero' ? [] : ['vero']), ...s.team.filter(h => !L.includes(h)), ...s.party])].filter(h => h !== capo).slice(0, 2);
   },
   dalloSchermo() {
     const s = S(),
@@ -519,6 +629,8 @@ export const STORY = {
     delete s.via;
   },
   abitante([id, l, n, x, z, ry, q, r]) {
+    // nel prologo si va di fretta: le missioni del paese aspettano il ritorno
+    if (F().prologo && PROLOGO[G.pro].zona === G.zoneId) q = 0;
     const p = G.world.solve(new THREE.Vector3(x, 0, z), 0.7),
       o = {};
     if (q) o.mark = q;
@@ -553,6 +665,7 @@ export const STORY = {
     await UI.talk(e, async d => {
       if (q) return this.missione(d, e, id, q);
       for (const t of this.righe(id)) await d.say(e.n, t);
+      if (s.flags.prologo) return;
       s.flags['v_' + id] = 1;
       s.flags['v_' + e.id] = 1;
     });
@@ -564,7 +677,7 @@ export const STORY = {
       s = S(),
       st = questState(s, q),
       dì = async L => {
-        for (const [n, t] of L) await d.say(n, t);
+        for (const [n, t, c] of L) if (G.vale(c)) await d.say(n, t);
       };
     if (!st) {
       await dì(Q.offer);
@@ -794,7 +907,7 @@ export const STORY = {
     G.camSnap = 1;
   },
   async dì(L) {
-    for (const [n, t] of L) await D.say(n, t);
+    for (const [n, t, c] of L) if (G.vale(c)) await D.say(n, t);
   },
   ordine: l => ['pasq', 'elly', 'fabri', 'riki', 'ste', 'sofy', 'mirko', 'vero'].filter(h => l.includes(h)),
 
@@ -809,7 +922,9 @@ export const STORY = {
       uz = Math.cos(ga),
       E = EVENTS[a.ev],
       dr = ['boss_drago_acciaio', 'boss_bisonte'].includes(a.capo) ? 9.5 : 6.5,
-      amici = this.ordine([...new Set([...s.party, ...a.con])]);
+      // chi non è partito con Riki lo trova qui, a girare intorno alla statua
+      con = a.ev === 'lazzaretto' && !s.party.includes('riki') ? ['riki'] : a.con,
+      amici = this.ordine([...new Set([...s.party, ...con])]);
     if (this.occupato) return;
     this.occupato = 1;
     try {
@@ -839,7 +954,7 @@ export const STORY = {
       }
       // restano in campo la squadra e chi era qui ad aspettarci; nella battaglia finale, tutti
       if (!a.tutti) {
-        const via = G.compagni().filter(e => e.ally && !a.con.includes(e.h));
+        const via = G.compagni().filter(e => e.ally && !con.includes(e.h));
         via.forEach(e => G.drop(e));
         G.ents = G.ents.filter(e => !via.includes(e));
       }
@@ -922,7 +1037,8 @@ export const STORY = {
         await pc(p.pc);
         UI.dl.style.visibility = '';
       } else if (p.away || p.back) {
-        if (p.away) this.alloSchermo(p.away, p.lead);
+        // guida Vero, a meno che il protagonista non sia rimasto in squadra
+        if (p.away) this.alloSchermo(p.away, p.away.includes(G.pro) ? p.lead : G.pro);
         else this.dalloSchermo();
         riparti = ['officina', [3.4, -0.4, Math.PI]];
       } else if (p.warp?.map === 'officina_vero') riparti = ['officina', [0, 1.6, Math.PI]];
@@ -973,7 +1089,7 @@ export const STORY = {
       m = this.meta();
     if (f.eterna_vinta) UI.banner('Sabato', 'Entrate in chiesa: vi aspettano');
     else if (f.bisonte_ok && !f.mappa_ok) UI.banner('Le paline sono a posto', 'Tornate da Ste e Mirk, davanti al PC');
-    else if (f.mappa_inizio && !f.mappa_ok) UI.banner('Le tre paline', 'Guida Vero: in piazza, nella brughiera e al cotonificio');
+    else if (f.mappa_inizio && !f.mappa_ok) UI.banner('Le tre paline', `${['riki', 'fabri'].includes(G.pro) ? 'Vero vi fa strada' : 'Guida Vero'}: in piazza, nella brughiera e al cotonificio`);
     else if (m) {
       const come = f.mappa_ok ? (document.body.classList.contains('touch') ? 'Aprite la mappa e toccate il paese.' : 'Aprite la mappa (M) e scegliete il paese.') : 'Partite col carro.';
       UI.banner(this.luoghi[m][2], `${f.testimoni_ok ? 'L’ultima salita' : 'La prossima meta'}. ${come}`);
@@ -1011,21 +1127,31 @@ export const STORY = {
   },
   async testimoni() {
     const T = TESTIMONI,
-      L = [...T.order];
+      L = T.order.filter(h => h !== G.pro),
+      sì = h => {
+        snd.sfx('quest');
+        const e = this.actor(HEROES[h].n);
+        G.fx.emit(e.p.x, e.p.y + 1.2, e.p.z, '#ffd76a', { n: 40, sp: 2, up: 3, g: -1, life: 1.4 });
+        F()['si_' + h] = 1;
+      };
     let first = 1;
     while (L.length) {
       G.talkE = this.actor('Ste');
-      await D.say('', first ? T.intro : T.next);
+      if (first) await D.say('', T.intro);
       first = 0;
       G.talkE = this.actor('Ste');
       const i = L.length > 1 ? await D.ask(L.map(h => HEROES[h].n)) : 0,
         h = L.splice(i, 1)[0];
       await this.dì(T.ask[h]);
-      snd.sfx('quest');
-      const e = this.actor(HEROES[h].n);
-      G.fx.emit(e.p.x, e.p.y + 1.2, e.p.z, '#ffd76a', { n: 40, sp: 2, up: 3, g: -1, life: 1.4 });
-      F()['si_' + h] = 1;
+      sì(h);
     }
+    // l'ultimo è l'amico partito con Ste: qui la risposta la dà chi gioca
+    G.talkE = this.actor('Ste');
+    await D.say('', T.tocca);
+    await D.say(...T.ask[G.pro][0]);
+    G.talkE = this.actor(HEROES[G.pro].n);
+    await this.dì(T.io[G.pro][await D.ask(T.io[G.pro].map(o => o[0]))][1]);
+    sì(G.pro);
     await this.dì(T.done.slice(0, 3));
     // l'abbraccio
     await UI.nero(1);
@@ -1051,7 +1177,7 @@ export const STORY = {
     if (this.occupato) return;
     this.occupato = 1;
     G.mode = 'talk';
-    this.raduna(0, -17.6, Math.PI, ['ste', 'riki']);
+    this.raduna(0, -17.6, Math.PI, ['ste', G.pro]);
     const c = this.actor('Rettore Cid');
     G.fuoco = c;
     UI.apri();
@@ -1059,6 +1185,7 @@ export const STORY = {
     await this.dì(E.steps[0].d);
     this.dai('anello');
     F().intro_done = 1;
+    delete F().prologo;
     G.fuoco = null;
     UI.endTalk();
     this.occupato = 0;
@@ -1071,10 +1198,11 @@ export const STORY = {
   },
   enter(id) {
     const f = F();
+    if (f.prologo && !S().prol && id === PROLOGO[G.pro].zona) return this.prologo();
     if (id === 'accademia' && !f.intro_done) return this.intro();
     if (id === 'varese' && !f.t_lotta) {
       f.t_lotta = 1;
-      setTimeout(() => UI.toast('Clic per colpire, Spazio per schivare, T per guidare Riki'), G.fast ? 1 : 5200);
+      setTimeout(() => UI.toast('Clic per colpire, Spazio per schivare, T per cambiare eroe'), G.fast ? 1 : 5200);
     }
   },
 
@@ -1128,6 +1256,13 @@ export const STORY = {
         });
       }
     const id = G.zoneId;
+    if (F().prologo) {
+      const st = this.st;
+      if (S().prol !== 1 || !st.pts) return;
+      for (const p of st.pts) if (p.via && !p.fatto && near(p.x, p.z, 9)) p.via(p);
+      if (st.pts.every(p => p.fatto) && !(G.time < st.attesa) && !G.foes().some(e => e.tag === 'prologo') && G.P.hp > 0) this.finePrologo();
+      return;
+    }
     if (PROVE[id]?.tick && this.st.pts) PROVE[id].tick(dt, this.st);
   },
 
@@ -1143,6 +1278,13 @@ export const STORY = {
       W = G.world,
       m = this.meta();
     if (G.bossE) return { t: G.bossE.n, d: 'Osservate i segni rossi a terra e schivate.' };
+    if (f.prologo && id !== 'accademia') {
+      const P = PROLOGO[G.pro],
+        p = S().prol === 1 && this.st.pts?.find(p => !p.fatto);
+      if (S().prol === 1 && id === P.zona) return { t: PROLOGHI[G.pro].nome, d: PROLOGHI[G.pro].obiettivo, p: p && [p.x, p.z], y: 3 };
+      if (id === 'varese') return { t: 'L’Accademia del Sacro Monte', d: 'Raggiungete il Rettore Cid', p: [0, -58.6], y: 4 };
+      return { t: 'Verso Varese', d: 'Partite col carro, in piazza', p: this.carro, y: 4.6 };
+    }
     if (id === 'accademia') return f.intro_done ? { t: 'I Sigilli delle Ore', d: 'Uscite in città', p: [0, 19] } : { t: 'Accademia', d: 'Parlate col Rettore Cid', p: [0, -23.4] };
     const pc = nextGoal(f) === 'officina_vero';
     if (id === 'officina') return pc ? { t: 'L’officina di Vero', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'L’officina di Vero', d: 'Uscite in piazza', p: [0, 6.3] };
@@ -1179,7 +1321,7 @@ export const STORY = {
       q = Object.keys(QUESTS).filter(k => questState(s, k)),
       r = Object.keys(RICORDI).filter(k => f['r_' + k]),
       si = ['riki', 'fabri', 'mirko'].filter(h => f['si_' + h]);
-    return `<div class="two"><div><h3>La vigilia</h3><p>${esc(missionText(f))}</p><h3>I Sigilli delle Ore</h3>${Object.entries(SIG)
+    return `<div class="two"><div><h3>La vigilia${' di Ste e ' + HEROES[G.pro].n}</h3><p>${esc(missionText(f))}</p><h3>I Sigilli delle Ore</h3>${Object.entries(SIG)
       .map(([k, v]) => `<div class="it"><i style="background:${f['sigillo_' + k] ? v[1] : 'transparent'}"></i><div><b>${v[0]}</b><small>${f['sigillo_' + k] ? 'Recuperato' : `${this.luoghi[v[2]][2]}, ancora da recuperare`}</small></div></div>`)
       .join('')}${r.length ? `<h3>Ricordi</h3>${r.map(k => `<div class="it"><i style="background:#e6c15a"></i><div><b>${RICORDI[k][0]}</b><small>${RICORDI[k][1]}</small></div></div>`).join('')}` : ''}${si.length ? `<h3>Testimoni dello sposo</h3><p>${si.map(h => HEROES[h].n).join(', ')}. Hanno detto sì.</p>` : ''}</div><div><h3>Missioni dei paesi</h3>${
       q.length
@@ -1200,6 +1342,7 @@ export const STORY = {
   // perche' non si puo' ancora andare in un luogo; vuoto se si puo'
   puoi(k) {
     const f = F();
+    if (f.prologo && k !== 'varese') return 'Prima Varese';
     if (k === 'castiglione' && !f.sigillo_alba) return 'Prima Vedano Olona';
     if (k === 'jerago' && !f.sigillo_meriggio) return 'Prima Castiglione Olona';
     if (k === 'gallarate' && !f.sigillo_vespro) return 'Prima Jerago';

@@ -47,11 +47,50 @@ const IC = {
   abbaglio: '<circle cx="21" cy="21" r="7"/><path d="M21 3v7M21 32v7M3 21h7M32 21h7M8 8l5 5M29 29l5 5M34 8l-5 5M13 29l-5 5"/>',
   petaliluce: '<path d="M21 38C9 31 7 17 21 5c14 12 12 26 0 33z"/><path d="M21 15v13M15 21h12"/>',
   stelle: '<path d="M24 5l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1zM12 26L4 36M20 31l-5 8"/>',
+  colpo: '<path d="M37 4L16 25M37 4l-2 8-16 16M37 4l-8 2-16 16M8 23l11 11M13 28L4 37M4 33l5 5"/>',
+  schiva: '<path d="M7 27A15 15 0 1 1 17 35M7 27l-4-8M7 27l8-4"/><path d="M4 36h9"/>',
+  mira: '<circle cx="21" cy="21" r="12"/><path d="M21 3v10M21 29v10M3 21h10M29 21h10"/>',
+  menu: '<path d="M7 12h28M7 21h28M7 30h28"/>',
   pot: '<path d="M16 5h10M18 5v9L9 29a7 7 0 0 0 6 9h12a7 7 0 0 0 6-9l-9-15V5M12 27h18"/>',
   lim: '<path d="M9 4h24M9 38h24M11 4c0 9 10 11 10 17S11 29 11 38M31 4c0 9-10 11-10 17s10 8 10 17"/>',
 };
 const svg = k =>
   `<svg viewBox="0 0 42 42" fill="none" stroke="#f0c878" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>`;
+
+// Risponde appena il dito tocca, anche se l'altra mano sta gia' muovendo l'eroe:
+// con due dita sullo schermo il telefono non manda i "click".
+const tocca = (e, giu, su) => {
+    e.addEventListener(
+      'touchstart',
+      v => {
+        v.preventDefault();
+        e.classList.add('giu');
+        giu();
+      },
+      { passive: false },
+    );
+    for (const k of ['touchend', 'touchcancel'])
+      e.addEventListener(k, () => {
+        e.classList.remove('giu');
+        su?.();
+      });
+    if (!su) e.onclick = giu;
+    return e;
+  },
+  TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>attacco in tre colpi</span><b>Clic destro, Q</b><span>parare; all'ultimo istante stordisce</span><b>Spazio</b><span>schivare</span><b>1 2 3 4</b><span>abilità</span><b>R</b><span>pozione</span><b>Tab</b><span>agganciare un nemico</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>G</b><span>mossa limite, quando la clessidra è piena</span><b>C I K J M</b><span>squadra, zaino, abilità, diario, mappa</span>`,
+  DITA = [
+    ['', 'Pollice a sinistra: ti muovi; fino al bordo, corri'],
+    ['', 'Dito a destra: giri la telecamera'],
+    ['colpo', 'attacco in tre colpi'],
+    ['schiva', 'schivare'],
+    ['scudo', 'parare, tenendo premuto; all\'ultimo istante stordisce'],
+    ['mira', 'agganciare un nemico'],
+    ['lim', 'mossa limite, quando la clessidra è piena'],
+    ['pot', 'pozione'],
+  ]
+    .map(([k, t]) => (k ? `<b>${svg(k)}</b><span>${t}</span>` : `<p>${t}</p>`))
+    .join('') + '<p>Tocca il ritratto di un compagno per guidarlo, la mappa tonda per aprire quella grande.</p>',
+  alTocco = () => document.body.classList.contains('touch');
 
 export const UI = {
   open: null,
@@ -60,6 +99,7 @@ export const UI = {
   hurt: 0,
   speaking: false,
   init() {
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.body.classList.add('touch');
     this.hudE = $(
       '<div class="hud off"><div class="vit"><div class="n"></div><div class="bar h"><i class="l"></i><i class="m"></i><i class="sh"></i><em></em></div><div class="bar v"><i></i></div><div class="bar x"><i></i></div><div class="sig"></div><div class="cmp"></div></div><div class="map"><canvas width="264" height="264"></canvas><h3></h3><p></p></div><div class="abs"></div><div class="fls"></div><div class="wp" hidden></div><div class="boss" hidden><span></span><div class="bar"><i class="l"></i><i class="m"></i></div></div><button class="prompt" hidden></button><div class="toasts"></div></div>',
     );
@@ -84,9 +124,11 @@ export const UI = {
       mc: q('.map canvas', h).getContext('2d'),
       to: q('.toasts', h),
     };
-    this.e.pr.onclick = () => G.use();
+    tocca(this.e.pr, () => G.use());
+    tocca(this.e.n, () => alTocco() && this.panel('talenti'));
+    this.e.mn = tocca($(`<button class="mn" aria-label="Menu">${svg('menu')}</button>`, h), () => this.panel('menu'));
     q('.map canvas', h).style.pointerEvents = 'auto';
-    q('.map canvas', h).onclick = () => this.panel('mappa');
+    tocca(q('.map canvas', h), () => this.panel('mappa'));
     this.nums = [];
     this.bars = [];
     for (let i = 0; i < 10; i++) {
@@ -94,33 +136,14 @@ export const UI = {
       this.bars.push({ b, s: q('span', b), i: q('i', b) });
     }
     const tb = $('<div class="tb"></div>', h);
-    for (const [t, s, f, r, b] of [
-      ['Colpo', 84, () => G.attack(), 16, 96],
-      ['Schiva', 62, () => G.dodge(), 112, 60],
-      ['Para', 58, null, 112, 132],
-      ['Mira', 48, () => G.lockOn(), 26, 34],
-      ['Cambia', 54, () => G.cambia(), 178, 84],
-      ['Limite', 58, () => G.limit(), 184, 148],
-      ['Menu', 52, () => this.panel('menu'), 182, 22],
-    ]) {
-      const e = $(`<button style="width:${s}px;height:${s}px;right:${r}px;bottom:${b}px">${t}</button>`, tb);
-      if (f)
-        e.addEventListener('touchstart', v => {
-          v.preventDefault();
-          f();
-        });
-      else {
-        e.addEventListener('touchstart', v => {
-          v.preventDefault();
-          G.blockK = 1;
-          G.blockT = G.time;
-        });
-        e.addEventListener('touchend', () => {
-          G.blockK = 0;
-        });
-      }
-      if (f) e.onclick = f;
-    }
+    // il pollice destro ha tutto a portata: il colpo nell'angolo, il resto ad arco (posizioni nel CSS)
+    for (const [k, t, giu, su] of [
+      ['colpo', 'Colpo', () => G.attack()],
+      ['schiva', 'Schiva', () => G.dodge()],
+      ['para', 'Para', () => ((G.blockK = 1), (G.blockT = G.time)), () => (G.blockK = 0)],
+      ['mira', 'Mira', () => G.lockOn()],
+    ])
+      tocca($(`<button class="b-${k}" aria-label="${t}">${svg(k === 'para' ? 'scudo' : k)}</button>`, tb), giu, su);
     this.ld = $('<div class="load"><img alt=""><div><h2></h2><p></p></div></div>');
   },
   async loading(Z, on) {
@@ -194,23 +217,24 @@ export const UI = {
     if (this.dirty) {
       this.dirty = 0;
       const A = HEROES[P.h].ab;
-      E.n.innerHTML = `${esc(P.n)} <span>Liv. ${S.lvl}${S.pts || S.sp ? ' (K)' : ''}</span>`;
+      E.n.innerHTML = `${esc(P.n)} <span>Liv. ${S.lvl}</span>${S.pts || S.sp ? '<kbd>K</kbd>' : ''}`;
+      E.mn.classList.toggle('punti', S.pts + S.sp > 0);
       E.sig.innerHTML = STORY.sigilliHTML();
       E.ab.innerHTML =
         A.map((a, i) => {
           const r = G.rank(P.h, a);
-          return `<button class="ab ${r ? '' : 'lk'}" data-i="${i}" title="${esc(a[1])}">${svg(a[0])}<i></i><b>${r ? i + 1 : 'Lv' + a[5]}</b></button>`;
-        }).join('') + `<button class="ab li" title="${esc(HEROES[P.h].lim[0])} (G)">${svg('lim')}<i></i><b>G</b></button><button class="ab po" title="Pozione (R)">${svg('pot')}<b>R ×${S.pot}</b></button>`;
-      E.ab.querySelectorAll('[data-i]').forEach(b => (b.onclick = () => G.ability(+b.dataset.i)));
-      q('.po', E.ab).onclick = () => G.potion();
+          return `<button class="ab ${r ? '' : 'lk'}" data-i="${i}" title="${esc(a[1])}">${svg(a[0])}<i></i><b>${r ? `<kbd>${i + 1}</kbd>` : 'Lv' + a[5]}</b></button>`;
+        }).join('') + `<button class="ab li" title="${esc(HEROES[P.h].lim[0])} (G)">${svg('lim')}<i></i><b><kbd>G</kbd></b></button><button class="ab po" title="Pozione (R)">${svg('pot')}<b><kbd>R</kbd> ×${S.pot}</b></button>`;
+      E.ab.querySelectorAll('[data-i]').forEach(b => tocca(b, () => G.ability(+b.dataset.i)));
+      tocca(q('.po', E.ab), () => G.potion());
       E.lm = q('.li', E.ab);
-      E.lm.onclick = () => G.limit();
+      tocca(E.lm, () => G.limit());
       E.li = q('i', E.lm);
       E.cd = [...E.ab.querySelectorAll('[data-i]')].map(b => [b, q('i', b), A[b.dataset.i][2]]);
       E.c.innerHTML = '';
       this.cmp = G.compagni().map((e, i) => {
         const b = $(`<button class="cp"><img src="img/${e.h}.jpg" alt="" onerror="this.remove()"><span>${esc(e.n)}${i === 0 && !e.ally ? ' <kbd>T</kbd>' : ''}</span><div class="bar"><i></i></div></button>`, E.c);
-        b.onclick = () => G.cambia(e.h);
+        tocca(b, () => G.cambia(e.h));
         return [e, q('i', b), b];
       });
     }
@@ -524,7 +548,7 @@ export const UI = {
       ['menu', 'Menu'],
     ];
     this.pn = $(
-      `<div class="scr"><section class="pan"><header><h2>${title}</h2>${tabs ? T.map(t => `<button class="tab ${t[0] === id ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('') : ''}<button class="x" aria-label="Chiudi">✕</button></header><div class="bd">${body}</div></section></div>`,
+      `<div class="scr"><section class="pan"><header><h2>${title}</h2>${tabs ? `<nav>${T.map(t => `<button class="tab ${t[0] === id ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav>` : ''}<button class="x" aria-label="Chiudi">✕</button></header><div class="bd">${body}</div></section></div>`,
     );
     this.pn.querySelectorAll('[data-t]').forEach(
       b =>
@@ -567,7 +591,7 @@ export const UI = {
         const b = this.shell(
           id,
           'Squadra',
-          `<div class="two"><div><p class="muted">Tu guidi un eroe, altri due lo seguono. In battaglia premi T per passare da uno all'altro.</p>${ORDER.filter(h => S.party.includes(h))
+          `<div class="two"><div><p class="muted">Tu guidi un eroe, altri due lo seguono. In battaglia ${alTocco() ? 'tocca il ritratto di un compagno' : 'premi T'} per passare da uno all'altro.</p>${ORDER.filter(h => S.party.includes(h))
             .map(h => `<button class="er ${h === io ? 'on' : ''}" data-h="${h}"><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${camp(h)}</em></button>`)
             .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa nell’officina di Vero</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Abilità</h3>${H.ab
             .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[5]}`}</b><small>${a[4]}</small></div></div>`)
@@ -663,7 +687,7 @@ export const UI = {
         const b = this.shell(
           id,
           'Menu',
-          `<div class="two"><div class="menu2" style="display:grid;gap:8px"><button class="btn" data-m="riprendi">Riprendi</button><button class="btn" data-m="salva">Salva la partita</button><button class="btn" data-m="opzioni">Opzioni</button><button class="btn" data-m="codice">Codice di salvataggio</button><button class="btn" data-m="titolo">Torna al titolo</button><div class="ex"></div></div><div><h3>Comandi</h3><div class="kv"><b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>attacco in tre colpi</span><b>Clic destro, Q</b><span>parare; all'ultimo istante stordisce</span><b>Spazio</b><span>schivare</span><b>1 2 3 4</b><span>abilità</span><b>R</b><span>pozione</span><b>Tab</b><span>agganciare un nemico</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>G</b><span>mossa limite, quando la clessidra è piena</span><b>C I K J M</b><span>squadra, zaino, abilità, diario, mappa</span></div></div></div>`,
+          `<div class="two"><div class="menu2" style="display:grid;gap:8px"><button class="btn" data-m="riprendi">Riprendi</button><button class="btn" data-m="salva">Salva la partita</button><button class="btn" data-m="opzioni">Opzioni</button><button class="btn" data-m="codice">Codice di salvataggio</button><button class="btn" data-m="titolo">Torna al titolo</button><div class="ex"></div></div><div><h3>Comandi</h3><div class="kv${alTocco() ? ' toc' : ''}">${alTocco() ? DITA : TASTI}</div></div></div>`,
         );
         this.on(b, 'm', m => {
           if (m === 'riprendi') this.closeAll();
@@ -742,6 +766,8 @@ export const UI = {
         .join('')}</div><p class="muted" style="margin-top:8px">${carro && !F.mappa_ok ? 'Il carro parte subito.' : go ? 'Toccate un paese: Vero vi porta col Bisonte.' : F.mappa_ok ? 'Finché combattete il Bisonte non parte.' : 'Per viaggiare raggiungete il carro in piazza.'}</p>`,
       !carro,
     );
+    // su un telefono in verticale la mappa e' piu' larga dello schermo: si apre sul paese che conta
+    (go && q('.world .ok', b) || q(`[data-z=${paeseDi(G.zoneId)}]`, b))?.scrollIntoView({ inline: 'center', block: 'nearest' });
     this.on(b, 'z', z => {
       this.closeAll();
       G.enter(z);

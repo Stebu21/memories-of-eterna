@@ -21,6 +21,9 @@
 //   { away:['id'...], lead:'id' }  chi resta al PC: fuori squadra e non selezionabile; lead guida il gruppo
 //   { back:true }             tornano tutti, con la formazione di prima
 //   { quiz:{ q, options:[{ label, reply }], ok } }  domanda che si ripete finché la risposta è quella giusta
+// Battute: [nome, testo, condizione]. La condizione, se c'è, dice con quale compagno di partenza si sentono:
+//   'fabri,mirko' solo con loro, '!fabri' con tutti gli altri, '+mirko' se è in squadra, '-mirko' se non c'è.
+//   Le flag da_riki, da_fabri... dicono la stessa cosa agli "if" degli abitanti; prologo vale fino all'incontro col Rettore.
 //   { pc:'prova'|'traccia' }  lo schermo del PC: la prima prova della mappa, poi la strada tracciata dal giocatore
 
 export const NPCS = {
@@ -93,15 +96,25 @@ export const NPCS = {
                                      'Il segreto? Litigare poco e ridere tanto. E scegliere bene i testimoni: sono quelli che ti riportano a casa.'] },
   ],
   varese_guardia: [
+    { if:{ has:['prologo'] }, name:'Guardia', lines:['L’Accademia è a nord, oltre la piazza: il portone grande. Il Rettore vi aspetta, e non ama aspettare. Anche se, di questi tempi, non si nota.'] },
+    { if:{ has:['sigillo_alba','da_fabri'], not:['sigillo_meriggio'] }, name:'Guardia',
+      lines:['Il Lazzaretto tace, finalmente. A Castiglione, invece, dalla Collegiata si vede una candela accesa, sempre la stessa. Qualcuno là dentro tiene duro.'] },
     { if:{ has:['sigillo_alba'], not:['sigillo_meriggio'] }, name:'Guardia',
       lines:['Avete sistemato il Lazzaretto di Vedano? Allora provate a Castiglione Olona: dicono che un bardo col liuto si sia chiuso nella Collegiata. Uno moro, con la barbetta.'] },
     { name:'Guardia', lines:['La strada per Vedano Olona parte a sud-est. State sulla via: nei campi gironzolano brutte bestie.'] },
   ],
   vedano_custode: [
+    { if:{ has:['intro_done'], not:['da_riki','sigillo_alba'] }, name:'Vecchio Sagrestano', lines:['Vi manda l’Accademia? Allora ascoltate.',
+      'La Chiesa del Lazzaretto, giù a ovest, oltre il fiume, fu costruita per i malati della peste. Da quando è arrivata la nube viola, di notte la campana suona sempre la stessa ora.',
+      'Dentro, la vecchia statua del guardiano si è mossa. Tiene tra le mani un sigillo che brilla come l’alba.',
+      'Un samurai coi capelli lunghi è entrato prima di voi, da solo. «Torno subito», ha detto. Si gira ancora intorno, lui e la statua.'] },
+    { if:{ has:['sigillo_alba','da_fabri'] }, name:'Vecchio Sagrestano',
+      lines:['La campana del Lazzaretto ha smesso di suonare da sola. Quarant’anni che tengo le chiavi, e non avevo mai sentito un silenzio così bello.',
+             'E tu, bardo: vai a Castiglione. La curatrice chiusa nella Collegiata, dicono, tiene a bada un’ombra con una candela sola.'] },
     { if:{ has:['sigillo_alba'] }, name:'Vecchio Sagrestano',
       lines:['La campana del Lazzaretto ha smesso di suonare da sola. Quarant’anni che tengo le chiavi, e non avevo mai sentito un silenzio così bello.',
              'A Castiglione, dicono, un bardo e una curatrice si sono chiusi nella Collegiata. E il fabbro del borgo bussa alla porta con l’ascia.'] },
-    { name:'Vecchio Sagrestano', lines:['Voi due siete dell’Accademia? Allora ascoltate.',
+    { name:'Vecchio Sagrestano', lines:['Vi manda l’Accademia? Allora ascoltate.',
       'La Chiesa del Lazzaretto, giù a ovest, oltre il fiume, fu costruita per i malati della peste. Da quando è arrivata la nube viola, di notte la campana suona sempre la stessa ora.',
       'Dentro, la vecchia statua del guardiano si è mossa. Tiene tra le mani un sigillo che brilla come l’alba.',
       'Ho lasciato il chiavistello aperto: il resto è affar vostro. E auguri per le nozze, ragazzo: si vede da come sorridi.'] },
@@ -116,6 +129,11 @@ export const NPCS = {
     { name:'Custode del Palazzo', lines:['Questo è il borgo del Cardinale Branda. Persino la sua ombra, dicono, non ha mai lasciato la Collegiata...'] },
   ],
   castiglione_pasq_npc: [
+    { if:{ has:['prologo'] }, name:'Pasq', lines:['Andate dal Rettore, a Varese. Il carro è in piazza. Io resto qui: se il portone si muove, lo saprà la mia ascia.'] },
+    { if:{ has:['da_fabri'] }, name:'Pasq', lines:['Siete tornati. Bene. E c’è anche Riki. Meglio.',
+      'La candela di Elly è ancora accesa. Il portone adesso ascolta: avete l’Alba.',
+      'Ci sono le quattro campane del borgo da rimettere in riga, poi entriamo insieme. La mia ascia bussa a modo suo.',
+      '...Ste. Quell’anello che tieni in tasca: l’hai fatto da un orefice di Varese? Si vede. Poi ne parliamo.'] },
     { name:'Pasq', lines:['Ste. Riki. Mmh. Voi cercate il Sigillo del Meriggio.',
       'È nella Collegiata, ma qualcosa di antico lo tiene stretto. E dentro ci sono Fabri ed Elly: lui voleva il sigillo «in prestito» per una ballata, lei è corsa a riprenderlo.',
       'Le chiavi della Collegiata le ho forgiate io, qui nella mia bottega. Entriamo insieme: la mia ascia bussa a modo suo.',
@@ -128,8 +146,11 @@ export const NPCS = {
     { name:'Dama', lines:['Il borgo è un gioiello del Quattrocento. Peccato per gli spettri. Rovinano i matrimoni in Collegiata.'] },
   ],
   jerago_castellano: [
+    { if:{ has:['prologo'] }, name:'Castellano', lines:['Vero ha acceso una luce alla finestra del mastio. Sta bene. Il cavaliere, invece, passeggia avanti e indietro da tre giorni.'] },
     { if:{ has:['sigillo_vespro'] }, name:'Castellano',
       lines:['Il castello è di nuovo silenzioso. Vero e Mirk vi hanno seguito? Lei avrà nostalgia della sua officina di Gallarate. E dove va lei, va suo marito.'] },
+    { if:{ has:['da_mirko'] }, name:'Castellano', lines:['Mirko! Le tue barricate hanno tenuto: di lassù non è sceso nessuno. Nemmeno il cavaliere, che appartiene a un altro tempo e non sa scavalcare.',
+      'Vero risponde ancora dalla finestra del mastio. Adesso che avete il Meriggio, il portone si può aprire: prima però smontate quello che hai montato.'] },
     { name:'Castellano', lines:['Nel Castello di Jerago si è insediato un cavaliere che non appartiene a questo tempo. Vero, la fata meccanica di Gallarate, era salita a riparare l’orologio del mastio ed è rimasta dentro!',
       'E suo marito Mirko, il geniere, quello che tutti chiamano Mirk, è entrato a riprenderla con pala ed elmetto. Da allora dalle finestre escono scintille fatate, e il portone è tutto barricate.'] },
   ],
@@ -173,6 +194,8 @@ export const NPCS = {
       lines:['Vero! E Mirko dov’è? Al computer, con Ste? Allora per cena non lo aspettiamo.'] },
     { if:{ has:['sigillo_vespro'] }, name:'Zio di Mirko',
       lines:['Mirko! Vero! Sani e salvi! Tuo zio non era preoccupato. Tua zia ha riordinato il negozio quattro volte.'] },
+    { if:{ has:['prologo'] }, name:'Zio di Mirko', lines:['Andate, andate. Al negozio ci pensiamo noi. E mangiate qualcosa, per strada.'] },
+    { if:{ has:['da_mirko'] }, name:'Zio di Mirko', lines:['Mirko! Ste! Bentornati. La luce del mastio è ancora accesa: Vero ti aspetta. Venite al bancone, se vi serve qualcosa per salire.'] },
     { name:'Zio di Mirko',
       lines:['Benvenuti da Smoke One: quaderni, penne, francobolli e tabacchi. Se state cercando nostro nipote Mirko, è su al castello, a riprendere sua moglie.',
              'Venite al bancone, se vi serve qualcosa: abbiamo anche i manuali.'] },
@@ -258,30 +281,58 @@ export const NPCS = {
   ],
 };
 
+const DEDICA = ['','Questa avventura è dedicata a Riki, Fabri e Mirk. Compagni di tante avventure.'];
+
 export const EVENTS = {
   intro: {
     map:'accademia', when:'enter', if:{ not:['intro_done'] },
     steps:[
       { d:[
-        ['','Questa avventura è dedicata a Riki, Fabri e Mirk. Compagni di tante avventure.'],
-        ['','Accademia del Sacro Monte — aula magna. Venerdì, ore 18:00. Di nuovo.'],
-        ['Riki','Ste. Hai la faccia di chi deve dire una cosa importante e non sa da dove cominciare.'],
-        ['Ste','Ho chiesto a Sofia di sposarmi.'],
-        ['Riki','...'],
-        ['Ste','Ha detto sì.'],
-        ['Riki','LO SAPEVO. Lo sapevo da quando l’hai guardata la prima volta ai prati di Samarate. Quando?'],
+        // l'amico che parte con Ste ha già il suo guaio; la notizia arriva comunque qui
+        ['','Accademia del Sacro Monte, aula magna. Fabri entra senza bussare, Ste chiude il portone. Il Rettore Cid alza gli occhi dai libri.','fabri'],
+        ['Fabri','Rettore! Elly è chiusa nella Collegiata con un’ombra che urla, il tempo si è fermato e mi si è scordato il liuto. In ordine di importanza!','fabri'],
+        ['Ste','Un attimo solo, prima. Fabri, siediti. Ho chiesto a Sofia di sposarmi.','fabri'],
+        ['Fabri','...','fabri'],
+        ['Ste','Ha detto sì.','fabri'],
+        ['Fabri','LO SAPEVO! Anzi no, non lo sapevo, ma adesso ci scrivo una marcia! Quando?','fabri'],
+        ['','Accademia del Sacro Monte, aula magna. Dal portone spunta una lampada, poi un elmetto, poi Mirk, poi Ste. Il Rettore Cid alza gli occhi dai libri.','mirko'],
+        ['Mirk','Permesso. Genio militare. Mia moglie è chiusa nel castello di Jerago con un cavaliere di ottocento anni. Avete un manuale?','mirko'],
+        ['Ste','Un attimo solo, prima. Mirk, siediti. Ho chiesto a Sofia di sposarmi.','mirko'],
+        ['Mirk','E ha detto sì, spero. Se no perché mi fai sedere.','mirko'],
+        ['Ste','Ha detto sì.','mirko'],
+        ['Mirk','Te lo dico da uomo sposato: ottima idea. ...Vieni qui, dai. Quando?','mirko'],
+        ['','Accademia del Sacro Monte — aula magna. Venerdì, ore 18:00. Di nuovo.','riki'],
+        ['Riki','Ste. Hai la faccia di chi deve dire una cosa importante e non sa da dove cominciare.','riki'],
+        ['Ste','Ho chiesto a Sofia di sposarmi.','riki'],
+        ['Riki','...','riki'],
+        ['Ste','Ha detto sì.','riki'],
+        ['Riki','LO SAPEVO. Lo sapevo da quando l’hai guardata la prima volta ai prati di Samarate. Quando?','riki'],
         ['Ste','Domani a mezzogiorno, nella chiesa di Daverio, vicino a Villa Morotti. Il Rettore celebra.'],
         ['Rettore Cid','Celebrerei volentieri, Ste. Se domani arrivasse.'],
         ['Ste','Rettore?'],
         ['Rettore Cid','Questa notte una strega si è insediata nel Santuario del Sacro Monte. Si fa chiamare Eterna, la Strega del Tempo.'],
         ['Rettore Cid','Ha fermato le ore della provincia: è venerdì sera da tre giorni. I campanili battono sempre le sei. Il vostro sabato non verrà mai.'],
-        ['Riki','Ha fermato il tempo... proprio alla vigilia delle tue nozze. Non è una coincidenza.'],
+        ['Riki','Ha fermato il tempo... proprio alla vigilia delle tue nozze. Non è una coincidenza.','riki'],
+        ['Fabri','Ha fermato il tempo proprio alla vigilia delle tue nozze? Che personaggio. Che cattiveria. Che ballata.','fabri'],
+        ['Mirk','Ha fermato il tempo alla vigilia delle tue nozze. Non è un guasto, è un sabotaggio.','mirko'],
         ['Rettore Cid','Il Santuario è protetto da una barriera che cede solo ai Quattro Sigilli delle Ore: Alba, Meriggio, Vespro e Notte.'],
         ['Rettore Cid','Sono custoditi a Vedano Olona, Castiglione Olona, Jerago e Samarate, da custodi corrotti dal potere di Eterna.'],
+        ['Fabri','Castiglione! L’ombra, il Meriggio, e un portone che dice «prima l’Alba». Allora si comincia da Vedano!','fabri'],
+        ['Mirk','Jerago, il Vespro: ce l’ha in mano il cavaliere. E il portone del castello vuole prima il Meriggio.','mirko'],
+        ['Rettore Cid','E il Meriggio vuole l’Alba. Si va in ordine, come le ore: Vedano, Castiglione, Jerago.','mirko'],
+        ['Mirk','Segnato. Vero ha polvere di fata e chiave inglese: tiene. Io intanto accorcio la strada.','mirko'],
         ['Ste','Quattro sigilli, quattro mostri, una strega. E poi un matrimonio.'],
-        ['Ste','Riki, c’è un’altra cosa. Non mi sposo senza i miei amici: Fabri è in giro col liuto per la valle dell’Olona, Mirk è a Jerago con Vero, sua moglie, Sofia tiene a bada le officine di Samarate.'],
-        ['Ste','Li ritroviamo tutti. E quando saremo tutti insieme, ho una domanda da fare. A te, a Fabri e a Mirk.'],
-        ['Riki','Una domanda? A me? ...Ste, se è quello che penso, mi metto a piangere adesso.'],
+        ['Ste','Riki, c’è un’altra cosa. Non mi sposo senza i miei amici: Fabri è in giro col liuto per la valle dell’Olona, Mirk è a Jerago con Vero, sua moglie, Sofia tiene a bada le officine di Samarate.','riki'],
+        ['Ste','Li ritroviamo tutti. E quando saremo tutti insieme, ho una domanda da fare. A te, a Fabri e a Mirk.','riki'],
+        ['Riki','Una domanda? A me? ...Ste, se è quello che penso, mi metto a piangere adesso.','riki'],
+        ['Rettore Cid','Riki è già a Vedano. Ha sentito la campana del Lazzaretto ed è partito da solo, senza aspettare nessuno.','!riki'],
+        ['Ste','Riki. Ovviamente.','!riki'],
+        ['Ste','C’è un’altra cosa. Non mi sposo senza i miei amici: Riki, Elly e Pasq a Castiglione, Mirk e Vero a Jerago. E Sofia, che tiene a bada le officine di Samarate.','fabri'],
+        ['Ste','C’è un’altra cosa. Non mi sposo senza i miei amici: Riki, Vero, Pasq, Fabri ed Elly nella valle dell’Olona. E Sofia, che tiene a bada le officine di Samarate.','mirko'],
+        ['Ste','Li ritroviamo tutti. E quando saremo tutti insieme, ho una domanda da fare. A Riki, a Mirk e a te, Fabri.','fabri'],
+        ['Fabri','Una domanda? In prosa o in rima?','fabri'],
+        ['Ste','Li ritroviamo tutti. E quando saremo tutti insieme, ho una domanda da fare. A Riki, a Fabri e a te, Mirk.','mirko'],
+        ['Mirk','Falla adesso, che risparmiamo tempo.','mirko'],
         ['Ste','Non adesso. Quando saremo tutti insieme.'],
         ['Rettore Cid','Allora da oggi siete operativi. Trovate gli amici lungo la strada: da soli non arrivereste al Vespro.'],
         ['','Missione: raggiungete Vedano Olona, a sud-est di Varese. Ste ha in tasca l’Anello di Fidanzamento.'],
@@ -296,19 +347,39 @@ export const EVENTS = {
     steps:[
       { d:[
         ['','La porta della Chiesa del Lazzaretto cigola. Dentro fa freddo; le candele si accendono da sole, una dopo l’altra.'],
-        ['Riki','Quella statua in fondo... si è appena girata.'],
+        ['Riki','STE! Fate piano. Sono tre giorni che giro intorno a quella statua, e lei gira con me.','!riki'],
+        ['Ste','Da solo, Riki?','!riki'],
+        ['Riki','Suonava una campana. Qualcuno doveva pur cominciare.','!riki'],
+        ['Fabri','Tre giorni, e nemmeno una ballata sull’argomento. Ci penso io.','fabri'],
+        ['Mirk','Tre giorni, e nemmeno una barricata. Ci penso io.','mirko'],
+        ['Riki','Quella statua in fondo... si è appena girata.','riki'],
+        ['Riki','Ecco. Si è girata di nuovo.','!riki'],
         ['???','CHI... DISTURBA... IL RIPOSO... DEI MIEI MALATI...'],
         ['Ste','Il guardiano del lazzaretto. Eterna lo ha svegliato dopo quattro secoli.'],
-        ['Riki','Ultima avventura da scapolo, Ste. Facciamola bene.'],
-        ['Ste','Solo noi due, come ai vecchi tempi. Io lo rallento, tu lo tagli.'],
+        ['Ste','Riki, una cosa veloce. Sposo Sofia. Domani.','!riki'],
+        ['Riki','...Me lo dici ADESSO?','!riki'],
+        ['Ste','Non c’era mai il momento giusto.','!riki'],
+        ['Riki','Lo sapevo. Lo sapevo dalla prima volta che l’hai guardata, ai prati di Samarate. ...Allora ultima avventura da scapolo, Ste. Facciamola bene.','!riki'],
+        ['Riki','Ultima avventura da scapolo, Ste. Facciamola bene.','riki'],
+        ['Ste','Solo noi due, come ai vecchi tempi. Io lo rallento, tu lo tagli.','riki'],
+        ['Ste','Io lo rallento, Riki lo taglia.','fabri,mirko'],
+        ['Fabri','E io?','fabri'],
+        ['Ste','Tu canta. Forte.','fabri'],
+        ['Mirk','Pietra vecchia, giunti consumati. Io lo faccio inciampare.','mirko'],
       ]},
       { battle:'boss_golem' },
       { d:[
         ['','Il Guardiano si ferma, si inginocchia e torna statua. Tra le sue mani di pietra brilla il SIGILLO DELL’ALBA.'],
         ['Riki','Uno su quattro. E la sposa ti aspetta ancora.'],
-        ['Ste','Il prossimo è a Castiglione Olona. E là, se le voci sono vere, c’è Fabri.'],
+        ['Ste','Il prossimo è a Castiglione Olona. E là, se le voci sono vere, c’è Fabri.','!fabri'],
+        ['Fabri','Adesso il portone di Castiglione non ha più scuse. Elly, arriviamo!','fabri'],
+        ['Riki','Vengo con voi. Dove vai tu, vado io: è la regola.','!riki'],
+        ['Ste','Meno male. E quando saremo tutti insieme ho una domanda da farti. A te, a Fabri e a Mirk.','!riki'],
+        ['Riki','Una domanda? A me? ...Ste, se è quello che penso, mi metto a piangere adesso.','!riki'],
+        ['','Riki si è unito alla squadra!','!riki'],
         ['','Hai ottenuto il Sigillo dell’Alba (1/4)! Prossima meta: Castiglione Olona.'],
       ]},
+      { join:'riki' },
       { flag:'sigillo_alba' }, { heal:true },
     ],
     doneSteps:[ { d:[['','La chiesa è silenziosa. Il guardiano veglia di nuovo, immobile, come ha fatto per secoli.']] } ],
@@ -318,11 +389,16 @@ export const EVENTS = {
     if:{ not:['sigillo_meriggio'] }, need:'sigillo_alba', lockedMsg:'Il portone della Collegiata non si muove. Una voce dall’interno: «Prima l’Alba, poi il Meriggio!» Andate a Vedano Olona.',
     steps:[
       { d:[
-        ['','L’interno della Collegiata è freddo come gennaio. Dietro un banco, Fabri stringe un liuto e un sacco; accanto, Elly apre la borsa delle bende.'],
-        ['Fabri','STE! RIKI! E Pasq con l’ascia, ovviamente. Arrivate giusto in tempo per la seconda strofa.'],
+        ['','L’interno della Collegiata è freddo come gennaio. Dietro un banco, Fabri stringe un liuto e un sacco; accanto, Elly apre la borsa delle bende.','!fabri'],
+        ['','L’interno della Collegiata è freddo come gennaio. Dietro una barriera di banchi Elly tiene alta una candela. Davanti alla luce, qualcosa di rosso si tira indietro.','fabri'],
+        ['Fabri','STE! RIKI! E Pasq con l’ascia, ovviamente. Arrivate giusto in tempo per la seconda strofa.','!fabri'],
+        ['Fabri','E Mirk! Con l’elmetto! Adesso sì che è una serata.','mirko'],
+        ['Fabri','ELLY! Stai bene?','fabri'],
         ['Elly','Fabri, giuro che se usciamo vivi di qui ti curo io. E fa male.'],
-        ['Fabri','Amore, ne parliamo dopo. Ste, che ci fai qui? Non dovevi sposarti domani?'],
-        ['Ste','Domani non arriva. Per questo sono qui.'],
+        ['Fabri','Amore, ne parliamo dopo. Ste, che ci fai qui? Non dovevi sposarti domani?','!fabri'],
+        ['Ste','Domani non arriva. Per questo sono qui.','!fabri'],
+        ['Fabri','Amore, ne parliamo dopo. Ho portato Ste, Riki e Pasq con l’ascia. E una notizia: Ste sposa Sofia! Domani!','fabri'],
+        ['Ste','Domani non arriva. Per questo siamo qui.','fabri'],
         ['Elly','Ecco, vedi? Lui si sposa, e tu «prendi in prestito» sigilli per una ballata.'],
         ['???','...kekekeke... il MIO borgo... la MIA collegiata... il MIO tempo...'],
         ['','Dall’ombra dell’abside si stacca una figura in porpora, alta tre metri.'],
@@ -332,16 +408,25 @@ export const EVENTS = {
       { d:[
         ['','L’ombra si dissolve in un sospiro di incenso. Sull’altare appare il SIGILLO DEL MERIGGIO, che brilla d’oro.'],
         ['Fabri','Ecco, vedete? Senza di me quel sigillo non l’avreste mai trovato.'],
-        ['Elly','Senza di te non avremmo rischiato di morire. Veniamo con voi: qualcuno dovrà pur ricucirvi. E tenere d’occhio lui.'],
-        ['Fabri','Ste si sposa e io dovrei mancare? Ho già in testa la marcia nuziale. Te la scrivo su questo tovagliolo.'],
+        ['Elly','Senza di te non avremmo rischiato di morire. Veniamo con voi: qualcuno dovrà pur ricucirvi. E tenere d’occhio lui.','!fabri'],
+        ['Elly','Senza di te non ci sarei rimasta chiusa dentro. ...Però sei tornato. Vengo con voi: qualcuno dovrà pur ricucirvi.','fabri'],
+        ['Fabri','Ste si sposa e io dovrei mancare? Ho già in testa la marcia nuziale. Te la scrivo su questo tovagliolo.','!fabri'],
+        ['Fabri','Ste, la marcia nuziale! Mi è venuta adesso, tra l’ombra e l’incenso. Te la scrivo su questo tovagliolo.','fabri'],
         ['','Fabri ti consegna lo Spartito della Marcia Nuziale.'],
         ['Pasq','Ste. Dammi quell’anello d’orefice un momento. ...Mmh. Bello. Ma le fedi le forgio io.'],
         ['Pasq','Un filo d’oro del Sigillo del Meriggio, la mia incudine e una notte di lavoro. Non si rompono, non si perdono, non si scordano.'],
         ['','Pasq batte l’oro sull’incudine della sua bottega. All’alba — un’alba che non arriva — ti consegna le Fedi Nuziali.'],
-        ['Riki','Fabri è qui. Uno su due.'],
-        ['Fabri','Uno su due di cosa?'],
+        ['Riki','Fabri è qui. Uno su due.','riki'],
+        ['Fabri','Uno su due di cosa?','riki'],
+        ['Riki','Fabri è qui. Manca Vero, manca Sofia, e poi la domanda.','mirko'],
+        ['Fabri','Che domanda?','mirko'],
+        ['Mirk','Non lo dice. Ci ho già provato.','mirko'],
+        ['Riki','Elly è qui. Adesso tocca a Mirk e Vero.','fabri'],
+        ['Fabri','E poi la domanda. Dai, Ste: un indizio.','fabri'],
         ['Ste','Lo saprai quando saremo tutti insieme.'],
-        ['','Pasq, Fabri ed Elly si sono uniti alla squadra! Hai ottenuto il Sigillo del Meriggio (2/4). Prossima meta: Jerago.'],
+        ['','Pasq ed Elly si sono uniti alla squadra!','fabri'],
+        ['','Pasq, Fabri ed Elly si sono uniti alla squadra!','!fabri'],
+        ['','Hai ottenuto il Sigillo del Meriggio (2/4). Prossima meta: Jerago.'],
       ]},
       { item:'spartito', qty:1 }, { item:'fedi', qty:1 },
       { join:'pasq' }, { join:'fabri' }, { join:'elly' }, { flag:'pasq_join' }, { flag:'fabri_join' }, { flag:'elly_join' },
@@ -354,12 +439,16 @@ export const EVENTS = {
     if:{ not:['sigillo_vespro'] }, need:'sigillo_meriggio', lockedMsg:'Una barricata di travi e sacchi di sabbia chiude il portone. Dall’altra parte, Mirk urla: «Senza il Sigillo del Meriggio questa non la smonto!» Prima Castiglione Olona.',
     steps:[
       { d:[
-        ['','Il portone del Castello di Jerago è spalancato. Dal mastio scende una polvere luccicante e il cortile è un labirinto di barricate, sacchi di sabbia e passerelle: qualcuno tiene a bada qualcosa.'],
-        ['Vero','Ospiti! Perfetto tempismo: la mia polvere di fata sta finendo.'],
-        ['Mirk','E le mie barricate reggono ancora dieci minuti. Undici, se nessuno respira. STE?! Che ci fa lo sposo qui, alla vigilia delle nozze?'],
-        ['Ste','La vigilia dura da tre giorni, Mirk. Sono venuto a prendervi.'],
-        ['Vero','Io ero qui per l’orologio del mastio. Un lavoretto, avevo detto a mio marito. Un’oretta.'],
-        ['Mirk','Mia moglie non torna per cena, io prendo pala ed elmetto. Genio militare: dove si passa, si passa.'],
+        ['','Il portone del Castello di Jerago è spalancato. Dal mastio scende una polvere luccicante e il cortile è un labirinto di barricate, sacchi di sabbia e passerelle: qualcuno tiene a bada qualcosa.','!mirko'],
+        ['','Il portone del Castello di Jerago è spalancato. In mezzo al cortile, un cerchio di polvere luccicante tiene a distanza un’armatura nera. Dentro il cerchio c’è una chiave inglese che non smette di girare.','mirko'],
+        ['Vero','Ospiti! Perfetto tempismo: la mia polvere di fata sta finendo.','!mirko'],
+        ['Vero','AMORE! E hai portato tutti! Perfetto tempismo: la mia polvere di fata sta finendo.','mirko'],
+        ['Mirk','«Un’oretta», avevi detto.','mirko'],
+        ['Vero','L’orologio era messo peggio del previsto. E anche il guardiano.','mirko'],
+        ['Mirk','E le mie barricate reggono ancora dieci minuti. Undici, se nessuno respira. STE?! Che ci fa lo sposo qui, alla vigilia delle nozze?','!mirko'],
+        ['Ste','La vigilia dura da tre giorni, Mirk. Sono venuto a prendervi.','!mirko'],
+        ['Vero','Io ero qui per l’orologio del mastio. Un lavoretto, avevo detto a mio marito. Un’oretta.','!mirko'],
+        ['Mirk','Mia moglie non torna per cena, io prendo pala ed elmetto. Genio militare: dove si passa, si passa.','!mirko'],
         ['Cavaliere Senza Tempo','...ho servito questo castello per ottocento anni. Il Vespro è MIO.'],
         ['Vero','È un cavaliere del Trecento, poverino. Eterna gli ha promesso di riavere la sua epoca.'],
         ['Riki','Un guerriero di ottocento anni. Finalmente un avversario con esperienza.'],
@@ -367,16 +456,20 @@ export const EVENTS = {
       { battle:'boss_cavaliere' },
       { d:[
         ['','Il cavaliere si inginocchia, e per un istante l’armatura è di nuovo lucida, giovane. Poi, polvere. Resta il SIGILLO DEL VESPRO.'],
-        ['Vero','Riposa, messere. ...Bene! Veniamo con voi. L’orologio del mastio è a posto, e c’è un matrimonio da salvare.'],
+        ['Vero','Riposa, messere. ...Bene! Veniamo con voi. L’orologio del mastio è a posto, e c’è un matrimonio da salvare.','!mirko'],
+        ['Vero','Riposa, messere. ...Bene! Vengo con voi. L’orologio del mastio è a posto, e c’è un matrimonio da salvare.','mirko'],
         ['Mirk','Aspettate. Uno sposo senza fiori non è uno sposo, è uno che passava di lì.'],
         ['','Mirk sparisce nel giardino del mastio con la tronchese e torna con un mazzo di rose e fiori della brughiera, legati con filo d’ottone e tre nodi da ponte.'],
         ['Mirk','Il bouquet per Sofia. Rose del mastio, erica e una spiga di grano per la fortuna. Non si smonta: l’ho collaudato.'],
         ['Vero','Ci ho messo la polvere di fata, così non appassisce. Lui progetta, io faccio funzionare: siamo sposati per questo.'],
         ['Riki','Fabri, Mirk... manca solo Sofia, Ste.'],
-        ['Mirk','Manca Sofia per cosa? Perché tutti fanno quella faccia?'],
+        ['Mirk','Manca Sofia per cosa? Perché tutti fanno quella faccia?','!mirko'],
+        ['Mirk','E poi la fai, questa domanda?','mirko'],
         ['Ste','A Samarate. Quando saremo tutti insieme.'],
         ['Vero','Allora si passa da Gallarate, dalla mia officina: la strada per Samarate parte da lì. Solo che da quando il tempo è fermo non arriva più da nessuna parte.'],
-        ['','Vero e Mirk si sono uniti alla squadra! Hai ottenuto il Sigillo del Vespro (3/4). Prossima meta: l’officina di Vero, a Gallarate.'],
+        ['','Vero e Mirk si sono uniti alla squadra!','!mirko'],
+        ['','Vero si è unita alla squadra!','mirko'],
+        ['','Hai ottenuto il Sigillo del Vespro (3/4). Prossima meta: l’officina di Vero, a Gallarate.'],
       ]},
       { item:'bouquet', qty:1 },
       { join:'vero' }, { join:'mirko' }, { flag:'vero_join' }, { flag:'mirko_join' }, { flag:'sigillo_vespro' }, { heal:true },
@@ -420,12 +513,14 @@ export const EVENTS = {
         ['Mirk','Tre paline da geniere: una in piazza, una nella brughiera, una al vecchio cotonificio. Le pianterei io, ma se mi alzo da qui Ste scrive le coordinate al contrario.'],
         ['Ste','È successo una volta sola.'],
         ['Mirk','Eravamo finiti in Somalia, Ste.'],
-        ['Vero','Allora voi due non vi muovete da quella sedia. Alle paline ci pensiamo noi. Gallarate è casa mia: guido io.'],
+        ['Vero','Allora voi due non vi muovete da quella sedia. Alle paline ci pensiamo noi. Gallarate è casa mia: guido io.','mirko'],
+        ['Vero','Allora voi due non vi muovete da quella sedia. Alle paline ci pensiamo noi. Gallarate è casa mia: vi faccio strada io.','riki,fabri'],
         ['Ste','Un’altra cosa: la corrente va e viene. Se salta, perdiamo tutto.'],
         ['Vero','Il gruppo elettrogeno sta sul Bisonte, il mio carro attrezzi. L’ho lasciato al cotonificio la sera in cui si è fermato il tempo. Lo riporto a casa.'],
         ['Mirk','Vero... stai attenta.'],
         ['Vero','Sempre, amore. E tu salva ogni cinque minuti.'],
-        ['','Ste e Mirk restano al PC: finché la mappa non è pronta non sono in squadra. Guida Vero! Piantate le tre paline: in piazza, nella brughiera fuori dal paese e al vecchio cotonificio, in fondo alla strada.'],
+        ['','Ste e Mirk restano al PC: finché la mappa non è pronta non sono in squadra. Piantate le tre paline: in piazza, nella brughiera fuori dal paese e al vecchio cotonificio, in fondo alla strada.'],
+        ['','Adesso guida Vero!','mirko'],
       ]},
       { flag:'mappa_inizio' }, { away:['ste','mirko'], lead:'vero' }, { heal:true },
     ],
@@ -612,10 +707,75 @@ export const EVENTS = {
   },
 };
 
+// I prologhi: Ste c'è sempre, il compagno di partenza lo sceglie chi gioca. Si comincia nel suo paese.
+export const PROLOGHI = {
+  riki:{
+    nome:'Tre tramonti uguali',
+    d:[
+      DEDICA,
+      ['','Varese, venerdì, ore 18:00. Riki guarda il campanile. Il campanile non guarda nessuno: è fermo da tre giorni.'],
+      ['Riki','Il primo tramonto era bello. Al terzo comincio a prenderla sul personale.'],
+      ['Ste','Riki, senti. Devo dirti una cosa.'],
+      ['Guardia','Ste! Riki! Menomale che c’è una spada in giro. Il Rettore vi vuole in aula magna, subito. Ma sulla strada dell’Accademia sono calate delle bestiacce dal Sacro Monte.'],
+      ['Riki','Prima le bestiacce, poi la cosa.'],
+      ['Ste','...Va bene. Prima le bestiacce.'],
+    ],
+    obiettivo:'Liberate la strada dell’Accademia',
+    fine:[
+      ['Riki','Strada pulita. Allora, questa cosa?'],
+      ['Ste','Te la dico dentro.'],
+    ],
+  },
+  fabri:{
+    nome:'Il bardo fuori dal portone',
+    d:[
+      DEDICA,
+      ['','Castiglione Olona, venerdì, ore 18:00. Per la terza volta. Davanti alla bottega di Pasq, Fabri cammina in tondo.'],
+      ['Ste','Fabri! Ti cercavo. Devo dirti una cosa bella. ...Brutto momento?'],
+      ['Fabri','Riassumo, Ste. Il Sigillo del Meriggio brilla, a me serve la luce giusta per una ballata, entro in Collegiata e lo guardo.'],
+      ['Pasq','Lo prendi.'],
+      ['Fabri','Lo guardo DA VICINO. Elly entra a riprendermi per un orecchio, un’ombra rossa urla che è tutto suo, e io volo fuori dal portone col liuto in testa. Lei resta dentro.'],
+      ['Pasq','Ho provato con le chiavi. Ho provato con l’ascia. Il portone dice: prima l’Alba, poi il Meriggio.'],
+      ['Elly','(da lontano, oltre il portone) FABRI! Sto bene! Ho le candele, le bende e una gran voglia di parlarti! Trova aiuto!'],
+      ['Ste','Sigilli, ore, un’ombra. Il Rettore Cid ne saprà qualcosa: andiamo a Varese, all’Accademia.'],
+      ['Pasq','Andate. Il portone lo guardo io. Ma la gente è chiusa in casa dalla paura, e in piazza girano gli spettri.'],
+      ['Fabri','Allora prima un po’ di musica. Un borgo zitto non è un borgo.'],
+    ],
+    obiettivo:'Suonate per il borgo e scacciate gli spettri',
+    fine:[
+      ['','Una finestra si apre. Poi un’altra. Qualcuno, da un balcone, batte le mani a tempo.'],
+      ['Fabri','Grazie, grazie, torno presto! Elly, tieni accesa quella candela! ...E la cosa bella, Ste?'],
+      ['Ste','Te la dico all’Accademia. Ci vuole una sedia.'],
+    ],
+  },
+  mirko:{
+    nome:'Un’oretta',
+    d:[
+      DEDICA,
+      ['','Jerago, venerdì, ore 18:00. Per la terza volta. Davanti a Smoke One, Mirk guarda il castello con la vanghetta in mano.'],
+      ['Ste','Mirk! Ti cercavo. Devo dirti una cosa bella. ...Perché hai quella faccia?'],
+      ['Mirk','Vero è salita a riparare l’orologio del mastio. «Un’oretta», ha detto. L’oretta dura da tre giorni.'],
+      ['Zia di Mirko','E noi gli diciamo di mangiare qualcosa. Ste, diglielo anche tu.'],
+      ['Mirk','Sono salito due volte. Portone chiuso. Dentro c’è un cavaliere di ottocento anni che apre solo a chi porta il Sigillo del Meriggio.'],
+      ['Vero','(alla radio) Ti sento, amore. Sto bene: ho la polvere di fata, la chiave inglese e un orologio da finire. Tu cerca aiuto. E NON far saltare il portone.'],
+      ['Mirk','Non stavo per farlo.'],
+      ['Zio di Mirko','Stava per farlo.'],
+      ['Ste','Sigilli, ore, un cavaliere. Il Rettore Cid ne saprà qualcosa: andiamo a Varese, all’Accademia.'],
+      ['Mirk','Prima due barricate qui, così il paese dorme tranquillo. Poi si va.'],
+    ],
+    obiettivo:'Montate le due barricate del paese',
+    fine:[
+      ['Mirk','Queste tengono il paese. Le altre quattro sono già su, sulla strada del castello: a molla, novanta secondi e si richiudono. Di lì non scende nessuno.'],
+      ['Vero','(alla radio) Tre nodi per trave?'],
+      ['Mirk','Tre nodi per trave. Resisti, amore. Vado e torno. Un’oretta. ...E la cosa bella, Ste?'],
+      ['Ste','Te la dico all’Accademia. Ci vuole una sedia.'],
+    ],
+  },
+};
+
 // Le battute della scena dei testimoni: Ste sceglie a chi chiederlo, uno alla volta.
 export const TESTIMONI = {
   intro:'A chi lo chiedi per primo?',
-  next:'E adesso, a chi?',
   order:['riki','fabri','mirko'],
   ask:{
     riki:[
@@ -638,6 +798,25 @@ export const TESTIMONI = {
       ['Mirk','Sì. Ovvio che sì, Ste. C’ero quando scrivevi le coordinate al contrario; ci sarò anche quando azzecchi la strada. E l’arco della chiesa lo monto io.'],
     ],
   },
+  // all'amico scelto all'inizio Ste lo chiede per ultimo, e a rispondere è chi gioca
+  tocca:'Poi Ste si volta verso chi è partito con lui, il primo giorno. Adesso guarda te.',
+  io:{
+    riki:[
+      ['Sì, Ste. Mille volte sì.', [['Riki','Sì, Ste. Sì. Mille volte sì. La katana la lascio a casa, giuro. Forse.'], ['Ste','Portala. Non sarebbe la stessa cosa.']]],
+      ['Non sto piangendo. È il fumo.', [['Riki','Te l’avevo detto che mi mettevo a piangere. È colpa del fumo del falò.'], ['Ste','Il fumo va dall’altra parte, Riki.'], ['Riki','...Sì. La risposta è sì. Smettila di guardarmi.']]],
+      ['Dove vai tu, vado io.', [['Riki','Dove vai tu, vado io. Da sempre. Anche all’altare.'], ['Ste','È un sì?'], ['Riki','È il sì più facile della mia vita.']]],
+    ],
+    fabri:[
+      ['Sì! E suono io all’uscita.', [['Fabri','Sì! Sì, certo che sì, Ste. Firmo dove vuoi, con la mia firma migliore. E suono io all’uscita: la marcia ce l’hai già in tasca.'], ['Elly','Edo ha alzato il draghetto. Vuol dire sì anche lui.']]],
+      ['Io? In chiesa? Senza «prendere in prestito» niente?', [['Fabri','Io? Testimone? Davanti a un altare, in una chiesa, senza «prendere in prestito» niente?'], ['Elly','Fabri.'], ['Fabri','È un sì! È un sì grande come la Collegiata!']]],
+      ['...Ho finito le parole.', [['Fabri','...'], ['Riki','Fabri senza parole. Segnatevi la data.'], ['Pasq','Venerdì.'], ['Fabri','Sì, Ste. Senza rima. Sì e basta.']]],
+    ],
+    mirko:[
+      ['Sì. Ovvio che sì.', [['Mirk','Sì. Ovvio che sì, Ste. C’ero quando scrivevi le coordinate al contrario; ci sarò anche quando azzecchi la strada.'], ['Vero','È il suo modo di commuoversi. Guardategli la lampada: trema.']]],
+      ['Vestito bene? Senza elmetto?', [['Mirk','...Mi stai chiedendo di stare in piedi per un’ora, vestito bene, senza elmetto?'], ['Vero','Mirk.'], ['Mirk','Sì. Ovvio che sì. L’elmetto lo tengo in macchina.']]],
+      ['L’arco di fiori lo monto io.', [['Mirk','L’arco della chiesa lo monto io. Collaudato. Duecento chili.'], ['Ste','È un sì?'], ['Mirk','Non monto archi a caso, Ste. È un sì.']]],
+    ],
+  },
   done:[
     ['Riki','Allora siamo in tre.'],
     ['Fabri','Il trio dei testimoni. Ci scrivo una ballata.'],
@@ -652,6 +831,9 @@ export const WEDDING = [
   ['','Accanto a Ste, all’altare: Riki, Fabri e Mirk. Accanto alla sposa: Vero, Martina e Alessia. In prima fila Pasq custodisce le fedi, ed Elly tiene in braccio il piccolo Edo.'],
   ['Fabri','(sottovoce) Ste. Respira. È solo il giorno più importante della tua vita.'],
   ['Riki','(sottovoce) Fabri, se non stai zitto ti lego al campanile.'],
+  ['Riki','(sottovoce) Siamo partiti sotto un campanile fermo. Adesso ascoltalo, Ste.','riki'],
+  ['Fabri','(sottovoce) Siamo partiti da un portone chiuso. Guarda adesso quante porte aperte.','fabri'],
+  ['Mirk','(sottovoce) Abbiamo cominciato con due barricate. Preferisco gli archi.','mirko'],
   ['','Si aprono le porte. Sofia entra col bouquet di Mirk, e le sue ali di luce illuminano tutta la navata.'],
   ['Mirk','(sottovoce) Il bouquet. Guardate il bouquet. Nemmeno un nodo si è mosso.'],
   ['Rettore Cid','Siamo qui riuniti, finalmente in un giorno che arriva, per unire Ste e Sofia.'],
@@ -676,7 +858,7 @@ function mapMission(f){
   if (!f.mappa_inizio) return 'La strada per Samarate si è arrotolata su sé stessa. Andate a Gallarate, nell’officina meccanica di Vero.';
   if (f.bisonte_ok) return 'Le tre paline sono al loro posto. Tornate al PC di Ste e Mirk, nell’officina di Vero: la mappa è quasi pronta.';
   const m = [!f.punto_piazza && 'in piazza a Gallarate', !f.punto_brughiera && 'nella brughiera, fuori dal paese', 'al vecchio cotonificio, in fondo alla strada'].filter(Boolean);
-  return `Ste e Mirk sono al PC: guida Vero. Paline ancora da piantare: ${m.join('; ')}.`;
+  return `Ste e Mirk sono al PC: ${f.da_riki || f.da_fabri ? 'Vero vi fa strada' : 'guida Vero'}. Paline ancora da piantare: ${m.join('; ')}.`;
 }
 
 // Testo missione corrente per il menu
@@ -685,11 +867,12 @@ export function missionText(flags){
   if (flags.game_done) return 'Ste e Sofia sono sposi! Il tempo scorre di nuovo: esplorate liberamente la provincia.';
   if (flags.eterna_vinta) return 'Il tempo scorre di nuovo! Entrate nella chiesa di Daverio, vicino a Villa Morotti: gli invitati aspettano.';
   if (flags.testimoni_ok) return 'I testimoni hanno detto sì! Salite al Sacro Monte, a nord-ovest di Varese, e affrontate Eterna.';
+  if (flags.prologo) return flags.da_fabri ? 'Elly è chiusa nella Collegiata di Castiglione. Chiedete aiuto al Rettore Cid, all’Accademia di Varese.' : flags.da_mirko ? 'Vero è chiusa nel castello di Jerago. Chiedete aiuto al Rettore Cid, all’Accademia di Varese.' : 'Il Rettore Cid vi aspetta all’Accademia, a nord di Varese.';
   if (!flags.intro_done) return 'Presentatevi dal Rettore Cid all’Accademia, a nord di Varese.';
   const mancanti = [];
-  if (!flags.sigillo_alba) mancanti.push('Vedano Olona (Sigillo dell’Alba)');
-  if (!flags.sigillo_meriggio) mancanti.push('Castiglione Olona (Sigillo del Meriggio, Fabri)');
-  if (!flags.sigillo_vespro) mancanti.push('Jerago (Sigillo del Vespro, Mirk)');
+  if (!flags.sigillo_alba) mancanti.push(`Vedano Olona (Sigillo dell’Alba${flags.da_riki ? '' : ', Riki'})`);
+  if (!flags.sigillo_meriggio) mancanti.push(`Castiglione Olona (Sigillo del Meriggio, ${flags.da_fabri ? 'Elly' : 'Fabri'})`);
+  if (!flags.sigillo_vespro) mancanti.push(`Jerago (Sigillo del Vespro, ${flags.da_mirko ? 'Vero' : 'Mirk'})`);
   else if (!flags.mappa_ok) return mapMission(flags);
   if (!flags.sigillo_notte) mancanti.push('Samarate (Sigillo della Notte, Sofia)');
   return `Sigilli: ${sig}/4. Da recuperare: ${mancanti.join(', ')}.`;

@@ -140,17 +140,20 @@ export const QUESTS = {
     desc:'Gli zii di Mirko, della cartoleria-tabaccheria Smoke One di Jerago, aspettano un pacco per il nipote. Il corriere l’ha perso nei prati fuori dal paese, a destra della strada: sarà in un forziere.',
     reward:{ gold:180, item:'compasso_zii', qty:1 },
     offer:[
-      ['Zia di Mirko','Benvenuti da Smoke One! Cartoleria, tabaccheria e, se capita, consigli di famiglia. Io e mio marito siamo gli zii di Mirko.'],
-      ['Zia di Mirko','Gli avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno con l’elmetto.'],
+      ['Zia di Mirko','Benvenuti da Smoke One! Cartoleria, tabaccheria e, se capita, consigli di famiglia. Io e mio marito siamo gli zii di Mirko.','-mirko'],
+      ['Zia di Mirko','Mirko, vai a vedere le penne nuove, là in fondo. ...(sottovoce) Voi altri, venite qui. È una sorpresa.','!mirko +mirko'],
+      ['Zia di Mirko','Gli avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno con l’elmetto.','!mirko'],
+      ['Zia di Mirko','Mirko! Ti avevamo ordinato un pacco: carta millimetrata, matite, squadre e compasso. Un geniere senza compasso è solo uno con l’elmetto.','mirko'],
       ['Zia di Mirko','Ma il corriere è scappato da un’arpia e l’ha lasciato nei prati fuori Jerago, chiuso in un forziere. Ce lo riportate?'],
     ],
     accepted:[ ['Zia di Mirko','Uscite dal paese e guardate a destra, nel primo prato. E se vedete il corriere, ditegli che può tornare.'] ],
     progress:[ ['Zia di Mirko','Niente pacco? Mio marito ha già temperato tutte le matite del negozio. Due volte.'] ],
     complete:[
-      ['Zia di Mirko','Il pacco! Con il nastro ancora intero! Ci mettiamo un biglietto e glielo facciamo trovare sul tavolo.'],
+      ['Zia di Mirko','Il pacco! Con il nastro ancora intero! Ci mettiamo un biglietto e glielo facciamo trovare sul tavolo.','!mirko'],
+      ['Zia di Mirko','Il pacco! Con il nastro ancora intero! È tuo, Mirko: aprilo a casa, con Vero.','mirko'],
       ['Zia di Mirko','Ce n’erano due, di compassi: uno è vostro. Così nemmeno voi girate a vuoto.'],
     ],
-    after:[ ['Zia di Mirko','A Mirko e Vero abbiamo messo da parte anche un’agenda. Quella nuova, con il sabato bello grande.'] ],
+    after:[ ['Zia di Mirko','A Mirko e Vero abbiamo messo da parte anche un’agenda. Quella nuova, con il sabato bello grande.','!mirko'], ['Zia di Mirko','Per te e Vero c’è da parte anche un’agenda. Quella nuova, con il sabato bello grande.','mirko'] ],
   },
 
   gallarate_tarme: {
