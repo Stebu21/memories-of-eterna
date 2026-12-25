@@ -1,62 +1,100 @@
 // Drives the app's WebView through the DevTools protocol (forwarded to localhost:9333 by smoke-android.sh).
 // The app only opens that door on an emulator. Checks that the 3D scene is really drawn on every
-// quality preset, then starts a new game with real touches. Results go to smoke/probe.json.
-import { writeFileSync } from 'fs';
-import { execSync } from 'child_process';
-const wait = ms=>new Promise(r=>setTimeout(r, ms));
+// quality level, starts a new game and fights a turn with real touches. Results go to smoke/probe.json.
+import { writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+const wait = ms => new Promise(r => setTimeout(r, ms));
 let page;
-for (let i = 0; i < 40 && !page; i++){ page = (await fetch('http://127.0.0.1:9333/json').then(r=>r.json()).catch(()=>[])).find(p=>p.type === 'page'); if (!page) await wait(2000); }
-if (!page){ console.log('no page to inspect'); process.exit(1); }
-const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((ok, no)=>{ ws.onopen = ok; ws.onerror = no; });
-let id = 0; const open = new Map(), out = { errors:[], presets:{} };
-ws.onmessage = m=>{
+for (let i = 0; i < 40 && !page; i++) {
+  page = (await fetch('http://127.0.0.1:9333/json').then(r => r.json()).catch(() => [])).find(p => p.type === 'page');
+  if (!page) await wait(2000);
+}
+if (!page) {
+  console.log('no page to inspect');
+  process.exit(1);
+}
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)));
+let id = 0;
+const open = new Map(),
+  out = { errors: [], quality: {}, modes: [] };
+ws.onmessage = m => {
   const d = JSON.parse(m.data);
-  if (d.id){ open.get(d.id)?.(d); open.delete(d.id); }
-  else if (d.method === 'Runtime.exceptionThrown') out.errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
-  else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') out.errors.push(d.params.args.map(a=>a.value ?? a.description).join(' '));
-  else if (d.method === 'Log.entryAdded' && d.params.entry.level !== 'verbose') { const t = d.params.entry.text.slice(0, 300); if (!(out.log ||= []).includes(t)) out.log.push(t); }
+  if (d.id) {
+    open.get(d.id)?.(d);
+    open.delete(d.id);
+  } else if (d.method === 'Runtime.exceptionThrown') out.errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+  else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') out.errors.push(d.params.args.map(a => a.value ?? a.description).join(' '));
 };
-const send = (method, params={})=>new Promise(r=>{ const n = ++id; open.set(n, r); ws.send(JSON.stringify({ id:n, method, params })); setTimeout(()=>{ if (open.delete(n)) r({ error:'timeout ' + method }); }, 60000); });
-const run = async code=>{ const r = await send('Runtime.evaluate', { expression:`(async()=>{${code}})()`, awaitPromise:true, returnByValue:true }); return r.result?.exceptionDetails ? { failed:r.result.exceptionDetails.exception?.description } : r.result?.result?.value ?? r; };
-// DevTools screenshots leave the canvases out: take the whole screen instead
-const shot = async name=>{ await wait(2500); writeFileSync(`smoke/${name}.png`, execSync('adb exec-out screencap -p', { maxBuffer:1 << 26 })); };
-await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
-for (let i = 0; i < 60; i++){ if (await run('return !!window.__game?.Game.top()') === true) break; await wait(2000); }
-
-out.gl = await run(`const { Gfx } = await import('./js/gfx/gfx.js'), gl = Gfx.renderer.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info');
-  return { q:Gfx.q, size:[innerWidth, innerHeight, devicePixelRatio], renderer:gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER), ua:navigator.userAgent, maxSamples:gl.getParameter(gl.MAX_SAMPLES),
-    halfSamples:[...(gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) || [])], ext:gl.getSupportedExtensions() }`);
-// mean brightness of the scene target, right after the 3D pass, plus GL errors
-const measure = `const { Gfx } = await import('./js/gfx/gfx.js'); const THREE = await import('three'); const gl = Gfx.renderer.getContext();
-  const mean = ()=>{ if (!Gfx.composer) return null; const rt = Gfx.scenePass.rt, s = []; if (rt.texture.type !== THREE.HalfFloatType) return null; const b = new Uint16Array(4); for (let i = 0; i < 64; i++){ Gfx.renderer.readRenderTargetPixels(rt, Math.floor(rt.width * (i % 8 + .5) / 8), Math.floor(rt.height * ((i >> 3) + .5) / 8), 1, 1, b); s.push((THREE.DataUtils.fromHalfFloat(b[0]) + THREE.DataUtils.fromHalfFloat(b[1]) + THREE.DataUtils.fromHalfFloat(b[2])) / 3); } return +(s.reduce((a, v)=>a + v, 0) / 64).toFixed(4); };
-  const screen = ()=>{ const c = document.createElement('canvas'); c.width = 32; c.height = 18; const x = c.getContext('2d'); x.drawImage(Gfx.canvas, 0, 0, 32, 18); const d = x.getImageData(0, 0, 32, 18).data; let a = 0; for (let i = 0; i < d.length; i += 4) a += d[i] + d[i + 1] + d[i + 2]; return +(a / 32 / 18 / 765).toFixed(4); };
-  const frame = ()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r({ scene:mean(), screen:screen() }))));
-  const errs = ()=>{ const e = []; let k; while ((k = gl.getError()) && e.length < 9) e.push(k); return e; }; errs();`;
-for (const q of ['ultra', 'alta', 'media', 'bassa']){
-  out.presets[q] = await run(`${measure} Gfx.setQuality('${q}', true); await frame(); const a = await frame(); return { ...a, samples:Gfx.composer ? Gfx.scenePass.rt.samples : 0, msaaOk:Gfx.msaaOk, gl:errs(), t:Math.round(performance.now()) };`);
+const send = (method, params = {}) =>
+  new Promise(r => {
+    const n = ++id;
+    open.set(n, r);
+    ws.send(JSON.stringify({ id: n, method, params }));
+    setTimeout(() => open.delete(n) && r({ error: 'timeout ' + method }), 90000);
+  });
+const run = async code => {
+  const r = await send('Runtime.evaluate', { expression: `(async()=>{const G=window.ETERNA;${code}})()`, awaitPromise: true, returnByValue: true });
+  return r.result?.exceptionDetails ? { failed: r.result.exceptionDetails.exception?.description } : (r.result?.result?.value ?? r);
+};
+// DevTools screenshots leave the canvas out: take the whole screen instead
+const shot = async name => {
+  await wait(2000);
+  writeFileSync(`smoke/${name}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 1 << 26 }));
+};
+const until = async (code, n = 60) => {
+  for (let i = 0; i < n; i++) {
+    if ((await run(`return !!(${code})`)) === true) return true;
+    await wait(1500);
+  }
+  return false;
+};
+const tap = async sel => {
+  const p = await run(`const e=[...document.querySelectorAll(${JSON.stringify(sel)})].find(e=>e.getBoundingClientRect().width>0&&!e.disabled);if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]`);
+  if (!Array.isArray(p)) return false;
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1] }] });
+  await wait(90);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  return true;
+};
+await send('Runtime.enable');
+out.title = await until("G?.world?.g && G.mode === 'title' && document.querySelector('[data-a=new]')");
+out.info = await run(`const { VERSIONE } = await import('./js/data.js'); const gl = document.getElementById('c').getContext('webgl2'), d = gl?.getExtension('WEBGL_debug_renderer_info');
+  return { version: VERSIONE, size: [innerWidth, innerHeight, devicePixelRatio], renderer: d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL), ua: navigator.userAgent, worker: !!navigator.serviceWorker?.controller }`);
+// mean brightness of what is on the canvas, plus GL errors
+for (const q of [2, 1, 0]) {
+  out.quality[q] = await run(`G.set.q = ${q}; G.applySet(); const c = document.getElementById('c'), gl = c.getContext('webgl2');
+    while (gl.getError()); for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r));
+    const s = document.createElement('canvas'); s.width = 32; s.height = 18; const x = s.getContext('2d'); G.post.render(G.scene, G.cam); x.drawImage(c, 0, 0, 32, 18);
+    const d = x.getImageData(0, 0, 32, 18).data; let a = 0; for (let i = 0; i < d.length; i += 4) a += d[i] + d[i + 1] + d[i + 2];
+    return { light: +(a / 32 / 18 / 765).toFixed(4), gl: gl.getError() }`);
   await shot('q-' + q);
 }
-if (process.env.DEEP) out.deep = await run(`${measure} const o = {}; Gfx.setQuality('media', true); const rt = Gfx.scenePass.rt;
-  const tryIt = async (n, f)=>{ f(); rt.dispose(); errs(); o[n] = { ...(await frame()), gl:errs() }; };
-  await tryIt('samples0', ()=>{ rt.samples = 0; }); await tryIt('samples4', ()=>{ rt.samples = 4; });
-  await tryIt('samples4-noDepthResolve', ()=>{ rt.resolveDepthBuffer = false; });
-  await tryIt('samples4-depth16', ()=>{ rt.resolveDepthBuffer = true; rt.depthTexture.dispose(); rt.depthTexture = new THREE.DepthTexture(rt.width, rt.height, THREE.UnsignedShortType); });
-  await tryIt('samples4-depth32f', ()=>{ rt.depthTexture.dispose(); rt.depthTexture = new THREE.DepthTexture(rt.width, rt.height, THREE.FloatType); });
-  await tryIt('samples4-rgba8', ()=>{ rt.texture.type = THREE.UnsignedByteType; });
-  return o;`);
-await run(`const { Gfx } = await import('./js/gfx/gfx.js'); Gfx.setQuality('media', true);`);
-
-// a new game with real touches on the screen
-const tap = async (x, y)=>{ await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ x, y }] }); await wait(120); await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); };
-const [w, h] = out.gl.size || [800, 360], top = ()=>run('return window.__game.Game.scenes.map(s=>s.constructor.name).join(">")');
-out.scenes = [await top()];
-await tap(w / 2, h / 3); await wait(3000); out.scenes.push(await top()); await shot('t-menu');
-const a = await run(`const r = document.querySelector('[data-btn=a]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]`);
-for (let i = 0; i < 14; i++){ await tap(a[0], a[1]); await wait(1500); if (i % 4 === 1) out.scenes.push(await top()); }
-await shot('t-game'); out.scenes.push(await top()); out.started = await run('return !!window.__game.G.s');
+// a new game with real touches
+const mode = async () => out.modes.push(await run('return G.mode'));
+await tap('[data-a=new]');
+await wait(2500);
+await shot('t-choice');
+await run("[...document.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width > 0).forEach(b => b.dataset.t = b.textContent.trim().slice(0, 40))");
+out.choice = await run("return [...document.querySelectorAll('button[data-t]')].map(b => b.dataset.t)");
+await mode();
+// then straight into a battle, to see the commands answer to a finger
+await run(`window.T = await import('./js/turni.js'); G.newGame('riki'); document.querySelectorAll('.eroi').forEach(e => e.remove()); document.querySelector('[data-a=new]')?.closest('nav').parentElement.remove(); G.mode = 'play'; G.regia = null; Object.assign(G.S.flags, { da_riki: 1, intro_done: 1, t_lotta: 1, t_turni: 1 }); delete G.S.flags.prologo;
+  await G.enter('vedano', {}); return 1`);
+await until("G.mode === 'play'");
+await run(`const f = G.foes().filter(e => !e.boss)[0], P = G.P; P.p.set(f.p.x + 2.5, 0, f.p.z + 2.5); for (const c of G.compagni()) c.p.copy(P.p); G.yaw = Math.atan2(2.5, 2.5); G.attack(); return 1`);
+out.battle = await until("document.querySelector('.cmd.griglia:not(.via) .vv button')");
+await shot('t-battle');
+await mode();
+out.turn0 = await run('return G.B?.T');
+await tap('.cmd.griglia .vv button:nth-child(1)');
+await wait(1500);
+await shot('t-target');
+await tap('.cmd.elenco:not(.via) .vv button');
+out.turn = await until(`G.mode !== 'turni' || G.B.T > ${Number(out.turn0) || 0}`, 30);
+await shot('t-after');
 writeFileSync('smoke/probe.json', JSON.stringify(out, null, 1));
-const dark = Object.entries(out.presets).filter(([, p])=>!(p.screen > 0.08) || p.scene === 0 || p.gl?.length);
-console.log(JSON.stringify({ ...out, gl:{ ...out.gl, ext:undefined } }, null, 1));
-if (dark.length) console.log('3D scene not drawn properly on:', dark.map(d=>d[0]).join(', '));
-if (!out.started) console.log('touches did not start a new game');
-process.exit(dark.length || !out.started || out.errors.length ? 1 : 0);
+console.log(JSON.stringify(out, null, 1));
+const dark = Object.entries(out.quality).filter(([, p]) => !(p.light > 0.05) || p.gl);
+if (dark.length) console.log('3D scene not drawn properly on:', dark.map(d => d[0]).join(', '));
+process.exit(dark.length || !out.title || !out.battle || !out.turn || out.errors.length ? 1 : 0);

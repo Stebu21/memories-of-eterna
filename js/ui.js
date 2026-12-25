@@ -1,0 +1,882 @@
+// Interfaccia: HUD, dialoghi, pannelli, botteghe.
+import { THREE, clamp, esc, sleep } from './core.js';
+import { G } from './game.js';
+import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem } from './data.js';
+import { STORY, paeseDi } from './storia.js';
+import { MEZZI, alterna, disponibili, monta, scendi, sella } from './cavalcature.js';
+import { segni } from './campagna.js';
+import { suMappa } from './provincia.js';
+import * as snd from './audio.js';
+import { L } from './lotta.js';
+import { CONCENTRA, DURATA, MODI } from './arti.js';
+const R = document.getElementById('ui'),
+  $ = (h, p = R) => {
+    const t = document.createElement('template');
+    t.innerHTML = h.trim();
+    const e = t.content.firstElementChild;
+    p.append(e);
+    return e;
+  },
+  q = (s, e = R) => e.querySelector(s),
+  V = new THREE.Vector3();
+const IC = {
+  // icone delle abilità, tracciate a mano in SVG
+  ora_blu: '<circle cx="21" cy="21" r="5"/><path d="M21 3c10 0 18 8 18 18M21 39C11 39 3 31 3 21M21 10c6 0 11 5 11 11M21 32c-6 0-11-5-11-11M35 25l4-4-6-3M7 17l-4 4 6 3"/>',
+  ora_rossa: '<circle cx="21" cy="21" r="6"/><path d="M21 11V3M21 39v-8M11 21H3M39 21h-8M14 14L8 8M28 28l6 6M28 14l6-6M14 28l-6 6M18 6l3-3 3 3M36 18l3 3-3 3M24 36l-3 3-3-3M6 24l-3-3 3-3"/>',
+  istante: '<circle cx="21" cy="21" r="17"/><path d="M14 13h14M14 29h14M15 13c0 5 6 5 6 8s-6 3-6 8M27 13c0 5-6 5-6 8s6 3 6 8"/>',
+  crepuscolo: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="28" r="7"/><path d="M19 21h20M24 14l9 1M24 28l9-1M33 15l6 6-6 6"/>',
+  iaijutsu: '<path d="M5 37C18 30 30 18 37 4c0 14-9 27-32 33z"/><path d="M9 26l-5-5M16 20l-6-7"/>',
+  vento: '<path d="M4 15h22a5 5 0 1 0-5-6M4 22h30a5 5 0 1 1-5 6M4 29h15a5 5 0 1 1-4 7"/>',
+  danza: '<path d="M6 36L30 6M36 36L12 6M4 28l10 10M38 28L28 38"/>',
+  sisma: '<path d="M21 4v14M14 12l7 8 7-8M4 34l7-9 6 6 5-9 6 9 5-5 5 8"/>',
+  scintille: '<path d="M8 34h26M12 34v-7h18v7M21 20V5M12 21L5 12M30 21l7-9M15 14l-3-6M27 14l3-6"/>',
+  scudo: '<path d="M21 4l14 5v11c0 9-6 15-14 18C13 35 7 29 7 20V9z"/><path d="M21 12v17M14 20h14"/>',
+  maglio: '<path d="M6 38L24 16M16 6c4 6 4 10 0 16 8 0 16-4 20-12-6 0-12 0-20-4z"/>',
+  colata: '<path d="M8 6h26l-4 12H12zM21 18v8M8 36c4-6 7 2 13-4s8 2 13-1M8 40h26"/>',
+  raffica: '<path d="M4 12h24M4 21h32M4 30h24M23 7l5 5-5 5M31 16l5 5-5 5M23 25l5 5-5 5M7 9l-3 3 3 3M7 18l-3 3 3 3M7 27l-3 3 3 3"/>',
+  agguato: '<path d="M8 17L7 5l8 5h12l8-5-1 12c2 4 1 9-1 12-3 5-7 8-12 8S12 34 9 29c-2-3-3-8-1-12z"/><path d="M14 20l4 2M28 20l-4 2M19 27h4l-2 2zM4 25l6 1M4 31l6-2M38 25l-6 1M38 31l-6-2"/>',
+  pioggia: '<path d="M12 3v22M21 9v24M30 3v22M8 21l4 5 4-5M17 29l4 5 4-5M26 21l4 5 4-5M9 6l3-3 3 3M18 12l3-3 3 3M27 6l3-3 3 3M5 39h32"/>',
+  fusa: '<path d="M21 22c-5-4-8-7-6-10 1-3 5-3 6 0 1-3 5-3 6 0 2 3-1 6-6 10z"/><path d="M5 29c3-3 5 3 8 0s5 3 8 0 5 3 8 0 5 3 8 0M9 36c3-3 5 3 8 0s5 3 8 0 5 3 8 0"/>',
+  cura: '<path d="M17 6h8v11h11v8H25v11h-8V25H6v-8h11z"/>',
+  raggio: '<circle cx="21" cy="11" r="6"/><path d="M15 17L9 38M27 17l6 21M21 18v20"/>',
+  cerchio: '<ellipse cx="21" cy="28" rx="17" ry="8"/><path d="M21 4v18M14 10l7-6 7 6"/>',
+  giudizio: '<path d="M21 3v28M13 11h16M8 38h26M12 33h18"/>',
+  granata: '<circle cx="19" cy="25" r="12"/><path d="M15 14v-4h9v4M24 10c4-5 8-3 8 1M35 8l3-3M36 13h4M31 5l0-3M13 22c1-3 3-5 6-5"/>',
+  mine: '<path d="M6 32c0-7 6-11 15-11s15 4 15 11zM4 32h34M4 37h34"/><circle cx="21" cy="17" r="3.4"/><path d="M21 13V8M12 12L9 8M30 12l3-4"/>',
+  carica: '<path d="M8 18h7v20H8zM17 18h8v20h-8zM27 18h7v20h-7zM6 27h30M21 18c0-8 8-3 9-11"/><path d="M33 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
+  ponte: '<path d="M3 28h36M5 28V13M37 28V13M5 14c8 12 24 12 32 0M13 28v-7M21 28v-5M29 28v-7M8 28v9M34 28v9"/>',
+  sonno: '<path d="M5 24c5-8 27-8 32 0"/><path d="M9 27l-3 5M16 29l-2 6M26 29l2 6M33 27l3 5M26 5h8l-8 8h8M14 8h6l-6 6h6"/>',
+  rugiada: '<path d="M21 4c8 11 12 16 12 22a12 12 0 0 1-24 0c0-6 4-11 12-22z"/><path d="M15 27a6 6 0 0 0 6 6"/>',
+  petali: '<path d="M21 13l7 4v8l-7 4-7-4v-8z"/><circle cx="21" cy="21" r="3"/><path d="M21 8c-3-5 3-7 6-3M34 21c5-3 7 3 3 6M21 34c3 5-3 7-6 3M8 21c-5 3-7-3-3-6"/>',
+  onda: '<path d="M3 31c10 0 8-22 21-22 9 0 12 9 7 13-4 3-8-1-6-4M3 37c6 0 6-3 12-3s6 3 12 3 6-3 12-3"/>',
+  abbaglio: '<circle cx="21" cy="21" r="7"/><path d="M21 3v7M21 32v7M3 21h7M32 21h7M8 8l5 5M29 29l5 5M34 8l-5 5M13 29l-5 5"/>',
+  petaliluce: '<path d="M21 38C9 31 7 17 21 5c14 12 12 26 0 33z"/><path d="M21 15v13M15 21h12"/>',
+  stelle: '<path d="M24 5l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1zM12 26L4 36M20 31l-5 8"/>',
+  colpo: '<path d="M37 4L16 25M37 4l-2 8-16 16M37 4l-8 2-16 16M8 23l11 11M13 28L4 37M4 33l5 5"/>',
+  schiva: '<path d="M7 27A15 15 0 1 1 17 35M7 27l-4-8M7 27l8-4"/><path d="M4 36h9"/>',
+  combo: '<circle cx="15" cy="21" r="10"/><circle cx="27" cy="21" r="10"/><path d="M21 14v14"/>',
+  concentra: '<circle cx="21" cy="21" r="3.5"/><path d="M3 21c8-12 28-12 36 0-8 12-28 12-36 0zM21 3v5M8 6l3 5M34 6l-3 5"/>',
+  cambio: '<path d="M6 15h26M25 8l8 7-8 7M36 29H10M17 22l-8 7 8 7"/>',
+  fuga: '<path d="M4 38V6h16v8M20 28v10H4M14 21h24M31 14l7 7-7 7"/>',
+  mira: '<circle cx="21" cy="21" r="12"/><path d="M21 3v10M21 29v10M3 21h10M29 21h10"/>',
+  menu: '<path d="M7 12h28M7 21h28M7 30h28"/>',
+  pot: '<path d="M16 5h10M18 5v9L9 29a7 7 0 0 0 6 9h12a7 7 0 0 0 6-9l-9-15V5M12 27h18"/>',
+  lim: '<path d="M9 4h24M9 38h24M11 4c0 9 10 11 10 17S11 29 11 38M31 4c0 9-10 11-10 17s10 8 10 17"/>',
+};
+for (const [k, d] of Object.entries({
+  cavallo: '<path d="M12 38c0-8 2-12 1-18l-6 3-3-4 9-11 3-5 3 4c9 2 14 9 14 18v13M19 38v-7h9v7"/><circle cx="15" cy="14" r="1.2"/>',
+  bici: '<circle cx="10" cy="28" r="7"/><circle cx="32" cy="28" r="7"/><path d="M10 28l6-13h12l4 13M16 15l5 13h-11M21 28l7-13M26 10h5M13 13h6"/>',
+  moto: '<circle cx="10" cy="31" r="5"/><circle cx="32" cy="31" r="5"/><path d="M15 31h9l4-17h-5M28 14l4 12M5 24c2-5 7-7 14-6l3 6M8 18h11"/>',
+  bisonte: '<path d="M4 30V14h14l6 8h12v8zM10 14v8h11M26 22l8-13M34 9v6"/><circle cx="12" cy="32" r="4"/><circle cx="30" cy="32" r="4"/>',
+  barca: '<path d="M4 24h34l-6 10H10zM14 24L6 8M28 24l8-16M4 39c4-2 6 1 10 0s6-1 10 0 6 1 14-1"/>',
+}))
+  IC[k] = d;
+IC.sella = IC.cavallo;
+export const svg = k =>
+  `<svg viewBox="0 0 42 42" fill="none" stroke="#f0c878" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k] || IC.lim}</svg>`;
+
+// Risponde appena il dito tocca, anche se l'altra mano sta gia' muovendo l'eroe:
+// con due dita sullo schermo il telefono non manda i "click".
+export const tocca = (e, giu, su) => {
+    e.addEventListener(
+      'touchstart',
+      v => {
+        v.preventDefault();
+        e.classList.add('giu');
+        giu();
+      },
+      { passive: false },
+    );
+    for (const k of ['touchend', 'touchcancel'])
+      e.addEventListener(k, () => {
+        e.classList.remove('giu');
+        su?.();
+      });
+    if (!su) e.onclick = giu;
+    return e;
+  };
+const TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>colpire: chi colpisce per primo comincia la battaglia col turno</span><b>Spazio</b><span>capriola: al momento giusto si passa oltre un nemico</span><b>R</b><span>pozione per tutta la squadra</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>V</b><span>montare in sella e smontare; in sella, Spazio per saltare</span><b>C I K J M</b><span>squadra, zaino, arti, diario, mappa</span><b>In battaglia</b><span>frecce e Invio, o i numeri; Esc torna indietro, X per il combattimento automatico</span>`,
+  DITA = [
+    ['', 'Pollice a sinistra: ti muovi; fino al bordo, corri'],
+    ['', 'Dito a destra: giri la telecamera'],
+    ['colpo', 'colpire: chi colpisce per primo comincia la battaglia col turno'],
+    ['schiva', 'capriola: al momento giusto si passa oltre un nemico'],
+    ['sella', 'montare in sella e smontare; in sella, la capriola fa saltare'],
+    ['pot', 'pozione per tutta la squadra'],
+  ]
+    .map(([k, t]) => (k ? `<b>${svg(k)}</b><span>${t}</span>` : `<p>${t}</p>`))
+    .join('') + '<p>Tocca il ritratto di un compagno per guidarlo, la mappa tonda per aprire quella grande.</p><p>In battaglia si scelgono i comandi in basso; per colpire un nemico basta toccarlo.</p>',
+  alTocco = () => document.body.classList.contains('touch');
+
+export const UI = {
+  open: null,
+  dirty: 1,
+  pause: false,
+  hurt: 0,
+  speaking: false,
+  init() {
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.body.classList.add('touch');
+    this.hudE = $(
+      '<div class="hud off"><div class="vit"><div class="n"></div><div class="bar h"><i class="l"></i><i class="m"></i><em></em></div><div class="bar v"><i></i></div><div class="bar x"><i></i></div><div class="sig"></div><div class="cmp"></div></div><div class="map"><canvas width="264" height="264"></canvas><h3></h3><p></p></div><div class="abs"></div><div class="fls"></div><div class="wp" hidden></div><div class="boss" hidden><span></span><div class="bar"><i class="l"></i><i class="m"></i></div></div><button class="prompt" hidden></button><div class="toasts"></div></div>',
+    );
+    const h = this.hudE;
+    this.e = {
+      n: q('.n', h),
+      hp: q('.h .m', h),
+      hl: q('.h .l', h),
+      ht: q('.h em', h),
+      v: q('.v i', h),
+      x: q('.x i', h),
+      c: q('.cmp', h),
+      sig: q('.sig', h),
+      ab: q('.abs', h),
+      pr: q('.prompt', h),
+      wp: q('.wp', h),
+      boss: q('.boss', h),
+      fl: q('.fls', h),
+      mt: q('.map h3', h),
+      mp: q('.map p', h),
+      mc: q('.map canvas', h).getContext('2d'),
+      to: q('.toasts', h),
+    };
+    tocca(this.e.pr, () => G.use());
+    tocca(this.e.n, () => alTocco() && this.panel('talenti'));
+    this.e.mn = tocca($(`<button class="mn" aria-label="Menu">${svg('menu')}</button>`, h), () => this.panel('menu'));
+    q('.map canvas', h).style.pointerEvents = 'auto';
+    tocca(q('.map canvas', h), () => this.panel('mappa'));
+    this.nums = [];
+    this.bars = [];
+    for (let i = 0; i < 10; i++) {
+      const b = $('<div class="eb" hidden><span></span><div class="bar"><i></i></div></div>', this.e.fl);
+      this.bars.push({ b, s: q('span', b), i: q('i', b) });
+    }
+    const tb = $('<div class="tb"></div>', h);
+    // il pollice destro ha tutto a portata: il colpo nell'angolo, il resto ad arco (posizioni nel CSS)
+    for (const [k, t, giu] of [
+      ['colpo', 'Colpo', () => G.attack()],
+      ['schiva', 'Schiva', () => G.dodge()],
+      ['sella', 'Sella', () => alterna(G)],
+    ])
+      tocca($(`<button class="b-${k}" aria-label="${t}">${svg(k)}</button>`, tb), giu);
+    this.ld = $('<div class="load"><img alt=""><div><h2></h2><p></p></div></div>');
+  },
+  async loading(Z, on) {
+    if (on) {
+      const im = q('img', this.ld);
+      im.onerror = () => (im.style.visibility = 'hidden');
+      im.style.visibility = 'visible';
+      im.src = `img/${Z.img || G.S.zone}.jpg`;
+      q('h2', this.ld).textContent = Z.name;
+      q('p', this.ld).textContent = Z.sub;
+      this.ld.classList.add('on');
+      this.hudE.classList.add('off');
+      await sleep(G.fast ? 1 : 450);
+    } else {
+      await sleep(G.fast ? 1 : 900);
+      this.ld.classList.remove('on');
+      this.hudE.classList.remove('off');
+      this.dirty = 1;
+    }
+  },
+  zone(Z) {
+    this.banner(Z.name, Z.sub);
+  },
+  banner(t, s = '') {
+    this.bn?.remove();
+    this.bn = $(`<div class="ban"><h2>${esc(t)}</h2><p>${esc(s)}</p></div>`);
+    const b = this.bn;
+    setTimeout(() => b.remove(), 4400);
+  },
+  toast(t, c) {
+    const d = $('<div></div>', this.e.to);
+    d.textContent = t;
+    if (c) d.style.color = c;
+    setTimeout(() => d.remove(), 3400);
+    while (this.e.to.children.length > 5) this.e.to.firstChild.remove();
+  },
+  num(e, t, c, big) {
+    if (this.nums.length > 26) this.nums.shift().d.remove();
+    const d = document.createElement('div');
+    d.className = 'fl';
+    d.textContent = t;
+    d.style.color = c;
+    if (big) d.style.fontSize = '31px';
+    this.e.fl.append(d);
+    this.nums.push({
+      d,
+      t: 0,
+      p: new THREE.Vector3(e.p.x + (Math.random() - 0.5) * 0.7, e.p.y + 1.9 * Math.min(1.7, e.rig.o.h || 1), e.p.z),
+      x: (Math.random() - 0.5) * 40,
+    });
+  },
+  proj(p) {
+    V.copy(p).project(G.cam);
+    return { x: (V.x * 0.5 + 0.5) * innerWidth, y: (-V.y * 0.5 + 0.5) * innerHeight, v: V.z < 1 };
+  },
+  hud(dt) {
+    const P = G.P,
+      S = G.S,
+      E = this.e;
+    if (!P) return;
+    if (G.mode === 'turni') L.tick();
+    const st = G.stats(),
+      sc = (e, v) => {
+        e.style.transform = `scaleX(${clamp(v)})`;
+      };
+    sc(E.hp, P.hp / P.max);
+    sc(E.hl, P.hp / P.max);
+    E.ht.textContent = `${Math.max(0, Math.ceil(P.hp))} / ${P.max}`;
+    sc(E.v, P.pm / st.pm);
+    sc(E.x, S.xp / G.xpNeed());
+    if (this.dirty) {
+      this.dirty = 0;
+      E.n.innerHTML = `${esc(P.n)} <span>Liv. ${S.lvl}</span>${S.pts || S.sp ? '<kbd>K</kbd>' : ''}`;
+      E.mn.classList.toggle('punti', S.pts + S.sp > 0);
+      E.sig.innerHTML = STORY.sigilliHTML();
+      E.ab.innerHTML = `<button class="ab po" title="Pozione (R)">${svg('pot')}<b><kbd>R</kbd> ×${S.pot}</b></button>`;
+      tocca(q('.po', E.ab), () => G.potion());
+      E.c.innerHTML = '';
+      this.cmp = G.compagni().map((e, i) => {
+        const b = $(`<button class="cp"><img src="img/${e.h}.jpg" alt="" onerror="this.remove()"><span>${esc(e.n)}${i === 0 && !e.ally ? ' <kbd>T</kbd>' : ''}</span><div class="bar"><i></i></div></button>`, E.c);
+        tocca(b, () => G.cambia(e.h));
+        return [e, q('i', b), b];
+      });
+    }
+    const cs = !!P.cav || (sella(G) && !(G.fight > 0));
+    if (cs !== this.cs) document.body.classList.toggle('puosella', (this.cs = cs));
+    if (!!P.cav !== this.insella) document.body.classList.toggle('insella', (this.insella = !!P.cav));
+    for (const [e, i, b] of this.cmp) {
+      sc(i, e.st === 'die' ? 0 : e.hp / e.max);
+      b.classList.toggle('ko', e.st === 'die');
+    }
+    const c = G.cur;
+    E.pr.hidden = !c || G.mode !== 'play';
+    if (c && E.prT !== c.label) {
+      E.pr.innerHTML = `<kbd>E</kbd>${esc(c.label)}`;
+      E.prT = c.label;
+    }
+    for (const n of this.nums) {
+      n.t += dt;
+      const s = this.proj(n.p);
+      n.d.style.transform = `translate(${s.x + n.x * n.t}px,${s.y - 70 * n.t}px) translate(-50%,-50%) scale(${n.t < 0.1 ? 0.6 + n.t * 6 : 1.2 - n.t * 0.25})`;
+      n.d.style.opacity = s.v ? clamp(2.4 - n.t * 2.4) : 0;
+    }
+    this.nums = this.nums.filter(n => {
+      if (n.t > 1) {
+        n.d.remove();
+        return false;
+      }
+      return true;
+    });
+    const l = G.foes()
+      .filter(e => !e.boss && !e.nascosto && (e.hp < e.max || e.elite))
+      .map(e => [e.p.distanceTo(P.p), e])
+      .filter(a => a[0] < 20)
+      .sort((a, b) => a[0] - b[0]);
+    this.bars.forEach((b, i) => {
+      const e = l[i]?.[1];
+      if (!e || G.mode !== 'play') {
+        b.b.hidden = true;
+        return;
+      }
+      const s = this.proj(V.set(e.p.x, e.p.y + 2.05 * (e.D.m.kind && e.D.m.kind !== 'wolf' ? 0.85 : 1) * (e.D.m.h || 1) * (e.elite ? 1.35 : 1) + 0.15, e.p.z));
+      b.b.hidden = !s.v;
+      b.b.style.transform = `translate(${s.x - 37}px,${s.y - 20}px)`;
+      sc(b.i, e.hp / e.max);
+      const t = e.elite ? e.n : '';
+      if (b.t !== t) b.s.textContent = b.t = t;
+    });
+    if (G.hasT) {
+      const s = this.proj(G.target),
+        d = Math.round(Math.hypot(G.target.x - P.p.x, G.target.z - P.p.z));
+      let x = s.x,
+        y = s.y - 16;
+      if (!s.v) {
+        x = innerWidth - x;
+        y = innerHeight * 0.8;
+      }
+      x = clamp(x, 60, innerWidth - 60);
+      y = clamp(y, 90, innerHeight - 130);
+      E.wp.hidden = d < 6;
+      E.wp.style.transform = `translate(${x}px,${y}px)`;
+      if (E.wd !== d) E.wp.textContent = (E.wd = d) + ' passi';
+    } else E.wp.hidden = true;
+    this.mt = (this.mt || 0) - dt;
+    if (this.mt < 0) {
+      this.mt = 0.1;
+      this.mini();
+      const o = STORY.objective(),
+        t = (o?.t || '') + '|' + (o?.d || '');
+      if (t !== this.ot) {
+        this.ot = t;
+        E.mt.textContent = o?.t || '';
+        E.mp.textContent = o?.d || '';
+      }
+    }
+  },
+  mini() {
+    const x = this.e.mc,
+      P = G.P,
+      W = G.world,
+      k = W.carta ? 1.25 : 2.6;
+    x.clearRect(0, 0, 264, 264);
+    x.save();
+    x.beginPath();
+    x.arc(132, 132, 128, 0, 7);
+    x.clip();
+    x.translate(132, 132);
+    x.rotate(G.yaw);
+    x.scale(k, k);
+    x.translate(-P.p.x, -P.p.z);
+    if (W.carta) {
+      x.fillStyle = '#26303c';
+      x.fillRect(P.p.x - 200, P.p.z - 200, 400, 400);
+      x.drawImage(W.carta.c, W.carta.x, W.carta.z, W.carta.w, W.carta.h);
+    } else
+    for (const [c, w] of [
+      ['#0b0607', 1.6],
+      ['#b79f76', 0],
+    ]) {
+      x.fillStyle = x.strokeStyle = c;
+      x.lineCap = 'round';
+      for (const s of W.shapes) {
+        x.beginPath();
+        if (s.length < 5) {
+          x.arc(s[0], s[1], s[2] + w, 0, 7);
+          x.fill();
+        } else {
+          x.lineWidth = (s[4] + w) * 2;
+          x.moveTo(s[0], s[1]);
+          x.lineTo(s[2], s[3]);
+          x.stroke();
+        }
+      }
+    }
+    const dot = (a, b, c, r) => {
+      x.fillStyle = c;
+      x.beginPath();
+      x.arc(a, b, r, 0, 7);
+      x.fill();
+    };
+    const g = 2.6 / k;
+    for (const i of G.inter) if (!i.segue && (!i.show || i.show())) dot(i.e ? i.e.p.x : i.x, i.e ? i.e.p.z : i.z, i.e ? '#2f6a9a' : '#6a4a2a', 1.5 * g);
+    if (W.carta) for (const [a, b] of segni()) dot(a, b, '#3a1c14', 7), dot(a, b, '#fff4d0', 5);
+    for (const e of G.foes()) if (!e.nascosto && e.p.distanceTo(P.p) < 55 * g) dot(e.p.x, e.p.z, '#b02a1e', (e.boss ? 3.4 : 1.7) * g);
+    if (G.hasT) {
+      let dx = G.target.x - P.p.x,
+        dz = G.target.z - P.p.z;
+      const d = Math.hypot(dx, dz),
+        m = Math.min(1, (46 * g) / d);
+      dot(P.p.x + dx * m, P.p.z + dz * m, '#8e2f1e', 3.6 * g);
+      dot(P.p.x + dx * m, P.p.z + dz * m, '#ffd76a', 2.4 * g);
+    }
+    x.restore();
+    x.save();
+    x.translate(132, 132);
+    x.rotate(G.yaw - P.yaw + Math.PI);
+    x.fillStyle = '#fff';
+    x.strokeStyle = '#1a1012';
+    x.lineWidth = 3;
+    x.beginPath();
+    x.moveTo(0, -13);
+    x.lineTo(9, 10);
+    x.lineTo(0, 5);
+    x.lineTo(-9, 10);
+    x.closePath();
+    x.stroke();
+    x.fill();
+    x.restore();
+  },
+
+  /* ---------- Dialoghi ---------- */
+  key(k, e) {
+    if (this.adv && ['KeyE', 'Space', 'Enter'].includes(k)) {
+      if (document.activeElement?.closest?.('.op') && k !== 'KeyE') return;
+      e.preventDefault();
+      this.adv();
+      return;
+    }
+    if (this.opts && /^Digit[1-9]$/.test(k)) {
+      this.opts[+k[5] - 1]?.click();
+      return;
+    }
+    if (G.mode === 'turni' && !this.open) return L.key(k, e);
+    if (this.titolo && this.open && k === 'Escape') return this.closeAll();
+    if (this.dl || !G.S || G.mode === 'title' || G.mode === 'cine' || G.mode === 'load' || G.mode === 'dead') {
+      if (k === 'Escape') this.skip?.();
+      return;
+    }
+    const m = { KeyC: 'squadra', KeyI: 'zaino', KeyK: 'talenti', KeyJ: 'diario', KeyM: 'mappa', Escape: 'menu' }[k];
+    if (!m || (G.mode === 'turni' && m !== 'menu')) return;
+    if (this.open) {
+      const o = this.open;
+      q('.x', this.pn).click();
+      if (o === m || k === 'Escape') return;
+    }
+    this.panel(m);
+  },
+  // e: chi parla; f riceve { say, ask }. Le scene della trama tengono aperto il dialogo per tutta la loro durata.
+  async talk(e, f) {
+    if (G.mode === 'talk') return;
+    this.apri(e);
+    if (e) {
+      const P = G.P;
+      P.yaw = Math.atan2(e.p.x - P.p.x, e.p.z - P.p.z);
+      if (P.st !== 'die') P.st = 'idle';
+      if (!e.st0 && !e.fisso) e.yaw = P.yaw + Math.PI;
+    }
+    try {
+      await f(D);
+    } finally {
+      this.endTalk();
+      if (G.mode === 'talk') G.mode = 'play';
+      G.save(true);
+    }
+  },
+  apri(e = null) {
+    G.mode = 'talk';
+    G.talkE = e;
+    document.exitPointerLock?.();
+    this.hudE.classList.add('off');
+    this.bn?.remove();
+    this.dl?.remove();
+    this.dl = $('<div class="dlg"></div>');
+  },
+  endTalk() {
+    this.dl?.remove();
+    this.dl = null;
+    this.adv = this.opts = null;
+    this.speaking = false;
+    G.talkE = null;
+    G.wide = null;
+    G.camT = null;
+    this.hudE.classList.remove('off');
+    this.dirty = 1;
+  },
+  line(who, text) {
+    const c = STORY.cast(who);
+    this.dl.classList.toggle('nar', !who);
+    this.dl.innerHTML = `${c.img ? `<img src="img/${c.img}.jpg" alt="" onerror="this.remove()">` : ''}<div class="bx">${who ? `<h3>${esc(c.n)}${c.t ? `<small>${esc(c.t)}</small>` : ''}</h3>` : ''}<p></p><div class="go">Continua</div></div>`;
+    const p = q('p', this.dl),
+      sp = STORY.actor(who);
+    if (sp) G.talkE = sp;
+    else if (G.wide) G.talkE = null;
+    return new Promise(r => {
+      let i = 0;
+      this.speaking = true;
+      const end = () => {
+          clearInterval(iv);
+          p.textContent = text;
+          i = text.length;
+          this.speaking = false;
+        },
+        iv = setInterval(() => {
+          i += 2;
+          if (i >= text.length) return end();
+          p.textContent = text.slice(0, i);
+        }, 22);
+      this.adv = () => {
+        if (i < text.length) end();
+        else {
+          this.adv = null;
+          snd.sfx('ui');
+          r();
+        }
+      };
+      this.dl.onclick = () => this.adv?.();
+      G.onLine?.(who, text);
+      if (G.fast) {
+        end();
+        setTimeout(() => this.adv?.(), 0);
+      }
+    });
+  },
+  // nero: stacco tra una scena e l'altra
+  async nero(on) {
+    this.bk ||= $('<div class="fade"></div>');
+    R.append(this.bk);
+    this.bk.style.opacity = on ? 1 : 0;
+    await sleep(G.fast ? 1 : 520);
+  },
+  cutin(h, t, s) {
+    const e = $(`<div class="cut" style="--c:${HEROES[h].c}"><img src="img/${h}.jpg" alt="" onerror="this.remove()"><div><h2>${esc(t)}</h2><p>${esc(s)}</p></div></div>`);
+    setTimeout(() => e.remove(), 1500 / (G.B ? G.set.vel || 1 : 1));
+  },
+  choose(o) {
+    let b = q('.bx', this.dl);
+    if (!b) {
+      this.dl.innerHTML = '<div class="bx"></div>';
+      b = q('.bx', this.dl);
+    }
+    q('.go', b)?.remove();
+    const w = $('<div class="op"></div>', b);
+    return new Promise(r => {
+      this.opts = o.map((t, i) => {
+        const e = $(`<button>${i + 1}. ${esc(Array.isArray(t) ? t[0] : t)}${Array.isArray(t) ? ` <em>${esc(t[1])}</em>` : ''}</button>`, w);
+        e.onclick = v => {
+          v.stopPropagation();
+          this.opts = null;
+          w.remove();
+          snd.sfx('ui');
+          r(i);
+        };
+        return e;
+      });
+      if (G.fast) {
+        const n = G.pickOpt?.(o) ?? 0;
+        setTimeout(() => this.opts?.[n]?.click(), 0);
+      }
+    });
+  },
+  /* ---------- Pannelli ---------- */
+  closeAll() {
+    this.pn?.remove();
+    this.pn = null;
+    this.open = null;
+    this.pause = false;
+    this.dirty = 1;
+  },
+  shell(id, title, body, tabs = true) {
+    this.pn?.remove();
+    this.open = id;
+    if (G.mode === 'turni') tabs = false;
+    this.pause = G.mode === 'play' || G.mode === 'turni' || (G.mode === 'talk' && !G.regia);
+    document.exitPointerLock?.();
+    const T = [
+      ['squadra', 'Squadra'],
+      ['zaino', 'Zaino'],
+      ['talenti', 'Arti'],
+      ['diario', 'Diario'],
+      ['mappa', 'Mappa'],
+      ['mezzi', 'Mezzi'],
+      ['menu', 'Menu'],
+    ];
+    this.pn = $(
+      `<div class="scr"><section class="pan"><header><h2>${title}</h2>${tabs ? `<nav>${T.map(t => `<button class="tab ${t[0] === id ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav>` : ''}<button class="x" aria-label="Chiudi">✕</button></header><div class="bd">${body}</div></section></div>`,
+    );
+    this.pn.querySelectorAll('[data-t]').forEach(
+      b =>
+        (b.onclick = () => {
+          snd.sfx('ui');
+          this.panel(b.dataset.t);
+        }),
+    );
+    q('.x', this.pn).onclick = () => {
+      this.closeAll();
+      this.onClose?.();
+      this.onClose = null;
+    };
+    return q('.bd', this.pn);
+  },
+  on(b, a, f) {
+    b.querySelectorAll(`[data-${a}]`).forEach(
+      e =>
+        (e.onclick = () => {
+          snd.sfx('ui');
+          f(e.dataset[a], e);
+        }),
+    );
+  },
+  row(i, act) {
+    return `<div class="it"><i style="background:${RAR[i.rar][1]}"></i><div><b>${esc(i.name)}</b><small>${RAR[i.rar][0]}, ${esc(statLine(i))}</small></div>${act}</div>`;
+  },
+  panel(id) {
+    const S = G.S;
+    if (!S && id !== 'opzioni') return;
+    const st = S && G.stats();
+    switch (id) {
+      case 'squadra': {
+        const io = this.sq && S.party.includes(this.sq) ? this.sq : S.who,
+          H = HEROES[io],
+          t = G.stats(io),
+          camp = h => (h === S.who ? 'Guida' : S.team.includes(h) ? 'In campo' : 'In attesa'),
+          // Ste e Mirk al PC: si vedono, ma non si possono scegliere
+          via = S.via?.h || [];
+        const b = this.shell(
+          id,
+          'Squadra',
+          `<div class="two"><div><p class="muted">Tu guidi un eroe, altri tre lo seguono: in battaglia siete in quattro. Chi resta in attesa può entrare con il comando Cambio. ${alTocco() ? 'Tocca il ritratto di un compagno' : 'Premi T'} per guidare un altro.</p>${ORDER.filter(h => S.party.includes(h))
+            .map(h => `<button class="er ${h === io ? 'on' : ''}" data-h="${h}"><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${camp(h)}</em></button>`)
+            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa nell’officina di Vero</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Arti</h3>${H.ab
+            .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[4]}`}</b><small>${a[3]}</small></div></div>`)
+            .join('')}<h3>Tutto per tutto: ${MODI[io].n}</h3><p class="muted">Con un terzo della vita o meno, fino alla fine. Oppure dopo un turno di ${CONCENTRA[0]}, per ${DURATA} turni.</p>${MODI[io].arti.map(a => `<div class="it">${this.ic('lim')}<div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}<p style="margin-top:12px"><button class="btn s" data-g="${io}" ${io === S.who ? 'disabled' : ''}>Guida ${H.n}</button> <button class="btn s" data-f="${io}" ${io === S.who ? 'disabled' : ''}>${S.team.includes(io) ? 'Lascia riposare' : 'Porta in campo'}</button></p></div></div>`,
+        );
+        this.on(b, 'h', h => {
+          this.sq = h;
+          this.panel(id);
+        });
+        this.on(b, 'g', h => {
+          G.guida(h);
+          this.panel(id);
+        });
+        this.on(b, 'f', h => {
+          G.schiera(h);
+          this.panel(id);
+        });
+        break;
+      }
+      case 'zaino': {
+        const sl = { arma: 'Arma', armatura: 'Armatura', amuleto: 'Amuleto' };
+        const cmp = i => {
+          const e = S.eq[i.slot];
+          const d = (i.dmg || i.arm || 0) - (e?.dmg || e?.arm || 0);
+          return d ? `<b style="color:${d > 0 ? '#2f6a22' : '#9a2a1a'}">${d > 0 ? '+' : ''}${d}</b>` : '';
+        };
+        const b = this.shell(
+          id,
+          'Zaino',
+          `<div class="two"><div><h3>Equipaggiato</h3>${Object.keys(sl)
+            .map(k => (S.eq[k] ? this.row(S.eq[k], '') : `<div class="it"><i></i><div><b>${sl[k]}</b><small>Nessun oggetto</small></div></div>`))
+            .join(
+              '',
+            )}<h3>Squadra, livello ${S.lvl}</h3><p class="muted">L'equipaggiamento vale per tutti gli eroi. Qui sotto i valori di ${esc(G.P.n)}.</p><div class="kv"><b>${money(S.oro)}</b><span>nella borsa</span><b>${S.pot}</b><span>pozioni</span><b>${st.hp}</b><span>punti vita</span><b>${Math.round(st.dmg * st.base)}</b><span>danno base</span><b>${st.arm}</b><span>armatura</span><b>${st.crit.toFixed(0)}%</b><span>colpo critico</span></div></div><div>${Object.keys(OGG).filter(k => S.items[k] > 0).length ? '<h3>Scorte</h3>' : ''}${Object.entries(OGG).filter(([k]) => S.items[k] > 0).map(([k, o]) => `<div class="it"><i style="background:${o.c}"></i><div><b>${o.n}${S.items[k] > 1 ? ` ×${S.items[k]}` : ''}</b><small>${o.d}</small></div>${o.uso ? `<button class="btn s" data-og="${k}">Usa</button>` : ''}</div>`).join('')}<h3>Equipaggiamento (${S.inv.length})</h3>${S.inv.length ? S.inv.map((i, n) => this.row(i, `${cmp(i)}<button class="btn s" data-eq="${n}">Usa</button>`)).join('') : '<p class="muted">Lo zaino è vuoto. I nemici e i forzieri lasciano oggetti.</p>'}</div></div>`,
+        );
+        this.on(b, 'og', k => {
+          G.oggetto(k);
+          this.panel(id);
+        });
+        this.on(b, 'eq', n => {
+          G.equip(S.inv[+n]);
+          this.panel(id);
+        });
+        break;
+      }
+      case 'talenti': {
+        const io = this.sq && S.party.includes(this.sq) ? this.sq : S.who,
+          A = HEROES[io].ab,
+          b = this.shell(
+            id,
+            'Arti',
+            `<div class="two"><div><h3>Attributi${S.pts ? `, ${S.pts} punti da spendere` : ''}</h3>${Object.entries(ATTR)
+              .map(([k, a]) => `<div class="it"><div><b>${a[0]} ${S.attr[k]}</b><small>${a[1]}</small></div><button class="btn s" data-at="${k}" ${S.pts ? '' : 'disabled'} aria-label="Aumenta ${a[0]}">+1</button></div>`)
+              .join('')}<h3>Tecniche della squadra</h3>${Object.entries(PASSIVE)
+              .map(([k, p]) => `<div class="it"><div><b>${p[0]} ${S.sk[k] || 0}/${p[2]}</b><small>${p[1]}</small></div><button class="btn s" data-sk="${k}" ${S.sp && (S.sk[k] || 0) < p[2] ? '' : 'disabled'}>Impara</button></div>`)
+              .join('')}</div><div><h3>Arti${S.sp ? `, ${S.sp} punti da spendere` : ''}</h3><p>${ORDER.filter(h => S.party.includes(h))
+              .map(h => `<button class="tab ${h === io ? 'on' : ''}" data-h="${h}">${HEROES[h].n}</button>`)
+              .join('')}</p>${A.map(a => {
+              const r = G.rank(io, a);
+              return `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${r ? `, grado ${r}` : ''}</b><small>${a[3]} Costa ${a[2]} PM.${r ? '' : ` Si impara al livello ${a[4]}.`}</small></div><button class="btn s" data-ab="${a[0]}" ${S.sp && r && r < 4 ? '' : 'disabled'}>Migliora</button></div>`;
+            }).join('')}</div></div>`,
+          );
+        this.on(b, 'h', h => {
+          this.sq = h;
+          this.panel(id);
+        });
+        this.on(b, 'at', k => {
+          S.attr[k]++;
+          S.pts--;
+          this.panel(id);
+        });
+        this.on(b, 'sk', k => {
+          S.sk[k] = (S.sk[k] || 0) + 1;
+          S.sp--;
+          this.panel(id);
+        });
+        this.on(b, 'ab', k => {
+          const n = io + '.' + k;
+          S.sk[n] = (S.sk[n] || 1) + 1;
+          S.sp--;
+          this.panel(id);
+        });
+        break;
+      }
+      case 'diario': {
+        this.shell(id, 'Diario', STORY.journal());
+        break;
+      }
+      case 'mappa':
+        this.travel(false);
+        break;
+      case 'mezzi': {
+        const L = disponibili(G),
+          b = this.shell(
+            id,
+            'Mezzi e cavalcature',
+            `<p class="muted">${alTocco() ? 'Il pulsante con la sella fa montare e smontare' : 'V per montare e smontare'} sull’ultimo mezzo scelto. Si combatte a piedi, ma chi viene travolto comincia la battaglia già ammaccato.</p>${Object.entries(MEZZI)
+              .map(([k, m]) => {
+                const ho = L.includes(k),
+                  su = G.P?.cav?.k === k;
+                return `<div class="mz ${ho || m.acqua ? '' : 'no'}">${svg(m.acqua ? 'barca' : k)}<div><b>${m.n}</b><small>${ho || m.acqua ? (alTocco() ? m.d.replace('Spazio per', 'Capriola per') : m.d) : m.come + '.'}</small><i><u style="width:${Math.round((m.v * Math.max(m.su, m.fuori)) / 0.19)}%"></u></i></div>${m.acqua ? '' : `<button class="btn s" data-mz="${k}" ${ho && (su || sella(G) || (G.P?.cav && G.P.cav.k !== 'barca')) ? '' : 'disabled'}>${su ? 'Scendi' : 'In sella'}</button>`}</div>`;
+              })
+              .join('')}`,
+          );
+        this.on(b, 'mz', k => {
+          this.closeAll();
+          if (G.P.cav?.k === k) scendi(G);
+          else monta(G, k);
+        });
+        break;
+      }
+      case 'menu': {
+        const b = this.shell(
+          id,
+          'Menu',
+          `<div class="two"><div class="menu2" style="display:grid;gap:8px"><button class="btn" data-m="riprendi">Riprendi</button><button class="btn" data-m="salva">Salva la partita</button><button class="btn" data-m="opzioni">Opzioni</button><button class="btn" data-m="codice">Codice di salvataggio</button><button class="btn" data-m="titolo">Torna al titolo</button><div class="ex"></div></div><div><h3>Comandi</h3><div class="kv${alTocco() ? ' toc' : ''}">${alTocco() ? DITA : TASTI}</div></div></div>`,
+        );
+        this.on(b, 'm', m => {
+          if (m === 'riprendi') this.closeAll();
+          if (m === 'salva') {
+            G.save();
+          }
+          if (m === 'opzioni') this.panel('opzioni');
+          if (m === 'titolo') {
+            G.save(true);
+            this.closeAll();
+            this.title();
+          }
+          if (m === 'codice') {
+            q('.ex', b).innerHTML =
+              '<p class="muted">Copia questo codice per riprendere la partita su un altro dispositivo.</p><textarea id="code" readonly></textarea><button class="btn s">Copia</button>';
+            q('#code', b).value = G.code();
+            q('.ex button', b).onclick = e => {
+              q('#code', b).select();
+              navigator.clipboard?.writeText(q('#code', b).value).then(
+                () => {
+                  e.target.textContent = 'Copiato';
+                },
+                () => {},
+              );
+            };
+          }
+        });
+        break;
+      }
+      case 'opzioni': {
+        const s = G.set,
+          b = this.shell(
+            id,
+            'Opzioni',
+            `<div class="opt"><label>Musica<input id="om" type="range" min="0" max="1" step=".05" value="${s.m}"></label><label>Effetti<input id="os" type="range" min="0" max="1" step=".05" value="${s.s}"></label><label>Sensibilità telecamera<input id="oc" type="range" min=".3" max="2.5" step=".1" value="${s.sens}"></label><label>Inverti asse verticale<span><button class="btn s" id="oi">${s.inv ? 'Sì' : 'No'}</button></span></label><label>Qualità grafica<span>${['Bassa', 'Media', 'Alta'].map((t, i) => `<button class="btn s ${s.q === i ? 'on' : ''}" data-q="${i}">${t}</button> `).join('')}</span></label></div>`,
+            false,
+          );
+        for (const [i, k] of [
+          ['om', 'm'],
+          ['os', 's'],
+          ['oc', 'sens'],
+        ])
+          q('#' + i, b).oninput = e => {
+            s[k] = +e.target.value;
+            G.applySet0();
+          };
+        q('#oi', b).onclick = e => {
+          s.inv = !s.inv;
+          e.target.textContent = s.inv ? 'Sì' : 'No';
+          G.applySet0();
+        };
+        this.on(b, 'q', v => {
+          s.q = +v;
+          G.applySet();
+          this.panel(id);
+        });
+        break;
+      }
+    }
+  },
+  travel(go) {
+    if (G.festa) return this.toast('La festa è qui! La strada può aspettare.');
+    const S = G.S,
+      F = S.flags,
+      carro = go;
+    // con la mappa di Ste e Mirk il Bisonte arriva dovunque
+    go ||= !!F.mappa_ok && G.mode === 'play' && !(G.fight > 0) && !G.bossE;
+    const b = this.shell(
+      carro ? 'viaggio' : 'mappa',
+      go ? 'Dove si va?' : 'La provincia',
+      `<div class="world">${STORY.mappaSVG()}${Object.entries(STORY.luoghi)
+        .map(([k, p]) => {
+          const m = STORY.puoi(k),
+            qui = k === paeseDi(G.zoneId);
+          return `<button data-z="${k}" class="${STORY.meta() === k ? 'ok' : ''}" style="left:${p[0]}%;top:${p[1]}%" ${go && !m && !qui ? '' : 'disabled'}>${p[2]}<small>${qui ? 'Siete qui' : m || p[3](F)}</small></button>`;
+        })
+        .join('')}${G.zoneId === 'provincia' && G.P ? `<i class="qui" style="left:${suMappa(G.P.p.x, G.P.p.z)[0]}%;top:${suMappa(G.P.p.x, G.P.p.z)[1]}%"></i>` : ''}</div><p class="muted" style="margin-top:8px">${carro && !F.mappa_ok ? 'Il carro parte subito.' : go ? 'Toccate un paese: Vero vi porta col Bisonte.' : F.mappa_ok ? 'Finché combattete il Bisonte non parte.' : G.zoneId === 'provincia' ? 'Il punto rosso siete voi. Le strade portano alle porte dei paesi.' : 'Per viaggiare raggiungete il carro in piazza, o uscite a piedi dalla porta del paese.'}</p>`,
+      !carro,
+    );
+    // su un telefono in verticale la mappa e' piu' larga dello schermo: si apre sul paese che conta
+    (go && q('.world .ok', b) || q(`[data-z=${paeseDi(G.zoneId)}]`, b))?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    this.on(b, 'z', z => {
+      this.closeAll();
+      G.enter(z);
+    });
+  },
+  shop(n) {
+    const S = G.S;
+    const k = 'shop' + G.zoneId;
+    if (!G[k] || G[k].l !== S.lvl)
+      G[k] = { l: S.lvl, it: ['arma', 'armatura', 'amuleto', 'arma', 'armatura'].map((s, i) => genItem(s, S.lvl + (i > 2 ? 1 : 0), i > 2 ? 2 : 1, G.zoneId)) };
+    const it = G[k].it,
+      buy = i => Math.round(i.val * 2.1),
+      pp = Math.round(22 + S.lvl * 5),
+      // scorte da battaglia, una alla volta
+      altre = { etere: Math.round(60 + S.lvl * 12), coda_fenice: Math.round(110 + S.lvl * 22) };
+    const b = this.shell(
+      'bottega',
+      esc(n),
+      `<p>Avete <b>${money(S.oro)}</b>.</p><div class="two"><div><h3>In vendita</h3><div class="it"><i style="background:#7aff9a"></i><div><b>Pozione</b><small>In battaglia, metà della vita a un compagno. In cammino, un terzo a tutti. Ne hai ${S.pot}.</small></div><button class="btn s" data-po="1" ${S.oro >= pp && S.pot < 12 ? '' : 'disabled'}>${money(pp)}</button></div>${Object.entries(altre).map(([k, c]) => `<div class="it"><i style="background:${OGG[k].c}"></i><div><b>${OGG[k].n}</b><small>${OGG[k].d} Ne hai ${S.items[k] || 0}.</small></div><button class="btn s" data-al="${k}" ${S.oro >= c && (S.items[k] || 0) < 9 ? '' : 'disabled'}>${money(c)}</button></div>`).join('')}${it.map((i, x) => this.row(i, `<button class="btn s" data-b="${x}" ${S.oro >= buy(i) ? '' : 'disabled'}>${money(buy(i))}</button>`)).join('')}</div><div><h3>Vendi dal tuo zaino</h3>${S.inv.length ? `<button class="btn s" data-all="1">Vendi tutto il comune e il pregiato</button>` : '<p class="muted">Niente da vendere.</p>'}${S.inv.map((i, x) => this.row(i, `<button class="btn s" data-s="${x}">${money(i.val)}</button>`)).join('')}</div></div>`,
+      false,
+    );
+    this.on(b, 'po', () => {
+      S.oro -= pp;
+      S.pot++;
+      snd.sfx('coin');
+      this.shop(n);
+    });
+    this.on(b, 'al', k => {
+      S.oro -= altre[k];
+      S.items[k] = (S.items[k] || 0) + 1;
+      snd.sfx('coin');
+      this.shop(n);
+    });
+    this.on(b, 'b', x => {
+      const i = it[x];
+      S.oro -= buy(i);
+      it.splice(x, 1);
+      S.inv.push(i);
+      snd.sfx('coin');
+      this.shop(n);
+    });
+    this.on(b, 's', x => {
+      S.oro += S.inv.splice(x, 1)[0].val;
+      snd.sfx('coin');
+      this.shop(n);
+    });
+    this.on(b, 'all', () => {
+      for (const i of S.inv.filter(i => i.rar < 2)) S.oro += i.val;
+      S.inv = S.inv.filter(i => i.rar > 1);
+      snd.sfx('coin');
+      this.shop(n);
+    });
+    return new Promise(r => {
+      this.onClose = r;
+      if (G.fast)
+        setTimeout(() => {
+          this.closeAll();
+          r();
+        }, 1);
+    });
+  },
+  death() {
+    setTimeout(
+      () => {
+        const d = $(
+          '<div class="end"><h2>La squadra è a terra</h2><p>Ma il tempo è fermo, e questo venerdì ricomincia sempre. Ripartite dall\'ultima edicola, con tutto ciò che avete trovato.</p><button class="btn">Rialzatevi</button></div>',
+        );
+        q('button', d).onclick = () => {
+          d.remove();
+          G.retry();
+        };
+        q('button', d).focus();
+        this.dd = d;
+      },
+      G.fast ? 1 : 1300,
+    );
+  },
+
+  ic(k) {
+    return `<div class="ic">${svg(k)}</div>`;
+  },
+  sound: snd,
+};
+export const D = {
+  say: (w, t) => UI.line(w, t),
+  ask: o => UI.choose(o),
+};
