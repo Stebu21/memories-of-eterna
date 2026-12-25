@@ -93,7 +93,7 @@ js/ui.js, js/audio.js, js/data.js
 tools/          serve.mjs, playtest.mjs and its bot.js, mappa/ (the map of the story, PHP and QGIS)
 ```
 
-When a file is added or changed, raise the version in `CACHE` and update `FILES` in `sw.js`.
+When a file is added or changed, raise the version in `CACHE` and update `FILES` in `sw.js`. A new release also changes `VERSIONE` in `js/data.js`, shown on the title screen, and `package.json`.
 
 ## The map
 

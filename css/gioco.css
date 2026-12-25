@@ -134,3 +134,4 @@ body.touch:has(.hud:not(.off)):not(:has(.scr,.pc,.end,.title,.cine)) #joy{displa
 .mz{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #8a6a3455}.mz svg{width:48px;height:48px;stroke:#7a3a20}.mz b,.mz small{display:block}.mz b{font-size:19px;color:#5a1c12}.mz i{display:block;height:6px;border-radius:3px;background:#8a6a3433;margin-top:6px;max-width:260px}.mz u{display:block;height:100%;border-radius:3px;background:#b0502c;max-width:100%}.mz.no svg,.mz.no i{opacity:.35}.mz .btn{min-width:104px}
 .touch .b-sella{--x:276px;--y:114px;--d:50px;display:none!important}.touch.puosella .b-sella{display:grid!important}.touch.insella .b-sella{box-shadow:0 0 0 3px #ffe0a0,0 3px 10px #0008}
 @media(orientation:portrait){.touch .b-sella{--x:26px;--y:344px}}
+.title small.ver{opacity:.65;font-size:13px;margin-top:4px}
