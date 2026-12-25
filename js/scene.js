@@ -50,7 +50,7 @@ export function titolo() {
   const s = G.saved();
   this.scr = document.createElement('div');
   this.scr.className = 'title';
-  this.scr.innerHTML = `<h1>Memories<br>of Eterna</h1><h2>I Sigilli delle Ore</h2><nav class="menu">${s ? `<button data-a="cont">Continua, livello ${+s.lvl}</button>` : ''}<button data-a="new">Nuova avventura</button><button data-a="code">Carica da codice</button><button data-a="opt">Opzioni</button></nav><small>Per Riki, Fabri e Mirk. Compagni di tante avventure.</small>`;
+  this.scr.innerHTML = `<h1>Memories<br>of Eterna</h1><h2>I Sigilli delle Ore</h2><nav class="menu">${s ? `<button data-a="cont">Continua: Ste e ${HEROES[s.pro].n}, livello ${+s.lvl}</button>` : ''}<button data-a="new">Nuova avventura</button><button data-a="code">Carica da codice</button><button data-a="opt">Opzioni</button></nav><small>Per Riki, Fabri e Mirk. Compagni di tante avventure.</small><small class="ori">In orizzontale si gioca meglio: gira il telefono.</small>`;
   R.append(this.scr);
   snd.music('titolo');
   this.on(this.scr, 'a', async a => {
@@ -79,9 +79,36 @@ export function titolo() {
       return;
     }
     this.sicuro = 0;
-    await apertura();
-    G.newGame();
+    this.scr.style.display = 'none';
+    const pro = await scegli();
+    if (!pro) return this.title();
+    await apertura(pro);
+    G.newGame(pro);
     this.go();
+  });
+}
+/* ---------- Chi parte con Ste ---------- */
+const PARTENZE = {
+  riki: ['Varese', 'Tre tramonti uguali, e il suo migliore amico che ha qualcosa da dirgli.'],
+  fabri: ['Castiglione Olona', 'Elly è chiusa nella Collegiata. Ed è un po’ colpa sua.'],
+  mirko: ['Jerago', 'Vero è salita al castello per «un’oretta». Tre giorni fa.'],
+};
+function scegli() {
+  return new Promise(r => {
+    const e = document.createElement('div');
+    e.className = 'eroi';
+    e.innerHTML = `<h2>Chi parte con Ste?</h2><p>Ste c’è sempre. Tu guidi l’amico che scegli, e la storia comincia nel suo paese. Gli altri li ritrovate per strada.</p><div>${Object.entries(PARTENZE)
+      .map(([h, [l, t]]) => `<button data-h="${h}" style="--c:${HEROES[h].c}"><img src="img/${h}.jpg" alt=""><span><b>${HEROES[h].n}</b><em>${HEROES[h].t}, ${l}</em><small>${t}</small></span></button>`)
+      .join('')}</div><button data-h="" class="ind">Indietro</button>`;
+    e.onclick = v => {
+      const b = v.target.closest('[data-h]');
+      if (!b) return;
+      snd.sfx('quest');
+      e.remove();
+      r(b.dataset.h);
+    };
+    R.append(e);
+    e.querySelector('button').focus({ preventScroll: true });
   });
 }
 export async function parti() {
@@ -90,11 +117,11 @@ export async function parti() {
   this.scr = null;
   G.focus = G.cine = null;
   const S = G.S;
-  await G.enter(S.flags.intro_done ? S.zone : 'accademia', { at: S.check?.z === S.zone ? S.check.p : null });
+  await G.enter(S.flags.intro_done || S.flags.prologo ? S.zone : 'accademia', { at: S.check?.z === S.zone ? S.check.p : null });
 }
 
 /* ---------- Apertura ---------- */
-export async function apertura() {
+export async function apertura(pro = 'riki') {
   snd.music('sacromonte');
   UI.scr?.remove();
   G.mode = 'cine';
@@ -134,7 +161,7 @@ export async function apertura() {
     ['samarate', () => V(A(20)[0] - 9, 4, A(20)[1]), () => V(A(14)[0] + 5, 2.4, A(14)[1]), () => V(A(-6)[0], 3, A(-6)[1]), () => V(A(-6)[0], 5, A(-6)[1]), 'La Notte.', () => capo('boss_drago_acciaio', ...A(-6)), 1],
     ['lago', V(-2, 1.9, -9.4), V(-1.4, 2.6, -7), V(-3.4, 2, -17), V(-6, 7, -40), 'Per farle ripartire servono gli amici giusti.', () => {
       attore(HEROES.ste.look, -3.9, -15.4, Math.PI).p.y = 0.6;
-      attore(HEROES.riki.look, -2.7, -15, Math.PI).p.y = 0.6;
+      attore(HEROES[pro].look, -2.7, -15, Math.PI).p.y = 0.6;
     }],
   ];
   const X = v => (typeof v === 'function' ? v() : v);
@@ -268,7 +295,8 @@ export async function matrimonio() {
   const aspettaArrivo = async e => {
     for (let i = 0; i < 400 && e.goal; i++) await sleep(G.fast ? 1 : 60);
   };
-  for (const [i, [w, t]] of WEDDING.entries()) {
+  for (const [i, [w, t, c]] of WEDDING.entries()) {
+    if (!G.vale(c)) continue;
     if (t.startsWith('Accanto a Ste')) taglia(V(-0.4, 2.3, -5.2), V(0.4, 1.35, -14), V(0, 0, -1.2));
     else if (t.startsWith('Si aprono le porte')) {
       sposa.nascosto = 0;

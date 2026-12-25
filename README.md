@@ -8,16 +8,21 @@ A third-person 3D action RPG that runs in the browser, in Italian. Version 4 kee
 
 ## Plot
 
-On Friday evening, the eve of Ste and Sofia's wedding in the church of Daverio, next to Villa Morotti, the witch Eterna takes over the Santuario del Sacro Monte and freezes time. She was once a bride whose groom never came. Ste goes through Varese and the nearby towns to recover the four Seals of Time (Alba, Meriggio, Vespro, Notte). Along the way he reunites the group:
+On Friday evening, the eve of Ste and Sofia's wedding in the church of Daverio, next to Villa Morotti, the witch Eterna takes over the Santuario del Sacro Monte and freezes time. She was once a bride whose groom never came. Ste goes through Varese and the nearby towns to recover the four Seals of Time (Alba, Meriggio, Vespro, Notte). Along the way he reunites the group.
 
-- **Riki**: Ste's oldest friend, with him from the start.
-- **Fabri and Elly**: they join at the Collegiata. Pasq, also met there, forges the rings.
-- **Vero and Mirk (Mirko)**, her husband and the engineer of the group: they join at the Castello.
-- **Sofia**: she joins at the Officina.
+Ste is always in the party. The player chooses who sets out with him, and leads that friend:
 
-Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to her mechanic's workshop in Gallarate, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
+| Friend | Starts in | Prologue |
+|---|---|---|
+| **Riki** | Varese | Clear the road to the Academy |
+| **Fabri** | Castiglione Olona | Elly is locked in the Collegiata, partly through his fault: play for the town, drive the ghosts away, go for help |
+| **Mirk** (Mirko) | Jerago | His wife Vero is stuck in the castle: build two barricades, go for help |
 
-Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Mirk, one at a time, to be his witnesses, and Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
+The three openings meet at the Academy, in front of Rettore Cid, and from there the story is one. The friends who were not chosen join on the way: Riki at the Lazzaretto, Pasq, Fabri and Elly at the Collegiata, Vero and Mirk at the Castello, Sofia at the Officina. Dialogues change with the choice. All eight are at the campfire every time.
+
+Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to her mechanic's workshop in Gallarate, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party, so whoever leads Mirk leads Vero for a while: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
+
+Once everyone is together, the group gathers around a campfire. Ste asks Riki, Fabri and Mirk, one at a time, to be his witnesses. The friend who set out with him is asked last, and the player picks the answer. Sofia chooses Vero, Martina and Alessia. Fabri and Elly bring their son Edo. After the final battle against Eterna on the Sacro Monte, time starts again. The party arrives in Daverio, a new village on the map with the church, Villa Morotti and its park. Ste enters the church, and the wedding and ending credits follow.
 
 ## Platforms
 
@@ -38,16 +43,18 @@ Graphics quality can be changed in Menu → Opzioni.
 |---|---|---|
 | Move, run | WASD, Shift | drag on the left half |
 | Camera | mouse, wheel to zoom | drag on the right half |
-| Attack (three-hit combo) | left click, F | Colpo |
-| Block; at the last instant it stuns | right click, Q | Para |
-| Dodge | Space | Schiva |
+| Attack (three-hit combo) | left click, F | sword |
+| Block; at the last instant it stuns | right click, Q | shield, hold |
+| Dodge | Space | round arrow |
 | Abilities | 1 2 3 4 | the four icons |
-| Limit move, when the hourglass is full | G | Limite |
-| Switch hero | T | Cambia |
-| Potion | R | flask icon |
-| Lock on an enemy | Tab | Mira |
+| Limit move, when the hourglass is full | G | hourglass |
+| Switch hero | T | portrait of a companion |
+| Potion | R | flask |
+| Lock on an enemy | Tab | crosshair |
 | Talk, use | E | tap the prompt |
-| Party, bag, abilities, journal, map | C, I, K, J, M | Menu |
+| Party, bag, abilities, journal, map | C, I, K, J, M | menu button, round map |
+
+On a phone the buttons sit in an arc around the right thumb and work while the left one is moving. Both orientations are supported; landscape shows more.
 
 ## Features
 
@@ -57,7 +64,7 @@ Graphics quality can be changed in Menu → Opzioni.
 - **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Vero's workshop in Gallarate.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
-- **Saves**: automatic, manual, and a code to move a game to another device. Saves of version 4.0 still work; those of version 3 do not carry over.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 and 4.1 still work; those of version 3 do not carry over.
 - **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
 
 ## Structure
@@ -93,11 +100,12 @@ php tools/mappa/mappa.php        # strade.geojson → percorsi.geojson and js/ma
 
 ## Tests
 
-`tools/playtest.mjs` uses Playwright to play the whole story by itself, from the Academy to the wedding, and saves a picture of each place. It works without a graphics card.
+`tools/playtest.mjs` uses Playwright to play the whole story by itself, from the prologue to the wedding, and saves a picture of each place. It works without a graphics card.
 
 ```sh
 npm install --no-save playwright
-npm test
+npm test                 # sets out with Riki
+EROE=fabri npm test      # or mirko
 ```
 
 ## Credits and licences

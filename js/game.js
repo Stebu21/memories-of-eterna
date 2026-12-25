@@ -16,6 +16,11 @@ const V = new THREE.Vector3(),
 // salvataggi delle versioni precedenti: abilità di Mirk rinominate e capitolo della mappa
 function migra(s) {
   if (!s?.flags) return s;
+  // le partite nate prima della scelta sono cominciate con Ste e Riki
+  if (!['riki', 'fabri', 'mirko'].includes(s.pro)) {
+    s.pro = 'riki';
+    s.flags.da_riki = 1;
+  }
   const f = s.flags;
   for (const [a, b] of [['liana', 'granata'], ['spore', 'mine'], ['radici', 'carica'], ['rovo', 'ponte']])
     if (s.sk?.['mirko.' + a]) {
@@ -229,12 +234,14 @@ export const G = (window.ETERNA = {
       e => {
         snd.start();
         document.body.classList.add('touch');
-        for (const t of e.changedTouches)
+        // nei dialoghi basta toccare un punto qualunque
+        if (UI.dl) UI.adv?.();
+        else for (const t of e.changedTouches)
           if (t.clientX < innerWidth * 0.42 && id === null) {
             id = t.identifier;
             sx = t.clientX;
             sy = t.clientY;
-            J.style.cssText = `display:block;left:${sx}px;top:${sy}px`;
+            J.style.cssText = `left:${sx}px;top:${sy}px;opacity:1`;
           } else look = { i: t.identifier, x: t.clientX, y: t.clientY };
         e.preventDefault();
       },
@@ -265,7 +272,7 @@ export const G = (window.ETERNA = {
         if (t.identifier === id) {
           id = null;
           this.mob = { x: 0, y: 0 };
-          J.style.display = 'none';
+          J.style.cssText = J.firstElementChild.style.cssText = '';
         }
         if (look?.i === t.identifier) look = null;
       }
@@ -308,9 +315,18 @@ export const G = (window.ETERNA = {
     if (w?.rar > 1) o.wg = RAR[w.rar][1];
     return o;
   },
-  newGame() {
+  // l'amico scelto all'inizio, che parte con Ste; gli altri si ritrovano per strada
+  get pro() {
+    return this.S?.pro || 'riki';
+  },
+  // condizione di una battuta: vedi l'inizio di trama.js
+  vale(c) {
+    return !c || c.split(' ').every(k => (k[0] === '+' ? this.S.party.includes(k.slice(1)) : k[0] === '-' ? !this.S.party.includes(k.slice(1)) : k[0] === '!' ? !k.slice(1).split(',').includes(this.pro) : k.split(',').includes(this.pro)));
+  },
+  newGame(pro = 'riki') {
     this.S = {
       v: 1,
+      pro,
       lvl: 1,
       xp: 0,
       pts: 0,
@@ -322,13 +338,13 @@ export const G = (window.ETERNA = {
       eq: {},
       pot: 4,
       items: {},
-      who: 'ste',
-      team: ['riki'],
-      party: ['ste', 'riki'],
+      who: pro,
+      team: ['ste'],
+      party: ['ste', pro],
       hpf: {},
       lim: 0,
-      zone: 'accademia',
-      flags: {},
+      zone: { riki: 'varese', fabri: 'castiglione', mirko: 'jerago' }[pro],
+      flags: { ['da_' + pro]: 1, prologo: 1 },
       quests: {},
       got: {},
       q: {},
@@ -492,7 +508,7 @@ export const G = (window.ETERNA = {
       P.vig = this.stats().vig;
       snd.sfx('lvl');
       this.fx.emit(P.p.x, P.p.y + 1, P.p.z, '#ffd76a', { n: 70, sp: 5, up: 4, life: 1.2, g: 3 });
-      UI.banner(`Livello ${S.lvl}`, ab ? `Nuove abilità per tutta la squadra. ${HEROES[P.h].n}: ${ab[1]}.` : 'Premi K per spendere i punti.');
+      UI.banner(`Livello ${S.lvl}`, ab ? `Nuove abilità per tutta la squadra. ${HEROES[P.h].n}: ${ab[1]}.` : document.body.classList.contains('touch') ? 'Tocca il tuo nome per spendere i punti.' : 'Premi K per spendere i punti.');
     }
     UI.dirty = 1;
   },
@@ -534,6 +550,7 @@ export const G = (window.ETERNA = {
     return ['alba', 'meriggio', 'vespro', 'notte'].filter(k => F['sigillo_' + k]).length;
   },
   zlvl() {
+    if (this.S.flags.prologo) return 1;
     const base = { varese: 0, vedano: 0, castiglione: 1, jerago: 2, gallarate: 2.5, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
     return 1 + Math.max(base, this.zoneId === 'varese' ? this.sigilli() * 0.6 : 0) * 1.6;
   },
@@ -959,6 +976,8 @@ export const G = (window.ETERNA = {
       this.shake = 0.8;
       this.bossE = null;
       for (const x of this.foes()) if (x !== e) this.kill(x);
+      // un capo non lascia mai la squadra con l'equipaggiamento di tre paesi prima
+      for (const k of ['arma', 'armatura']) if (!(S.eq[k]?.lvl > S.lvl - 2)) this.gainItem(genItem(k, S.lvl, 1, this.zoneId));
       this.fx.emit(e.p.x, e.p.y + 2, e.p.z, e.D.c, { n: 160, sp: 11, up: 5, life: 1.8, size: 0.22 });
     } else {
       const q = Math.random();
@@ -1120,6 +1139,7 @@ export const G = (window.ETERNA = {
   },
   async retry() {
     UI.closeAll();
+    this.S.pot = Math.max(3, this.S.pot);
     await this.enter(this.zoneId, { at: this.S.check?.z === this.zoneId ? this.S.check.p : null });
   },
 
