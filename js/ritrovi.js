@@ -1,4 +1,4 @@
-// Caffè Lucioni a Castiglione, l'Università dell'Insubria a Varese, la casa di Cinzia e Mario a Samarate.
+// Caffè Lucioni a Castiglione, l'Università dell'Insubria a Varese, la casa dei genitori di Sofia a Samarate.
 import { TAU } from './core.js';
 import { ARMI } from './models.js';
 import { HOUSES, LAND, aiuola, casa, fiamma, latif, panca, siepe } from './luoghi.js';
@@ -207,13 +207,13 @@ LAND.varese = (w, k) => {
   panca(w, k, 10.4, 67, -2.2);
 };
 
-/* ---------- Samarate: la casa di Cinzia e Mario ---------- */
+/* ---------- Samarate: la casa dei genitori di Sofia ---------- */
 const samarate = LAND.samarate;
 LAND.samarate = (w, k) => {
   samarate(w, k);
   const [gx, gz] = w.S.casa;
   villetta(w, k, {
-    muro: '#f3d9c4', tetto: '#8e4a34', persiane: '#2f6f78', basso: '#b4694c', civico: '105', via: 'via C. Ferrini', telaio: '#2f6f78',
+    muro: '#f3d9c4', tetto: '#8e4a34', persiane: '#2f6f78', basso: '#b4694c', civico: 'via Ferrini', telaio: '#2f6f78',
     fiori: [['#f0a0b8', '#e0463a', '#f6f0e0'], ['#8ad0a8', '#f6f0e0', '#c89af0']],
     albero: (kk, r) => {
       // ciliegio in fiore, rimasto a venerdì
@@ -227,7 +227,7 @@ LAND.samarate = (w, k) => {
     cx = gx + Math.sin(v) * 8,
     cz = gz + Math.cos(v) * 8;
   k.at(cx, y, cz, v, () => {
-    insegna(w, k, -2.6, 1.55, 0.37, 0.6, 0.24, 'MACCHI', { sfondo: '#d8b45a', c: '#3a2014', bordo: 0, telaio: '#8a6a2a' });
+    insegna(w, k, -2.6, 1.55, 0.37, 0.6, 0.24, 'GENITORI DI SOFIA', { sfondo: '#d8b45a', c: '#3a2014', bordo: 0, telaio: '#8a6a2a' });
     k.at(3.15, 1.5, 0.3, 0, () => ARMI.scopa(k, 0, '#5affc8'), 0, 0.16, 1.1);
   });
   w.lamps.push([cx, y + 2.6, cz, '#8affc8']);

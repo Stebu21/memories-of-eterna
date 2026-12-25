@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '4.6.0';
+export const VERSIONE = '4.6.1';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -46,13 +46,13 @@ export const HEROES = {
   },
   fabri: {
     n: 'Fabri', t: 'Ranger', el: 'freccia', arti: 'Caccia', pm: 0.95, c: '#6fe08a', hp: 1, dm: 0.96, spd: 1.08, ranged: '#a8f08a', freccia: 1, reach: 15,
-    d: 'Ranger della valle dell’Olona: cappuccio verde, arco e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Jin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
+    d: 'Ranger della valle dell’Olona: cappuccio verde, arco e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Gin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
     look: { skin: '#cf9a78', hair: '#1a1512', beard: 3, coat: '#4d6b3a', trim: '#a8763c', hat: 'ranger', off: 'arco', skirt: 0.34, gonna: 0.7, quiver: 1, pants: '#4a3a2c', boots: '#3a271a', belt: '#5a3a20', glove: '#5a3a20', gloved: 1, cape: '#2c5a34', capeL: 0.72, bulk: 0.95 },
     ab: [
       ['raffica', 'Raffica', 16, 'Cinque frecce, una dietro l’altra. Trovano la strada da sole.', 1],
-      ['agguato', 'Jin e Whiskey!', 18, 'I gatti saltano addosso a un nemico e ne fanno una preda: per tre turni i colpi critici fioccano.', 1],
+      ['agguato', 'Gin e Whiskey!', 18, 'I gatti saltano addosso a un nemico e ne fanno una preda: per tre turni i colpi critici fioccano.', 1],
       ['pioggia', 'Pioggia di Frecce', 30, 'Il cielo si riempie di frecce: tre ondate su tutti, e qualcuno rallenta.', 3],
-      ['fusa', 'Fusa', 34, 'Jin e Whiskey fanno le fusa. Funziona meglio delle bende: guarisce tutti, e continua per tre turni.', 5],
+      ['fusa', 'Fusa', 34, 'Gin e Whiskey fanno le fusa. Funziona meglio delle bende: guarisce tutti, e continua per tre turni.', 5],
     ],
   },
   elly: {
@@ -163,7 +163,7 @@ export const OGG = {
 };
 export const RICORDI = {
   anello: ['Anello di Fidanzamento', 'Ste lo tiene in tasca da venerdì. Tutti i venerdì.'],
-  cuscino: ['Cuscino delle Fedi', 'Lo porteranno all’altare Jin e Whiskey, i gatti di Fabri. Se quel giorno ne avranno voglia.'],
+  cuscino: ['Cuscino delle Fedi', 'Lo porteranno all’altare Gin e Whiskey, i gatti di Fabri. Se quel giorno ne avranno voglia.'],
   fedi: ['Fedi Nuziali', 'Forgiate da Pasq con un filo d’oro del Sigillo del Meriggio.'],
   bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
   mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
