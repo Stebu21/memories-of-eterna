@@ -11,8 +11,8 @@ export const ATTR = {
 export const HEROES = {
   ste: {
     n: 'Ste', t: 'Stregone', c: '#a98aff', hp: 0.95, dm: 1.08, spd: 1, ranged: '#a98aff', tinte: ['#5aa8ff', '#ff5a72', '#b07aff'], reach: 16, sup: 'area',
-    d: 'Il più forte stregone uscito dall’Accademia del Sacro Monte, e lo sa. Divisa nera, capelli bianchi dritti in testa e una benda sugli occhi: le ore le vede lo stesso. Niente bastone, bastano le mani. Promesso sposo di Sofia, l’unica che lo fa arrossire.',
-    look: { skin: '#dba585', hair: '#eef1f8', barba: '#2c2118', beard: 3, hs: 'ritti', eyes: '#5ac0ff', eyeE: 1, hat: 'benda', coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
+    d: 'Il più forte stregone uscito dall’Accademia del Sacro Monte, e lo sa. Divisa nera, capelli neri a spazzola, barba corta e una benda sugli occhi: le ore le vede lo stesso. Niente bastone, bastano le mani. Promesso sposo di Sofia, l’unica che lo fa arrossire.',
+    look: { skin: '#dba585', hair: '#1b181d', barba: '#231c1b', beard: 3, hs: 'spazzola', eyes: '#5ac0ff', eyeE: 1, hat: 'benda', coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
     ab: [
       ['ora_blu', 'Ora Blu', 22, 7, 'Riavvolge il tempo in un punto: i nemici ci vengono trascinati dentro.', 1],
       ['ora_rossa', 'Ora Rossa', 24, 6, 'Fa scorrere un’ora in un istante: l’urto spazza via tutti.', 1],
