@@ -11,15 +11,15 @@ export const ATTR = {
 export const HEROES = {
   ste: {
     n: 'Ste', t: 'Stregone', c: '#a98aff', hp: 0.95, dm: 1.08, spd: 1, ranged: '#a98aff', tinte: ['#5aa8ff', '#ff5a72', '#b07aff'], reach: 16, sup: 'area',
-    d: 'Il più forte stregone uscito dall’Accademia del Sacro Monte, e lo sa. Divisa nera, capelli neri a spazzola, barba corta e una benda sugli occhi: le ore le vede lo stesso. Niente bastone, bastano le mani. Promesso sposo di Sofia, l’unica che lo fa arrossire.',
-    look: { skin: '#dba585', hair: '#1b181d', barba: '#231c1b', beard: 3, hs: 'spazzola', eyes: '#5ac0ff', eyeE: 1, hat: 'benda', coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
+    d: 'Il più forte stregone uscito dall’Accademia del Sacro Monte, e lo sa. Divisa nera, capelli corti, barba corta e un orologio ricamato sulla schiena: le ore le sente arrivare prima degli altri. Niente bastone, bastano le mani. Promesso sposo di Sofia, l’unica che lo fa arrossire.',
+    look: { skin: '#dba585', hair: '#1b181d', barba: '#231c1b', beard: 3, ciocche: '#2b2527', hs: 'normali', eyes: '#5a3620', eyeE: 0, coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
     ab: [
       ['ora_blu', 'Ora Blu', 22, 7, 'Riavvolge il tempo in un punto: i nemici ci vengono trascinati dentro.', 1],
       ['ora_rossa', 'Ora Rossa', 24, 6, 'Fa scorrere un’ora in un istante: l’urto spazza via tutti.', 1],
       ['istante', 'Istante Infinito', 30, 13, 'Tra te e loro il tempo non passa: niente ti raggiunge per tre secondi, e chi è vicino si ferma.', 3],
       ['crepuscolo', 'Crepuscolo', 45, 18, 'Il blu e il rosso si toccano. Resta un viola che cancella tutto in linea retta.', 5],
     ],
-    lim: ['Fine del Tempo', 'Ste si abbassa la benda. Le ore si fermano a guardare.'],
+    lim: ['Fine del Tempo', 'Ste alza una mano. Le ore si fermano a guardare.'],
   },
   riki: {
     n: 'Riki', t: 'Samurai', c: '#ff6a5a', hp: 1.08, dm: 1.1, spd: 1.04, reach: 2.8, slash: '#ffc0b0', sup: 'taglio',
