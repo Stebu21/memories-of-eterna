@@ -149,7 +149,9 @@ export const L = {
       op = altezza() > innerWidth ? q('.opz', E.r).getBoundingClientRect() : null;
     // mentre si agisce bastano le barre: i nomi servono per scegliere
     const solo = E.cmd.classList.contains('via') && !E.pila?.length && !E.mirato,
-      alt = solo ? 20 : 44;
+      alt = solo ? 20 : 44,
+      // il nome intero deve stare sotto i cerchi dei turni
+      tetto = (E.sotto || 54) + (solo ? 14 : 44);
     E.ne.classList.toggle('solo', solo);
     for (const [e, { b }] of E.nem) {
       // durante un colpo contano solo i due che si affrontano
@@ -158,11 +160,11 @@ export const L = {
       const s = UI.proj(V.set(e.p.x, e.p.y + 2.05 * (e.D.m.kind && e.D.m.kind !== 'wolf' ? 0.85 : 1) * (e.D.m.h || 1) * (e.elite ? 1.35 : 1) + 0.2, e.p.z));
       b.style.visibility = s.v ? '' : 'hidden';
       let x = clamp(s.x, 52, innerWidth - 52),
-        y = clamp(s.y, altezza() < 480 ? 96 : altezza() * 0.13, altezza() * 0.7);
-      for (const p of su) if (Math.abs(p[0] - x) < 88 && Math.abs(p[1] - y) < alt) {
+        y = clamp(s.y, tetto, altezza() * 0.7);
+      for (const p of su) if (Math.abs(p[0] - x) < 98 && Math.abs(p[1] - y) < alt) {
           // sopra all'altra, o di fianco se in alto non c'e' posto
-          if (p[1] - alt > (altezza() < 480 ? 104 : altezza() * 0.12)) y = p[1] - alt;
-          else x = p[0] + (x < p[0] ? -92 : 92);
+          if (p[1] - alt >= tetto) y = p[1] - alt;
+          else x = p[0] + (x < p[0] ? -99 : 99);
         }
       if (op && y - 40 < op.bottom) x = Math.min(x, op.left - 52);
       su.push([x, y]);
@@ -182,6 +184,7 @@ export const L = {
     E.libT = t + 400;
     E.libV = via2;
     E.libW = w + h * 9999;
+    E.sotto = (q('.giro li.ora', E.r)?.getBoundingClientRect().bottom || 50) + 4;
     const fine = E.r.classList.contains('fine'),
       box = e => (e && !fine ? e.getBoundingClientRect() : null),
       gi = box(q('.giro li.ora', E.r)),
@@ -191,7 +194,8 @@ export const L = {
       op = box(q('.opz', E.r)),
       alto = h > w,
       su = Math.max(gi?.bottom || 0, ca?.bottom || 0) + (fine ? h * 0.08 : ca ? 14 : h < 480 ? 40 : 50),
-      giu = Math.min(la?.top ?? h, cm?.top ?? h) - 8,
+      // in orizzontale lo spazio e' poco: le gambe possono finire dietro ai comandi, le teste e i nemici no
+      giu = Math.min(la?.top ?? h, cm?.top ?? h) + (cm && !alto ? h * 0.15 : -8),
       R = (x0, x1, y1) => ({ x0: x0 / w, x1: x1 / w, y0: Math.min(su, h * 0.4) / h, y1: Math.min(y1, h * 0.97) / h }),
       // in verticale i tre pulsanti stanno in colonna a destra
       dx = alto && op ? op.left - 4 : w - 14;
@@ -436,7 +440,7 @@ export const L = {
     this.esegue();
     E.r.classList.add('fine');
     const d = $(
-      `<div class="vinta"><h2>Vittoria</h2><div class="kv"><b>${xp}</b><span>esperienza</span>${B.oro ? `<b>${money(B.oro)}</b><span>nella borsa</span>` : ''}${B.pozioni ? `<b>+${B.pozioni}</b><span>pozion${B.pozioni > 1 ? 'i' : 'e'}</span>` : ''}</div><div class="bar xp"><i></i></div>${a > da ? `<p class="liv">Livello ${a}! <small>Punti da spendere: ${S.pts + S.sp}</small></p>` : ''}${nuove.map(t => `<p>${t}</p>`).join('')}${B.bottino.map(i => `<p class="bo"><i style="background:${RAR[i.rar][1]}"></i><b>${esc(i.name)}</b> <small>${esc(statLine(i))}</small></p>`).join('')}<button class="btn">Avanti</button></div>`,
+      `<div class="vinta"><h2>Vittoria</h2><div class="kv"><b>${xp}</b><span>esperienza</span>${B.oro ? `<b>${money(B.oro)}</b><span>nella borsa</span>` : ''}${B.pozioni ? `<b>+${B.pozioni}</b><span>pozion${B.pozioni > 1 ? 'i' : 'e'}</span>` : ''}</div><div class="bar xp"><i></i></div>${a > da ? `<p class="liv">Livello ${a}! <small>Fra un attimo scegliete come crescere</small></p>` : ''}${nuove.map(t => `<p>${t}</p>`).join('')}${B.bottino.map(i => `<p class="bo"><i style="background:${RAR[i.rar][1]}"></i><b>${esc(i.name)}</b> <small>${esc(statLine(i))}</small></p>`).join('')}<button class="btn">Avanti</button></div>`,
       E.r,
     );
     const x = q('.xp i', d);
