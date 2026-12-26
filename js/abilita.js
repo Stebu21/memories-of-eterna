@@ -923,13 +923,13 @@ function luna3d(G, x, z, h, c, r) {
   }, G.yaw || 0);
 }
 // i gatti della valle: partono da dietro Fabri e attraversano il campo, ognuno verso un nemico
-const MANTI = [['#3a3a40', '#5a5a62', '#ffd24a'], ['#c8803a', '#f0d8b0', '#8ae08a'], ['#e8e2d6', '#c8b89a', '#6ac8ff'], ['#84878c', '#a2a5aa', '#ffb43a'], ['#5a3f2e', '#8a6a4a', '#c8f08a']];
+const MANTI = [['#3a3a40', '#5a5a62', '#ffd24a', 'gatto_nero'], ['#c8803a', '#f0d8b0', '#8ae08a', 'gatto_rosso'], ['#e8e2d6', '#c8b89a', '#6ac8ff', 'gin'], ['#84878c', '#a2a5aa', '#ffb43a', 'whiskey'], ['#5a3f2e', '#8a6a4a', '#c8f08a', 'gatto_rosso']];
 function branco(G, P, F, l) {
   const n = 10,
     S = { x: F.z, z: -F.x },
     L = Array.from({ length: n }, (_, i) => {
-      const [coat, petto, occhi] = MANTI[i % 5],
-        r = build({ kind: 'gatto', coat, trim: coat, petto, occhi, collare: '#2f9e5a', tigre: i % 2, h: 0.95 + (i % 3) * 0.14, fase: i });
+      const [coat, petto, occhi, mod] = MANTI[i % 5],
+        r = build({ kind: 'gatto', mod: 'b_' + mod, coat, trim: coat, petto, occhi, collare: '#2f9e5a', tigre: i % 2, h: 0.95 + (i % 3) * 0.14, fase: i });
       r.group.visible = false;
       G.scene.add(r.group);
       const e = l[i % l.length],

@@ -26,9 +26,9 @@ void RE_IndirectDiffuse_Toon(const in vec3 irradiance,const in vec3 geometryPosi
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Toon
 `;
 /* ---------- Le piastre dipinte ---------- */
-// quattordici motivi da 512 in un'unica texture a strati: rgb = quanto schiarire o scaldare la tinta (meta' = niente), a = rilievo o sagoma
-export const PIASTRE = { intonaco: 0, conci: 1, assi: 2, coppi: 3, ferro: 4, foglie: 5, roccia: 6, marmo: 7, selciato: 8, terra: 9, prato: 10, pelo: 11, ciuffo: 12, erba: 13 };
-const strati = new THREE.DataArrayTexture(new Uint8Array(4 * 4 * 14 * 4).fill(128), 4, 4, 14);
+// sedici motivi da 512 in un'unica texture a strati: rgb = quanto schiarire o scaldare la tinta (meta' = niente), a = rilievo o sagoma
+export const PIASTRE = { intonaco: 0, conci: 1, assi: 2, coppi: 3, ferro: 4, foglie: 5, roccia: 6, marmo: 7, selciato: 8, terra: 9, prato: 10, pelo: 11, ciuffo: 12, erba: 13, squame: 14, piume: 15 };
+const strati = new THREE.DataArrayTexture(new Uint8Array(4 * 4 * 16 * 4).fill(128), 4, 4, 16);
 strati.wrapS = strati.wrapT = THREE.RepeatWrapping;
 strati.needsUpdate = true;
 export const uTile = { value: strati };
@@ -43,14 +43,14 @@ export const piastre = (async () => {
   try {
     const [C, H] = await Promise.all([leggi('piastre.webp'), leggi('rilievo.webp')]),
       L = 512 * 512 * 4,
-      d = new Uint8Array(L * 14);
-    for (let n = 0; n < 14; n++) {
+      d = new Uint8Array(L * 16);
+    for (let n = 0; n < 16; n++) {
       const a = C(n),
         h = H(n);
       d.set(a, n * L);
       for (let i = 0; i < L; i += 4) d[n * L + i + 3] = h[i];
     }
-    const t = new THREE.DataArrayTexture(d, 512, 512, 14);
+    const t = new THREE.DataArrayTexture(d, 512, 512, 16);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.magFilter = THREE.LinearFilter;
     t.minFilter = THREE.LinearMipmapLinearFilter;

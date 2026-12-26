@@ -6,8 +6,8 @@ import { UI } from './ui.js';
 import { postoGatto } from './cavalcature.js';
 
 const DATI = [
-  { n: 'Gin', lato: -1, look: { kind: 'gatto', coat: '#84878c', trim: '#6c6f75', petto: '#a2a5aa', zampe: '#94979c', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
-  { n: 'Whiskey', lato: 1, look: { kind: 'gatto', coat: '#66686d', trim: '#3f4145', petto: '#85878c', occhi: '#ffb43a', collare: '#d9822b', tigre: 1, h: 1.08, fase: 2.4 } },
+  { n: 'Gin', lato: -1, look: { kind: 'gatto', mod: 'b_gin', coat: '#84878c', trim: '#6c6f75', petto: '#a2a5aa', zampe: '#94979c', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
+  { n: 'Whiskey', lato: 1, look: { kind: 'gatto', mod: 'b_whiskey', coat: '#66686d', trim: '#3f4145', petto: '#85878c', occhi: '#ffb43a', collare: '#d9822b', tigre: 1, h: 1.08, fase: 2.4 } },
 ];
 export const togli = G => {
   for (const c of G.gatti || []) {

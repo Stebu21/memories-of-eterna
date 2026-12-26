@@ -3,7 +3,8 @@
 // Offre la stessa interfaccia di Rig (js/models.js), cosi' il gioco non si accorge della differenza.
 import { THREE, TAU, clamp, damp } from './core.js';
 import { U, envMat } from './gfx.js';
-import { Kit, weapon, ANIM, PERSONE } from './models.js';
+import { Kit, weapon, ANIM, PERSONE, BESTIE } from './models.js';
+import './bestie.js';
 import { lamaLuce } from './creature.js';
 
 const S = Math.sin,
@@ -129,7 +130,7 @@ export const pronti = L => Promise.all([...new Set(L)].filter(Boolean).map(n => 
 
 PERSONE.pronti = pronti;
 // tutto quello che e' stato chiesto finora (con un limite: una rete lenta non blocca il gioco)
-PERSONE.attesa = (max = 15000) => Promise.race([Promise.all(Object.values(archivio).map(a => a.p)), new Promise(r => setTimeout(r, max))]);
+PERSONE.attesa = (max = 15000) => Promise.race([Promise.all([...Object.values(archivio), ...Object.values(BESTIE.archivio)].map(a => a.p)), new Promise(r => setTimeout(r, max))]);
 // la memoria dei telefoni e' poca: si tengono solo i modelli della zona e gli eroi
 PERSONE.sgombera = tieni => {
   for (const [n, a] of Object.entries(archivio))
@@ -138,13 +139,14 @@ PERSONE.sgombera = tieni => {
       a.h.tex.dispose();
       delete archivio[n];
     }
+  BESTIE.sgombera();
 };
 
 /* ---------- Materiali ---------- */
-const RUMORE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+export const RUMORE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float v2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
 // luce morbida a due toni, bordo d'ombra caldo sulla pelle, riflesso a banda sui capelli, lampi sul metallo
-const LUCE = `
+export const LUCE = `
 float gT,gS,gM,gL,gC;
 void RE_Direct_Toon(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in ToonMaterial material,inout ReflectedLight reflectedLight){
   float d=dot(geometryNormal,directLight.direction);
