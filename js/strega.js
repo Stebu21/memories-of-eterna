@@ -227,7 +227,7 @@ async function decollo() {
   await riprendi();
 }
 // un'inquadratura con la visuale libera: prova l'angolo voluto e poi quelli accanto, finche' niente sta in mezzo
-function libera(w) {
+export function libera(w) {
   const W = G.world,
     pena = a => {
       let n = 0;

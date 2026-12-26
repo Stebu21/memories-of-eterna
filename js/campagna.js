@@ -439,7 +439,7 @@ export function obiettivoCampagna(ST) {
     P = G.P.p,
     g = st.gara;
   if (g) return { t: 'La corsa delle ore', d: `Cerchio ${g.i + 1} di ${GIRO.length}, ${g.t.toFixed(0)} s`, p: GIRO[g.i], y: 5.4 };
-  if (f.game_done) return { t: 'La provincia', d: `Luoghi scoperti: ${scoperti()} su ${Object.keys(LUOGHI).length}` };
+  if (f.game_done && !ST.meta()) return { t: 'La provincia', d: `Luoghi scoperti: ${scoperti()} su ${Object.keys(LUOGHI).length}` };
   const m = f.prologo ? 'varese' : ST.meta(),
     [, x, z] = portaVicina(m, P.x, P.z);
   return { t: `Verso ${NOMI[m]}`, d: disponibili(G).length || f.prologo ? 'Seguite la strada fino alla porta' : 'Seguite la strada, o chiedete un cavallo ad Agnese', p: [x, z], y: 7 };

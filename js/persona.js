@@ -360,8 +360,12 @@ export class Persona {
   }
   // stesso taglio, altri colori: la stoffa principale e i capelli si ritingono al volo
   tingi(h) {
-    if (!h.tinta) return;
     const u = this.mat.userData.u;
+    if (this.o.vernice) {
+      const c = new THREE.Color(this.o.vernice);
+      u.uVelo.value.set(c.r, c.g, c.b, 0.7);
+    }
+    if (!h.tinta) return;
     for (const [k, nuovo, base] of [['uT1', this.o.coat, h.tinta[0]], ['uT2', this.o.hair, h.tinta[1]]]) {
       if (!nuovo || !base || nuovo === base) continue;
       const a = new THREE.Color(nuovo),

@@ -515,7 +515,8 @@ function cadi(B, e) {
     for (const x of vivi(B.ne)) if (x !== e) cadi(B, x);
     // un capo non lascia mai la squadra con l'equipaggiamento di tre paesi prima
     // ogni capo lascia un Cuore d'Ora: quanti ne restano lo dice js/armi.js
-    if (e.id !== 'boss_eterna') B.cuore = 1;
+    // alla rivincita con un'Ora Avanzata il Cuore non c'e' piu'
+    if (e.id !== 'boss_eterna' && !S.flags[e.id + '_ok']) B.cuore = 1;
     if (e.id !== 'boss_eterna') B.oro += Math.round(e.D.mez ? 80 + e.lvl * 34 : 130 + e.lvl * 60);
     if (e.id !== 'boss_eterna') for (const k of ['arma', 'armatura']) if (!(S.eq[k]?.lvl > S.lvl - 2)) B.bottino.push(genItem(k, S.lvl, 1, G.zoneId));
     G.fx.emit(e.p.x, e.p.y + 2, e.p.z, e.D.c, { n: 160, sp: 11, up: 5, life: 1.8, size: 0.22 });
@@ -1048,12 +1049,17 @@ async function turnoCapo(B, a) {
     B.vista = { k: 'capo', a };
     G.zone({ x: a.p.x, z: a.p.z, r: a.r + 5, delay: 0.6, c: D.c, burst: 1 });
     await att(1.1);
+    // chi rimanda si riprende un po'
+    if (D.recupera) {
+      cura(B, a, a.max * D.recupera);
+      await att(0.5);
+    }
   }
   // il colpo preparato al turno prima
   if (a.carica) {
     const k = a.carica;
     a.carica = null;
-    await mossa(B, a, CAPI[k][0], CAPI[k][1], null, k);
+    await mossa(B, a, D.mosse?.[k] || CAPI[k][0], CAPI[k][1], null, CAPI[k][1].fx || k);
     await torna(a);
     return risposte(B, a);
   }
@@ -1065,7 +1071,8 @@ async function turnoCapo(B, a) {
   let k = D.pat[(a.pj = (a.pj ?? -1) + 1) % D.pat.length];
   if (a.ph && a.pj % 4 === 3 && !CAPI[k][1].carica) k = 'furia';
   if (k === 'summon' && (vivi(B.ne).length > 2 || (a.sm = (a.sm || 0) + 1) > (a.ph ? 3 : 2))) k = D.pat[++a.pj % D.pat.length];
-  const [nome, R] = CAPI[k];
+  const R = CAPI[k][1],
+    nome = D.mosse?.[k] || CAPI[k][0];
   if (R.passo) {
     G.fx.emit(a.p.x, a.p.y + 1.5, a.p.z, D.c, { n: 60, sp: 5, g: 0 });
     snd.sfx('ice');
@@ -1100,7 +1107,13 @@ async function turnoCapo(B, a) {
     B.costo = 75;
     return att(1);
   }
-  await mossa(B, a, nome, R, R.b === 'uno' ? copre(B, bersaglio(B)) : null, k);
+  await mossa(B, a, nome, R, R.b === 'uno' ? copre(B, bersaglio(B)) : null, R.fx || k);
+  // un'ora rubata: la squadra slitta indietro nel giro
+  if (R.ritardo)
+    for (const e of vivi(B.ar)) {
+      e.att += (R.ritardo / vel(e)) * 10;
+      UI.num(e, 'In ritardo', STATI.lento[1]);
+    }
   await torna(a);
   await risposte(B, a);
 }

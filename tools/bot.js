@@ -9,7 +9,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // alle domande del capitolo della mappa risponde giusto, alle altre la prima voce
 G.pickOpt = o => Math.max(0, o.findIndex(t => /PHP|QGIS/.test(t)));
 
-export const bot = { abilita: 0.6, piedi: 0, sconfitte: 0, diario: [], mosse: {}, lotte: [], oro: 0 };
+export const bot = { abilita: 0.6, piedi: 0, dopo: 0, sconfitte: 0, diario: [], mosse: {}, lotte: [], oro: 0 };
 let griglia = null,
   via = null,
   ingressi = 0,
@@ -214,10 +214,10 @@ G.enter = (id, o) => {
   return entra(id, o);
 };
 
-// gioca per un po' di secondi veri, fermandosi alla fine della storia
+// gioca per un po' di secondi veri, fermandosi alla fine della storia; con bot.dopo, quando anche le Ore Avanzate sono chiuse
 export async function gioca(secondi) {
   const fine = performance.now() + secondi * 1000,
-    finita = () => G.S.flags.game_done && !G.festa && G.mode === 'play';
+    finita = () => G.S.flags[bot.dopo ? 'lunedi_ok' : 'game_done'] && !G.festa && !G.STORY.occupato && G.mode === 'play';
   for (let n = 0; performance.now() < fine && !finita(); n++) {
     turno();
     G.frame(DT);

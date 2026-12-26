@@ -58,11 +58,11 @@ BESTIE.sgombera = () => {
 
 /* ---------- Pelle ---------- */
 // il motivo (scaglie, piume, pelo, pietra, ferro) corre dalla testa alla coda e si posa da tre lati, senza cuciture
-const VERTICE = 'attribute vec2 dati;attribute vec4 tinta;varying vec3 vR,vRN,vK;varying float vM,vL;uniform vec3 uCas[4];uniform float uCasN;';
-const COLORE = `{float ca=floor(tinta.a*255.+.5);vec3 k=tinta.rgb;k=mix(k/12.92,pow((k+.055)/1.055,vec3(2.4)),step(.04045,k));if(ca>.5&&uCasN>.5)k*=2.*uCas[int(ca)-1];vK=k;vM=dati.x;vL=dati.y/50.;}`;
+const VERTICE = 'attribute vec2 dati;attribute vec4 tinta;varying vec3 vR,vRN,vK;varying float vM,vL;uniform vec3 uCas[4];uniform float uCasN;uniform vec4 uVern;';
+const COLORE = `{float ca=floor(tinta.a*255.+.5);vec3 k=tinta.rgb;k=mix(k/12.92,pow((k+.055)/1.055,vec3(2.4)),step(.04045,k));if(ca>.5&&uCasN>.5)k*=2.*uCas[int(ca)-1];k=mix(k,uVern.rgb*(.06+1.5*dot(k,vec3(.3,.55,.15))),uVern.a*step(dati.y,25.));vK=k;vM=dati.x;vL=dati.y/50.;}`;
 function pelle(fitto) {
   const m = new THREE.MeshToonMaterial();
-  m.userData.u = { uFlash: { value: 0 }, uDis: { value: 0 }, uFit: { value: fitto }, uCas: { value: [1, 2, 3, 4].map(() => new THREE.Color(1, 1, 1)) }, uCasN: { value: 0 } };
+  m.userData.u = { uFlash: { value: 0 }, uDis: { value: 0 }, uFit: { value: fitto }, uCas: { value: [1, 2, 3, 4].map(() => new THREE.Color(1, 1, 1)) }, uCasN: { value: 0 }, uVern: { value: new THREE.Vector4(0, 0, 0, 0) } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u, { uRim: U.rim, uTile, uTime: U.time });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERTICE).replace('#include <project_vertex>', COLORE + 'vR=position;vRN=normal;\n#include <project_vertex>');
@@ -105,7 +105,7 @@ function pelle(fitto) {
 const orlo = u => {
   const m = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uCas: u.uCas, uCasN: u.uCasN });
+    Object.assign(s.uniforms, { uCas: u.uCas, uCasN: u.uCasN, uVern: u.uVern });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\n' + VERTICE)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${COLORE}{mvPosition.xyz+=normalize(transformedNormal)*clamp(-mvPosition.z*.0012,.0018,.02)*step(vL,.6);gl_Position=projectionMatrix*mvPosition;}`);
@@ -116,6 +116,12 @@ const orlo = u => {
 };
 
 /* ---------- Vestizione ---------- */
+// la stessa scultura con un'altra mano di colore: le parti accese restano com'erano
+function vernicia(c, v) {
+  if (!c) return;
+  const k = new THREE.Color(c);
+  v.set(k.r, k.g, k.b, 0.78);
+}
 function indossa(R, h) {
   R.scu = h;
   h.uso++;
@@ -141,6 +147,7 @@ function indossa(R, h) {
     u.uCasN.value = 1;
     h.caselle.forEach((k, i) => u.uCas.value[i].set(R.o[k] || '#ffffff'));
   }
+  vernicia(R.o.vernice, u.uVern.value);
   R.mat = R.mesh.material = m;
   R.ink.material = orlo(u);
   const sk = new THREE.Skeleton(R.b, h.inv.map(a => a.clone())),

@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '5.5.0';
+export const VERSIONE = '5.6.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -170,6 +170,7 @@ export const RICORDI = {
   bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
   bottiglia: ['Bottiglia del Primo Anno', 'Dalla cantina di Arte e degustazione. La apre Fabri, al matrimonio. L’anno sull’etichetta è tornato al suo posto.'],
   badge: ['Badge del Laboratorio Rosso', 'Di plastica, mezzo smagnetizzato. Apre una porta sola, al secondo piano dell’Insubria. Dietro c’è scritto: «rosso2».'],
+  calendario: ['Foglio del Lunedì', 'Strappato dal calendario del Lunedì in persona. Dietro c’è scritto, a matita: «Dopo il caffè».'],
   mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
 };
 
@@ -211,6 +212,11 @@ export const FOES = {
   boss_spirito: { n: 'Lo Spirito di Vino', ph: 'Va giù tutto d’un fiato', boss: 1, m: { mod: 'b_spirito', kind: 'spirito', coat: '#6e1233', trim: '#e8b84a', eyes: '#ffe27a', h: 1.5 }, hp: 640, d: 21, sp: 3, rg: 8, w: 0.8, cd: 1.4, xp: 230, r: 1.3, c: '#f0607a', pat: ['spin', 'rain', 'volley', 'summon', 'spiral'], sum: 'spettro' },
   boss_bisonte: { n: 'Il Bisonte', ph: 'Il motore va su di giri', boss: 1, m: { mod: 'b_bisonte', kind: 'truck', coat: '#e0a020', trim: '#23262c', eyes: '#ff4a2a', h: 1.5 }, hp: 830, d: 24, sp: 4, rg: 5.4, w: 0.8, cd: 1.35, xp: 290, r: 2.4, c: '#ffb03a', pat: ['charge', 'slam', 'volley', 'charge', 'lines', 'spin', 'rain'] },
   boss_drago_acciaio: { n: 'Drago d’Acciaio', ph: 'Turbine al massimo', boss: 1, m: { kind: 'dragon', mod: 'b_drago', coat: '#8a979c', trim: '#3a464e', h: 2.5 }, hp: 900, d: 25, sp: 3.4, rg: 6, w: 0.8, cd: 1.3, xp: 320, r: 2.6, c: '#ff7a3a', pat: ['breath', 'charge', 'rain', 'spin', 'volley', 'slam'] },
+  /* le Ore Avanzate, dopo i titoli di coda (js/dopo.js). vernice: ritinge il modello; mosse: come chiamano i loro attacchi */
+  ora_buca: { n: 'L’Ora Buca', ph: 'Il vuoto si allarga', boss: 1, m: { mod: 'b_golem', vernice: '#5f7fd8', golem: 1, statua: 1, coat: '#7a86b0', glowC: '#a8d0ff', h: 2.6 }, hp: 760, d: 24, sp: 3.2, rg: 4.4, w: 0.9, cd: 1.4, xp: 340, r: 1.6, c: '#7ab0ff', pat: ['vuoto', 'slam', 'rain', 'vuoto', 'clock'], mosse: { slam: 'Pausa pranzo', rain: 'Cade l’orario', clock: 'Aula vuota' } },
+  ora_punta: { n: 'L’Ora di Punta', ph: 'Tutti i semafori diventano rossi', boss: 1, m: { mod: 'b_bisonte', vernice: '#c03a30', kind: 'truck', coat: '#5a1a1a', trim: '#141216', eyes: '#ff2a1a', h: 1.6 }, hp: 860, d: 25, sp: 4.2, rg: 5.4, w: 0.8, cd: 1.3, xp: 380, r: 2.4, c: '#ff5a3a', pat: ['charge', 'volley', 'breath', 'summon', 'charge', 'lines'], sum: 'automa', mosse: { charge: 'Sorpasso a destra', volley: 'Clacson', breath: 'Gas di scarico', summon: 'Tamponamento a catena', lines: 'Tre corsie' } },
+  ora_legale: { n: 'L’Ora Legale', ph: 'Alle due sono le tre', boss: 1, m: { mod: 'b_cardinale', vernice: '#48d0ae', ghost: 1, coat: '#1f7a68', trim: '#e8f4e0', hat: 'cardinale', eyes: '#d8fff0', weapon: 'pastorale', wg: '#5fe0c0', cape: '#145044', h: 2 }, hp: 900, d: 25, sp: 4.6, rg: 15, w: 0.8, cd: 1.2, xp: 420, r: 1, c: '#5fe0c0', fl: 1, pat: ['ritardo', 'volley', 'blink', 'spiral', 'ritardo', 'clock'], mosse: { volley: 'Marche da bollo', blink: 'Avanti di un’ora', spiral: 'Fuso orario', clock: 'Le due sono le tre' } },
+  lunedi: { n: 'Il Lunedì', ph: 'Altri cinque minuti', recupera: 0.15, boss: 1, m: { mod: 'cavaliere_nero', vernice: '#8fa0c4', scala: 2.3, coat: '#5a6480', hair: '#2a2e3a', trim: '#cfe0ff', metal: '#8a94a8', plate: 1, pauldron: 1, hat: 'cimiero', cape: '#3a4258', weapon: 'spadone', wc: '#dfe8ff', wg: '#9fc0ff', eyes: '#ffffff', orologio: 1, rings: 1, bulk: 1.25, h: 2.4 }, hp: 1500, d: 28, sp: 4.4, rg: 5, w: 0.75, cd: 1, xp: 900, r: 1.4, c: '#9fb4d8', pat: ['posta', 'riunione', 'sveglia', 'charge', 'ritardo', 'spin', 'rain', 'clock'], mosse: { charge: 'Scadenza immediata', ritardo: 'Il treno è in ritardo', spin: 'Giro di telefonate', rain: 'Pioggia, naturalmente', clock: 'Timbrare il cartellino', furia: 'Settimana intera' } },
   boss_eterna: { n: 'Eterna, Strega del Tempo', boss: 1, m: { mod: 'eterna', scala: 1.2, coat: '#3a1a5a', trim: '#f1c40f', skirt: 0.84, fem: 1, hair: '#d8d0ea', hs: 'lunghi', skin: '#d8c8dc', eyes: '#ffd86a', hat: 'strega', cape: '#1a0b2a', weapon: 'clessidra', wg: '#ffd86a', orologio: 1, h: 1.35, bulk: 0.95 }, hp: 700, d: 26, sp: 3.6, rg: 14, w: 0.7, cd: 1.1, xp: 200, r: 0.8, c: '#c08aff', fl: 1, float: 1, pat: ['clock', 'volley', 'blink', 'spiral', 'rain', 'summon'], sum: 'anima' },
   boss_eterna2: { n: 'Eterna Scatenata', ph: 'Compressione del Tempo', boss: 1, m: { mod: 'eterna_rossa', scala: 1.85, coat: '#8a1a30', trim: '#ffd86a', skirt: 0.86, fem: 1, hair: '#f4ecff', hs: 'lunghi', skin: '#e0c8d8', eyes: '#85e1ff', hat: 'strega', cape: '#2a0b1c', weapon: 'falce', wc: '#85c1e9', wg: '#85c1e9', orologio: 1, rings: 1, h: 2.1, bulk: 0.95 }, hp: 820, d: 28, sp: 4, rg: 6, w: 0.75, cd: 1, xp: 0, r: 1.1, c: '#ff6a9a', fl: 1, float: 1, pat: ['clock', 'charge', 'spiral', 'slam', 'rain', 'blink', 'spin', 'volley'] },
 };

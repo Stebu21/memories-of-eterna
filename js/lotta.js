@@ -89,7 +89,7 @@ export const L = {
     E.giro.innerHTML = l
       .map((e, i) =>
         e.team
-          ? `<li class="n${i ? '' : ' ora'}${e.boss ? ' b' : ''}" title="${esc(nome(e))}" style="--c:${e.D.c || '#c86a5a'}"><b>${esc(e.boss ? e.n.replace(/^(Il|La|Ombra del) /, '').slice(0, 2) : e.n.slice(0, 2))}</b><i>${e.sigla}</i></li>`
+          ? `<li class="n${i ? '' : ' ora'}${e.boss ? ' b' : ''}" title="${esc(nome(e))}" style="--c:${e.D.c || '#c86a5a'}"><b>${esc(e.boss ? e.n.replace(/^(Il |La |Ombra del |L’Ora (di )?)/, '').slice(0, 2) : e.n.slice(0, 2))}</b><i>${e.sigla}</i></li>`
           : `<li class="${i ? '' : 'ora'}${e.modo ? ' m' : ''}" title="${esc(e.n)}" style="--c:${HEROES[e.h].c}">${foto(e.h)}</li>`,
       )
       .join('');

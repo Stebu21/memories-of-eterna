@@ -1201,6 +1201,9 @@ function mapMission(f){
 // Testo missione corrente per il menu
 export function missionText(flags){
   const sig = ['sigillo_alba','sigillo_meriggio','sigillo_vespro','sigillo_notte'].filter(s=>flags[s]).length;
+  if (prossimaOra(flags) === 'sacromonte') return 'Le tre crepe sono chiuse, ma al Santuario del Sacro Monte se n’è aperta una quarta. Non è un’ora: è un giorno intero.';
+  if (prossimaOra(flags)) return 'Qualche ora è rimasta fuori dal calendario e ha aperto tre crepe: al Lazzaretto di Vedano, al cotonificio di Gallarate e al castello di Jerago. Chiudetele, nell’ordine che volete.';
+  if (flags.lunedi_ok) return 'È martedì, e avete battuto anche il Lunedì. Le crepe si possono riaprire, se cercate la rivincita.';
   if (flags.game_done) return 'Ste e Sofia sono sposi! Il tempo scorre di nuovo: esplorate liberamente la provincia.';
   if (flags.eterna_vinta) return 'Il tempo scorre di nuovo! Entrate nella chiesa di Daverio, vicino a Villa Morotti: gli invitati aspettano.';
   if (flags.testimoni_ok) return 'I testimoni hanno detto sì! Salite al Sacro Monte, a nord-ovest di Varese, e affrontate Eterna.';
@@ -1219,7 +1222,7 @@ export function missionText(flags){
 
 // Prossima meta per la freccia: mappa di destinazione (o paese da raggiungere)
 export function nextGoal(flags){
-  if (flags.game_done) return null;
+  if (flags.game_done) return prossimaOra(flags);
   if (flags.eterna_vinta) return 'daverio';
   if (!flags.intro_done) return 'accademia';
   if (flags.strega) return 'samarate';
@@ -1293,3 +1296,103 @@ export const STREGA = {
     ['Sofia','Casa mia è quella col ciliegio. Dopo vi presento i miei. Ste, tu li conosci già: raddrizzati il colletto.','+sofy'],
   ],
 };
+
+/* ---------- Dopo i titoli di coda: le Ore Avanzate (js/dopo.js) ---------- */
+// flag: crepa chiusa; su: livelli sopra la squadra; dr: quanto lontano sta il capo; dopo3: si apre quando le altre sono chiuse
+export const ORE = {
+  scena:[
+    ['','La storia è finita, i titoli sono passati. Il campanile, però, continua: undici rintocchi, dodici. Poi un altro.'],
+    ['Riki','Tredici.','+riki'],
+    ['Mirk','Li ho contati anch’io. C’è un’ora in più, e non è di nessuno.','+mirko'],
+    ['Rettore Cid','Ste, mi sentite? Vi parlo dall’orologio che avete ricamato sulla schiena. Funziona nei due sensi: non l’ho mai detto per educazione.'],
+    ['Rettore Cid','Eterna ha tenuto fermo il venerdì per tre giorni. Il tempo è ripartito, ma qualche ora è rimasta fuori dal calendario. E le ore avanzate vanno a male.'],
+    ['Rettore Cid','Hanno aperto tre crepe: al Lazzaretto di Vedano, al cotonificio di Gallarate e al castello di Jerago.'],
+    ['Sofia','Siamo sposati da così poco che ho ancora il riso nei capelli.','+sofy'],
+    ['Ste','Tre crepe, e poi viaggio di nozze. Quanto saranno arrabbiate, queste ore?'],
+    ['Rettore Cid','Più di Eterna. Lei il tempo lo voleva fermare. Loro lo vogliono indietro.'],
+  ],
+  vedano: {
+    n:'L’Ora Buca', capo:'ora_buca', flag:'ora_buca_ok', c:'#7ab0ff', su:0.5, dr:6.5, premio:'armatura',
+    soglia:'Un orologio spaccato galleggia dove stava il guardiano. Dentro non c’è niente. Un niente molto grosso, che vi guarda.',
+    prima:[
+      ['','La crepa si allarga, e ne esce una statua con un vuoto al posto del cuore. Ci si vede attraverso.'],
+      ['L’Ora Buca','NON C’È LEZIONE. NON C’È NIENTE. RESTATE.'],
+      ['Ste','L’Ora Buca. All’università ne avevo quattro a settimana.'],
+      ['Mirk','Ci siamo nate metà delle nostre idee, lì dentro.','+mirko'],
+      ['Riki','E l’altra metà era andare al bar.','+riki'],
+    ],
+    dopo:[
+      ['','La statua si siede, si guarda il buco nel petto e ci trova dentro un pomeriggio libero. Sembra contenta. La crepa si chiude.'],
+      ['Ste','Un’ora senza niente da fare. Quasi mi dispiace.'],
+    ],
+    ancora:'L’Ora Buca torna a non fare niente. Le riesce benissimo.',
+  },
+  gallarate: {
+    n:'L’Ora di Punta', capo:'ora_punta', flag:'ora_punta_ok', c:'#ff5a3a', su:1, dr:9.5, premio:'arma',
+    soglia:'Dalla crepa escono clacson, freni e una voce alla radio che annuncia code fino a Gallarate. Voi siete a Gallarate.',
+    prima:[
+      ['','Due fari rossi si accendono nel buio. Un carro attrezzi nero di fumo esce dalla crepa, in seconda fila.'],
+      ['L’Ora di Punta','SPOSTATEVI. SONO IN RITARDO. SONO SEMPRE IN RITARDO.'],
+      ['Vero','Quello non è il Bisonte. Il Bisonte mette la freccia.','+vero'],
+      ['Mirk','Velocità media quattro chilometri all’ora. Rabbia media: non misurabile.','+mirko'],
+      ['Ste','Allora fermiamola noi, per una volta.'],
+    ],
+    dopo:[
+      ['','Il motore tossisce e si spegne. Dalla radio, una voce incredula: «Traffico scorrevole su tutta la rete.»'],
+      ['Vero','Non lo sentirete mai più. Godetevelo.','+vero'],
+      ['Ste','Crepa chiusa. E neanche una multa.'],
+    ],
+    ancora:'La strada è di nuovo libera. Durerà fino alle sette e mezza.',
+  },
+  jerago: {
+    n:'L’Ora Legale', capo:'ora_legale', flag:'ora_legale_ok', c:'#5fe0c0', su:1.5, dr:6.5, premio:'amuleto',
+    soglia:'Le lancette della crepa saltano avanti di un’ora, da sole. Vi sentite già più stanchi.',
+    prima:[
+      ['','Una figura in toga scende dalla crepa, con un pastorale in una mano e un modulo nell’altra. L’orologio del mastio salta dalle due alle tre.'],
+      ['L’Ora Legale','A norma di legge, un’ora della vostra vita passa a me. In autunno ve la rendo. Forse.'],
+      ['Ste','È lei. Quella che sparisce ogni primavera.'],
+      ['Elly','Ha idea di che cosa fa a un bambino piccolo? Edo per una settimana cena a mezzanotte.','+elly'],
+      ['Fabri','I gatti non l’hanno mai riconosciuta. Mangiano quando dicono loro.','+fabri'],
+    ],
+    dopo:[
+      ['','L’Ora Legale posa il pastorale, timbra il modulo e ve lo consegna. C’è scritto: «Restituita un’ora. Interessi compresi.»'],
+      ['Ste','Un’ora intera. So già con chi passarla.'],
+      ['Sofia','A dormire, Ste.','+sofy'],
+    ],
+    ancora:'L’Ora Legale rende l’ora, controvoglia. Vi lascia la ricevuta.',
+  },
+  sacromonte: {
+    n:'Il Lunedì', capo:'lunedi', flag:'lunedi_ok', c:'#9fb4d8', su:2.5, dr:7.5, dopo3:1,
+    annuncio:[
+      ['Rettore Cid','Ottimo lavoro. Tre su tre. Adesso, della quarta.'],
+      ['Ste','Lo sapevo. C’è sempre una quarta.'],
+      ['Rettore Cid','Si è aperta al Santuario. E non è un’ora: è un giorno intero.'],
+      ['Riki','Quale giorno?','+riki'],
+      ['Rettore Cid','Pensateci. Eterna poteva fermare qualunque momento, e ha scelto il venerdì sera. Da che cosa scappava, secondo voi?'],
+    ],
+    soglia:'La crepa è grande come il portone del Santuario. Dentro è grigio, piove piano, e da qualche parte suona una sveglia. Questo è il nemico più forte di tutti.',
+    prima:[
+      ['','Suona una sveglia. Nessuno riesce a spegnerla. Dalla crepa esce un cavaliere grigio, alto come il portale, col calendario al posto dell’anima.'],
+      ['Il Lunedì','Buongiorno. Avete due minuti?'],
+      ['','Nessuno, nella storia della provincia, ha mai risposto di sì.'],
+      ['Ste','Ecco perché aveva fermato il venerdì. Non voleva l’eternità. Voleva un fine settimana più lungo.'],
+      ['Riki','Adesso un po’ la capisco.','+riki'],
+      ['Mirk','Dopo la domenica viene lui. Sempre. L’ho verificato su tutti i calendari.','+mirko'],
+      ['Pasq','Io il lunedì tengo chiuso.','+pasq'],
+      ['Sofia','Il viaggio di nozze comincia martedì. Togliamolo di mezzo.','+sofy'],
+      ['Il Lunedì','Vedo che siete tutti presenti. Cominciamo.'],
+    ],
+    dopo:[
+      ['','Il Lunedì abbassa la spada e si guarda intorno. Smette di piovere. La sveglia, finalmente, tace.'],
+      ['Il Lunedì','Nessuno mi aveva mai aspettato in otto, prima d’ora. Di solito si girano dall’altra parte.'],
+      ['Ste','Torna fra una settimana. Ma dopo il caffè.'],
+      ['Il Lunedì','Dopo il caffè. Me lo segno.'],
+      ['','Strappa un foglio dal calendario che ha nel petto e ve lo lascia. Poi rientra nella crepa, in punta di piedi. Sotto, il campanile batte l’ora giusta.'],
+      ['Riki','Quindi abbiamo battuto il lunedì.','+riki'],
+      ['Ste','Siamo in ferie, Riki. È diverso. Ma sì.'],
+    ],
+    ancora:'Il Lunedì se ne va. Tornerà fra sette giorni, come sempre.',
+  },
+};
+// la crepa da chiudere adesso, quella consigliata: il paese, oppure niente
+export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte'].find(k => !f[ORE[k].flag]) || null : null);

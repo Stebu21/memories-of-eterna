@@ -30,6 +30,7 @@ export const DEBOLE = {
   tarma: ['fuoco', 'luce'], spoletta: ['lama', 'fuoco'], volpe_latta: ['scoppio', 'ore', 'incanto'], automa: ['scoppio', 'sogno'], falco_acciaio: ['freccia', 'scoppio'], vespa: ['fuoco', 'freccia', 'incanto'],
   guardiano: ['scoppio', 'lama'], anima: ['luce', 'ore'], chimera: ['luce', 'sogno', 'incanto'],
   mez_fungo: ['fuoco', 'lama', 'incanto'], mez_campanaro: ['luce', 'ore', 'freccia'], mez_arpia: ['freccia', 'sogno', 'scoppio'], mez_falena: ['fuoco', 'luce', 'lama'], mez_pressa: ['scoppio', 'incanto', 'lama'], mez_ombra: ['luce', 'sogno', 'incanto'],
+  ora_buca: ['scoppio', 'sogno'], ora_punta: ['ore', 'incanto', 'freccia'], ora_legale: ['luce', 'scoppio'], lunedi: ['fuoco', 'sogno', 'luce'],
   boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_spirito: ['freccia', 'fuoco'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco', 'incanto'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio', 'incanto'],
 };
 
@@ -222,4 +223,10 @@ export const CAPI = {
   blink: ['Passo nel vuoto', { passo: 1 }],
   summon: ['Richiamo', { chiama: 1 }],
   furia: ['Colpo devastante', { b: 'tutti', m: 1.6, carica: 1 }],
+  // le Ore Avanzate; fx: di quale altra mossa ha l'aspetto, ritardo: quanto fa slittare i turni della squadra
+  vuoto: ['Buco nell’orario', { b: 'tutti', m: 0.6, st: [['cieco', 2, 0.4]], fx: 'slam' }],
+  ritardo: ['Un’ora in meno', { b: 'tutti', m: 0.55, ritardo: 45, fx: 'clock' }],
+  posta: ['Posta non letta', { b: 'caso', m: 0.42, n: 7, fx: 'volley' }],
+  riunione: ['Riunione delle nove', { b: 'tutti', m: 0.4, st: [['sonno', 1, 0.45]], fx: 'spiral' }],
+  sveglia: ['La Sveglia', { b: 'tutti', m: 1.9, st: [['lento', 2, 0.6]], carica: 1, fx: 'clock' }],
 };

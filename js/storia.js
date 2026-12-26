@@ -22,6 +22,7 @@ import { arretrati, dono, scendi } from './cavalcature.js';
 import { glow } from './gfx.js';
 import { atrio, entraLab, laboratorio } from './ateneo.js';
 import { borgo, borgoTick, entraBorgo, festaFinita, obiettivoBorgo, discesa } from './borgo.js';
+import { aperta, crepa, daRaccontare, diarioDopo, dopoTitoli, obiettivoDopo } from './dopo.js';
 import * as snd from './audio.js';
 
 const S = () => G.S,
@@ -382,7 +383,7 @@ export const STORY = {
   actor(w) {
     if (!w) return null;
     if (G.talkE?.n === w) return G.talkE;
-    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte'].includes(w) && this.boss) return this.boss;
+    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte', 'L’Ora Buca', 'L’Ora di Punta', 'L’Ora Legale', 'Il Lunedì'].includes(w) && this.boss) return this.boss;
     const h = chiE(w);
     if (h && G.P?.h === h) return G.P;
     return G.ents.find(e => (h ? e.h === h || e.id === h : e.n === w) && e.team === 0) || null;
@@ -508,7 +509,7 @@ export const STORY = {
     this.edicola(sh[0] + Math.cos(a) * 3.4, sh[1] - Math.sin(a) * 3.4);
     if (!aperto) PROVE[id].su(W, this.st);
     else this.intermedio(id);
-    this.arena(id);
+    if (!crepa(this, id)) this.arena(id);
   },
   /* ---------- Il prologo del protagonista ---------- */
   barricata(x, z) {
@@ -1055,7 +1056,7 @@ export const STORY = {
     await festa();
     await titoliDiCoda();
     await G.enter('daverio', { at: [0, -12, 0] });
-    UI.banner('Il Giorno del Sì', 'La provincia è vostra: il tempo scorre di nuovo');
+    if (F().ore_via) UI.banner('Il Giorno del Sì', 'La provincia è vostra: il tempo scorre di nuovo');
   },
 
   /* ---------- Scene ---------- */
@@ -1398,6 +1399,7 @@ export const STORY = {
     }
     if (f.prologo && !S().prol && id === PROLOGO[G.pro].zona) return this.prologo();
     if (id === 'accademia' && !f.intro_done) return this.intro();
+    if (daRaccontare(id)) return dopoTitoli(this);
     if (id === 'borgo') return entraBorgo(this);
     if (id === 'lab_rosso') return entraLab(this);
     if (id === 'varese' && !f.t_lotta) {
@@ -1506,7 +1508,7 @@ export const STORY = {
     if (id === 'casa_sofy') return { t: 'La casa dei genitori di Sofia', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'casa_pasq') return { t: 'La casa di Pasq e Laura', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'caffe') return { t: 'Caffè Lucioni', d: 'Un caffè da Gianna, poi in piazza', p: [0, 5] };
-    if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
+    if (f.game_done) return obiettivoDopo(this) || { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
     const L = this.luoghi[m];
     if (id === 'castiglione' && nextGoal(f) === 'borgo') return { t: 'Arte e degustazione', d: 'Scendete al borgo antico: la gradinata è a est della piazza', p: W.S.borgo, y: 4 };
     if (id !== m) return { t: `Verso ${L[2]}`, d: f.mappa_ok ? 'Aprite la mappa, o prendete la strada' : 'Partite col carro, o a piedi dalla porta', p: this.carro, y: 4.6 };
@@ -1542,19 +1544,19 @@ export const STORY = {
       si = ['riki', 'fabri', 'mirko'].filter(h => f['si_' + h]);
     return `<div class="two"><div><h3>La vigilia${' di Ste e ' + HEROES[G.pro].n}</h3><p>${esc(missionText(f))}</p><h3>I Sigilli delle Ore</h3>${Object.entries(SIG)
       .map(([k, v]) => `<div class="it"><i style="background:${f['sigillo_' + k] ? v[1] : 'transparent'}"></i><div><b>${v[0]}</b><small>${f['sigillo_' + k] ? 'Recuperato' : `${this.luoghi[v[2]][2]}, ancora da recuperare`}</small></div></div>`)
-      .join('')}${r.length ? `<h3>Ricordi</h3>${r.map(k => `<div class="it"><i style="background:#e6c15a"></i><div><b>${RICORDI[k][0]}</b><small>${RICORDI[k][1]}</small></div></div>`).join('')}` : ''}${si.length ? `<h3>Testimoni dello sposo</h3><p>${si.map(h => HEROES[h].n).join(', ')}. Hanno detto sì.</p>` : ''}${diarioCampagna()}</div><div><h3>Missioni dei paesi</h3>${
+      .join('')}${r.length ? `<h3>Ricordi</h3>${r.map(k => `<div class="it"><i style="background:#e6c15a"></i><div><b>${RICORDI[k][0]}</b><small>${RICORDI[k][1]}</small></div></div>`).join('')}` : ''}${si.length ? `<h3>Testimoni dello sposo</h3><p>${si.map(h => HEROES[h].n).join(', ')}. Hanno detto sì.</p>` : ''}${diarioDopo()}${diarioCampagna()}</div><div><h3>Missioni dei paesi</h3>${
       q.length
         ? q.map(k => `<div class="it"><i style="background:${questState(s, k).done ? '#7fc27a' : '#ffd24a'}"></i><div><b>${QUESTS[k].name}, ${QUESTS[k].town}</b><small>${questState(s, k).done ? 'Completata' : `${QUESTS[k].desc} <b>${questProgressText(s, k)}</b>`}</small></div></div>`).join('')
         : '<p class="muted">Nessuna, per ora. Gli abitanti con una luce dorata sopra la testa hanno bisogno di voi.</p>'
     }</div></div>`;
   },
   luoghi: {
-    sacromonte: [...POSTI.sacromonte, 'Sacro Monte', f => (f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
+    sacromonte: [...POSTI.sacromonte, 'Sacro Monte', f => (nextGoal(f) === 'sacromonte' && f.ore_via ? 'La quarta crepa' : f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
     varese: [...POSTI.varese, 'Varese', () => 'La città giardino'],
-    vedano: [...POSTI.vedano, 'Vedano Olona', f => (f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
+    vedano: [...POSTI.vedano, 'Vedano Olona', f => (aperta('vedano') && !f.ora_buca_ok ? 'Una crepa nel tempo' : f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
     castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (f.sigillo_meriggio && !f.arte_ok ? 'Arte e degustazione' : f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
-    jerago: [...POSTI.jerago, 'Jerago', f => (f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
-    gallarate: [...POSTI.gallarate, 'Gallarate', f => (f.mappa_ok ? 'Le Officine Scavello' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
+    jerago: [...POSTI.jerago, 'Jerago', f => (aperta('jerago') && !f.ora_legale_ok ? 'Una crepa nel tempo' : f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
+    gallarate: [...POSTI.gallarate, 'Gallarate', f => (aperta('gallarate') && !f.ora_punta_ok ? 'Una crepa nel tempo' : f.mappa_ok ? 'Le Officine Scavello' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
     samarate: [...POSTI.samarate, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
     daverio: [...POSTI.daverio, 'Daverio', f => (f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
   },
