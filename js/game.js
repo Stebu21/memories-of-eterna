@@ -164,6 +164,9 @@ export const G = (window.ETERNA = {
           if (fps < 34 && this.scale > 0.55) {
             this.scale -= 0.15;
             this.resize();
+          } else if (fps < 27 && PERSONE.bassa < 2) {
+            // non bastano meno punti: modelli piu' leggeri, finche' non si cambia la qualita' a mano
+            PERSONE.bassa++;
           } else if (fps > 57 && this.scale < 1) {
             this.scale = Math.min(1, this.scale + 0.05);
             this.resize();
