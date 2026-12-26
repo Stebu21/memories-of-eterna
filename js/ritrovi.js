@@ -374,6 +374,69 @@ LAND.samarate = (w, k) => {
   });
   w.lamps.push([cx, y + 2.6, cz, '#8affc8']);
 };
+// il cuscino di Spugna, a destra del camino (lo usa anche js/gatti.js)
+export const CUCCIA = [3, -4.5];
+// la cucina ad angolo: basi, piano, lavello sotto i pensili, forno acceso con la cappa, frigorifero
+function cucina(w, k, X, Zf, { legno, verde, rame }) {
+  const base = '#c9bda2',
+    piano = '#7a4e30',
+    ante = '#8fb0a0';
+  const modulo = (x, l, cass) => {
+    k.box(l - 0.03, 0.8, 0.6, x, 0.1, 0.32, { c: base }).box(l - 0.03, 0.1, 0.5, x, 0, 0.3, { c: '#4a3a30' });
+    if (cass) for (let i = 0; i < 3; i++) k.box(l - 0.12, 0.22, 0.03, x, 0.14 + i * 0.26, 0.63, { c: ante }).cyl(0.012, 0.012, 0.2, x, 0.27 + i * 0.26, 0.67, { c: rame, rz: 1.57, mid: 1, s: 6 });
+    else for (const s of [-1, 1]) k.box(l / 2 - 0.09, 0.72, 0.03, x + (s * l) / 4, 0.14, 0.63, { c: ante }).box(l / 2 - 0.25, 0.54, 0.035, x + (s * l) / 4, 0.23, 0.635, { c: base }).sph(0.028, x + s * 0.09, 0.6, 0.68, { c: rame, s: 8 });
+  };
+  const pensile = (x, l, y = 1.75) => {
+    k.box(l - 0.03, 0.85, 0.36, x, y, 0.2, { c: base });
+    for (const s of [-1, 1]) k.box(l / 2 - 0.07, 0.77, 0.03, x + (s * l) / 4, y + 0.04, 0.39, { c: ante }).box(l / 2 - 0.22, 0.58, 0.035, x + (s * l) / 4, y + 0.13, 0.395, { c: base }).sph(0.026, x + s * 0.08, y + 0.14, 0.43, { c: rame, s: 8 });
+    k.box(l, 0.05, 0.42, x, y + 0.85, 0.21, { c: piano, p: 2 });
+  };
+  const piastrelle = l => {
+    for (let q = 0; q < 3; q++) for (let i = 0; i < Math.round(l / 0.3); i++) k.box(0.28, 0.26, 0.02, -l / 2 + 0.15 + i * 0.3, 0.97 + q * 0.27, 0.02, { c: (i + q) % 4 ? '#d8cfba' : verde });
+  };
+  // parete di fondo
+  k.at(7.5, 0, -Zf + 0.02, 0, () => {
+    const L = 4.5;
+    piastrelle(L);
+    modulo(-1.65, 1.2);
+    modulo(0.9, 0.9, 1);
+    modulo(1.8, 0.9);
+    // la cucina a gas: il forno acceso, la torta dentro da tre giorni
+    k.box(1.4, 0.88, 0.64, -0.3, 0, 0.33, { c: '#d8dcdc', p: 4 }).box(1.1, 0.46, 0.04, -0.3, 0.16, 0.65, { c: '#2a2426' }).box(0.86, 0.28, 0.05, -0.3, 0.25, 0.655, { c: '#ffb45a', e: 1.5 }).cyl(0.02, 0.02, 1, -0.3, 0.7, 0.72, { c: '#eef0f0', rz: 1.57, mid: 1, s: 8 });
+    for (let i = 0; i < 5; i++) k.cyl(0.035, 0.035, 0.04, -0.74 + i * 0.22, 0.79, 0.67, { c: '#3a3436', rx: 1.57, mid: 1, s: 10 });
+    k.box(1.42, 0.05, 0.68, -0.3, 0.9, 0.34, { c: '#c4caca', p: 4 });
+    for (const x of [-0.62, 0.02]) for (const z of [0.2, 0.48]) k.cyl(0.11, 0.12, 0.03, x, 0.95, z, { c: '#2a2628', s: 14 });
+    k.cyl(0.2, 0.18, 0.24, -0.62, 0.98, 0.22, { c: rame, s: 18, p: 4 }).cyl(0.21, 0.21, 0.03, -0.62, 1.22, 0.22, { c: '#e8a06a', s: 18 }).sph(0.035, -0.62, 1.28, 0.22, { c: legno, s: 8 });
+    // il piano, con la cappa sopra i fuochi
+    k.box(1.24, 0.07, 0.68, -1.65, 0.9, 0.34, { c: piano, p: 2 }).box(1.86, 0.07, 0.68, 1.33, 0.9, 0.34, { c: piano, p: 2 });
+    k.box(1.5, 0.12, 0.7, -0.3, 1.85, 0.36, { c: rame, p: 4 }).box(1.1, 0.35, 0.52, -0.3, 1.97, 0.28, { c: base }).box(0.62, 2.4, 0.4, -0.3, 2.3, 0.22, { c: base });
+    pensile(-1.65, 1.2);
+    pensile(1.05, 1.2);
+    // tagliere, pane, limoni
+    k.box(0.5, 0.03, 0.3, 1, 0.97, 0.36, { c: '#c89a60', p: 2 }).sph(0.15, 1.02, 1.06, 0.36, { c: '#c8843f', ky: 0.6, kx: 1.3, s: 12 }).cyl(0.17, 0.1, 0.09, -1.75, 0.97, 0.36, { c: verde, s: 18 });
+    for (const [x, z] of [[-1.8, 0.33], [-1.7, 0.4], [-1.73, 0.29]]) k.sph(0.055, x, 1.08, z, { c: '#f0d040', s: 8 });
+  });
+  // parete di destra: lavello, credenza, frigorifero
+  k.at(X - 0.02, 0, -3.9, -1.5708, () => {
+    piastrelle(3.6);
+    modulo(-1.35, 0.9, 1);
+    modulo(-0.3, 1.2);
+    modulo(0.75, 0.9);
+    k.box(3.1, 0.07, 0.68, -0.32, 0.9, 0.34, { c: piano, p: 2 }).box(0.78, 0.03, 0.46, -0.3, 0.955, 0.34, { c: '#d8dede', p: 4 }).box(0.64, 0.035, 0.34, -0.3, 0.956, 0.36, { c: '#8a9494' });
+    k.cyl(0.02, 0.025, 0.34, -0.3, 0.97, 0.12, { c: '#d8dede', s: 10, p: 4 }).cyl(0.017, 0.017, 0.24, -0.3, 1.3, 0.22, { c: '#d8dede', rx: 1.57, mid: 1, s: 8, p: 4 });
+    pensile(-1.35, 0.9);
+    pensile(0.75, 0.9);
+    // la mensola coi piatti
+    k.box(1.2, 0.05, 0.28, -0.3, 1.95, 0.15, { c: piano, p: 2 });
+    for (let i = 0; i < 5; i++) k.cyl(0.14, 0.14, 0.02, -0.74 + i * 0.22, 2.14, 0.13, { c: i % 2 ? '#f6f0e4' : '#cfe6dc', rx: 1.4, mid: 1, s: 18 });
+    // il frigorifero, coi disegni attaccati
+    k.box(0.95, 2.05, 0.72, 1.78, 0.03, 0.38, { c: '#cfe2da' }).box(0.96, 0.03, 0.73, 1.78, 1.32, 0.385, { c: '#8fb0a4' });
+    for (const y of [0.85, 1.5]) k.cyl(0.02, 0.02, 0.3, 1.42, y, 0.78, { c: '#eef2f0', s: 8, p: 4 });
+    k.box(0.24, 0.3, 0.01, 1.9, 1.5, 0.748, { c: '#fff8e8', rz: 0.06 }).box(0.2, 0.16, 0.01, 1.72, 0.95, 0.748, { c: '#ffe0a8', rz: -0.08 }).sph(0.025, 1.9, 1.78, 0.755, { c: '#e0463a', s: 6 }).sph(0.025, 1.72, 1.1, 0.755, { c: '#5a8ae0', s: 6 });
+  });
+  for (const x of [5.6, 6.6, 7.6, 8.6]) w.prop(x, -Zf + 0.4, 0.7);
+  for (const z of [-5.2, -4.4, -3.6, -2.8, -2.1]) w.prop(X - 0.4, z, 0.7);
+}
 LAND.casa_sofy = (w, k) => {
   const X = 9.8,
     Zf = 6.4,
@@ -398,26 +461,26 @@ LAND.casa_sofy = (w, k) => {
   fiamma(w, 0, 0.34, -Zf + 0.5, 0.55);
   w.lamps.push([0, 1.6, -Zf + 2.6, '#e8894a']);
   k.box(4.6, 0.03, 3, 0, 0.01, -2.6, { c: verde, ao: 0 }).box(4.2, 0.035, 2.6, 0, 0.012, -2.6, { c: '#e8c890', ao: 0 }).box(3.8, 0.04, 2.2, 0, 0.014, -2.6, { c: '#3f8a80', ao: 0 });
-  // divano
-  k.at(-5.6, 0, -2.4, 1.2, () => {
+  // il divano, di fianco al camino
+  k.at(-3.75, 0, -3, 1.42, () => {
     k.box(2.6, 0.42, 0.95, 0, 0.08, 0, { c: '#c8705a' }).box(2.6, 0.75, 0.25, 0, 0.3, -0.45, { c: '#c8705a', rx: -0.1 });
     for (const s of [-1, 1]) k.box(0.24, 0.62, 0.95, s * 1.25, 0.08, 0, { c: '#c8705a' }).box(0.42, 0.42, 0.16, s * 0.8, 0.52, -0.22, { c: s > 0 ? verde : '#e8c890', rx: -0.25 });
     k.box(2.1, 0.14, 0.72, 0, 0.48, 0.06, { c: '#f0dcc4' });
   });
-  w.prop(-5.6, -2.4, 1.25);
-  // la tavola col caffè e la torta cruda
-  k.at(5.6, 0, 1.2, 1.57, () => {
+  for (const z of [-3.7, -2.3]) w.prop(-3.75, z, 0.85);
+  // la tavola in mezzo alla stanza, col caffè e la torta cruda
+  k.at(0, 0, 1.3, 0, () => {
     k.box(3.2, 0.09, 1.2, 0, 0.76, 0, { c: '#9a6a40', p: 2 });
     for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(0.11, 0.76, 0.11, s * 1.45, 0, q * 0.48, { c: legno });
     for (const s of [-1, 1]) for (const x of [-0.9, 0.1, 1]) sedia(k, x, s * 1, s > 0 ? Math.PI : 0, legno, '#d8b078');
     for (const x of [-0.95, 0.05, 0.9]) tazza(k, x, 0.85, 0.3);
     k.cyl(0.09, 0.12, 0.17, -0.4, 0.85, 0, { c: '#c4ccd0', s: 8, p: 4 }).cyl(0.13, 0.09, 0.17, -0.4, 1.02, 0, { c: '#c4ccd0', s: 8, p: 4 }).cyl(0.3, 0.3, 0.05, 0.6, 0.85, -0.1, { c: rame, s: 22, p: 4 }).cyl(0.27, 0.27, 0.09, 0.6, 0.88, -0.1, { c: '#f8ecc8', s: 22 });
   });
-  for (const z of [0, 1.2, 2.4]) w.prop(5.6, z, 1.25);
-  lampada(w, k, 5.6, 1.2, H, verde);
+  for (const x of [-1.2, 0, 1.2]) w.prop(x, 1.3, 0.95);
+  lampada(w, k, 0, 1.3, H, verde);
   w.lamps.push([-5, 3, 2, '#ffd49a']);
   // l'angolo di Sofia: barattoli, libri, la rastrelliera delle scope
-  k.at(X - 0.45, 0, -3.4, -1.57, () => {
+  k.at(X - 0.45, 0, 3, -1.57, () => {
     k.box(2.8, 3, 0.5, 0, 0, -0.05, { c: '#6a4430', p: 2 });
     for (let q = 0; q < 4; q++) {
       k.box(2.5, 0.6, 0.1, 0, 0.12 + q * 0.72, 0.18, { c: '#3a2418' }).box(2.6, 0.06, 0.4, 0, 0.08 + q * 0.72, 0.12, { c: '#8a5e3c', p: 2 });
@@ -429,16 +492,26 @@ LAND.casa_sofy = (w, k) => {
       }
     }
   });
-  w.prop(X - 0.6, -3.4, 1.35);
-  k.at(-3.4, 0, -Zf + 0.24, 0, () => {
+  w.prop(X - 0.6, 3, 1.35);
+  k.at(-6.4, 0, -Zf + 0.24, 0, () => {
     k.box(1.9, 0.12, 0.16, 0, 1.75, 0, { c: legno, p: 2 });
     for (const [x, c] of [[-0.6, '#5affc8'], [0, '#c89af0'], [0.6, '#ffb870']]) k.at(x, 1.1, 0.12, 0, () => ARMI.scopa(k, 0, c), 0, 0.03, 0.95);
   });
   // erbe appese alle travi
   for (let i = 0; i < 7; i++) {
-    const x = -7.6 + i * 0.75;
-    k.cyl(0.01, 0.01, 0.5, x, H - 0.85, -4.6, { c: '#8a6a44', s: 4 }).cyl(0.03, 0.15, 0.42, x, H - 1.3, -4.6, { c: ['#7a9a5a', '#a87ac0', '#8aa86a', '#d8a848'][i % 4], s: 8, p: 5 });
+    const x = 4.9 + i * 0.6;
+    k.cyl(0.01, 0.01, 0.5, x, H - 0.85, -4.7, { c: '#8a6a44', s: 4 }).cyl(0.03, 0.15, 0.42, x, H - 1.3, -4.7, { c: ['#7a9a5a', '#a87ac0', '#8aa86a', '#d8a848'][i % 4], s: 8, p: 5 });
   }
+  cucina(w, k, X, Zf, { legno, verde, rame });
+  // la cuccia di Spugna: un cuscinone davanti al fuoco
+  k.at(CUCCIA[0], 0, CUCCIA[1], 0.3, () => {
+    k.sph(0.72, 0, 0.09, 0, { c: '#d8b078', ky: 0.17, kz: 0.8, s: 22 }).sph(0.56, 0, 0.15, 0, { c: '#f0e2c8', ky: 0.13, kz: 0.8, s: 20 });
+    for (const a of [0.8, 2.35, 3.95, 5.5]) k.sph(0.07, Math.sin(a) * 0.68, 0.1, Math.cos(a) * 0.55, { c: verde, s: 8 });
+    // l'osso di gomma e la ciotola
+    k.cyl(0.026, 0.026, 0.2, 0.78, 0.04, 0.5, { c: '#e8604a', rz: 1.57, ry: 0.5, mid: 1, s: 8 });
+    for (const q of [-1, 1]) for (const e of [-1, 1]) k.sph(0.04, 0.78 + q * 0.09 + e * 0.02, 0.04, 0.5 - q * 0.05 + e * 0.035, { c: '#e8604a', s: 8 });
+    k.cyl(0.13, 0.17, 0.09, 0.95, 0, -0.1, { c: verde, s: 18 }).cyl(0.11, 0.11, 0.01, 0.95, 0.085, -0.1, { c: '#8ac8e0', s: 16 });
+  });
   // il vestito, sotto un lenzuolo
   k.at(-7.6, 0, 2.7, 1.9, () => {
     k.cyl(0.4, 0.44, 0.06, 0, 0, 0, { c: legno, s: 18 }).cyl(0.2, 0.72, 1.05, 0, 0.12, 0, { c: '#f6f2ea', s: 16 }).cyl(0.26, 0.2, 0.42, 0, 1.15, 0, { c: '#f6f2ea', s: 14 }).sph(0.25, 0, 1.6, 0, { c: '#f6f2ea', ky: 0.7, s: 14 }).sph(0.1, 0, 1.8, 0, { c: '#f6f2ea', s: 10 });

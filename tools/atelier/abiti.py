@@ -73,7 +73,7 @@ def uomo(A,o,C):
         else: 
             p,d=A.punto(col-.55,0,.02); y=np.linspace(col-.5,pe-.1,6); A.tubo([A.punto(k,0,.03)[0] for k in y],[.07,.10,.12,.14,.16,.05],tessuto(o,ab.get('cravatta',trim),pieghe=.2),lati=5,schiaccia=1.3,su=[0,0,1]) if ab.get('cravatta') else 0
         ap=.10 if tp=='frac' else .06; b_=pe-(.05 if ab.get('plastron') else .40);  A.guscio(lambda q:maglia(q,v-.5,1.84,girocollo(C,.97),(lambda y:.05+.80*np.clip((y-b_)/2.3,0,1)+1.55*np.clip((b_-.08-y)/1.25,0,1)**.75) if tp=='frac' else (lambda y:ap+.62*np.clip((y-pe+.5)/2.6,0,1)+.25*np.clip((v-y)/.6,0,1))),lambda q:.24+.05*(q['A']>.5),dict(m,urto=1,orlo=dict(col=scuro(coat,.6),a=.04,oro=0)),lisci=6)
-        baveri(A,o,C,tessuto(o,ab.get('bavero',scuro(coat,.65)),pieghe=.1,orlo=dict(col=scuro(coat,.5) if ab.get('plastron') else trim,a=.03,oro=0)),da=-(.05 if ab.get('plastron') else .40) if tp=='frac' else -.6,apre=.05 if tp=='frac' else .10)
+        baveri(A,o,C,tessuto(o,ab.get('bavero',scuro(coat,.65)),pieghe=.1,orlo=dict(col=scuro(coat,.5) if ab.get('plastron') or ab.get('sobrio') else trim,a=.03,oro=0)),da=-(.05 if ab.get('plastron') else .40) if tp=='frac' else -.6,apre=.05 if tp=='frac' else .10)
         L=ab.get('falda',1.7); A.falda(v-.35,.42 if tp=='giacca' else 1.45 if ab.get('plastron') else 1.0,2*np.pi-(.42 if tp=='giacca' else 1.45 if ab.get('plastron') else 1.0),lambda a:L*(1 if tp=='giacca' else .55+.9*(1-np.cos(a))/2),dict(m,orlo=dict(col=scuro(coat,.6),a=.05,oro=0)),svaso=.12,na=24,nl=6,pieghe=.03,npieghe=5,stacco=.10)
         p,d=A.punto(b_-.02 if tp=='frac' else v-.15,.05,.24); A.solido(0,p,(.06,.06,.03),dict(col='#1a1a20' if ab.get('plastron') else '#d8b060',tipo='metallo'),asse=d,n=3,esp=.9)
         if ab.get('cardo'):
@@ -120,18 +120,18 @@ def donna(A,o,C):
         r=ab.get('scollo',1.02); A.guscio(lambda q:maglia(q,v-.3,man,girocollo(C,r)),lambda q:.11+ab.get('sbuffo',.14)*np.exp(-((q['tb']-man+.25)/.24)**2)*(q['A']>.4),dict(m,urto=1),lisci=5)
         if ab.get('corpetto'): A.guscio(lambda q:np.where(q['A']>.45,-9,mn(q['y']-v+.35,(pe+.75-.30*np.cos(np.clip(q['x']*2,-3,3)))-q['y'])),.18,tessuto(o,ab['corpetto'],pieghe=.2,orlo=dict(col=trim,a=.06,oro=0),motivi=[dict(k='tinta',col=trim,f=lambda q:(np.abs(q['x'])<.11)*(q['z']>0)*sm(.6,.9,np.abs(np.sin(q['y']*8))))]),lisci=4)
         if ab.get('colletto'): colletto(A,C,tessuto(o,trim),r=.80,h=.30,svaso=.20,apri=.3,davanti=.28)
-        A.falda(v-.12,0,2*np.pi,ab.get('lung',5.6),m,svaso=ab.get('svaso',.24),na=30,nl=9,pieghe=.15,npieghe=10,stacco=.09); cintura(A,v-.02,.30,tessuto(o,ab.get('fascia',scuro(coat,.6))),.22)
+        A.falda(v-.12,0,2*np.pi,ab.get('lung',5.6),m,svaso=ab.get('svaso',.24),na=30,nl=9,pieghe=.15,npieghe=10,stacco=ab.get('stacco',.09)); cintura(A,v-.02,.30,tessuto(o,ab.get('fascia',scuro(coat,.6))),.22)
         A.pelle=lambda q:(q['A']>.5)&(q['tb']>man-.15)|((q['A']<=.5)&(q['y']>col-1.6))
     if tp=='golfino':
-        girocollo=lambda C,r,giu=1.6: lambda q: np.where(q['y']>C.J['neck_01'][1]-np.where(q['z']<C.J['neck_01'][2]-.25,.55,giu),np.hypot(q['x'],(q['z']-C.J['neck_01'][2]+.25)*np.where(q['z']<C.J['neck_01'][2]-.25,2.1,1.))-r,9)
+        girocollo2=lambda C,r,giu=1.6: lambda q: np.where(q['y']>C.J['neck_01'][1]-np.where(q['z']<C.J['neck_01'][2]-.25,.55,giu),np.hypot(q['x'],(q['z']-C.J['neck_01'][2]+.25)*np.where(q['z']<C.J['neck_01'][2]-.25,2.1,1.))-r,9)
         so=ab.get('sotto','#f4f0e6'); tr=dict(k='mul',col='#b8b0a4',f=lambda q:.30*(np.sin(q['y']*30)>.3))
-        A.guscio(lambda q:maglia(q,v-.45,.4,lambda q:np.where(q['z']>-.2,(pe+1.85-.10*np.cos(np.clip(q['x']*2.2,-3,3)))-q['y'],girocollo(C,.95)(q))),.10,dict(tessuto(o,so,pieghe=.35),urto=1,motivi=[tr],orlo=dict(col='#ffffff',a=.05,oro=0)),lisci=5)
+        A.guscio(lambda q:maglia(q,v-.45,.4,lambda q:np.where(q['z']>-.2,(pe+1.85-.10*np.cos(np.clip(q['x']*2.2,-3,3)))-q['y'],girocollo2(C,.95)(q))),.10,dict(tessuto(o,so,pieghe=.35),urto=1,motivi=[tr],orlo=dict(col='#ffffff',a=.05,oro=0)),lisci=5)
         A.falda(v-.30,0,2*np.pi,.80,dict(tessuto(o,so,pieghe=.3),motivi=[dict(k='mul',col='#8a8078',f=lambda q:.6*(np.sin(np.arctan2(q['x'],q['z']+.4)*26)>.35)*(np.sin(q['y']*17)>.35)*(q['y']<v-.72))]),svaso=.10,na=30,nl=4,pieghe=.04,npieghe=6,stacco=.09)
         me=[dict(k='tinta',col=trim,f=lambda q:.34*sm(.1,.9,np.sin(q['y']*61+3*np.sin(q['x']*13))*np.sin(q['x']*37+4*np.sin(q['y']*9))+.35*np.sin(q['y']*83)*np.sin(q['x']*71+q['z']*60))),dict(k='mul',col='#5a5a5e',f=lambda q:.35*(np.sin((np.arctan2(q['x'],q['z']+.4)*30))>.55)*(q['A']<.5))]
         go=dict(tessuto(o,coat,pieghe=.8),motivi=me,orlo=dict(col=scuro(coat,.75),a=.06,oro=0)); ap=.46
-        A.guscio(lambda q:maglia(q,v-.5,1.86,girocollo(C,.90),lambda y:ap+.22*np.clip((y-pe+.3)/2.4,0,1)),lambda q:.24+.06*(q['A']>.5),dict(go,urto=1),lisci=6)
+        A.guscio(lambda q:maglia(q,v-.5,1.86,girocollo2(C,.90),lambda y:ap+.22*np.clip((y-pe+.3)/2.4,0,1)),lambda q:.24+.06*(q['A']>.5),dict(go,urto=1),lisci=6)
         A.falda(v-.35,.50,2*np.pi-.50,2.1,go,svaso=.13,na=26,nl=7,pieghe=.05,npieghe=6,stacco=.17)
-        A.guscio(lambda q:np.where((q['A']>.35)|(q['z']<.0),-9,mn(q['y']-(v-.1),np.abs(q['x'])-ap*.9,(ap+.42+.40*np.clip((q['y']-v)/3,0,1))-np.abs(q['x']),girocollo(C,.92)(q))),.38,dict(go,pieghe=.3,col=chiaro(coat,.12)),lisci=5,sub=1); colletto(A,C,go,r=1.16,h=.66,y=col-.72,svaso=-.32,apri=.95,davanti=.16)
+        A.guscio(lambda q:np.where((q['A']>.35)|(q['z']<.0),-9,mn(q['y']-(v-.1),np.abs(q['x'])-ap*.9,(ap+.42+.40*np.clip((q['y']-v)/3,0,1))-np.abs(q['x']),girocollo2(C,.92)(q))),.38,dict(go,pieghe=.3,col=chiaro(coat,.12)),lisci=5,sub=1); colletto(A,C,go,r=1.16,h=.66,y=col-.72,svaso=-.32,apri=.95,davanti=.16)
         # catenina con le perline, orecchini
         ar=dict(ORO,col='#d8c8a8'); y=np.linspace(-1,1,13); G=[A.punto(col-.30-.95*(1-abs(k)**1.6),k*.52,.05)[0] for k in y]; A.tubo(G,.018,ar,lati=4,W=ossa('spine_03')); p,d=A.punto(col-1.27,0,.05)
         for dx,dy in((0,0),(-.09,.05),(.09,.05)): A.solido(0,p+[dx,dy,0],(.05,.05,.04),ar,asse=d,n=4,esp=.9)

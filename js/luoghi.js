@@ -347,7 +347,7 @@ export const LAY = {
   gallarate: chain({ A: [18, -80, 22], B: [-28, -122, 21], arena: [2, -186, 25], n1: [62, -94, 9], n2: [-72, -132, 9], rise: colline(0.3, 4), walls: 'cotonificio', posti: { piazza: [-21.5, -5], brughiera: [27, -89], officina: [27.4, -6] } }),
   officina: { shapes: [[-6, 0, 6, 0, 6.6, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], pc: [7, -4] }, inner: 0.7, alto: 6, rise: () => 0 },
   casa_ste: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
-  casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
+  casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.85], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   casa_pasq: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   caffe: { shapes: [[-3.8, 0, 3.8, 0, 5.4, 0]], paved: [], S: { spawn: [0, 3.4], hub: [0, 0] }, inner: 0.6, alto: 4, rise: () => 0 },
   samarate: chain({

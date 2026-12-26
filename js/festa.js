@@ -13,6 +13,8 @@ const X = -74,
   CHI = {
     piera: ['Piera', 9.3, -0.6, -1.9, [['Piera', 'Sei bellissimo. Anche i capelli. Quasi.'], ['Piera', 'E mangia, che avete combattuto a stomaco vuoto per un venerdì intero.']]],
     sergio: ['Sergio', 10.6, 0.1, -2, [['Sergio', 'Ho controllato il prato palmo a palmo. Tenuto come si deve. Si può ballare.'], ['Sergio', 'Bravo, Ste.']]],
+    cinzia: ['Cinzia', 9.2, -6.4, -1.9, [['Cinzia', 'Guardala, la mia Sofia: ride da stamattina. A una mamma non serve altro.'], ['Cinzia', 'La scopa buona è nell’ingresso della villa. Stasera la guida qualcun altro.']]],
+    mario: ['Mario', 10.5, -5.6, -2, [['Mario', 'Ho fatto il giro delle lanterne del parco: tutte accese, e stavolta solo per bellezza.'], ['Mario', 'La porta di casa la sapete. Per voi due è sempre aperta.']]],
     vero: ['Vero', 12.2, 22.4, -2, [['Vero', 'Il Bisonte è qui fuori coi nastri bianchi e il serbatoio pieno. Quando volete scappare, fischiate.'], ['Vero', 'Mirk ha misurato la pista tre volte. Se non balla almeno una canzone, lo sollevo con la gru.']]],
     giuseppe: ['Giuseppe', 14.4, 21, -1.7, [['Giuseppe', 'Permettetemi un brindisi, a bassa voce: a voi due, e al tempo che da oggi riprende a camminare.'], ['Giuseppe', 'Vero ride da tutta la sera. Per un padre non c’è musica più bella. Vi ringrazio.']]],
     elly: ['Elly', -13, 23.6, 2.1, [['Elly', 'Edo ha deciso che il draghetto è il quarto testimone. Non ho avuto il coraggio di dirgli di no.'], ['Elly', 'Siate felici, voi due. È una prescrizione della curatrice.']]],

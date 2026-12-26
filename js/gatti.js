@@ -1,9 +1,10 @@
 // Gin e Whiskey, i due gatti grigi di Fabri, e Spugna, il bulldog francese di Sofia. Seguono i loro padroni dovunque siano, in gioco e nelle scene.
-import { clamp, damp, dampAng } from './core.js';
+import { THREE, clamp, damp, dampAng } from './core.js';
 import { build } from './models.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
 import { postoGatto } from './cavalcature.js';
+import { CUCCIA } from './ritrovi.js';
 
 const DATI = [
   { n: 'Gin', lato: -1, look: { kind: 'gatto', mod: 'b_gin', coat: '#84878c', trim: '#6c6f75', petto: '#a2a5aa', zampe: '#94979c', occhi: '#8ae08a', collare: '#2f9e5a', fase: 0 } },
@@ -53,7 +54,11 @@ export function gattiSu(G, dt) {
   for (const b of BRANCHI) segui(G, dt, b);
 }
 function segui(G, dt, { k: K, h, d: D }) {
-  const F = padrone(G, h);
+  // a casa dei genitori di Sofia Spugna sta sul suo cuscino, che lei ci sia o no
+  const aCasa = K === 'cani' && G.zoneId === 'casa_sofy',
+    F = padrone(G, h) || (aCasa ? COVO : null),
+    // la sera delle lanterne invece aspetta gia' seduto davanti alla porta
+    sera = aCasa && G.S.flags.strega;
   if (!F) {
     if (G[K]?.length) via(G, K);
     return;
@@ -62,7 +67,7 @@ function segui(G, dt, { k: K, h, d: D }) {
   if (!G[K]?.length)
     G[K] = D.map((d, i) => {
       const c = { ...d, i, rig: build(d.look), p: F.p.clone(), yaw: F.yaw, sp: 0, st: 'idle', k: 0, fermo: 1 + i * 1.4, voce: 9 + i * 14 };
-      const q = posto(G, F, c, gioca);
+      const q = sera ? PORTA : posto(G, F, c, gioca);
       c.p.x = q.x;
       c.p.z = q.z;
       if (gioca) G.world.solve(c.p, 0.2);
@@ -71,6 +76,8 @@ function segui(G, dt, { k: K, h, d: D }) {
       return c;
     });
   for (const c of G[K]) {
+    if (sera) c.meta = PORTA;
+    else if (aCasa) c.meta = G.mode === 'play' || F === COVO ? { x: CUCCIA[0], z: CUCCIA[1], ry: -0.5, v: 3 } : null;
     // quando il padrone viaggia, viaggiano con lui: sulla groppa, nel cestino, sul cassone. O sulla scopa
     const s = F.cav ? postoGatto(G, F, c.cane ? 's' : c.i) : c.cane && F.dy > 0.06 && F.st === 'sella' ? inVolo(F) : null;
     if (s) {
@@ -128,7 +135,8 @@ function segui(G, dt, { k: K, h, d: D }) {
         const m = Math.min(c.sp * dt, d);
         c.p.x += (dx / d) * m;
         c.p.z += (dz / d) * m;
-        if (gioca) G.world.solve(c.p, 0.18);
+        // a casa sua passa sotto il tavolo
+        if (gioca && !(aCasa && c.meta)) G.world.solve(c.p, 0.18);
       }
       if (c.va) c.yaw = dampAng(c.yaw, Math.atan2(dx, dz), 12, dt);
       else {
@@ -136,8 +144,9 @@ function segui(G, dt, { k: K, h, d: D }) {
         c.yaw = dampAng(c.yaw, v ? Math.atan2(v.x - c.p.x, v.z - c.p.z) : c.meta?.ry ?? F.yaw, 5, dt);
       }
       c.fermo = c.sp < 0.3 ? c.fermo + dt : 0;
-      c.st = c.fermo > 1.6 ? (G.nanna ? 'nanna' : 'sit') : 'idle';
+      c.st = c.fermo > 1.6 ? (G.nanna || (aCasa && !sera && c.meta && c.fermo > 4) ? 'nanna' : 'sit') : 'idle';
       terra(G, c);
+      if (aCasa) c.p.y += 0.17 * clamp(2.4 - Math.hypot(c.p.x - CUCCIA[0], c.p.z - CUCCIA[1]) * 3);
       if (gioca && G.fight <= 0 && c.fermo > 3 && (c.voce -= dt) < 0) {
         c.voce = 26 + Math.random() * 30;
         UI.num({ p: c.p, rig: { o: { h: 0.45 } } }, { Gin: 'Miao', Whiskey: 'Mrao', Spugna: 'Grunf' }[c.n], '#e4e8ee');
@@ -159,6 +168,16 @@ const inVolo = F => {
   p.y += F.dy + 0.82;
   return { p, q: F.rig.group.quaternion };
 };
+const PORTA = { x: 1.05, z: 5.2, ry: Math.PI, v: 3 };
+const COVO = { p: new THREE.Vector3(CUCCIA[0], 0, CUCCIA[1]), yaw: -0.5, npc: 1 };
+export function coccola(G) {
+  const c = G.cani?.[0];
+  if (!c) return;
+  c.fermo = 1.7;
+  G.fx.emit(c.p.x, c.p.y + 0.6, c.p.z, '#ffb0c8', { n: 16, sp: 0.8, up: 1.8, g: -1, life: 1.4 });
+  UI.num({ p: c.p, rig: { o: { h: 0.45 } } }, 'Grunf', '#ffd0dc');
+  snd.sfx('grunf');
+}
 // le fusa: cuori e un ronzio, uno per gatto
 export function fusa(G) {
   for (const c of G.gatti || []) {

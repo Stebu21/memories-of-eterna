@@ -9,6 +9,8 @@ import { NPCS, EVENTS, MEZZI_CAPI, PROLOGHI, TESTIMONI, missionText, nextGoal, S
 import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
 import { matrimonio, titoliDiCoda } from './scene.js';
 import { festa, obiettivoFesta } from './festa.js';
+import { CUCCIA } from './ritrovi.js';
+import { coccola } from './gatti.js';
 import { PROPS } from './world.js';
 import { pc } from './pc.js';
 import { POSTI } from './provincia.js';
@@ -87,7 +89,7 @@ const PAESI = {
   ],
   ateneo: [['ateneo_portinaio', 'portinaio', 'Portinaio', 6.6, -5, 0]],
   casa_ste: [['ste_piera', 'piera', 'Piera', 2.7, -2.4, -0.5]],
-  casa_sofy: [['sofy_cinzia', 'cinzia', 'Cinzia', 2.7, -2.4, -0.5]],
+  casa_sofy: [['sofy_cinzia', 'cinzia', 'Cinzia', 5, -3.3, -0.75]],
   casa_pasq: [['castiglione_laura', 'laura', 'Laura', 3.1, 0.2, -0.9]],
   caffe: [
     ['caffe_gianna', 'gianna', 'Gianna', 0, -4.6, 0, 0, 'caffe'],
@@ -417,9 +419,10 @@ export const STORY = {
       if (id === 'ateneo') atrio(this);
       if (id === 'lab_rosso') laboratorio(this);
       if (id === 'casa_pasq') G.thing(null, -5.7, -1.4, { m: new THREE.Object3D(), r: 2.3, label: 'Guarda il banco da intaglio', glow: '#ffd08a', gs: 0.1, gy: 1.2, fn: () => this.banco() });
+      if (id === 'casa_sofy' && !s.flags.strega) G.thing(null, ...CUCCIA, { m: new THREE.Object3D(), r: 1.7, label: 'Fai una carezza a Spugna', glow: '#ffb0c8', gs: 0.1, gy: 0.7, fn: () => coccola(G) });
       if (['casa_ste', 'casa_sofy', 'casa_pasq'].includes(id)) {
         G.thing(null, 0, -3.9, { m: new THREE.Object3D(), r: 2.4, label: s.flags.strega ? 'Scaldati al camino' : 'Scaldatevi al camino', glow: '#ffb060', gs: 0.1, gy: 1, fn: () => { this.ristora(); UI.toast(s.flags.strega ? 'Sofia è riposata' : 'La squadra è riposata', '#ffcf8a'); G.save(true); } });
-        if (!s.flags.strega) this.forziere(...{ casa_ste: ['casa0', -3.6, -3.7, 1, 'granpozione'], casa_sofy: ['casa1', -3.6, -3.7, 2, 'elisir'], casa_pasq: ['casa2', 3.8, -3.7, 1, 'granpozione'] }[id]);
+        if (!s.flags.strega) this.forziere(...{ casa_ste: ['casa0', -3.6, -3.7, 1, 'granpozione'], casa_sofy: ['casa1', -6.4, -4.4, 2, 'elisir'], casa_pasq: ['casa2', 3.8, -3.7, 1, 'granpozione'] }[id]);
       }
       return;
     }
