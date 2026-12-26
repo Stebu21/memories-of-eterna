@@ -350,7 +350,7 @@ export function ciocca(k, P, r, o = {}) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  k.add(g, 1, 1, 1, mz.x, mz.y, mz.z, { c: o.c, w: o.pesi && (v => o.pesi(v.y + mz.y)) });
+  k.add(g, 1, 1, 1, mz.x, mz.y, mz.z, { c: o.c, ni: o.ni, w: o.pesi && (v => o.pesi(v.y + mz.y)) });
   g.dispose();
   return k;
 }
@@ -535,9 +535,6 @@ export function weapon(k, w, wc = '#c9d2dc', gl) {
         .tor(0.12, 0.016, 0, 1, 0, { c: gold, s: 16, ry: 1.57 })
         .rock(0.075, 0, 1, 0, { c: gl || '#79b8ff', p: 0, e: 2.2 });
     },
-    arco() {
-      k.tor(0.55, 0.02, -0.32, 0, 0, { c: wood, arc: 2, rz: -1 }).box(0.006, 0.95, 0.006, -0.02, -0.47, 0, { c: '#ddd' });
-    },
     stocco() {
       k.cyl(0.016, 0.016, 0.16, 0, -0.08, 0, { c: '#222', s: 6 })
         .tor(0.06, 0.012, 0, 0.06, 0, { c: gold, s: 12, rx: 1.57 })
@@ -628,7 +625,7 @@ export function humanoid(o) {
       k.sph(0.19 * g, 0, 1.29, 0.035, { c: o.metal, ky: 0.85, kz: 0.78 })
         .box(0.03, 0.22, 0.02, 0, 1.18, 0.165 * g, { c: o.trim })
         .rock(0.055, 0, 1.33, 0.175 * g, { c: o.trim, p: 0, e: o.glowT ? 2 : 0 });
-    else if (!o.strega && !o.sposa) k.box(0.035, 0.38, 0.02, 0, 1.05, 0.138 * g, { c: o.trim }).cyl(0.1, 0.14, 0.08, 0, 1.45, -0.01, { c: o.trim, open: 0 });
+    else if (!o.strega && !o.sposa && !o.caccia && !o.cura) k.box(0.035, 0.38, 0.02, 0, 1.05, 0.138 * g, { c: o.trim }).cyl(0.1, 0.14, 0.08, 0, 1.45, -0.01, { c: o.trim, open: 0 });
     if (o.strap) k.box(0.05, 0.55, 0.02, 0.01, 1.02, 0.147 * g, { c: '#4a2f1d', rz: 0.62 }).box(0.05, 0.55, 0.02, 0.01, 1.02, -0.147 * g, { c: '#4a2f1d', rz: -0.62 });
     if (o.quiver) k.cyl(0.055, 0.045, 0.5, 0.06, 1.05, -0.2, { c: '#4a2f1d', rz: 0.35 }).cyl(0.05, 0.05, 0.08, -0.1, 1.52, -0.2, { c: '#cfd8df', rz: 0.35, s: 5 });
     if (o.medal) k.sph(0.04, 0, 1.27, 0.165 * g, { c: o.medal, e: 1.4, s: 8 });
@@ -679,6 +676,7 @@ export function humanoid(o) {
   k.b(3, () => {
     const dw = o.dwarf ? 1.12 : 1;
     if (o.bella) VISO.dolce(k, o, sk);
+    else if (o.viso) VISO[o.viso](k, o, sk);
     else if (!o.ghost) {
       k.sph(0.138 * dw, 0, 1.69, 0, { c: sk, ky: 1.1, kz: 1.02, s: 18 })
         .sph(0.107 * dw, 0, 1.605, 0.028, { c: sk, ky: 0.85 })
