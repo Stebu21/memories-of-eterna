@@ -98,6 +98,13 @@ export class World {
       q = j * (nx + 1) + i;
     return a + b < 1 ? H[q] + (H[q + 1] - H[q]) * a + (H[q + nx + 1] - H[q]) * b : H[q + nx + 2] + (H[q + nx + 1] - H[q + nx + 2]) * (1 - a) + (H[q + 1] - H[q + nx + 2]) * (1 - b);
   }
+  // che cosa si calpesta
+  terra(x, z) {
+    const L = this.L;
+    if (L.alto) return L === LAY.officina ? 'pietra' : 'legno';
+    if (!L.paved.length && L.passo) return 'pietra';
+    return (L.paved.length ? this.sdf0(x, z) : this.id === 'provincia' ? Math.min(...this.shapes.map(s => sdS(s, x, z))) : 1) < 0 ? 'pietra' : 'erba';
+  }
   // distanza dalle zone lastricate, che restano piane
   sdf0(x, z) {
     let d = 1e9;

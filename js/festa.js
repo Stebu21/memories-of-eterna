@@ -299,6 +299,7 @@ async function torta(T, sposa) {
   await D.say('Sofia', 'Discorso!');
   for (const h of ['riki', 'fabri', 'mirko', 'vero', 'martina', 'alessia', 'piera', 'pasq', 'laura']) T[h].st0 = T[h].st = 'brinda';
   P.st0 = P.st = 'brinda';
+  snd.sfx('applauso');
   R.su(P, 0.45, 2.2);
   await D.say('Ste', 'Volevo solo farvi una domanda. Ci abbiamo messo un venerdì lungo quanto un inverno, per trovarci tutti e quattro.');
   R.taglia([0.6, 1.7, tz + 2.6], [3.1, 1.35, tz - 0.6], V(-0.3, 0, 0.2));

@@ -651,6 +651,7 @@ export const G = (window.ETERNA = {
     } else o.scena();
     snd.music(o.musica || id);
     snd.setCombat(0);
+    snd.posto(['falo', 'festa'].includes(o.musica) ? o.musica : id, day);
     this.camSnap = 1;
     this.talkE = null;
     this.frame(0.016);
@@ -661,6 +662,17 @@ export const G = (window.ETERNA = {
       UI.zone(Z);
       STORY.enter(id);
     }
+  },
+  // il rumore dei passi di chi guida, secondo il terreno
+  passi(P, B, dt) {
+    const [x, z] = this.orma || [P.p.x, P.p.z],
+      d = Math.hypot(P.p.x - x, P.p.z - z),
+      v = d / Math.max(dt, 0.001);
+    this.orma = [P.p.x, P.p.z];
+    if (B || P.cav || this.mode !== 'play' || P.st === 'roll' || v < 0.8 || v > 14) return (this.falcata = 0.4);
+    if ((this.falcata -= d) > 0) return;
+    this.falcata = v > 5 ? 1.75 : 1.05;
+    snd.passo(this.world.terra(P.p.x, P.p.z), v > 5 ? 1 : 0.65);
   },
   tinta(Z) {
     const F = this.post.fin.uniforms;
@@ -1219,6 +1231,7 @@ export const G = (window.ETERNA = {
       }
     W.barca = P.cav?.k === 'barca' ? 1 : 0;
     if (!B) W.solve(P.p, P.r);
+    this.passi(P, B, dt);
     for (const e of this.ents) if (e.gone) this.drop(e);
     this.ents = this.ents.filter(e => !e.gone);
     // qualcuno ci corre dietro, o si sta combattendo
