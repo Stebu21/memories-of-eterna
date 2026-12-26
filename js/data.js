@@ -1,0 +1,215 @@
+// si legge nella schermata del titolo: dice quale versione sta girando
+export const VERSIONE = '4.8.0';
+// Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
+export const ATTR = {
+  pot: ['Potenza', 'Danni di tutta la squadra'],
+  tem: ['Tempra', 'Punti vita e resistenza'],
+  arc: ['Arcano', 'Potenza delle arti e PM'],
+  des: ['Destrezza', 'Colpi critici e velocità nei turni'],
+};
+
+// ab: [id, nome, costo in PM, descrizione, livello]; che cosa fanno è in arti.js
+// hp, dm, pm e spd: moltiplicatori di vita, danno, PM e velocità. ranged: colore del colpo a distanza. el: tipo dei suoi colpi. arti: nome del menu delle arti
+export const HEROES = {
+  ste: {
+    n: 'Ste', t: 'Stregone', el: 'ore', arti: 'Ore', pm: 1.15, c: '#a98aff', hp: 0.95, dm: 1.08, spd: 1, ranged: '#a98aff', tinte: ['#5aa8ff', '#ff5a72', '#b07aff'], reach: 16,
+    d: 'Il più forte stregone uscito dall’Accademia del Sacro Monte, e lo sa. Divisa nera, capelli corti, barba corta e un orologio ricamato sulla schiena: le ore le sente arrivare prima degli altri. Niente bastone, bastano le mani. Promesso sposo di Sofia, l’unica che lo fa arrossire.',
+    look: { skin: '#dba585', hair: '#1b181d', barba: '#231c1b', beard: 3, ciocche: '#2b2527', hs: 'normali', eyes: '#5a3620', eyeE: 0, coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
+    ab: [
+      ['ora_blu', 'Ora Blu', 18, 'Riavvolge il tempo in un punto: tutti i nemici ci vengono trascinati dentro e rallentano.', 1],
+      ['ora_rossa', 'Ora Rossa', 16, 'Un’ora in un istante: un urto durissimo su un nemico, che perde anche il posto nel giro dei turni.', 1],
+      ['istante', 'Istante Infinito', 30, 'Tra te e loro il tempo non passa: i nemici saltano il turno e la squadra guadagna una barriera.', 3],
+      ['crepuscolo', 'Crepuscolo', 42, 'Il blu e il rosso si toccano. Resta un viola che cancella tutto quello che trova.', 5],
+    ],
+  },
+  riki: {
+    n: 'Riki', t: 'Samurai', el: 'lama', arti: 'Shura', pm: 0.85, c: '#ff6a5a', hp: 1.08, dm: 1.1, spd: 1.04, reach: 2.8, slash: '#ffc0b0',
+    d: 'Capelli lunghi legati indietro, braccia tatuate e barba lunga. Amico di Ste da una vita: dove va uno, va l’altro. La sua katana dello stile Shura non conosce esitazione.',
+    look: { skin: '#cf9870', hair: '#101010', beard: 1, beardL: 0.6, hs: 'coda', coat: '#8c1f24', trim: '#e6d2a8', bare: 1, tattoo: '#28384c', skirt: 0.5, weapon: 'katana', wc: '#dfe8f0', h: 0.95, bulk: 1.18, strap: 1, pants: '#23232c' },
+    ab: [
+      ['iaijutsu', 'Iaijutsu', 12, 'Estrazione fulminea su un nemico: spesso critica, e il turno dopo arriva prima.', 1],
+      ['vento', 'Lama del Vento', 18, 'Un fendente che viaggia col vento e trapassa tutti i nemici.', 1],
+      ['danza', 'Danza delle Quattro Lune', 28, 'Cinque tagli in sequenza, dove capita.', 3],
+      ['sisma', 'Taglio Sismico', 36, 'La lama incide la terra: colpisce tutti, e qualcuno resta fermo.', 5],
+    ],
+  },
+  pasq: {
+    n: 'Pasq', t: 'Fabbro', el: 'fuoco', arti: 'Forgia', pm: 0.85, c: '#ff9a4a', hp: 1.3, dm: 1.15, spd: 0.94, reach: 2.9, slash: '#ffd0a0', slow: 1.16,
+    d: 'Fabbro di Castiglione e cavaliere templare: cotta di maglia, sopravveste con la croce rossa e un’ascia che si è forgiato da solo. Parla poco, batte molto.',
+    look: { skin: '#d8a282', hair: '#33241c', beard: 1, hs: 'calvo', eyes: '#3b7dd8', eyeE: 0, coat: '#efe9dc', trim: '#9a1c1c', croce: 1, sleeve: '#8d949c', metal: '#9aa4b0', pauldron: 1, skirt: 0.62, weapon: 'ascia', wc: '#c8d0d8', bulk: 1.26, h: 1.01 },
+    ab: [
+      ['scintille', 'Pioggia di Scintille', 16, 'L’ascia batte a terra: scintille su tutti i nemici, che continuano a bruciare.', 1],
+      ['scudo', 'Scudo Forgiato', 20, 'Piastre battute a mano assorbono i danni per tutti. E i nemici guardano lui.', 1],
+      ['maglio', 'Ascia del Tuono', 20, 'Un salto, e l’ascia cade come un fulmine su un nemico. Può stordirlo.', 3],
+      ['colata', 'Colata Fusa', 38, 'Metallo fuso su tutti i nemici: brucia adesso, e per parecchi turni.', 5],
+    ],
+  },
+  fabri: {
+    n: 'Fabri', t: 'Ranger', el: 'freccia', arti: 'Caccia', pm: 0.95, c: '#6fe08a', hp: 1, dm: 0.96, spd: 1.08, ranged: '#a8f08a', freccia: 1, reach: 15,
+    d: 'Ranger della valle dell’Olona: cappuccio verde, arco e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Gin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
+    look: { skin: '#cf9a78', hair: '#1a1512', beard: 3, coat: '#4d6b3a', trim: '#a8763c', hat: 'ranger', off: 'arco', skirt: 0.34, gonna: 0.7, quiver: 1, pants: '#4a3a2c', boots: '#3a271a', belt: '#5a3a20', glove: '#5a3a20', gloved: 1, cape: '#2c5a34', capeL: 0.72, bulk: 0.95 },
+    ab: [
+      ['raffica', 'Raffica', 16, 'Cinque frecce, una dietro l’altra. Trovano la strada da sole.', 1],
+      ['agguato', 'Gin e Whiskey!', 18, 'I gatti saltano addosso a un nemico e ne fanno una preda: per tre turni i colpi critici fioccano.', 1],
+      ['pioggia', 'Pioggia di Frecce', 30, 'Il cielo si riempie di frecce: tre ondate su tutti, e qualcuno rallenta.', 3],
+      ['fusa', 'Fusa', 34, 'Gin e Whiskey fanno le fusa. Funziona meglio delle bende: guarisce tutti, e continua per tre turni.', 5],
+    ],
+  },
+  elly: {
+    n: 'Elly', t: 'Curatrice', el: 'luce', arti: 'Cure', pm: 1.2, c: '#a8ffc0', hp: 1, dm: 0.88, spd: 1, ranged: '#d8ffe0', reach: 14,
+    d: 'Curatrice dell’ospedale di Castiglione, ha rimesso in piedi mezza valle dell’Olona. Fidanzata di Fabri, che richiama all’ordine con un solo sguardo, e mamma di Edo.',
+    look: { skin: '#e0ae8c', hair: '#2a1a10', eyes: '#7a4a21', eyeE: 0, fem: 1, hs: 'chignon', coat: '#f4f1ea', trim: '#3fae6a', skirt: 0.78, weapon: 'verga', wg: '#a8ffc0', borsa: '#8a5a34', bulk: 0.88, h: 0.98 },
+    ab: [
+      ['cura', 'Curara', 14, 'Mani calde e un unguento: cura molto un compagno e gli toglie ogni malanno.', 1],
+      ['raggio', 'Luce Punitiva', 16, 'Anche chi cura sa farsi rispettare: un raggio su un nemico, che può restare accecato.', 1],
+      ['cerchio', 'Preghiera del Mattino', 32, 'Un cerchio di luce guarisce tutta la squadra, e continua per tre turni.', 3],
+      ['giudizio', 'Sacra', 40, 'La collera serena di chi ha visto troppe ferite, su tutti i nemici.', 5],
+    ],
+  },
+  mirko: {
+    n: 'Mirk', t: 'Geniere', el: 'scoppio', arti: 'Genio', pm: 1, c: '#ff9a3a', hp: 1.16, dm: 1.02, spd: 0.97, reach: 3.1, slash: '#ffc07a',
+    d: 'Mirko, per tutti Mirk: camice tecnico, visore sulla fronte, computer al polso e un’asta laser per misurare qualunque cosa. Geniere, ma del tipo che i ponti prima li simula. Cuore d’oro, già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
+    look: { skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.5, hs: 'corti', hat: 'visore', coat: '#eef2f5', trim: '#ff8a2a', tech: '#5ae0ff', weapon: 'asta', wg: '#5ae0ff', bulk: 1.1, pants: '#2a3038', boots: '#20262e', belt: '#20262e', glove: '#20262e', gloved: 1, skirt: 0.52, gonna: 0.6 },
+    ab: [
+      ['granata', 'Granata a Impulso', 16, 'Un lampo azzurro, un botto: colpisce tutti, e qualcuno resta fermo.', 1],
+      ['mine', 'Mine Intelligenti', 20, 'Cinque mine attorno ai nemici: a ogni loro turno ne salta una.', 1],
+      ['carica', 'Carica Cava', 22, 'Apre un varco nella corazza di un nemico: per tre turni subisce più danni da tutti.', 3],
+      ['ponte', 'Ponte Bailey', 40, 'Un ponte intero montato in quattro minuti. Sopra i nemici.', 5],
+    ],
+  },
+  vero: {
+    n: 'Vero', t: 'Fata Meccanica', el: 'sogno', arti: 'Officina', pm: 1.1, c: '#e08aff', hp: 0.95, dm: 1.02, spd: 1.03, ranged: '#e08aff', reach: 15,
+    d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirk, lavora alle Officine Scavello di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
+    look: { skin: '#d8a27e', hair: '#0e0b10', eyes: '#2a1a10', eyeE: 0, fem: 1, hs: 'lunghi', coat: '#6f3a96', trim: '#e8c8ff', skirt: 0.72, ali: '#c07aff', hat: 'diadema', weapon: 'inglese', wg: '#e08aff', cintura: '#7a5230', h: 0.9, bulk: 1.08 },
+    ab: [
+      ['sonno', 'Sonno Fatato', 18, 'Polvere dei sogni: i nemici crollano addormentati, finché qualcuno non li colpisce.', 1],
+      ['rugiada', 'Rugiada del Mattino', 20, 'Gocce fatate ridanno PV e PM a tutta la squadra.', 1],
+      ['petali', 'Turbine di Bulloni', 28, 'Polvere di fata e una cassetta di bulloni: quattro giri addosso a tutti.', 3],
+      ['onda', 'Onda dei Sogni', 40, 'Il lago di Varese si alza come in un sogno, e travolge tutti.', 5],
+    ],
+  },
+  sofy: {
+    n: 'Sofia', t: 'Strega', el: 'incanto', arti: 'Incanti', pm: 1.15, c: '#36e2b4', hp: 0.97, dm: 1.1, spd: 1.06, ranged: '#5affc8', reach: 16,
+    d: 'Lunghi capelli rossi e mossi, occhi verdi, un bastone antico che fa luce da solo e una scopa per volare. Strega di Samarate, di quelle buone: guarisce con un calderone, trasforma i prepotenti in rospi e tra un incantesimo e l’altro sposa Ste.',
+    look: { skin: '#f4cdb2', hair: '#b8371a', ciocche: '#dc5a28', ombra: '#8e2412', eyes: '#2fae5e', fem: 1, bella: 1, hs: 'mossi', strega: 1, coat: '#1d4a44', corpetto: '#14262c', trim: '#e09a60', pants: '#1a2024', boots: '#2a1c1c', belt: '#5a3424', skirt: 0.78, gonna: 1.35, hat: 'luna', weapon: 'antico', wg: '#5affc8', h: 0.94, bulk: 0.84 },
+    ab: [
+      ['rospo', 'Rospo!', 16, 'Un nemico diventa un rospo per due turni: colpisce pianissimo e subisce più danni. I capi resistono, ma si indeboliscono.', 1],
+      ['calderone', 'Calderone', 24, 'Un mestolo a testa: cura tutta la squadra, e per tre turni si colpisce più forte.', 1],
+      ['fatuo', 'Fuoco Fatuo', 26, 'Fiamme verdi escono da terra sotto tutti i nemici, e continuano a bruciare.', 3],
+      ['lunarossa', 'Luna Rossa', 40, 'Sofia tira giù la luna. Su tutti i nemici, tutta intera.', 5],
+    ],
+  },
+};
+export const ORDER = Object.keys(HEROES);
+export const PASSIVE = {
+  vigore: ['Vigore', '+8% ai danni degli attacchi base per grado', 3],
+  scorza: ['Scorza', '+10% ai punti vita per grado', 3],
+  flusso: ['Flusso', '+2 PM recuperati a ogni turno per grado', 3],
+  lesto: ['Passo lesto', '+4% alla velocità, in battaglia e in cammino, per grado', 3],
+};
+
+/* ---------- Equipaggiamento: vale per tutta la squadra ---------- */
+export const RAR = [
+  ['Comune', '#c9bfae'],
+  ['Pregiato', '#7fc27a'],
+  ['Raro', '#6aa8f0'],
+  ['Leggendario', '#f0a63c'],
+];
+const LUOGO = { varese: 'di Varese', vedano: 'dell’Olona', castiglione: 'di Castiglione', jerago: 'di Jerago', gallarate: 'di Gallarate', samarate: 'delle Officine', sacromonte: 'del Sacro Monte', daverio: 'di Daverio', provincia: 'delle strade' };
+const ADJ = [['consunta', 'da viaggio', 'semplice'], ['lucente', 'fidata', 'ben battuta'], ['runica', 'del Capitano', 'cesellata'], ['dell’Alba', 'delle Ore', 'del Giorno del Sì']];
+const r = Math.random, pick = a => a[(r() * a.length) | 0];
+export function genItem(slot, lvl, rar, zone) {
+  const m = 1 + rar * 0.16, it = { id: r().toString(36).slice(2, 9), slot, rar, lvl }, L = LUOGO[zone] || 'di Varese';
+  const bonus = () => {
+    const k = pick(['crit', 'hp', 'abil', 'vig']);
+    it[k] = (it[k] || 0) + { crit: 3, hp: 12 + lvl * 3, abil: 6, vig: 8 }[k];
+  };
+  if (slot === 'arma') {
+    it.dmg = Math.round((11 + lvl * 3.3) * m * (0.95 + r() * 0.1));
+    it.name = `Tempra ${pick(ADJ[rar])} ${L}`;
+  } else if (slot === 'armatura') {
+    it.arm = Math.round((5 + lvl * 2.1) * m);
+    it.name = `${pick(['Cotta', 'Giubba', 'Veste'])} ${pick(ADJ[rar])} ${L}`;
+  } else {
+    it.name = `${pick(['Medaglione', 'Anello', 'Ciondolo'])} ${L}`;
+    bonus();
+  }
+  for (let i = 0; i < rar; i++) bonus();
+  it.val = Math.round((14 + lvl * 7) * (1 + rar * 1.1));
+  return it;
+}
+export const statLine = i => [i.dmg && `${i.dmg} danno`, i.arm && `${i.arm} armatura`, i.crit && `+${i.crit}% critico`, i.hp && `+${i.hp} vita`, i.abil && `+${i.abil}% arti`, i.vig && `+${i.vig} PM`].filter(Boolean).join(', ');
+// quanto vale un pezzo rispetto a un altro dello stesso posto: prima il danno o l'armatura, poi il resto
+export const pregio = i => (i ? (i.dmg || i.arm || 0) * 1000 + i.val : 0);
+// voce per voce, che cosa cambia indossando i al posto di e: [nome, valore, differenza]
+export const confronto = (i, e) =>
+  [['dmg', 'danno', ''], ['arm', 'armatura', ''], ['crit', 'critico', '%'], ['hp', 'vita', ''], ['abil', 'arti', '%'], ['vig', 'PM', '']]
+    .filter(([k]) => i[k] || e?.[k])
+    .map(([k, n, u]) => [n, `${i[k] || 0}${u}`, (i[k] || 0) - (e?.[k] || 0), u]);
+export const POSTO = { arma: 'Arma', armatura: 'Armatura', amuleto: 'Amuleto' };
+export const money = m => `${Math.max(0, Math.round(m)).toLocaleString('it-IT')} oro`;
+
+/* ---------- Scorte e ricordi ---------- */
+export const OGG = {
+  granpozione: { n: 'Granpozione', d: 'Rimette in forze tutta la squadra e rialza chi è a terra.', c: '#7aff9a', uso: 1 },
+  etere: { n: 'Etere', d: 'Riempie i PM di tutta la squadra.', c: '#7ab8ff', uso: 1 },
+  elisir: { n: 'Elisir', d: 'Cura tutti, riempie i PM e porta l’Intesa al massimo.', c: '#ffd76a', uso: 1 },
+  coda_fenice: { n: 'Coda di Fenice', d: 'Rialza un compagno a terra. Se cade tutta la squadra, agisce da sola.', c: '#ff9a4a' },
+  campana: { n: 'Campanella di Ambrogio', d: 'Finché la tenete, +3% ai colpi critici.', c: '#e6c15a' },
+  vernice: { n: 'Vernice Speciale', d: 'Per il Colosso del parco di Vedano.', c: '#e0463a' },
+  reliquia: { n: 'Reliquia del Cardinale', d: 'La dama di Castiglione la sta cercando.', c: '#c04a5a' },
+  pacco_smoke: { n: 'Pacco di Smoke One', d: 'Carta millimetrata, matite, squadre e compasso. Sul biglietto: «Per il nostro Mirko».', c: '#3a6fd0' },
+  compasso_zii: { n: 'Compasso degli Zii', d: 'Regalo di Smoke One: fa cerchi perfetti. Finché lo tenete, +4% ai danni delle arti.', c: '#d8b45a' },
+};
+export const RICORDI = {
+  anello: ['Anello di Fidanzamento', 'Ste lo tiene in tasca da venerdì. Tutti i venerdì.'],
+  cuscino: ['Cuscino delle Fedi', 'Lo porteranno all’altare Gin e Whiskey, i gatti di Fabri. Se quel giorno ne avranno voglia.'],
+  portafedi: ['Portafedi di Noce', 'Intagliato da Pasq, con Laura a tenere la lanterna: una clessidra, due gatti e due nicchie per le fedi. L’orecchio di Whiskey è storto, come quello vero.'],
+  fedi: ['Fedi Nuziali', 'Forgiate da Pasq con un filo d’oro del Sigillo del Meriggio.'],
+  bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
+  mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
+};
+
+/* ---------- Nemici ---------- */
+// m modello, hp vita, d danno, sp velocità, rg portata, w preparazione, cd pausa, shot colpo a distanza, slam schianto, dash scatto
+export const FOES = {
+  lumacone: { n: 'Lumacone del Lago', m: { kind: 'slug', coat: '#4aa3df', trim: '#2471a3', h: 1.15 }, hp: 46, d: 8, sp: 1.9, rg: 2, w: 0.7, cd: 1.9, xp: 14, r: 0.7, c: '#7ad0ff' },
+  corvo: { n: 'Corvo di Biumo', m: { kind: 'bird', coat: '#2c3440', trim: '#14181f', eyes: '#ff5a3a', h: 0.62 }, hp: 28, d: 8, sp: 5.4, rg: 2.4, w: 0.45, cd: 1.9, xp: 14, dash: 1, fl: 1 },
+  ratto: { n: 'Ratto della Brughiera', m: { kind: 'wolf', ratto: 1, coat: '#77756f', trim: '#4a4642', h: 0.78 }, hp: 30, d: 8, sp: 5.6, rg: 1.9, w: 0.4, cd: 1.6, xp: 13, dash: 1 },
+  lupo: { n: 'Lupo dell’Olona', m: { kind: 'wolf', coat: '#7f8b98', trim: '#34404c', eyes: '#9fe0ff' }, hp: 42, d: 10, sp: 6, rg: 2.2, w: 0.45, cd: 1.7, xp: 17, dash: 1 },
+  fungo: { n: 'Fungo Stregato', m: { kind: 'fungo', coat: '#a04ab8', trim: '#f0e6d8', h: 1.1 }, hp: 58, d: 10, sp: 2.3, rg: 9, w: 0.8, cd: 2.5, xp: 18, r: 0.6, shot: '#d08aff', c: '#d08aff' },
+  bandito: { n: 'Bandito di Strada', m: { coat: '#6a5236', weapon: 'sciabola', hs: 'cresta', bare: 1, strap: 1, trim: '#8a6a4a', hat: 'bandana', cape: '#4a2020', capeL: 0.5 }, hp: 52, d: 10, sp: 4.2, rg: 2, w: 0.5, cd: 1.6, xp: 17 },
+  spettro: { n: 'Spettro del Borgo', m: { ghost: 1, coat: '#8fa6b4', trim: '#d8ecf4', hat: 'cappuccio', eyes: '#85e1ff' }, hp: 48, d: 12, sp: 3.6, rg: 2.2, w: 0.6, cd: 1.8, xp: 20, fl: 1, c: '#a8e0f0' },
+  gargoyle: { n: 'Gargoyle della Collegiata', m: { golem: 1, ali: '#6f7678', coat: '#838c8c', glowC: '#f7dc6f', h: 0.98 }, hp: 82, d: 14, sp: 3.1, rg: 2.7, w: 0.8, cd: 2.1, xp: 24, r: 0.75, slam: 2.6, c: '#f7dc6f' },
+  serpe: { n: 'Serpe del Fiume', m: { kind: 'snake', coat: '#2f9a52', trim: '#e8dc9a', h: 1.1 }, hp: 60, d: 12, sp: 4, rg: 2.7, w: 0.5, cd: 1.7, xp: 21, r: 0.6, dash: 1, c: '#8af0a0' },
+  cavaliere: { n: 'Cavaliere Errante', m: { coat: '#2e4053', trim: '#cb4335', metal: '#8593a0', plate: 1, pauldron: 1, hat: 'elmo', cape: '#7a2a22', weapon: 'spada', off: 'scudo', sc: '#cb4335', bulk: 1.1, h: 1.04 }, hp: 90, d: 15, sp: 3.7, rg: 2.5, w: 0.6, cd: 1.8, xp: 27 },
+  arpia: { n: 'Arpia delle Colline', m: { kind: 'bird', coat: '#af7ac5', trim: '#5a2a70', eyes: '#ffe060', h: 0.9 }, hp: 60, d: 13, sp: 5.4, rg: 11, w: 0.6, cd: 2.2, xp: 25, shot: '#d8a0ff', fl: 1 },
+  cinghiale: { n: 'Cinghiale Corazzato', m: { kind: 'wolf', cinghiale: 1, coat: '#5a3418', trim: '#2a1a10', h: 1.12 }, hp: 96, d: 16, sp: 4.6, rg: 2.3, w: 0.65, cd: 2, xp: 27, r: 0.7, dash: 1 },
+  tarma: { n: 'Tarma del Cotonificio', m: { kind: 'moth', coat: '#c9b48a', trim: '#7a5c3a', eyes: '#ff7a4a', h: 1 }, hp: 64, d: 14, sp: 4.6, rg: 9, w: 0.6, cd: 2.2, xp: 27, shot: '#e8d8a8', fl: 1, c: '#e8d8a8' },
+  spoletta: { n: 'Spoletta Impazzita', m: { kind: 'spool', coat: '#b8433a', trim: '#8a5a34', eyes: '#ffe07a', h: 1 }, hp: 76, d: 16, sp: 4.8, rg: 2.4, w: 0.55, cd: 1.8, xp: 28, r: 0.6, dash: 1, c: '#ff9a7a' },
+  volpe_latta: { n: 'Volpe di Latta', m: { kind: 'wolf', latta: 1, coat: '#c4632a', trim: '#5a626a', eyes: '#8fe0ff', spike: '#9aa4ac', h: 0.92 }, hp: 72, d: 15, sp: 6.2, rg: 2.2, w: 0.42, cd: 1.6, xp: 28, dash: 1, c: '#8fe0ff' },
+  automa: { n: 'Automa della Cava', m: { golem: 1, robot: 1, coat: '#7f8c8d', glowC: '#ff4a3a', h: 1.12 }, hp: 108, d: 17, sp: 2.9, rg: 2.8, w: 0.85, cd: 2.1, xp: 31, r: 0.8, slam: 2.8, c: '#ff6a4a' },
+  falco_acciaio: { n: 'Falco d’Acciaio', m: { kind: 'bird', acciaio: 1, coat: '#aab7b8', trim: '#5a666a', eyes: '#5dcfff', h: 0.85 }, hp: 66, d: 15, sp: 6, rg: 2.8, w: 0.5, cd: 1.9, xp: 29, dash: 1, fl: 1, c: '#8fe0ff' },
+  vespa: { n: 'Vespa Gigante', m: { kind: 'wasp', coat: '#f1c40f', trim: '#1c1710', h: 1 }, hp: 58, d: 14, sp: 5.2, rg: 2.3, w: 0.42, cd: 1.6, xp: 28, dash: 1, fl: 1, c: '#ffe060' },
+  guardiano: { n: 'Guardiano di Pietra', m: { golem: 1, ali: '#6a3c18', coat: '#8a5a34', glowC: '#f4d03f', h: 1.2 }, hp: 116, d: 18, sp: 3, rg: 3, w: 0.8, cd: 2.1, xp: 36, r: 0.85, slam: 2.9, c: '#f4d03f' },
+  anima: { n: 'Anima Penitente', m: { ghost: 1, coat: '#7d5a98', trim: '#d7bde2', hat: 'cappuccio', eyes: '#f4f6ff', weapon: 'bastone', wg: '#d7a0ff' }, hp: 66, d: 16, sp: 3.2, rg: 13, w: 0.75, cd: 2.2, xp: 34, shot: '#d7a0ff', fl: 1 },
+  chimera: { n: 'Chimera del Crepuscolo', m: { kind: 'wyvern', coat: '#6a3a8a', trim: '#3a1a4a', eyes: '#f5b041', ala: ['#8a4aa8', '#6f3a90'], h: 0.95 }, hp: 92, d: 18, sp: 5, rg: 3, w: 0.6, cd: 1.9, xp: 38, r: 0.8, dash: 1, fl: 1, c: '#f5b041' },
+  // capi: pat = sequenza degli attacchi
+  boss_golem: { n: 'Guardiano del Lazzaretto', ph: 'Il rintocco si fa più fitto', boss: 1, m: { golem: 1, statua: 1, coat: '#9a958a', glowC: '#7fd3ff', h: 2.35 }, hp: 490, d: 17, sp: 2.5, rg: 4.2, w: 1, cd: 1.8, xp: 170, r: 1.5, c: '#7fd3ff', pat: ['slam', 'lines', 'rain'] },
+  boss_cardinale: { n: 'Ombra del Cardinale', ph: 'La processione avanza', boss: 1, m: { ghost: 1, coat: '#a01f22', trim: '#f1c40f', hat: 'cardinale', eyes: '#ffd23a', weapon: 'pastorale', wg: '#ffd23a', cape: '#701418', h: 1.8 }, hp: 640, d: 22, sp: 3.1, rg: 15, w: 0.8, cd: 1.3, xp: 210, r: 1, c: '#ff5a4a', fl: 1, pat: ['volley', 'blink', 'summon', 'spiral', 'rain'], sum: 'spettro' },
+  boss_cavaliere: { n: 'Cavaliere Senza Tempo', ph: 'Ottocento anni di furia', boss: 1, m: { coat: '#1b2036', trim: '#a05ad0', metal: '#39415a', plate: 1, pauldron: 1, hat: 'cimiero', cape: '#5a2a80', weapon: 'spadone', wc: '#b89ae0', wg: '#a05ad0', eyes: '#c08aff', bulk: 1.25, h: 1.7, glowT: 1 }, hp: 760, d: 24, sp: 4.2, rg: 4.3, w: 0.7, cd: 1.25, xp: 260, r: 1, c: '#c08aff', pat: ['charge', 'spin', 'lines', 'summon', 'clock'], sum: 'cavaliere' },
+  boss_bisonte: { n: 'Il Bisonte', ph: 'Il motore va su di giri', boss: 1, m: { kind: 'truck', coat: '#e0a020', trim: '#23262c', eyes: '#ff4a2a', h: 1.5 }, hp: 830, d: 24, sp: 4, rg: 5.4, w: 0.8, cd: 1.35, xp: 290, r: 2.4, c: '#ffb03a', pat: ['charge', 'slam', 'volley', 'charge', 'lines', 'spin', 'rain'] },
+  boss_drago_acciaio: { n: 'Drago d’Acciaio', ph: 'Turbine al massimo', boss: 1, m: { kind: 'dragon', coat: '#8a979c', trim: '#3a464e', h: 2.5 }, hp: 900, d: 25, sp: 3.4, rg: 6, w: 0.8, cd: 1.3, xp: 320, r: 2.6, c: '#ff7a3a', pat: ['breath', 'charge', 'rain', 'spin', 'volley', 'slam'] },
+  boss_eterna: { n: 'Eterna, Strega del Tempo', boss: 1, m: { coat: '#3a1a5a', trim: '#f1c40f', skirt: 0.84, fem: 1, hair: '#d8d0ea', hs: 'lunghi', skin: '#d8c8dc', eyes: '#ffd86a', hat: 'strega', cape: '#1a0b2a', weapon: 'clessidra', wg: '#ffd86a', orologio: 1, h: 1.35, bulk: 0.95 }, hp: 700, d: 26, sp: 3.6, rg: 14, w: 0.7, cd: 1.1, xp: 200, r: 0.8, c: '#c08aff', fl: 1, float: 1, pat: ['clock', 'volley', 'blink', 'spiral', 'rain', 'summon'], sum: 'anima' },
+  boss_eterna2: { n: 'Eterna Scatenata', ph: 'Compressione del Tempo', boss: 1, m: { coat: '#7a1a2c', trim: '#ffd86a', skirt: 0.86, fem: 1, hair: '#f4ecff', hs: 'lunghi', skin: '#e0c8d8', eyes: '#85e1ff', hat: 'strega', cape: '#2a0b1c', weapon: 'falce', wc: '#85c1e9', wg: '#85c1e9', orologio: 1, rings: 1, h: 2.1, bulk: 0.95 }, hp: 820, d: 28, sp: 4, rg: 6, w: 0.75, cd: 1, xp: 0, r: 1.1, c: '#ff6a9a', fl: 1, float: 1, pat: ['clock', 'charge', 'spiral', 'slam', 'rain', 'blink', 'spin', 'volley'] },
+};
+// Gruppi per luogo, dai mostri originali di ciascuna zona.
+export const GROUPS = {
+  varese: { r: ['ratto', 'ratto'], A: ['lumacone', 'lumacone', 'corvo'], B: ['corvo', 'ratto', 'lumacone', 'corvo'], elite: ['lumacone', 'Re dei Lumaconi'] },
+  vedano: { r: ['lupo', 'lupo'], A: ['lupo', 'bandito', 'bandito'], B: ['fungo', 'lupo', 'fungo', 'lupo'], elite: ['lupo', 'Il Capobranco'] },
+  castiglione: { r: ['serpe'], A: ['spettro', 'serpe', 'spettro'], B: ['gargoyle', 'spettro', 'spettro', 'serpe'], elite: ['gargoyle', 'Il Doccione Maggiore'] },
+  jerago: { r: ['cinghiale'], A: ['cinghiale', 'cinghiale', 'arpia'], B: ['cavaliere', 'arpia', 'cavaliere', 'cinghiale'], elite: ['cinghiale', 'Zanna di Ferro'] },
+  gallarate: { r: ['volpe_latta', 'tarma'], A: ['tarma', 'volpe_latta', 'tarma'], B: ['spoletta', 'tarma', 'spoletta', 'volpe_latta'], elite: ['spoletta', 'La Gran Spola'] },
+  samarate: { r: ['vespa', 'vespa'], A: ['automa', 'vespa', 'vespa'], B: ['automa', 'falco_acciaio', 'falco_acciaio', 'automa'], elite: ['automa', 'Il Caporeparto'] },
+  sacromonte: { r: ['chimera'], A: ['guardiano', 'anima', 'anima'], B: ['chimera', 'guardiano', 'anima', 'chimera'], elite: ['chimera', 'La Prima Chimera'] },
+};
