@@ -116,7 +116,7 @@ function segui(G, dt, { k: K, h, d: D }) {
         f?.(c);
       }
     } else {
-      const q = c.meta || posto(G, F, c, gioca),
+      const q = c.meta || (gioca && G.world.L.tappa?.(c.p, F.p)) || posto(G, F, c, gioca),
         dx = q.x - c.p.x,
         dz = q.z - c.p.z,
         d = Math.hypot(dx, dz);

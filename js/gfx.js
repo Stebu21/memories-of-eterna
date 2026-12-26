@@ -18,8 +18,9 @@ export const U = {
   // chi copre il protagonista: centro sullo schermo, raggio e distanza; quota sotto cui non si taglia
   vedi: { value: new THREE.Vector4() },
   vediY: { value: 0 },
-  // la parete tolta quando la telecamera esce dalla stanza: x, z, soffitto, 1 se c'e'
+  // la parete tolta quando la telecamera esce dalla stanza: x, z, soffitto, spessore; e il centro
   stanza: { value: new THREE.Vector4() },
+  stanzaC: { value: new THREE.Vector2() },
   // due case che sfumano: centro, seno e coseno; mezza larghezza, mezza profondita', quota da cui sparisce, quanto
   casaA: { value: [new THREE.Vector4(), new THREE.Vector4()] },
   casaB: { value: [new THREE.Vector4(), new THREE.Vector4()] },
@@ -137,13 +138,13 @@ pp+=instanceMatrix[3].xyz;
 float w=sin(uTime*1.7+pp.x*.35+pp.z*.27)+.5*sin(uTime*3.9+pp.x*1.7+pp.y*1.1);transformed.x+=w*fx.z;transformed.z+=w*fx.z*.6;transformed.y-=abs(w)*fx.z*.15;}`;
 // tra la telecamera e il protagonista: fronde, pali e tetti si aprono; al chiuso sparisce la parete di qua
 const SPARISCE = `if(uVedi.z>0.&&vViewPosition.z<uVedi.w&&vW.y>uVediY){float q=length((gl_FragCoord.xy-uVedi.xy)/vec2(.85,1.))/uVedi.z;if(q<1.+.12*sin(vW.x*5.+vW.y*7.)*sin(vW.z*5.-vW.y*4.)||(vFx.x>11.5&&vViewPosition.z<2.6))discard;}
-if(uStanza.w>0.){if((abs(cameraPosition.x)>uStanza.x&&vW.x*sign(cameraPosition.x)>uStanza.x-.55)||(abs(cameraPosition.z)>uStanza.y&&vW.z*sign(cameraPosition.z)>uStanza.y-.55)||(cameraPosition.y>uStanza.z-.5&&vW.y>uStanza.z-.5))discard;}
+if(uStanza.w>0.){vec2 cp=cameraPosition.xz-uStanzaC,wp=(vW.xz-uStanzaC)*sign(cp);if((abs(cp.x)>uStanza.x&&wp.x>uStanza.x-uStanza.w)||(abs(cp.y)>uStanza.y&&wp.y>uStanza.y-uStanza.w)||(cameraPosition.y>uStanza.z-.5&&vW.y>uStanza.z-.5))discard;}
 for(int i=0;i<2;i++)if(uCasaB[i].w>0.&&vW.y>uCasaB[i].z){vec2 q=vW.xz-uCasaA[i].xy;if(abs(q.x*uCasaA[i].w-q.y*uCasaA[i].z)<uCasaB[i].x&&abs(q.x*uCasaA[i].z+q.y*uCasaA[i].w)<uCasaB[i].y&&(uCasaB[i].w>.99||vn(vW.xy*1.7+vW.z*1.3)*.98<uCasaB[i].w))discard;}`;
 export function makeMat(skinned) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp });
   m.userData.u = { uFlash: { value: 0 }, uRoad: U.road, uDis: { value: 0 } };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, m.userData.u, { uTime: U.time, uWin: U.win, uRim: U.rim, uVedi: U.vedi, uVediY: U.vediY, uStanza: U.stanza, uCasaA: U.casaA, uCasaB: U.casaB, uTile, uVivo: { value: skinned ? 1 : 0 } });
+    Object.assign(s.uniforms, m.userData.u, { uTime: U.time, uWin: U.win, uRim: U.rim, uVedi: U.vedi, uVediY: U.vediY, uStanza: U.stanza, uStanzaC: U.stanzaC, uCasaA: U.casaA, uCasaB: U.casaB, uTile, uVivo: { value: skinned ? 1 : 0 } });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nuniform float uTime;attribute vec2 puv,ed;attribute vec4 fx;varying vec2 vP,vE;varying vec4 vFx;varying vec3 vW;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VENTO}`)
@@ -152,7 +153,7 @@ export function makeMat(skinned) {
       .replace('#include <lights_toon_pars_fragment>', LUCE)
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec2 vP,vE;varying vec4 vFx;varying vec3 vW;uniform float uTime,uFlash,uDis,uVivo,uVediY;uniform vec4 uVedi,uStanza,uCasaA[2],uCasaB[2];uniform highp sampler2DArray uTile;uniform vec3 uWin,uRoad,uRim;${NOISE}${PATTERN}`,
+        `#include <common>\nvarying vec2 vP,vE;varying vec4 vFx;varying vec3 vW;uniform float uTime,uFlash,uDis,uVivo,uVediY;uniform vec4 uVedi,uStanza,uCasaA[2],uCasaB[2];uniform vec2 uStanzaC;uniform highp sampler2DArray uTile;uniform vec3 uWin,uRoad,uRim;${NOISE}${PATTERN}`,
       )
       .replace(
         '#include <color_fragment>',
