@@ -41,6 +41,7 @@ export class World {
   }
   clear() {
     if (!this.g) return;
+    this.stanza = null;
     this.scene.remove(this.g);
     if (this.ora) this.scene.remove(this.ora);
     this.g.traverse(o => {
@@ -131,14 +132,17 @@ export class World {
       dz = z - c.z;
     return y < c.h && Math.abs(dx * c.c - dz * c.s) < c.w && Math.abs(dx * c.s + dz * c.c) < c.d;
   }
-  camBlock(x, z, y) {
+  // via: le case che si possono far sparire
+  camBlock(x, z, y, via) {
     const L = this.L,
       d = this.sdf(x, z);
     if (L.inner) return d > L.inner || y > (L.alto || 8.6);
     if (L.campo) return this.height(x, z) + 0.35 > y - 0.5 || (d > 2.2 && L.campo.acquaD(x, z) > 3 && L.campo.bordo(x, z) < 0 && y < this.height(x, z) + 7);
-    if (this.muri?.some(c => this.dentro(c, x, z, y))) return true;
+    if (this.muri?.some(c => !via?.includes(c) && this.dentro(c, x, z, y))) return true;
     if (L.walls && L.walls !== 'pista' && this.arenaIn && this.arenaD(x, z) < -1.4) return true;
-    return d > 2.2 && (this.sdm(x, z) < 0 || this.height(x, z) + 0.35 > y - 0.5);
+    // chi cammina vede sparire le case: a fermare restano gli edifici grandi e le colline
+    const muro = via && this.muri?.length ? this.solidi.some(([a, b, r]) => r >= 4 && Math.hypot(x - a, z - b) < r) : this.sdm(x, z) < 0;
+    return d > 2.2 && (muro || this.height(x, z) + 0.35 > y - 0.5);
   }
   p(x, z, y = 0) {
     return new THREE.Vector3(x, this.height(x, z) + y, z);
@@ -548,6 +552,9 @@ export class World {
     return p;
   }
   update(dt, t, p, cam) {
+    // al chiuso, oltre la parete tolta c'e' solo il buio
+    this.sky.visible = !this.stanza;
+    if (this.stanza && this.ora) this.ora.visible = false;
     this.sky.position.copy(cam.position);
     if (this.ora?.visible) this.ora.position.copy(cam.position).add(this.oraV);
     const s = this.sunL;

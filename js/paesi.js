@@ -172,6 +172,7 @@ LAND.officina = (w, k) => {
     Zf = 7.8,
     H = 6.8,
     viola = '#7a4aa8';
+  w.stanza = [X, Zf, H];
   k.box(X * 2, 0.1, Zf * 2, 0, -0.09, 0, { c: '#7c7872', p: 9, ao: 0 });
   k.box(X * 2, H, 0.6, 0, 0, -Zf - 0.3, { c: '#e4dcea' }).box(X * 2, H, 0.6, 0, 0, Zf + 0.3, { c: '#e4dcea' });
   k.box(X * 2, 1.1, 0.06, 0, 0, -Zf + 0.03, { c: viola }).box(X * 2, 0.1, 0.08, 0, 1.1, -Zf + 0.04, { c: '#f4ecd8' });
@@ -354,6 +355,7 @@ LAND.casa_ste = (w, k) => {
     H = 4.7,
     muro = '#f0dcb4',
     legno = '#6a4228';
+  w.stanza = [X, Zf, H];
   k.box(X * 2, 0.1, Zf * 2, 0, -0.09, 0, { c: '#a8744a', p: 2, ao: 0 });
   for (let i = 0; i < 20; i++) k.box(0.03, 0.02, Zf * 2, -X + i * 1.03, 0, 0, { c: '#7a4e2e' });
   for (const s of [-1, 1]) {

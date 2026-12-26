@@ -6,6 +6,7 @@ import { insegna, villetta } from './paesi.js';
 
 // muri, zoccolo, travi: la scatola di ogni stanza
 function stanza(w, k, { X, Z, H, muro, zocc, legno, pav, doghe, soff = '#e8d8b8' }) {
+  w.stanza = [X, Z, H];
   k.box(X * 2, 0.1, Z * 2, 0, -0.09, 0, { c: pav, p: 2, ao: 0 });
   if (doghe) for (let i = 0; i < 20; i++) k.box(0.03, 0.02, Z * 2, -X + i * (X / 9.5), 0, 0, { c: doghe });
   for (const s of [-1, 1]) {

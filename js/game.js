@@ -1,5 +1,5 @@
 // Motore di gioco: scena, telecamera, giocatore, nemici in giro, compagni. Le battaglie sono in turni.js.
-import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, altezza, altezzaUI } from './core.js';
+import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, lerp, altezza, altezzaUI } from './core.js';
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
 import { build, Kit, PERSONE } from './models.js';
@@ -83,13 +83,13 @@ export const G = (window.ETERNA = {
   time: 0,
   mode: 'title',
   yaw: 0,
-  pitch: 0.24,
-  dist: 6.4,
+  pitch: 0.4,
+  alza: d => alza(d),
   shake: 0,
   stop: 0,
   keys: {},
   mob: { x: 0, y: 0 },
-  set: { q: 2, m: 0.5, s: 0.7, sens: 1, inv: false },
+  set: { q: 2, m: 0.5, s: 0.7, sens: 1, inv: false, dist: 10.8 },
   init(canvas) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }));
     r.shadowMap.enabled = true;
@@ -259,7 +259,7 @@ export const G = (window.ETERNA = {
     cv.addEventListener(
       'wheel',
       e => {
-        this.dist = clamp(this.dist + Math.sign(e.deltaY) * 0.6, 3.4, 10);
+        if (this.mode === 'play' && !UI.open) this.zoom(this.set.dist + Math.sign(e.deltaY) * 0.7);
       },
       { passive: true },
     );
@@ -269,7 +269,11 @@ export const G = (window.ETERNA = {
     let id = null,
       sx,
       sy,
-      look = null;
+      t0 = 0,
+      look = null,
+      due = null;
+    // due dita: avvicinare e allontanare
+    const apre = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) || 1;
     const J = document.getElementById('joy');
     cv.addEventListener(
       'touchstart',
@@ -278,9 +282,15 @@ export const G = (window.ETERNA = {
         document.body.classList.add('touch');
         // nei dialoghi basta toccare un punto qualunque
         if (UI.dl) UI.adv?.();
-        else for (const t of e.changedTouches)
+        else if (e.targetTouches.length === 2 && e.touches.length === 2 && (id === null || (Math.hypot(this.mob.x, this.mob.y) < 0.15 && e.timeStamp - t0 < 350))) {
+          due = { l: apre(e), d: this.set.dist };
+          id = look = null;
+          this.mob = { x: 0, y: 0 };
+          J.style.cssText = J.firstElementChild.style.cssText = '';
+        } else for (const t of e.changedTouches)
           if (t.clientX < innerWidth * 0.42 && id === null) {
             id = t.identifier;
+            t0 = e.timeStamp;
             sx = t.clientX;
             sy = t.clientY;
             J.style.cssText = `left:${sx}px;top:${sy}px;opacity:1`;
@@ -292,7 +302,9 @@ export const G = (window.ETERNA = {
     cv.addEventListener(
       'touchmove',
       e => {
-        for (const t of e.changedTouches)
+        if (due && e.touches.length > 1) {
+          if (this.mode === 'play' && !UI.open) this.zoom((due.d * due.l) / apre(e));
+        } else for (const t of e.changedTouches)
           if (t.identifier === id) {
             const dx = t.clientX - sx,
               dy = t.clientY - sy,
@@ -310,6 +322,7 @@ export const G = (window.ETERNA = {
       { passive: false },
     );
     const end = e => {
+      if (e.touches.length < 2) due = null;
       for (const t of e.changedTouches) {
         if (t.identifier === id) {
           id = null;
@@ -321,6 +334,15 @@ export const G = (window.ETERNA = {
     };
     cv.addEventListener('touchend', end);
     cv.addEventListener('touchcancel', end);
+  },
+  // l'inclinazione segue la distanza, ma tiene quello che ha scelto chi gioca
+  zoom(d) {
+    const s = this.set,
+      p = alza(s.dist);
+    s.dist = clamp(d, ...DIST);
+    this.pitch = clamp(this.pitch + alza(s.dist) - p, -0.3, 1.15);
+    clearTimeout(this.zoomT);
+    this.zoomT = setTimeout(() => this.applySet0(), 400);
   },
   look(dx, dy) {
     const s = 0.0024 * this.set.sens;
@@ -687,7 +709,7 @@ export const G = (window.ETERNA = {
     if (!o.scena) this.world.solve(P.p, 0.5);
     P.yaw = s[2] ?? (Math.abs(s[0]) < 0.5 ? (s[1] > 0 ? Math.PI : 0) : Math.atan2(-s[0], -s[1]));
     this.yaw = P.yaw + Math.PI;
-    this.pitch = 0.2;
+    this.pitch = alza(this.set.dist);
     P.p.y = this.world.height(P.p.x, P.p.z);
     this.bossE = null;
     this.gateV = null;
@@ -1474,10 +1496,43 @@ export const G = (window.ETERNA = {
       this.hasT = 0;
     }
   },
+  // le case tra la telecamera e il protagonista sfumano, e poi tornano
+  sfuma(via, dt) {
+    const S = (this.case2 ||= [{ k: 0 }, { k: 0 }]);
+    for (const s of S) if (s.k <= 0 || !this.world.muri?.includes(s.c)) (s.c = null), (s.k = 0);
+    for (const c of via)
+      if (!S.some(s => s.c === c)) {
+        const s = S.find(s => !s.c) || S.find(s => !via.includes(s.c));
+        s.c = c;
+        s.k = 0.01;
+        s.y = Math.max(this.world.height(c.x, c.z), this.P.p.y) + 0.35;
+      }
+    S.forEach((s, i) => {
+      const si = via.includes(s.c);
+      if (s.c) s.k = this.camSnap && si ? 1 : clamp(s.k + (si ? dt * 5 : -dt * 4));
+      const c = s.c;
+      U.casaB.value[i].w = s.k;
+      if (!c) return;
+      U.casaA.value[i].set(c.x, c.z, c.s, c.c);
+      U.casaB.value[i].set(c.w + 0.15, c.d + 1, s.y, s.k); // anche balconi e tende
+    });
+  },
+  // un varco in quello che copre il protagonista
+  apri(c) {
+    c.updateMatrixWorld();
+    const { w, h } = this.post,
+      d = V.copy(this.camT).setY(this.camT.y - 0.75).applyMatrix4(c.matrixWorldInverse).z;
+    V.applyMatrix4(c.projectionMatrix);
+    U.vedi.value.set((V.x * 0.5 + 0.5) * w, (V.y * 0.5 + 0.5) * h, ((1.45 * c.projectionMatrix.elements[5]) / -d) * h * 0.5, -d - 1.1);
+    U.vediY.value = this.P.p.y + 1.25;
+  },
   camera(dt) {
     const P = this.P,
       c = this.cam;
     this.camIn = false;
+    U.vedi.value.z = U.casaB.value[0].w = U.casaB.value[1].w = 0;
+    const st0 = this.world.stanza;
+    U.stanza.value.set(...(st0 || [0, 0, 0]), st0 ? 1 : 0);
     // in velocita' il campo si apre
     const fov = (innerWidth < altezza() ? 72 : 58) + (P.cav ? clamp((P.sp - 6) / 10) * 9 : 0);
     if (Math.abs(c.fov - fov) > 0.05) {
@@ -1529,24 +1584,37 @@ export const G = (window.ETERNA = {
     if ((this.noLock || document.body.classList.contains('touch')) && P.sp > 2 && this.time - (this.lookT || 0) > 1.2)
       this.yaw = dampAng(this.yaw, P.yaw + Math.PI, 1.1, dt);
     const cp = Math.cos(this.pitch),
-      D = this.dist + (P.cav ? MEZZI[P.cav.k].dist + P.sp * 0.07 : 0),
+      D = this.set.dist + (P.cav ? MEZZI[P.cav.k].dist + P.sp * 0.07 : 0),
       hx = P.p.x,
       hy = P.p.y + (P.cav ? alt(P) + P.cav.alz * 0.6 : 1.62 * Math.min(1.05, HEROES[P.h].look.h || 1)),
       hz = P.p.z;
+    const st = this.world.stanza,
+      N = Math.ceil(D / 0.6);
     let L = D;
-    for (let t = 1; t <= 10; t++) {
-      const q = (D * t) / 10,
+    if (st) {
+      // al chiuso si puo' uscire di qualche passo: la parete di qua sparisce
+      L = Math.min(D, 8.4);
+      for (const [a, v, m] of [[hx, Math.sin(this.yaw) * cp, st[0]], [hz, Math.cos(this.yaw) * cp, st[1]]]) if (Math.abs(v) > 0.01) L = Math.min(L, (m + 3.4 - a * Math.sign(v)) / Math.abs(v));
+      L = Math.max(1.1, L);
+    }
+    const via = [];
+    for (let t = 1; t <= N && !st; t++) {
+      const q = (D * t) / N,
         x = hx + Math.sin(this.yaw) * cp * q,
         z = hz + Math.cos(this.yaw) * cp * q,
         y = hy + Math.sin(this.pitch) * q;
-      if (this.world.camBlock(x, z, y)) {
-        L = Math.max(1.1, (D * (t - 1)) / 10);
+      const c = via.length < 2 && this.world.muri?.find(c => !via.includes(c) && this.world.dentro(c, x, z, y));
+      if (c) via.push(c);
+      if (this.world.camBlock(x, z, y, via)) {
+        L = Math.max(1.1, (D * (t - 1)) / N);
         break;
       }
     }
+    this.sfuma(via, dt);
     this.cl = this.camSnap ? L : damp(this.cl || L, L, L < this.cl ? 16 : 4, dt);
     V.set(hx + Math.sin(this.yaw) * cp * this.cl, hy + Math.sin(this.pitch) * this.cl, hz + Math.cos(this.yaw) * cp * this.cl);
     V.y = Math.max(V.y, this.world.height(V.x, V.z) + 0.4);
+    if (st) V.y = Math.min(V.y, st[2] - 0.65);
     V2.set(hx, hy, hz).addScaledVector(up, 0.15);
     if (this.camSnap || !this.camT) {
       this.camT = V2.clone();
@@ -1563,7 +1631,12 @@ export const G = (window.ETERNA = {
     }
     c.lookAt(this.camT);
     if (this.cl < 1.3) this.camIn = true;
+    this.apri(c);
   },
 });
+// quanto sta lontana la telecamera: vicina, media, lontana. Piu' e' lontana, piu' guarda dall'alto
+export const VISTE = [6.4, 8.6, 10.8];
+const DIST = [3.4, 15];
+const alza = d => lerp(0.18, 0.4, clamp((d - 6.4) / 4.4)) + clamp((d - 10.8) / 4.2) * 0.1;
 const shotG = new THREE.SphereGeometry(1, 8, 6);
 let frecciaM;

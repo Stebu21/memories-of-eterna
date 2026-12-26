@@ -52,14 +52,14 @@ Plain ES modules on top of [Three.js](https://threejs.org) r187 (WebGL 2), vendo
 npm start          # node tools/serve.mjs 8080 → http://localhost:8080
 ```
 
-Graphics quality can be changed in Menu → Opzioni.
+Graphics quality and camera distance can be changed in Menu → Opzioni.
 
 ## Controls
 
 | Action | Keyboard and mouse | Touch |
 |---|---|---|
 | Move, run | WASD, Shift | drag on the left half |
-| Camera | mouse, wheel to zoom | drag on the right half |
+| Camera | mouse, wheel to zoom | drag on the right half, pinch to zoom |
 | Strike: whoever strikes first opens the battle with the first turn | left click, F | sword |
 | Roll; well timed, it slips past an enemy | Space | round arrow |
 | Mount and dismount; Space jumps while riding | V | horse |

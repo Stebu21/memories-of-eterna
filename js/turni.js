@@ -1169,7 +1169,7 @@ function chiudi(B) {
   snd.setCombat(0);
   G.mode = 'play';
   G.yaw = B.a + Math.PI;
-  G.pitch = 0.22;
+  G.pitch = G.alza(G.set.dist);
   G.camT = null;
   G.camSnap = 1;
   UI.dirty = 1;

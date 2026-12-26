@@ -1,6 +1,6 @@
 // Interfaccia: HUD, dialoghi, pannelli, botteghe.
 import { THREE, clamp, esc, sleep, altezza, altezzaUI } from './core.js';
-import { G } from './game.js';
+import { G, VISTE } from './game.js';
 import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem, POSTO, confronto, pregio } from './data.js';
 import { ARMERIA, MATERIALI, ULTIMO, cuori, effetto, finale, forgia, grado, nomeArma, prossimo } from './armi.js';
 import { STORY, paeseDi } from './storia.js';
@@ -109,6 +109,7 @@ const TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</
   DITA = [
     ['', 'Pollice a sinistra: ti muovi; fino al bordo, corri'],
     ['', 'Dito a destra: giri la telecamera'],
+    ['', 'Due dita: allarga per avvicinare, stringi per allontanare'],
     ['colpo', 'colpire: chi colpisce per primo comincia la battaglia col turno'],
     ['schiva', 'capriola: al momento giusto si passa oltre un nemico'],
     ['sella', 'montare in sella e smontare; in sella, la capriola fa saltare'],
@@ -869,10 +870,12 @@ export const UI = {
       }
       case 'opzioni': {
         const s = G.set,
+          // quella piu' vicina allo zoom di adesso
+          vista = () => VISTE.reduce((m, d, i) => (Math.abs(d - s.dist) < Math.abs(VISTE[m] - s.dist) ? i : m), 0),
           b = this.shell(
             id,
             'Opzioni',
-            `<div class="opt"><label>Musica<input id="om" type="range" min="0" max="1" step=".05" value="${s.m}"></label><label>Effetti<input id="os" type="range" min="0" max="1" step=".05" value="${s.s}"></label><label>Sensibilità telecamera<input id="oc" type="range" min=".3" max="2.5" step=".1" value="${s.sens}"></label><label>Inverti asse verticale<span><button class="btn s" id="oi">${s.inv ? 'Sì' : 'No'}</button></span></label><label>Qualità grafica<span>${['Bassa', 'Media', 'Alta'].map((t, i) => `<button class="btn s ${s.q === i ? 'on' : ''}" aria-pressed="${s.q === i}" data-q="${i}">${t}</button> `).join('')}</span></label></div>`,
+            `<div class="opt"><label>Musica<input id="om" type="range" min="0" max="1" step=".05" value="${s.m}"></label><label>Effetti<input id="os" type="range" min="0" max="1" step=".05" value="${s.s}"></label><label>Sensibilità telecamera<input id="oc" type="range" min=".3" max="2.5" step=".1" value="${s.sens}"></label><label>Inverti asse verticale<span><button class="btn s" id="oi">${s.inv ? 'Sì' : 'No'}</button></span></label><label>Qualità grafica<span>${['Bassa', 'Media', 'Alta'].map((t, i) => `<button class="btn s ${s.q === i ? 'on' : ''}" aria-pressed="${s.q === i}" data-q="${i}">${t}</button> `).join('')}</span></label><label>Inquadratura<span>${['Vicina', 'Media', 'Lontana'].map((t, i) => `<button class="btn s ${vista() === i ? 'on' : ''}" aria-pressed="${vista() === i}" data-v="${i}">${t}</button> `).join('')}</span></label></div>`,
             false,
           );
         for (const [i, k] of [
@@ -889,6 +892,13 @@ export const UI = {
           e.target.textContent = s.inv ? 'Sì' : 'No';
           G.applySet0();
         };
+        this.on(b, 'v', v => {
+          G.zoom(VISTE[+v]);
+          b.querySelectorAll('[data-v]').forEach(e => {
+            e.classList.toggle('on', e.dataset.v === v);
+            e.setAttribute('aria-pressed', e.dataset.v === v);
+          });
+        });
         this.on(b, 'q', v => {
           s.q = +v;
           G.applySet();
