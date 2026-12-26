@@ -3,7 +3,8 @@ import { THREE, clamp, esc, altezza } from './core.js';
 import { G } from './game.js';
 import { HEROES, OGG, RAR, money, statLine, pregio } from './data.js';
 import { ARTI, CONCENTRA, DURATA, INTESA, MODI, SOGLIA, STATI, TIPI } from './arti.js';
-import { affronta, allo, coda, comboDi, consiglia, debole, nienteEstrema, riserva, vivi } from './turni.js';
+import { affronta, allo, coda, comboDi, consiglia, debole, nienteEstrema, nienteFinale, riserva, vivi } from './turni.js';
+import { MATERIALI, finale, nomeArma } from './armi.js';
 import { UI, svg, tocca } from './ui.js';
 import * as snd from './audio.js';
 
@@ -244,6 +245,8 @@ export const L = {
       cb = comboDi(B, a),
       l = [];
     if (allo(a)) l.push({ k: 'modo', n: M.n, i: 'lim', oro: 1, d: M.d, f: () => this.fatto({ k: 'modo' }) });
+    const fin = finale(G.S, a.h);
+    if (fin && !nienteFinale(a)) l.push({ k: 'finale', n: fin[1], i: 'finale', oro: 1, f: () => this.lista('finale') });
     if (a.modo) l.push({ k: 'estreme', n: 'Arti estreme', i: 'lim', oro: 1, f: () => this.lista('estreme') });
     l.push({ k: 'attacco', n: 'Attacco', i: 'colpo', f: () => this.mira('uno', t => ({ k: 'attacco', t }), 'Attacco') });
     l.push({ k: 'arti', n: H.arti, i: H.ab[0][0], f: () => this.lista('arti') });
@@ -276,6 +279,11 @@ export const L = {
           R = ARTI[id];
         l.push({ n, i: 'lim', oro: 1, c: no, d, no, peso: R.costo, f: () => (R.b === 'uno' ? this.mira('uno', t => ({ k: 'estrema', i, t }), n) : this.fatto({ k: 'estrema', i })) });
       });
+    } else if (k === 'finale') {
+      const [id, n, d] = finale(S, a.h),
+        R = ARTI[id];
+      t = nomeArma(a.h, 5);
+      l.push({ n, i: 'finale', oro: 1, d: `${d} Una volta per battaglia, senza PM.`, peso: R.costo, f: () => (R.b === 'uno' ? this.mira('uno', t => ({ k: 'finale', t }), n) : this.fatto({ k: 'finale' })) });
     } else if (k === 'combo') {
       t = 'Combo';
       for (const [c, no] of comboDi(B, a))
@@ -440,7 +448,7 @@ export const L = {
     this.esegue();
     E.r.classList.add('fine');
     const d = $(
-      `<div class="vinta"><h2>Vittoria</h2><div class="kv"><b>${xp}</b><span>esperienza</span>${B.oro ? `<b>${money(B.oro)}</b><span>nella borsa</span>` : ''}${B.pozioni ? `<b>+${B.pozioni}</b><span>pozion${B.pozioni > 1 ? 'i' : 'e'}</span>` : ''}</div><div class="bar xp"><i></i></div>${a > da ? `<p class="liv">Livello ${a}! <small>Fra un attimo scegliete come crescere</small></p>` : ''}${nuove.map(t => `<p>${t}</p>`).join('')}${B.bottino.map(i => `<p class="bo"><i style="background:${RAR[i.rar][1]}"></i><b>${esc(i.name)}</b> <small>${esc(statLine(i))}</small>${pregio(i) > pregio(S.eq[i.slot]) ? ' <em>▲ meglio del vostro</em>' : ''}</p>`).join('')}<button class="btn">Avanti</button></div>`,
+      `<div class="vinta"><h2>Vittoria</h2><div class="kv"><b>${xp}</b><span>esperienza</span>${B.oro ? `<b>${money(B.oro)}</b><span>nella borsa</span>` : ''}${B.pozioni ? `<b>+${B.pozioni}</b><span>pozion${B.pozioni > 1 ? 'i' : 'e'}</span>` : ''}</div><div class="bar xp"><i></i></div>${a > da ? `<p class="liv">Livello ${a}! <small>Fra un attimo scegliete come crescere</small></p>` : ''}${nuove.map(t => `<p>${t}</p>`).join('')}${B.cuore ? '<p class="bo"><i style="background:#ffd23a"></i><b>Cuore d’Ora</b> <small>Pasq ci forgia un’arma finale</small></p>' : ''}${Object.keys(B.resti).length ? `<p class="re">${Object.entries(B.resti).map(([k, n]) => `<span><i style="background:${MATERIALI[k][2]}"></i>${n} ${MATERIALI[k][n > 1 ? 1 : 0]}</span>`).join('')}</p>` : ''}${B.bottino.map(i => `<p class="bo"><i style="background:${RAR[i.rar][1]}"></i><b>${esc(i.name)}</b> <small>${esc(statLine(i))}</small>${pregio(i) > pregio(S.eq[i.slot]) ? ' <em>▲ meglio del vostro</em>' : ''}</p>`).join('')}<button class="btn">Avanti</button></div>`,
       E.r,
     );
     const x = q('.xp i', d);

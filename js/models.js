@@ -804,7 +804,7 @@ export function humanoid(o) {
         if (o.plate) k.box(0.1, 0.28, 0.04, s * 0.105, 0.14, 0.055, { c: o.metal });
       });
     }
-  if (o.weapon) k.b(12, () => k.at(-0.25, 0.845, 0.03, 0, () => weapon(k, o.weapon, o.wc, o.wg), Math.PI / 2));
+  if (o.weapon) k.b(12, () => k.at(-0.25, 0.845, 0.03, 0, () => weapon(k, o.fin || o.weapon, o.wc, o.wg), Math.PI / 2));
   if (o.off === 'scudo')
     k.b(13, () =>
       k.at(0.32, 0.95, 0.03, Math.PI / 2, () =>
@@ -814,7 +814,7 @@ export function humanoid(o) {
           .sph(0.08, 0, 0, 0.03, { c: o.trim, kz: 0.5 }),
       ),
     );
-  else if (o.off) k.b(13, () => k.at(0.25, 0.845, 0.03, 0, () => weapon(k, o.off, o.wc, o.wg), Math.PI / 2));
+  else if (o.off) k.b(13, () => k.at(0.25, 0.845, 0.03, 0, () => weapon(k, o.fin || o.off, o.wc, o.wg), Math.PI / 2));
   if (o.cape)
     k.b(14, () => {
       for (let i = -3; i < 4; i++)

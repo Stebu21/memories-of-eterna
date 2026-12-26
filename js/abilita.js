@@ -464,6 +464,245 @@ export const A = {
     });
   },
 
+  /* ---------- Le arti delle armi finali ---------- */
+  // un quadrante alto come una casa: le due lancette si rincorrono, si toccano, e il mondo trema
+  mezzanotte({ G, P, F, m, C }) {
+    C('#d8c8ff');
+    snd.sfx('fermo');
+    bolla(G, P, 2, 0.8);
+    const x = m.x + F.x * 2.6,
+      z = m.z + F.z * 2.6,
+      ry = Math.atan2(-F.x, -F.z),
+      sta = (t, d) => Math.max(0.01, clamp(t * 3.2) * clamp((d - t) * 4));
+    provvisorio(G, x, z, 3, k => {
+      k.tor(2.5, 0.07, 0, 0, 0, { c: '#e8c46a', e: 1.1, s: 60 }).tor(2.2, 0.025, 0, 0, 0, { c: '#b07aff', e: 2, s: 60 }).tor(1.15, 0.02, 0, 0, 0, { c: '#b07aff', e: 1.6, s: 44 });
+      for (let i = 0; i < 12; i++) k.at(0, 0, 0, 0, () => k.box(i % 3 ? 0.07 : 0.15, i % 3 ? 0.26 : 0.46, 0.05, 0, i % 3 ? 1.88 : 1.7, 0, { c: '#fff6d8', e: 1.9 }), 0, (i * TAU) / 12);
+      k.sph(0.16, 0, 0, 0.05, { c: '#fff6d8', e: 2, s: 14 });
+    }, (o, t, y) => {
+      o.position.y = y + 2.9;
+      o.scale.setScalar(sta(t, 3));
+    }, ry);
+    for (const [l, w, da] of [[2.05, 0.1, -9.6], [1.35, 0.16, -3.3]])
+      provvisorio(G, x - F.x * 0.12, z - F.z * 0.12, 3, k => k.cyl(0, w, l, 0, 0, 0, { c: '#fff', e: 2.2, s: 4, fz: 0.3 }).cyl(0, w, l * 0.2, 0, 0, 0, { c: '#fff', e: 2.2, s: 4, fz: 0.3, rx: Math.PI }), (o, t, y) => {
+        o.position.y = y + 2.9;
+        o.scale.setScalar(sta(t, 3));
+        o.rotation.z = -da * (1 - clamp(t / 1.95)) ** 1.6;
+      }, ry);
+    for (let i = 0; i < 6; i++) G.later(0.3 + i * 0.27, () => snd.sfx('tasto'));
+    G.later(1.95, () => snd.sfx('bell'));
+    G.later(2.12, () => {
+      snd.sfx('boom');
+      snd.sfx('tuono');
+      G.shake = 1.3;
+      if (!G.fast) G.stop = 0.2;
+      anelli(G, m, '#c8a8ff');
+      sfera(G, m.x, m.z, '#8a4aff', 0.9, 2.6, 1.4);
+      for (let i = 0; i < 12; i++) G.zone({ x: m.x + Math.sin((i * TAU) / 12) * 3.6, z: m.z + Math.cos((i * TAU) / 12) * 3.6, r: 3.6, w: 0.3, ry: (i * TAU) / 12, shape: 1, delay: 0.02, live: 0.6, c: i % 3 ? '#b07aff' : '#ffe07a' });
+      G.fx.emit(m.x, G.world.height(m.x, m.z) + 1.5, m.z, '#e8d8ff', { n: 200, sp: 13, up: 5, life: 1.4, size: 0.24, g: 1 });
+    });
+  },
+  // una gabbia di tagli che resta appesa nell'aria, e si chiude tutta insieme
+  mille_tagli({ G, P, t, C }) {
+    C('#ff8a9a');
+    snd.sfx('risucchio');
+    G.zone({ x: t.p.x, z: t.p.z, r: 4.2, delay: 0.85, c: '#ff3a4a', star: 1 });
+    G.act(P, 'dash', 0.4);
+    for (let i = 0; i < 7; i++) {
+      const da = 0.95 + i * 0.22,
+        L = Array.from({ length: 4 }, () => [Math.random() * TAU, Math.random() * 1.4 - 0.7, 0.4 + Math.random() * 2.2]);
+      G.later(da, () =>
+        provvisorio(G, t.p.x, t.p.z, 3.15 - da, k => L.forEach(([a, r, y], j) => k.at(0, y, 0, a, () => k.box(6, 0.035, 0.035, 0, 0, r, { c: j % 2 ? '#ff3a4a' : '#ffffff', e: 2.4, rz: r * 0.7, mid: 1 }))), (o, s) => {
+          const u = clamp((3.15 - da - s) * 5);
+          o.scale.set(clamp(s * 9), Math.max(0.01, u), Math.max(0.01, u));
+        }),
+      );
+    }
+    G.later(2.9, () => {
+      snd.sfx('lama');
+      snd.sfx('boom');
+      G.shake = 1.2;
+      if (!G.fast) G.stop = 0.2;
+      G.slash({ p: t.p, yaw: P.yaw, rig: P.rig }, 7, 0.5, '#ff3a4a');
+      G.slash({ p: t.p, yaw: P.yaw, rig: P.rig }, 6.6, -0.5, '#fff', 1);
+      G.fx.emit(t.p.x, t.p.y + 1.3, t.p.z, '#ff3a4a', { n: 180, sp: 13, up: 4, life: 1.1, size: 0.2 });
+    });
+  },
+  // il sole si raccoglie sopra Pasq, sale, e cala dove cala l'ascia
+  calata_sole({ G, P, F, t, C }) {
+    C('#ffb04a');
+    snd.sfx('risucchio');
+    const x0 = P.p.x - F.x * 0.4,
+      z0 = P.p.z - F.z * 0.4;
+    sfera(G, x0, z0, '#ff9a2a', 2.15, 1.75, 0, (o, u) => {
+      const v = clamp((u - 0.76) / 0.2),
+        x = x0 + (t.p.x - x0) * v,
+        z = z0 + (t.p.z - z0) * v,
+        a = clamp(u / 0.7);
+      o.position.set(x, G.world.height(x, z) + 3 + a * 1.7 - v * v * 3.6, z);
+      o.scale.setScalar(0.15 + a * 1.65);
+      G.fx.emit(x + (Math.random() - 0.5) * 3, o.position.y, z + (Math.random() - 0.5) * 3, v ? '#fff0b0' : '#ff8a2a', { n: 4, sp: 2, up: 1, g: -0.6, life: 0.7, size: 0.32 });
+    });
+    G.later(0.2, () => snd.sfx('rombo'));
+    G.later(1.6, () => G.act(P, 'atk', 0.7, 2));
+    G.later(2.08, () => {
+      snd.sfx('incudine');
+      snd.sfx('boom');
+      G.shake = 1.5;
+      if (!G.fast) G.stop = 0.24;
+      G.zone({ x: t.p.x, z: t.p.z, r: 6, delay: 0.01, live: 2, c: '#ff8a2a', fuoco: 1, burst: 1 });
+      G.zone({ x: t.p.x, z: t.p.z, r: 9, hole: 6, delay: 0.14, c: '#ffe0a0', burst: 1 });
+      G.fx.emit(t.p.x, t.p.y + 1, t.p.z, '#ffc04a', { n: 240, sp: 14, up: 7, life: 1.6, size: 0.3 });
+      for (const i of [0, 1, 2]) G.later(i * 0.07, () => fulmine(G, t.p, '#ffe0a0'));
+    });
+    G.later(2.4, () => piastre(G, '#ffb04a'));
+  },
+  // Fabri fischia: Gin, Whiskey e tutti i loro conoscenti
+  cento_gatti({ G, P, F, l, m, C }) {
+    C('#c8ffd8');
+    snd.sfx('fischio');
+    G.later(0.25, () => snd.sfx('miao'));
+    luna3d(G, m.x + F.x * 3, m.z + F.z * 3, 3.6, '#e8f4d8', 1.15);
+    branco(G, P, F, l);
+    for (let i = 0; i < 6; i++) {
+      G.later(0.9 + i * 0.35, () => {
+        G.act(P, 'atk', 0.34);
+        P.k = 0.36;
+        for (let k = -1; k < 2; k++) G.shot(P, dir(P.yaw + k * 0.16), { c: '#8affb4', sp: 26, s: 1.1, life: 0.6, y: 1.2 });
+        if (i % 2 < 1) snd.sfx('miao');
+        G.shake = 0.3;
+      });
+      balza(G, i % 2, l[i % l.length], null, 0.75 + i * 0.32);
+    }
+    piovono(G, m.x, m.z, 5, 5, 0.75, 0.38);
+    G.later(2.7, () => {
+      G.shake = 0.9;
+      snd.sfx('boom');
+      for (const e of l) G.fx.emit(e.p.x, e.p.y + 1, e.p.z, '#a8ffc8', { n: 60, sp: 8, up: 3, life: 0.9, size: 0.2 });
+    });
+  },
+  // il sole sorge dietro ai nemici, e la luce passa oltre
+  alba_tutti({ G, F, m, C }) {
+    C('#ffe9a0');
+    snd.sfx('fata');
+    const x = m.x + F.x * 5,
+      z = m.z + F.z * 5;
+    provvisorio(G, x, z, 3.2, k => {
+      k.sph(1.7, 0, 0, 0, { c: '#ffd86a', e: 1.9, s: 30 });
+      for (let i = 0; i < 20; i++) k.at(0, 0, 0, 0, () => k.cyl(0, i % 2 ? 0.1 : 0.17, i % 2 ? 1.1 : 2, 0, 1.95, 0, { c: i % 2 ? '#fff0b0' : '#ffc84a', e: 2, s: 5 }), 0, (i * TAU) / 20);
+    }, (o, t, y) => {
+      const u = clamp(t / 1.5);
+      o.position.y = y - 2 + 4.8 * (1 - (1 - u) ** 2);
+      o.rotation.z = t * 0.5;
+      o.scale.setScalar(Math.max(0.01, clamp((3.2 - t) * 3)));
+    }, Math.atan2(-F.x, -F.z));
+    const q = centro(G.B.ar);
+    G.zone({ x: q.x, z: q.z, r: 5.4, delay: 0.5, live: 2, c: '#ffe07a', holy: 1 });
+    G.later(1.5, () => {
+      for (const e of G.B.ar) {
+        colonna(G, e.p, '#ffe9a0');
+        colonna(G, e.p, '#c8ffb0');
+      }
+      snd.sfx('heal');
+      snd.sfx('seal');
+      anelli(G, m, '#ffe07a');
+      G.shake = 0.7;
+      snd.sfx('boom');
+      G.fx.emit(m.x, G.world.height(m.x, m.z) + 1.4, m.z, '#fff0b0', { n: 160, sp: 10, up: 4, life: 1.5, size: 0.26, g: 0 });
+    });
+  },
+  // coordinate, mirino, colonna di luce dal cielo
+  punto_esatto({ G, P, m, C }) {
+    C('#5ae0ff');
+    const riga = (g, r, w, d, live) => G.zone({ x: m.x, z: m.z, r, w, ry: P.yaw + g, shape: 1, delay: d, live, c: '#5ae0ff' });
+    ['N 45°', 'E 8°', 'Quota zero', 'Fuoco'].forEach((s, i) => G.later(0.1 + i * 0.42, () => (UI.num(P, s, i > 2 ? '#ff6a4a' : '#a8f0ff'), snd.sfx('tasto'))));
+    for (const g of [0, Math.PI / 2]) riga(g, 8, 0.07, 1.85, 0.4);
+    for (const r of [5.6, 3.8, 2]) G.zone({ x: m.x, z: m.z, r, hole: r - 0.22, delay: 1.85, c: '#5ae0ff' });
+    provvisorio(G, m.x, m.z, 1.95, k => {
+      k.tor(3, 0.05, 0, 0, 0, { c: '#5ae0ff', e: 2.2, rx: 1.57, s: 50 });
+      for (let i = 0; i < 4; i++) k.at(0, 0, 0, (i * TAU) / 4, () => k.cyl(0, 0.2, 0.7, 0, 0, 2.6, { c: '#ff6a4a', e: 2, rx: -1.57, s: 4, fz: 0.3 }));
+    }, (o, t, y) => {
+      const u = clamp(t / 1.85);
+      o.position.y = y + 6 - u * 5.6;
+      o.rotation.y = u * u * 7;
+      o.scale.setScalar(Math.max(0.01, clamp(t * 5) * (1.5 - u * 1.15)));
+    });
+    G.later(1.35, () => snd.sfx('risucchio'));
+    G.later(1.88, () => {
+      raggio(G, m.x, m.z, 1.5, '#5ae0ff', 1.15);
+      snd.sfx('raggio');
+      snd.sfx('boom');
+      snd.sfx('tuono');
+      G.shake = 1.5;
+      if (!G.fast) G.stop = 0.18;
+      G.zone({ x: m.x, z: m.z, r: 6, delay: 0.02, live: 1.2, c: '#5ae0ff', burst: 1 });
+      G.zone({ x: m.x, z: m.z, r: 9, hole: 6, delay: 0.16, c: '#d8f8ff', burst: 1 });
+    });
+  },
+  // Vero smonta tutto e lo rimette insieme meglio di prima
+  rimonta({ G, C }) {
+    C('#e6a0ff');
+    snd.sfx('ferro');
+    const q = centro(G.B.ar);
+    for (const [r, y, v, c, n] of [[2.7, 0.5, 2.4, '#e6b65a', 14], [2, 1.7, -3.2, '#eef0f6', 11], [1.2, 2.7, 4.4, '#e6a0ff', 8]])
+      provvisorio(G, q.x, q.z, 2.4, k => {
+        k.tor(r, 0.09, 0, 0, 0, { c, e: 0.7, rx: 1.57, s: 44, p: 4 });
+        for (let i = 0; i < n * 2; i++) k.at(0, 0, 0, (i * TAU) / (n * 2), () => k.box(0.17, 0.13, 0.24, 0, -0.065, r + 0.12, { c, e: 0.7, p: 4 }));
+      }, (o, t, y0) => {
+        o.position.y = y0 + y + (1 - clamp(t * 1.6)) ** 2 * 6;
+        o.rotation.y = t * v;
+        o.scale.setScalar(Math.max(0.01, clamp((2.4 - t) * 5)));
+      });
+    for (const i of [0, 1, 2]) G.later(0.35 + i * 0.3, () => snd.sfx('incudine'));
+    G.later(1.2, () => snd.sfx('motore'));
+    G.later(1.5, () => {
+      for (const e of G.B.ar) {
+        colonna(G, e.p, '#e6a0ff');
+        colonna(G, e.p, '#8affea');
+        G.zone({ x: e.p.x, z: e.p.z, r: 1.5, delay: 0.05, live: 1, c: '#e6a0ff', holy: 1, burst: 1 });
+      }
+      snd.sfx('fata');
+      snd.sfx('limite');
+      G.shake = 0.5;
+    });
+  },
+  // la luna passa davanti al sole: per un momento si vede solo l'anello
+  eclissi({ G, F, l, m, C }) {
+    C('#bfe4ff');
+    snd.sfx('risucchio');
+    const x = m.x + F.x * 3,
+      z = m.z + F.z * 3,
+      ry = Math.atan2(-F.x, -F.z),
+      n = { x: F.z, z: -F.x };
+    provvisorio(G, x, z, 3.3, k => {
+      k.sph(1.7, 0, 0, 0, { c: '#ffd07a', e: 2.2, s: 30, kz: 0.3 });
+      for (let i = 0; i < 26; i++) k.at(0, 0, 0, 0, () => k.cyl(0, 0.11, 0.5 + (i % 3) * 0.45, 0, 1.66, 0, { c: i % 2 ? '#5affc8' : '#e8f6ff', e: 2.2, s: 4, fz: 0.4 }), 0, (i * TAU) / 26);
+    }, (o, t, y) => {
+      o.position.y = y + 3.5;
+      o.rotation.z = -t * 0.4;
+      o.scale.setScalar(Math.max(0.01, clamp(t * 3) * clamp((3.3 - t) * 4) * (1 + 0.12 * clamp((t - 2.1) * 3))));
+    }, ry);
+    provvisorio(G, x, z, 3.3, k => k.sph(1.6, 0, 0, 0, { c: '#0a0716', s: 34 }).tor(1.62, 0.03, 0, 0, 0, { c: '#8affe0', e: 2.4, s: 50 }), (o, t, y) => {
+      const d = (1 - clamp(t / 1.9)) * 5;
+      o.position.set(x + n.x * d - F.x * 0.75, y + 3.5 + d * 0.25, z + n.z * d - F.z * 0.75);
+      o.scale.setScalar(Math.max(0.01, clamp(t * 3) * clamp((3.3 - t) * 4)));
+    }, ry);
+    G.later(1.9, () => snd.sfx('bell'));
+    G.later(2.15, () => {
+      snd.sfx('boom');
+      snd.sfx('tuono');
+      G.shake = 1.3;
+      if (!G.fast) G.stop = 0.2;
+      for (const e of l) raggio(G, e.p.x, e.p.z, 0.55, '#5affc8', 0.9);
+      anelli(G, m, '#3a1a6a');
+      G.zone({ x: m.x, z: m.z, r: 6, delay: 0.02, live: 1.3, c: '#5affc8', vc: '#2a0e5a', vortice: 1, burst: 1 });
+      // quello che il buio toglie ai nemici torna alla squadra
+      l.forEach((e, i) => {
+        if (e.st !== 'die') amici(G).forEach((a, k) => G.later(0.1 + k * 0.06 + i * 0.04, () => G.shot(e, V(0, 1, 0), { c: '#8affe0', s: 0.9, hom: 9, tgt: a, sp: 14, life: 1 })));
+      });
+      cure(G, '#8affe0');
+    });
+  },
+
   /* ---------- Combo ---------- */
   taglio_istante({ G, P, m, C }) {
     C('#c8b0ff');
@@ -666,6 +905,61 @@ export const A = {
 };
 
 /* ---------- Effetti ---------- */
+// una colonna di luce piena, dal cielo a terra
+function raggio(G, x, z, r, c, dura) {
+  provvisorio(G, x, z, dura, k => k.cyl(r * 0.45, r * 0.5, 34, 0, 0, 0, { c: '#ffffff', e: 2.6, s: 16, ao: 0 }).tor(r * 1.5, 0.07, 0, 0.5, 0, { c, e: 2.4, rx: 1.57, s: 32 }).tor(r * 1.25, 0.06, 0, 2, 0, { c, e: 2.4, rx: 1.57, s: 32 }).tor(r * 1.05, 0.05, 0, 3.8, 0, { c, e: 2.4, rx: 1.57, s: 32 }), (o, t) => {
+    const u = clamp(t * 12) * clamp((dura - t) * 4);
+    o.scale.set(Math.max(0.01, u * (1 + Math.sin(t * 40) * 0.07)), 1, Math.max(0.01, u * (1 + Math.cos(t * 40) * 0.07)));
+    o.rotation.y = t * 6;
+    G.fx.emit(x + (Math.random() - 0.5) * r * 2.4, o.position.y + Math.random() * 7, z + (Math.random() - 0.5) * r * 2.4, c, { n: 5, sp: 2, up: 3, g: -1, life: 0.6, size: 0.3 });
+  });
+}
+// una luna piena appesa dietro ai nemici
+function luna3d(G, x, z, h, c, r) {
+  provvisorio(G, x, z, 3.2, k => k.sph(1, 0, 0, 0, { c, e: 1.5, s: 28 }).tor(1.16, 0.02, 0, 0, 0, { c: '#a8ffc8', e: 2, s: 44 }), (o, t, y) => {
+    o.position.y = y + h - (1 - clamp(t * 1.4)) ** 2 * 3;
+    o.scale.setScalar(Math.max(0.01, r * clamp(t * 3) * clamp((3.2 - t) * 4)));
+  }, G.yaw || 0);
+}
+// i gatti della valle: partono da dietro Fabri e attraversano il campo, ognuno verso un nemico
+const MANTI = [['#3a3a40', '#5a5a62', '#ffd24a'], ['#c8803a', '#f0d8b0', '#8ae08a'], ['#e8e2d6', '#c8b89a', '#6ac8ff'], ['#84878c', '#a2a5aa', '#ffb43a'], ['#5a3f2e', '#8a6a4a', '#c8f08a']];
+function branco(G, P, F, l) {
+  const n = 10,
+    S = { x: F.z, z: -F.x },
+    L = Array.from({ length: n }, (_, i) => {
+      const [coat, petto, occhi] = MANTI[i % 5],
+        r = build({ kind: 'gatto', coat, trim: coat, petto, occhi, collare: '#2f9e5a', tigre: i % 2, h: 0.95 + (i % 3) * 0.14, fase: i });
+      r.group.visible = false;
+      G.scene.add(r.group);
+      const e = l[i % l.length],
+        s = ((i % 5) - 2) * 1.25 + (i > 4 ? 0.6 : 0);
+      return { r, da: 0.55 + i * 0.16, x0: P.p.x - F.x * 4 + S.x * s, z0: P.p.z - F.z * 4 + S.z * s, x1: e.p.x + S.x * s * 0.35, z1: e.p.z + S.z * s * 0.35 };
+    });
+  let t = 0;
+  const f = dt => {
+    t += dt;
+    for (const c of L) {
+      const u = (t - c.da) / 1.05,
+        g = c.r.group;
+      g.visible = u > 0 && u < 1.35;
+      if (!g.visible) continue;
+      // corre, salta addosso al nemico, e tira dritto
+      const x = c.x0 + (c.x1 - c.x0) * u,
+        z = c.z0 + (c.z1 - c.z0) * u,
+        s = clamp((u - 0.62) / 0.5);
+      g.position.set(x, G.world.height(x, z) + Math.sin(s * Math.PI) * 1.5, z);
+      g.rotation.y = Math.atan2(c.x1 - c.x0, c.z1 - c.z0);
+      c.r.anim({ dt, st: s > 0 && s < 1 ? 'salto' : 'idle', k: s, sp: s > 0 && s < 1 ? 0 : 9 });
+    }
+    if (t < 3.7) return;
+    for (const c of L) {
+      G.scene.remove(c.r.group);
+      c.r.dispose();
+    }
+    G.world.anims = G.world.anims.filter(q => q !== f);
+  };
+  G.world.anims.push(f);
+}
 // il calderone di Sofia: pancia di ferro, brodo verde e due bolle
 function calderone(k) {
   const fe = { c: '#2a2e36', p: 4 };

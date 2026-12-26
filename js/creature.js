@@ -149,6 +149,132 @@ Object.assign(ARMI, {
     // in cima una luna d'argento, con la sua lanterna accesa
     k.tor(0.062, 0.0105, 0, 0.94, 0, { c: '#ffe8c4', arc: 4.1, rz: 2.7, s: 26, e: 0.7 }).cyl(0.012, 0.02, 0.07, 0, 0.84, 0, { c: r, s: 9 }).rock(0.024, 0, 0.945, 0, { c: gl || '#5affc8', p: 0, e: 2 });
   },
+  /* ---------- Le armi finali: una per ognuno (js/armi.js) ---------- */
+  // Notte Senza Fodero: lama nera piu' lunga, col filo rosso che respira e la guardia a petali
+  notte(k, wc, gl) {
+    k.cyl(0.021, 0.018, 0.36, 0, -0.22, 0, { c: '#14101a', s: 8 }).sph(0.024, 0, -0.23, 0, { c: gold, ky: 0.7, s: 10 });
+    for (let i = 0; i < 5; i++) k.box(0.046, 0.013, 0.046, 0, -0.18 + i * 0.062, 0, { c: gl, ry: i % 2 ? 0.8 : 0, e: 0.4 });
+    for (let i = 0; i < 6; i++) k.at(0, 0.145, 0, (i * TAU) / 6, () => k.sph(0.036, 0, 0, 0.062, { c: i % 2 ? '#2a2030' : gold, ky: 0.28, s: 9 }));
+    const x = i => -0.0028 * i * i;
+    for (let i = 0; i < 9; i++) {
+      k.box(0.05 - i * 0.001, 0.162, 0.014, x(i), 0.15 + i * 0.15, 0, { c: '#17131f', rz: 0.0195 * i, p: 4 });
+      k.box(0.011, 0.162, 0.018, x(i) + 0.024, 0.15 + i * 0.15, 0, { c: gl, rz: 0.0195 * i, e: 2.1 });
+    }
+    k.cyl(0, 0.031, 0.16, x(9.3), 1.49, 0, { c: '#17131f', s: 4, fz: 0.32, rz: 0.2 }).cyl(0, 0.012, 0.15, x(9.3) + 0.018, 1.49, 0, { c: gl, s: 4, rz: 0.2, e: 2.1 });
+    // un nastro strappato, legato al pomolo
+    for (const s of [-1, 1]) ciocca(k, [[0, -0.22, 0], [s * 0.06, -0.3, 0.02], [s * 0.05, -0.42, 0.05], [s * 0.1, -0.54, 0.04]], 0.011, { c: '#8a1a28', onda: 0, n: 10 });
+  },
+  // Prima Fiamma: bipenne d'oro con una brace viva in mezzo
+  fiamma(k, wc, gl) {
+    const oro = { c: '#e6b65a', e: 0.2 };
+    k.cyl(0.025, 0.03, 1.4, 0, -0.5, 0, { c: '#2c1f1a', s: 10 }).cyl(0, 0.034, 0.1, 0, -0.55, 0, { ...oro, rx: 3.14, mid: 1, s: 8 });
+    for (let i = 0; i < 5; i++) k.tor(0.031, 0.007, 0, -0.3 + i * 0.11, 0, { ...oro, rx: 1.57, s: 14 });
+    k.cyl(0.05, 0.05, 0.2, 0, 0.58, 0, { c: '#3a3230', s: 10 });
+    for (const s of [-1, 1]) {
+      k.cyl(0.3, 0.3, 0.026, s * 0.2, 0.69, 0, { c: '#ffd9a0', rx: 1.57, mid: 1, s: 28, e: 0.8 }).cyl(0.268, 0.268, 0.046, s * 0.188, 0.69, 0, { ...oro, rx: 1.57, mid: 1, s: 26, p: 4 });
+      k.cyl(0.13, 0.13, 0.056, s * 0.2, 0.69, 0, { c: gl, rx: 1.57, mid: 1, s: 18, e: 1.9 }).cyl(0.1, 0.1, 0.062, s * 0.2, 0.69, 0, { c: '#4a2418', rx: 1.57, mid: 1, s: 16 });
+      for (const v of [-1, 1]) k.cyl(0, 0.03, 0.15, s * 0.34, 0.69 + v * 0.25, 0, { ...oro, rz: s * -0.5 + (v < 0 ? 3.14 + s : 0), mid: 1, s: 5, fz: 0.6 });
+    }
+    k.sph(0.075, 0, 0.69, 0, { c: gl, e: 2.4, s: 14 });
+    // le lingue di fuoco in cima
+    for (let i = 0; i < 3; i++) k.cyl(0, 0.036 - i * 0.006, 0.2 - i * 0.03, (i - 1) * 0.045, 0.82 + (i === 1 ? 0.03 : 0), 0, { c: i === 1 ? '#fff0b0' : gl, s: 6, rz: (1 - i) * 0.25, e: 2 });
+  },
+  // Nona Vita: arco chiaro come un osso di luna, inciso dagli artigli, con due orecchie da gatto sull'impugnatura
+  nona(k, wc, gl) {
+    const N = 12,
+      P = i => {
+        const u = i / N;
+        return [u * 0.86, 0.1 + 0.09 * S(u * 3.5) - 0.38 * u * u + (u > 0.76 ? (u - 0.76) * 1.15 : 0)];
+      };
+    k.box(0.038, 0.22, 0.055, 0, -0.11, 0.1, { c: '#3a3f46' });
+    for (let i = 0; i < 5; i++) k.tor(0.03, 0.006, 0, -0.07 + i * 0.033, 0.1, { c: '#8a8d92', rx: 1.57, s: 12 });
+    k.sph(0.044, 0, 0.0, 0.142, { c: '#5a5d63', s: 14, ky: 0.9 });
+    for (const s of [-1, 1]) k.cyl(0, 0.019, 0.05, s * 0.024, 0.028, 0.146, { c: '#5a5d63', s: 4, rz: s * -0.2 }).sph(0.0085, s * 0.018, 0.004, 0.182, { c: s > 0 ? '#ffb43a' : '#8ae08a', s: 8, e: 2.6 });
+    for (const s of [-1, 1])
+      for (let i = 0; i < N; i++) {
+        const [a, b] = P(i),
+          [c, d] = P(i + 1),
+          q = { rx: Math.atan2(d - b, s * (c - a)), mid: 1 },
+          l = Math.hypot(c - a, d - b) + 0.012,
+          r = 0.04 - i * 0.0019;
+        k.box(r, l, r * 0.9, 0, (s * (a + c)) / 2, (b + d) / 2, { c: '#e6e9ee', ...q });
+        k.box(r * 0.34, l, r * 0.34, 0, (s * (a + c)) / 2, (b + d) / 2 + r * 0.45, { c: gl, e: 1.9, ...q });
+        // tre graffi per parte
+        if (i > 2 && i < 6) k.box(r * 1.12, 0.008, r * 0.95, 0, (s * (a + c)) / 2, (b + d) / 2, { c: '#3a3f46', rx: q.rx + 0.5, mid: 1 });
+        if (i === 4 || i === 7) k.cyl(0, 0.019, 0.13, 0, s * a, b + 0.04, { c: '#8a8d92', rx: s * 0.75 + (s < 0 ? 3.14 : 0), s: 5, fz: 1.6 });
+      }
+    const [y, z] = P(N);
+    for (const s of [-1, 1]) k.rock(0.02, 0, s * y, z, { c: gl, p: 0, e: 2 });
+    k.box(0.0055, y * 2, 0.0055, 0, -y, z, { c: '#f4fff8', e: 1.6 });
+  },
+  // Primo Mattino: betulla bianca e oro, con un piccolo sole tra le foglie
+  mattino(k, wc, gl) {
+    const oro = { c: '#f0c85a', e: 0.35 };
+    k.cyl(0.0175, 0.02, 1.46, 0, -0.68, 0, { c: '#fbf4e4', s: 10 }).cyl(0, 0.022, 0.09, 0, -0.76, 0, { ...oro, rx: 3.14, mid: 1, s: 8 });
+    const T = [];
+    for (let i = 0; i < 16; i++) T.push([S(i * 0.95) * 0.026, -0.12 + i * 0.054, Math.cos(i * 0.95) * 0.026]);
+    ciocca(k, T, 0.0085, { ...oro, onda: 0, n: 44 });
+    for (let i = 0; i < 9; i++) k.at(0, -0.04 + i * 0.085, 0, i * 2.1, () => k.sph(0.029, 0, 0, 0.048, { c: i % 2 ? '#ffe9a8' : '#8fd08a', kx: 0.55, ky: 0.24, kz: 1, rx: -0.55, s: 9 }));
+    for (let i = 0; i < 6; i++) {
+      const a = (i * TAU) / 6,
+        q = (r, y) => [S(a) * r, y, Math.cos(a) * r];
+      ciocca(k, [q(0.012, 0.76), q(0.1, 0.8), q(0.15, 0.89), q(0.115, 1)], 0.022, { ...oro, onda: 0, n: 12 });
+    }
+    k.sph(0.075, 0, 0.93, 0, { c: '#fff3c0', e: 2.4, s: 18 });
+    k.tor(0.19, 0.008, 0, 0.93, 0, { ...oro, s: 34, e: 1.1 });
+    for (let i = 0; i < 12; i++) k.at(0, 0.93, 0, 0, () => k.cyl(0, 0.014, i % 2 ? 0.07 : 0.12, 0, 0.19, 0, { c: gl, e: 1.8, s: 5 }), 0, (i * TAU) / 12);
+  },
+  // Stazione Totale: asta bianca, giroscopio che tiene il cannocchiale, e il suo satellite
+  totale(k, wc, gl) {
+    for (let i = 0; i < 8; i++) k.cyl(0.023, 0.023, 0.18, 0, -0.78 + i * 0.18, 0, { c: i % 2 ? '#20262e' : '#f6f9fb', s: 10, p: 4 }).tor(0.0245, 0.0045, 0, -0.78 + i * 0.18, 0, { c: gl, rx: 1.57, s: 14, e: 1.8 });
+    k.cyl(0, 0.024, 0.1, 0, -0.84, 0, { c: '#c8d0d8', rx: 3.14, mid: 1, s: 8 });
+    k.box(0.12, 0.05, 0.12, 0, 0.66, 0, { c: '#20262e', p: 4 });
+    for (const s of [-1, 1]) k.box(0.03, 0.26, 0.09, s * 0.115, 0.7, 0, { c: '#f6f9fb', p: 4 });
+    k.cyl(0.066, 0.075, 0.24, 0, 0.87, 0, { c: '#f6f9fb', rx: 1.57, mid: 1, s: 18, p: 4 }).cyl(0.056, 0.056, 0.03, 0, 0.87, 0.125, { c: gl, rx: 1.57, mid: 1, s: 18, e: 2.2 }).cyl(0.05, 0.05, 0.03, 0, 0.87, -0.125, { c: '#ff9a3a', rx: 1.57, mid: 1, s: 16, e: 1.4 });
+    k.tor(0.2, 0.009, 0, 0.87, 0, { c: gl, s: 36, e: 1.8 }).tor(0.23, 0.007, 0, 0.87, 0, { c: '#ffb04a', rx: 1.2, s: 36, e: 1.6 });
+    k.box(0.06, 0.05, 0.06, 0, 1.2, 0, { c: '#f6f9fb' }).sph(0.018, 0, 1.18, 0, { c: '#ff4a3a', e: 2.6, s: 8 });
+    for (const s of [-1, 1]) k.box(0.15, 0.008, 0.07, s * 0.115, 1.225, 0, { c: '#2f5fb0', p: 4, e: 0.5 });
+  },
+  // Chiave di Volta: grande, cromata, con ali di fata e un ingranaggio che fa da cuore
+  volta(k, wc, gl) {
+    const cr = { c: '#eef0f6', p: 4, e: 0.12 };
+    k.box(0.06, 0.78, 0.034, 0, -0.28, 0, cr).box(0.026, 0.7, 0.042, 0, -0.24, 0, { c: gl, e: 1.3 }).box(0.066, 0.24, 0.042, 0, -0.24, 0, { c: '#7a3aa8' }).tor(0.055, 0.02, 0, -0.34, 0, { ...cr, s: 16 });
+    k.cyl(0.13, 0.13, 0.044, 0, 0.58, 0, { ...cr, rx: 1.57, mid: 1, s: 22 }).cyl(0.075, 0.075, 0.054, 0, 0.56, 0, { c: '#e6b65a', rx: 1.57, mid: 1, s: 16, e: 0.3 }).cyl(0.04, 0.04, 0.06, 0, 0.56, 0, { c: gl, rx: 1.57, mid: 1, s: 12, e: 2 });
+    for (let i = 0; i < 8; i++) k.at(0, 0.56, 0, 0, () => k.box(0.026, 0.028, 0.05, 0, 0.068, 0, { c: '#e6b65a', e: 0.3 }), 0, (i * TAU) / 8);
+    for (const s of [-1, 1]) {
+      k.box(0.075, 0.22, 0.044, s * 0.092, 0.64, 0, { ...cr, rz: s * -0.14 }).box(0.05, 0.07, 0.044, s * 0.086, 0.84, 0, { ...cr, rz: s * 0.5 });
+      for (const [y, l, r] of [[0.52, 0.34, 0.5], [0.44, 0.24, 1.05]]) k.at(s * 0.1, y, -0.012, 0, () => k.sph(0.1, 0, l * 0.62, 0, { c: '#e8c8ff', kx: 0.62, ky: l * 7, kz: 0.06, e: 0.9, s: 14 }), 0, s * -r - s * 0.35);
+    }
+    k.sph(0.052, 0, 0.82, 0, { c: '#fff', e: 2.4, s: 12 });
+    for (let i = 0; i < 5; i++) k.at(0, 0.82, 0, 0, () => k.cyl(0, 0.03, 0.15, 0, 0.02, 0, { c: gl, e: 2, s: 4 }), 0, (i * TAU) / 5 + 0.3);
+  },
+  // Radice di Luna: legno d'argento che in cima regge uno spicchio di luna, col cristallo sospeso
+  radice(k, wc, gl) {
+    const L = ['#b9bfd0', '#d5dae8', '#949cb4'],
+      P = i => [0.024 * S(i * 1.7) + 0.008 * S(i * 3.1), -0.8 + i * 0.158, 0.022 * S(i * 1.2 + 1)];
+    for (let i = 0; i < 10; i++) {
+      const [x, y, z] = P(i),
+        [X, Y, Z] = P(i + 1),
+        r = 0.021 + i * 0.0015;
+      k.cyl(r + 0.001, r, 0.166, (x + X) / 2, (y + Y) / 2, (z + Z) / 2, { c: L[i % 3], s: 9, mid: 1, rz: -Math.atan2(X - x, 0.158), rx: Math.atan2(Z - z, 0.158) });
+      if (i % 3 === 1) k.sph(r * 1.4, X, Y, Z, { c: L[(i + 1) % 3], ky: 0.8, s: 9 }).rock(0.013, X + 0.022, Y + 0.02, Z + 0.016, { c: gl, p: 0, e: 2 });
+    }
+    k.cyl(0.021, 0.01, 0.08, 0, -0.87, 0.016, { c: L[2], s: 9 });
+    for (let i = 0; i < 6; i++) k.tor(0.028, 0.0075, 0.012, -0.12 + i * 0.04, 0.004, { c: i % 2 ? '#2f7a68' : '#256a5a', rx: 1.5, s: 14 });
+    // la falce: tante perle di luce, grosse in mezzo e sottili alle punte
+    for (let i = 0; i <= 26; i++) {
+      const u = i / 26,
+        a = 3.6 + u * 4.3;
+      k.sph(0.014 + 0.036 * S(u * Math.PI), Math.cos(a) * 0.2 - 0.0, 1.06 + S(a) * 0.2, 0, { c: '#f2f6ff', e: 1.1, s: 10, kz: 0.8 });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = (i * TAU) / 4 + 0.5,
+        q = (r, y) => [Math.cos(a) * r, y, S(a) * r];
+      ciocca(k, [q(0.014, 0.76), q(0.06, 0.8), q(0.05, 0.86), q(0.012, 0.9 + i * 0.01)], 0.019, { c: L[i % 3], onda: 0, n: 10 });
+    }
+    k.rock(0.075, 0, 1.06, 0, { c: gl, p: 0, e: 2.5 });
+    for (let i = 0; i < 5; i++) k.rock(0.014, S(i * 2.2) * 0.27, 1.02 + 0.055 * i, Math.cos(i * 2.2) * 0.1, { c: i % 2 ? '#5affc8' : '#fff6d8', p: 0, e: 2.4 });
+  },
   chiave(k) {
     k.cyl(0.02, 0.02, 0.4, 0, -0.1, 0, { c: '#a8b0b8', s: 6 }).tor(0.055, 0.02, 0, 0.35, 0, { c: '#a8b0b8', arc: 4.4, rz: -0.6, s: 12 });
   },
@@ -816,6 +942,20 @@ EXTRA.push((k, o, g, sk) => {
         for (const s of [-1, 1]) k.sph(0.013, s * 0.036, 0.2, 0.098, { c: '#2a1a12', s: 6 }).cyl(0.03, 0.03, 0.17, s * 0.05, -0.24, 0.05, { c: '#3f5a8a', rx: -0.7, s: 7 }).cyl(0.026, 0.026, 0.16, s * 0.08, -0.02, 0.07, { c: '#7fc0e8', rx: 1.1, s: 7 });
       }),
     );
+  // i bracciali di Ste; con l'arma finale ci girano attorno due lancette
+  if (o.bracciali)
+    for (const [b, s] of [[5, 1], [7, -1]])
+      k.b(b, () => {
+        const oro = o.lancette ? '#e8c46a' : '#c8ced8';
+        k.cyl(0.063 * g, 0.057 * g, 0.12, s * 0.25, 0.935, 0, { c: oro, s: 14, p: 4 }).tor(0.0655 * g, 0.009, s * 0.25, 1.052, 0, { c: o.bracciali, rx: 1.57, s: 20, e: 1.7 }).tor(0.0605 * g, 0.008, s * 0.25, 0.94, 0, { c: o.bracciali, rx: 1.57, s: 20, e: 1.7 });
+        k.cyl(0.03, 0.03, 0.014, s * (0.25 + 0.066 * g), 0.995, 0, { c: '#14162a', rz: 1.57, mid: 1, s: 16 }).tor(0.03, 0.005, s * (0.25 + 0.068 * g), 0.995, 0, { c: oro, ry: 1.57, s: 18 });
+        if (!o.lancette) return;
+        // la lunga a destra, la corta a sinistra
+        const l = s > 0 ? 0.4 : 0.28;
+        k.tor(0.145, 0.0065, s * 0.25, 0.99, 0, { c: '#cbb4ff', rx: 1.57 + s * 0.35, s: 34, e: 2 });
+        k.at(s * 0.25, 0.99, 0, s * 0.7, () => k.cyl(0, 0.021, l, 0, 0.12, 0, { c: '#efe6ff', s: 4, e: 1.9, fz: 0.35 }).cyl(0, 0.021, 0.09, 0, 0.12, 0, { c: '#efe6ff', s: 4, e: 1.9, fz: 0.35, rx: 3.14 }), 1.35);
+        for (let i = 0; i < 4; i++) k.at(s * 0.25, 0.99, 0, (i * TAU) / 4, () => k.box(0.012, 0.012, 0.035, 0, 0, 0.145, { c: '#ffe07a', e: 2 }));
+      });
   if (o.orologio)
     k.b(2, () =>
       k.at(0, 1.62, -0.32, 0, () => {

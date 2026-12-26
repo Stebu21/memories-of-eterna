@@ -29,6 +29,7 @@ export const DEBOLE = {
   spettro: ['ore', 'luce', 'incanto'], gargoyle: ['scoppio', 'fuoco'], serpe: ['lama', 'freccia'], cavaliere: ['scoppio', 'ore', 'incanto'], arpia: ['freccia', 'sogno'], cinghiale: ['freccia', 'lama'],
   tarma: ['fuoco', 'luce'], spoletta: ['lama', 'fuoco'], volpe_latta: ['scoppio', 'ore', 'incanto'], automa: ['scoppio', 'sogno'], falco_acciaio: ['freccia', 'scoppio'], vespa: ['fuoco', 'freccia', 'incanto'],
   guardiano: ['scoppio', 'lama'], anima: ['luce', 'ore'], chimera: ['luce', 'sogno', 'incanto'],
+  mez_fungo: ['fuoco', 'lama', 'incanto'], mez_campanaro: ['luce', 'ore', 'freccia'], mez_arpia: ['freccia', 'sogno', 'scoppio'], mez_falena: ['fuoco', 'luce', 'lama'], mez_pressa: ['scoppio', 'incanto', 'lama'], mez_ombra: ['luce', 'sogno', 'incanto'],
   boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_spirito: ['freccia', 'fuoco'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco', 'incanto'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio', 'incanto'],
 };
 
@@ -84,6 +85,16 @@ export const ARTI = {
   motore_fuso: { b: 'amici', t: [0.6], amici: [['svelto', 3]], pm: 20, subito: 1, dopo: 'fermo' },
   sabba: { b: 'caso', m: 0.5, t: Array.from({ length: 13 }, (_, i) => 0.62 + i * 0.1), fine: 0.7 },
   promessa: { b: 'amici', t: [0.7], prezzo: 'pv', amici: [['promessa', 3]], fine: 0.5 },
+
+  /* ---------- Le arti delle armi finali (js/armi.js): una volta per battaglia, senza PM, a chi ha l'arma ---------- */
+  mezzanotte: { b: 'tutti', m: 7.4, t: [2.15], st: [['fermo', 2, 1]], spinta: 90, crit: 20, fine: 1.1 },
+  mille_tagli: { b: 'uno', segue: 1, m: 0.62, t: Array.from({ length: 20 }, (_, i) => 0.95 + i * 0.085 + (i === 19 ? 0.35 : 0)), crit: 55, fine: 1 },
+  calata_sole: { b: 'uno', m: 12, t: [2.1], st: [['rotto', 4, 1], ['brucia', 4, 1]], scudo: 0.6, crit: 25, fine: 1.1 },
+  cento_gatti: { b: 'tutti', m: 1.35, t: [0.9, 1.25, 1.6, 1.95, 2.3, 2.75], st: [['preda', 3, 1]], crit: 15, fine: 0.9 },
+  alba_tutti: { b: 'tutti', m: 4.6, t: [1.5], rialza: 1, curaA: 1, pulisce: 1, amici: [['promessa', 2], ['rigen', 3]], mio: [['promessa', 2]], st: [['cieco', 2, 0.7]], fine: 1.1 },
+  punto_esatto: { b: 'tutti', m: 3.6, t: [1.9, 2.4], crit: 100, st: [['rotto', 4, 1]], fine: 1 },
+  rimonta: { b: 'amici', cura: 0.35, t: [1.5], colma: 1, subito: 1, pulisce: 1, amici: [['svelto', 3], ['forza', 3]], mio: [['svelto', 3]], costo: 50, fine: 0.8 },
+  eclissi: { b: 'tutti', m: 7, t: [2.2], curaA: 0.6, st: [['debole', 3, 1], ['brucia', 3, 1]], fine: 1.1 },
 };
 
 // "Tutto per tutto": +25% ai danni fatti, +15% a quelli subiti, e due arti estreme.

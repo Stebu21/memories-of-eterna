@@ -3,6 +3,7 @@ import { THREE, TAU, clamp, damp, dampAng, dist2, lerp, altezza } from './core.j
 import { HEROES, OGG, genItem, pregio } from './data.js';
 import { ARTI, CAPI, COMBO, CONCENTRA, DEBOLE, DURATA, INTESA, MODI, MOSSE, SOGLIA, STATI } from './arti.js';
 import { A as FX, colonna, togliMina } from './abilita.js';
+import { finale, resto } from './armi.js';
 import { build } from './models.js';
 import { balza } from './gatti.js';
 import { scendi } from './cavalcature.js';
@@ -37,7 +38,7 @@ export function scontro(g, nemici, o = {}) {
     // nella battaglia finale ci sono tutti: quattro combattono, gli altri aspettano il cambio
     ar = [P, ...comp.filter(e => !e.ally), ...comp.filter(e => e.ally)].slice(0, comp.length > 5 ? 4 : 5),
     spalti = comp.filter(e => !ar.includes(e));
-  const B = (G.B = { ar, ne: vicini, spalti, capo: o.capo, T: 0, xp: 0, oro: 0, pozioni: 0, bottino: [], panca: {}, nomi: {}, lato: Math.random() < 0.5 ? 1 : -1, vista: { k: 'campo' }, taglio: 1, nascosti: [] });
+  const B = (G.B = { ar, ne: vicini, spalti, capo: o.capo, T: 0, xp: 0, oro: 0, pozioni: 0, bottino: [], resti: {}, panca: {}, nomi: {}, lato: Math.random() < 0.5 ? 1 : -1, vista: { k: 'campo' }, taglio: 1, nascosti: [] });
   B.promessa = new Promise(r => (B.vinta = r));
   G.mode = 'turni';
   G.fight = 3;
@@ -510,6 +511,9 @@ function cadi(B, e) {
     G.bossE = B.boss = null;
     for (const x of vivi(B.ne)) if (x !== e) cadi(B, x);
     // un capo non lascia mai la squadra con l'equipaggiamento di tre paesi prima
+    // ogni capo lascia un Cuore d'Ora: quanti ne restano lo dice js/armi.js
+    if (e.id !== 'boss_eterna') B.cuore = 1;
+    if (e.id !== 'boss_eterna') B.oro += Math.round(e.D.mez ? 80 + e.lvl * 34 : 130 + e.lvl * 60);
     if (e.id !== 'boss_eterna') for (const k of ['arma', 'armatura']) if (!(S.eq[k]?.lvl > S.lvl - 2)) B.bottino.push(genItem(k, S.lvl, 1, G.zoneId));
     G.fx.emit(e.p.x, e.p.y + 2, e.p.z, e.D.c, { n: 160, sp: 11, up: 5, life: 1.8, size: 0.22 });
   } else {
@@ -517,6 +521,8 @@ function cadi(B, e) {
     if (q < 0.7) B.oro += Math.round((4 + Math.random() * 7) * (1 + e.lvl * 0.4)) * (e.elite ? 8 : 1);
     if (q > 0.9) B.pozioni++;
     if (e.elite || Math.random() < 0.13) B.bottino.push(G.rollItem(e.elite ? 1 : 0));
+    const m = resto(e);
+    if (m) B.resti[m[0]] = (B.resti[m[0]] || 0) + m[1];
   }
   STORY.kill(e);
 }
@@ -535,6 +541,8 @@ export function nienteEstrema(a, id) {
   const n = (ARTI[id].attesa || 0) - (a.modoT || 0);
   return a.usate[id] ? 'Già usata' : n > 0 && !a.disperato ? `Fra ${n} ${n > 1 ? 'turni' : 'turno'}` : '';
 }
+// l'arte dell'arma finale di a, e se l'ha gia' usata in questa battaglia
+export const nienteFinale = a => (a.usate[finale(G.S, a.h)?.[0]] ? 'Già usata' : '');
 // le combo che a puo' lanciare adesso: [combo, motivo per cui no]
 export function comboDi(B, a) {
   return COMBO.filter(c => c.h.includes(a.h) && c.h.every(h => B.ar.some(e => e.h === h))).map(c => {
@@ -607,6 +615,20 @@ async function esegui(B, a, s) {
     B.taglio = 1;
     if (!G.fast) await att(0.9);
     await arte(B, a, x[0], R, x[1], s.t, 1);
+  } else if (s.k === 'finale') {
+    const [id, n] = finale(S, a.h);
+    a.usate[id] = 1;
+    UI.cutin(a.h, n, '');
+    snd.sfx('limite');
+    snd.sfx('boom');
+    B.vista = { k: 'posa', a };
+    B.taglio = 1;
+    G.act(a, 'cast', 1.1);
+    colonna(G, a.p, HEROES[a.h].c);
+    colonna(G, a.p, '#ffe9a0');
+    G.shake = 0.4;
+    if (!G.fast) await att(1.15);
+    await arte(B, a, id, ARTI[id], n, s.t, 1);
   } else if (s.k === 'combo') {
     S.lim -= s.c.intesa || INTESA;
     await arte(B, a, s.c.id, s.c, s.c.n, s.t, 1, s.c);
@@ -716,7 +738,7 @@ async function arte(B, a, id, R, nome, t, gr, combo) {
     if (combo) B.taglio = 1;
     if (!G.fast) await att(0.3);
   }
-  const balena = ['danza', 'tsurugi', 'taglio_istante'].includes(id),
+  const balena = ['danza', 'tsurugi', 'taglio_istante', 'mille_tagli'].includes(id),
     C = c => {
       G.act(P1, 'cast', 0.6);
       snd.sfx('cast');
@@ -736,6 +758,8 @@ async function arte(B, a, id, R, nome, t, gr, combo) {
     ora = tm[i];
     if (i === 0) await benefici(B, a, R, t, pm0);
     if (R.b === 'uno' || R.b === 'tutti' || R.b === 'caso') {
+      // se chi veniva colpito e' gia' a terra, il resto va a chi e' rimasto
+      if (R.segue && t.st === 'die') t = uno(vivi(B.ne));
       const l = R.b === 'uno' ? [t] : R.b === 'tutti' ? vivi(B.ne) : [giro[i].st === 'die' ? uno(vivi(B.ne)) : giro[i]];
       if (balena && l[0]) {
         const e = l[0],
@@ -801,8 +825,15 @@ async function benefici(B, a, R, t, pm0) {
     if (R.pm && e !== a) e.pm = Math.min(G.stats(e.h).pm, e.pm + R.pm);
     if (R.subito && e !== a) e.att = 0.01 + Math.random() * 0.01;
   }
+  if (R.colma) {
+    for (const e of vivi(B.ar)) {
+      e.pm = G.stats(e.h).pm;
+      UI.num(e, 'PM pieni', '#7ab8ff');
+    }
+    intesa(100);
+  }
   if (R.scudo) for (const e of vivi(B.ar)) e.scudo = Math.max(e.scudo, e.max * R.scudo);
-  if (R.curaA) for (const e of vivi(B.ar)) cura(B, e, e.max * R.curaA);
+  if (R.curaA) for (const e of vivi(B.ar)) if (e.hp < e.max) cura(B, e, e.max * R.curaA);
   for (const [k, n] of R.amici || []) for (const e of vivi(R.b === 'amico' ? [t] : B.ar)) if (!((k === 'speranza' || k === 'promessa' || k === 'svelto') && e === a)) stato(B, e, k, n, a);
   for (const [k, n] of R.mio || []) stato(B, a, k, n, a);
   if (R.mine) {
@@ -1159,10 +1190,15 @@ async function vittoria(B) {
     // il riepilogo li elenca tutti; la scheda si apre solo per quelli che conviene guardare
     if (i.rar > 1 || pregio(i) > pregio(S.eq[i.slot])) G.trovato({ i });
   }
+  for (const k in B.resti) S.mat[k] = (S.mat[k] || 0) + B.resti[k];
   const xp = Math.round(B.xp);
   G.gainXp(xp, 1);
   await L.vittoria(B, { xp, da, a: S.lvl });
   chiudi(B);
+  if (Object.keys(B.resti).length && !S.flags.t_mat) {
+    S.flags.t_mat = 1;
+    UI.toast('I resti dei mostri servono agli armaioli, per forgiare le vostre armi', '#ff9a4a');
+  }
   if (!B.capo) G.save(true);
   B.vinta(true);
 }
@@ -1366,6 +1402,9 @@ export function consiglia(B, a) {
     primoForte = B.boss || [...ne].sort((x, y) => y.hp - x.hp)[0],
     t = ne.find(e => e.boss) && ne.length === 1 ? ne[0] : ne.find(e => debole(e, HEROES[a.h].el) && e.hp < e.max * 0.9) || primo;
   if (giu.length && S.items.coda_fenice > 0) return { k: 'oggetto', o: 'coda_fenice', t: giu[0] };
+  // l'arte dell'arma finale: contro un capo, o quando i nemici sono tanti; quella di Elly quando serve
+  const fin = finale(S, a.h);
+  if (fin && !nienteFinale(a) && (fin[0] === 'alba_tutti' ? giu.length || media < 0.5 : fin[0] === 'rimonta' ? B.boss && B.T > 6 : B.boss || ne.length > 2)) return { k: 'finale', t: primoForte };
   if (allo(a) && (B.boss || ne.length > 1 || media < 0.4)) return { k: 'modo' };
   if (a.modo) {
     const l = MODI[a.h].arti.map((x, i) => [x[0], i]).filter(([k]) => !nienteEstrema(a, k)),

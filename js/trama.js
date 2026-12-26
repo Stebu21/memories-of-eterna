@@ -26,6 +26,64 @@
 //   Le flag da_riki, da_fabri... dicono la stessa cosa agli "if" degli abitanti; prologo vale fino all'incontro col Rettore.
 //   { pc:'prova'|'traccia' }  lo schermo del PC: la prima prova della mappa, poi la strada tracciata dal giocatore
 
+// I capi intermedi: aspettano davanti al varco che si apre con la prova di ogni paese
+export const MEZZI_CAPI = {
+  vedano: {
+    capo:'mez_fungo',
+    prima:[ ['','Davanti al varco il terreno si gonfia. Quello che sembrava un cespuglio si alza, e apre un cappello rosso grande come una capanna.'],
+      ['Ste','Ecco perché in questo bosco non passava più nessuno.'],
+      ['Riki','Lo taglio a fette o a cubetti?','+riki'],
+      ['Mirk','Altezza quattro metri e dieci. Cappello compreso.','+mirko'],
+      ['Fabri','Gin, giù. Quello non si annusa.','+fabri'] ],
+    dopo:[ ['','Il Fungone si sgonfia con un lungo sospiro. In mezzo alle spore resta una scheggia calda, che batte piano: un Cuore d’Ora.'],
+      ['Ste','Un pezzetto di tempo vero. Un fabbro bravo saprebbe che cosa farne.'] ],
+  },
+  castiglione: {
+    capo:'mez_campanaro',
+    prima:[ ['','L’ultima campana tace. Dalla sua corda scende qualcuno che non tocca terra, con un martello più grande di lui.'],
+      ['Ste','Il campanaro. Abbiamo suonato al posto suo, e non l’ha presa bene.'],
+      ['Fabri','I gatti hanno le orecchie basse. Tutti e due.','+fabri'] ],
+    dopo:[ ['','Il Campanaro posa il martello, si toglie il cappuccio e, per la prima volta, si sente un rintocco. Al suo posto resta un Cuore d’Ora.'],
+      ['Ste','Buon riposo. Da qui in poi le ore le suoniamo noi.'] ],
+  },
+  jerago: {
+    capo:'mez_arpia',
+    prima:[ ['','Un’ombra passa sui merli del castello, gira due volte e si posa davanti al portone. Ha una corona di piume d’oro.'],
+      ['Ste','La regina in persona. Di solito manda le altre.'],
+      ['Elly','Se graffia, si disinfetta subito. Niente storie.','+elly'] ],
+    dopo:[ ['','La Regina perde la corona, e lo stormo si disperde verso le colline. Tra le piume batte un Cuore d’Ora.'],
+      ['Pasq','Questo mettetelo da parte. Alla mia forgia ci facciamo un’arma come si deve.','+pasq'] ],
+  },
+  gallarate: {
+    capo:'mez_falena',
+    prima:[ ['','Dai finestroni rotti del cotonificio esce una nuvola di polvere chiara. Dentro la nuvola ci sono due ali.'],
+      ['Vero','È venuta per la luce. O per i maglioni.','+vero'],
+      ['Riki','Bocca chiusa: quella polvere addormenta.','+riki'] ],
+    dopo:[ ['','La Falena Madre si posa sul cancello, chiude le ali e torna polvere. Resta un Cuore d’Ora, avvolto in un filo di seta.'],
+      ['Vero','Bello. Questo non si vende: questo si monta.','+vero'] ],
+  },
+  samarate: {
+    capo:'mez_pressa',
+    prima:[ ['','Una sirena suona la fine del turno. Nessuno se ne va. Dalle officine esce un automa con la corazza gialla e un cartellino da timbrare.'],
+      ['Capoturno','RITARDO: TRE GIORNI. TRATTENUTA: TUTTO.'],
+      ['Mirk','Tecnicamente è in ritardo tutta la provincia.','+mirko'],
+      ['Sofia','Lasciate fare a me. Qui sono di casa.','+sofy'] ],
+    dopo:[ ['','Il Capoturno si ferma con un fischio. Sul cartellino compare un’ora, la prima dopo tre giorni. Nel petto gli batteva un Cuore d’Ora.'],
+      ['Vero','Smontato pulito. Neanche una vite avanzata.','+vero'] ],
+  },
+  sacromonte: {
+    capo:'mez_ombra',
+    prima:[ ['','Davanti alla porta del Santuario c’è qualcuno con le mani in tasca. Ha la divisa di Ste, la barba di Ste, e gli occhi di nessuno.'],
+      ['Ste di Domani','Io sono quello che è rimasto ad aspettare il sabato. Non è mai arrivato.'],
+      ['Ste','E io sono quello che va a prenderselo. Spostati.'],
+      ['Riki','Due Ste. Meno male che uno solo racconta barzellette.','+riki'],
+      ['Sofia','Quello non sei tu. Tu, quando mi guardi, sorridi.','+sofy'] ],
+    dopo:[ ['','Ste di Domani si guarda le mani mentre diventano fumo. Sembra sollevato. Dove aveva il cuore resta un Cuore d’Ora.'],
+      ['Ste di Domani','Allora ci arrivi. Dille che...'],
+      ['Ste','Glielo dico io. Sabato.'] ],
+  },
+};
+
 export const NPCS = {
   // --- abitanti generici degli interni ---
   abitante: [
@@ -39,6 +97,19 @@ export const NPCS = {
   abitante2: [
     { name:'Abitante', lines:['Una casa col camino acceso è il miglior rifugio quando le ore ballano.',
                               'Mia figlia doveva sposarsi a maggio. Con il tempo fermo, maggio non arriva più. Fate qualcosa, voi giovani!'] },
+  ],
+  armaiolo: [
+    { if:{ has:['strega'] }, name:'Armaiolo', lines:['Il fuoco si è spento con le lanterne, Sofia. Riaccendi loro, e riaccendo anche lui.'] },
+    { if:{ has:['v_armaiolo'] }, name:'Armaiolo', lines:['Il fuoco è acceso. Fatemi vedere che cosa avete raccolto per strada.'] },
+    { name:'Armaiolo', lines:['Un’arma buona è come un amico: più cose ci passi insieme, meglio ti sta in mano. Vi rifaccio le vostre, una per una.',
+                             'Portatemi quello che lasciano i mostri: zanne, piume, veli, ingranaggi. Se manca qualcosa lo metto io, ma lo faccio pagare.'] },
+  ],
+  armaiolo_pasq: [
+    { if:{ has:['pasq_join','v_armaiolo_pasq'] }, name:'Apprendista di Pasq', lines:['Maestro, il mantice è pronto! Per le armi finali ci vuole lui: io guardo e prendo appunti.'] },
+    { if:{ has:['pasq_join'] }, name:'Apprendista di Pasq', lines:['Maestro! Il fuoco non l’ho mai fatto spegnere, neanche un minuto. Beh, di minuti ce n’è stato uno solo.',
+                             'Portate un Cuore d’Ora, di quelli che lasciano i capi: con quello, e con la mano di Pasq, nascono le armi finali.'] },
+    { name:'Apprendista di Pasq', lines:['Questa è la forgia di Pasq. Lui è davanti al portone della Collegiata, io intanto tengo acceso il fuoco.',
+                             'Qualcosa so fare anch’io: portatemi quello che lasciano i mostri, e vi sistemo le armi.'] },
   ],
   bottegaio: [
     { if:{ has:['strega'] }, name:'Bottegaio', lines:['Bottega chiusa: c’è un automa che fissa la vetrina. Riaccendi le lanterne, Sofia, e riapro.'] },
