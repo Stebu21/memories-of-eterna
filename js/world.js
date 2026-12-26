@@ -84,7 +84,7 @@ export class World {
         if (q < 4) h = lerp(h, Math.min(h, -4.4), smooth(4, -1.5, q) * smooth(0, 1.6, this.sdf(x, z)));
       }
     }
-    return h;
+    return L.scava ? L.scava(x, z, h) : h;
   }
   // quota letta dalla stessa griglia che si vede, triangolo per triangolo
   quotaG(x, z) {

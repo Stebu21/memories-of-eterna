@@ -5,7 +5,7 @@ import { UI } from './ui.js';
 import { genItem } from './data.js';
 import { LOOKS } from './personaggi.js';
 import { NPCS } from './trama.js';
-import { HOUSES, LAND, TREES, aiuola, alpi, campanile, panca } from './luoghi.js';
+import { HOUSES, LAND, TREES, aiuola, alpi, campanile, casa, panca } from './luoghi.js';
 import { insegna } from './paesi.js';
 import { porta } from './provincia.js';
 import { filo } from './villa.js';
@@ -416,7 +416,7 @@ LAND.borgo = (w, k) => {
     });
     w.prop(x, z, 1.3);
   }
-  // stendardi lungo la salita
+  // stendardi lungo la via
   for (const z of [20.5, 25.5])
     for (const s of [-1, 1])
       k.at(s * 4.1, w.height(s * 4.1, z), z, 0, () => {
@@ -654,7 +654,7 @@ export function borgo(ST) {
     f = F(),
     P = W.S;
   gente(W);
-  G.thing(null, 0, 36.6, { m: vuoto(), r: 3.2, label: 'Scendi in piazza', glow: '#ffd08a', gs: 1.6, gy: 2.4, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('castiglione', { at: [24.4, -2.2, -1.57] })) });
+  G.thing(null, 0, 36.6, { m: vuoto(), r: 3.2, label: 'Sali in piazza', glow: '#ffd08a', gs: 1.6, gy: 2.4, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('castiglione', { at: [24.4, -2.2, -1.57] })) });
   // dietro i banchi
   const via = (id, l, n, x, z, ry, fn, r = 4.2) => {
     const e = G.npc('borgo_' + id, x, z, ry, l, n, () => fn(e), { libero: 1 });
@@ -738,10 +738,10 @@ export function obiettivoBorgo() {
     const T = [0, ['Seguite le gocce viola', P.goccia], ['Salite alla corte dei quadri', P.quadro], ['Cercate i tappi nella corte del gusto', P.tappi]][n];
     if (T) return { t: 'La pista delle annate', d: T[0], p: T[1], y: 2.6 };
     if (G.foes().some(e => e.tag === 'arte')) return { t: 'Ombre assaggiatrici', d: 'Cacciatele dalla corte del gusto' };
-    return { t: 'La cantina delle annate', d: 'Oltre il palco, in fondo alla salita', p: P.arena, y: 4 };
+    return { t: 'La cantina delle annate', d: 'Oltre il palco, in fondo alla via', p: P.arena, y: 4 };
   }
   if (!f.tessera_ok && f.v_tessera) return { t: 'Arte e degustazione', d: presi() < 5 ? `Tessera degli assaggi: ${presi()} su 5` : 'Mostrate la tessera al Maestro di cantina', p: f.game_done || presi() < 5 ? null : P.maestro };
-  return { t: 'Arte e degustazione', d: 'Girate tra i banchi, poi scendete in piazza', p: [0, 36.6], y: 3.4 };
+  return { t: 'Arte e degustazione', d: 'Girate tra i banchi, poi risalite in piazza', p: [0, 36.6], y: 3.4 };
 }
 // la botte lascia il posto a chi ci abita; a battaglia finita il quadro ritrova il suo anno
 export function festaFinita(ST, prima) {
@@ -751,28 +751,68 @@ export function festaFinita(ST, prima) {
   if (!prima) W.tavolata.forEach((m, i) => (m.visible = !!i));
 }
 
-/* ---------- La salita, dalla piazza di Castiglione ---------- */
+/* ---------- La gradinata: il borgo antico sta piu' in basso della piazza ---------- */
+// (x, z) e' il primo gradino in alto; si scende verso ry
+const GRADINI = 17;
+function gradinata(w, k, x, z, ry, y0) {
+  k.at(x, y0, z, ry, () => {
+    for (let i = 0; i < GRADINI; i++) k.box(6, 1.3, 0.72, 0, -1.3 - i * 0.345, i * 0.66, { c: i % 2 ? '#cbb898' : '#bfa988', p: 1 });
+    for (const s of [-1, 1]) {
+      // i muretti scendono coi gradini
+      for (let i = 0; i < 6; i++) {
+        const y = 0.95 - i * 1.04;
+        k.box(0.6, 3.6, 2, s * 3.25, y - 3.6, 0.7 + i * 1.95, { c: '#a8927a', p: 1 }).box(0.82, 0.18, 2.06, s * 3.25, y, 0.7 + i * 1.95, { c: '#d8c8a8' });
+        if (i % 2) k.cyl(0.05, 0.07, 1.5, s * 3.25, y + 0.15, 0.7 + i * 1.95, { c: '#2f2a30', s: 8 }).sph(0.17, s * 3.25, y + 1.75, 0.7 + i * 1.95, { c: '#ffd890', e: w.Z.day ? 0.4 : 2.4, s: 10 });
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = 3.3 - i * 1.3;
+      filo(k, [-3.2, y, 2.6 + i * 3.6], [3.2, y, 2.6 + i * 3.6], 0.4, 7);
+    }
+  });
+}
 const castiglione = LAND.castiglione;
 LAND.castiglione = (w, k) => {
   const [x, z] = w.S.borgo;
-  w.solidi.push([x + 7, z, 5]);
+  w.solidi.push([x + 8, z, 8], [x + 22, z, 15], [x + 40, z, 15]);
   castiglione(w, k);
   porta(w, k, x + 2.4, z, -Math.PI / 2, 'Borgo antico', { c: '#c89468' });
-  for (const s of [-1, 1]) w.prop(x + 2.4, z + s * 3.3, 0.8);
-  // la gradinata tra due muri, con le lucine della festa
-  for (let i = 0; i < 9; i++) k.box(1.1, 0.5 + i * 0.24, 5.4, x + 4 + i, w.height(x + 3, z) - 0.4, z, { c: i % 2 ? '#cbb898' : '#bfa988', p: 1 });
   for (const s of [-1, 1]) {
-    k.box(9.6, 3.6, 0.6, x + 7.6, w.height(x + 3, z) - 0.4, z + s * 3, { c: '#a8927a', p: 1 }).box(9.8, 0.2, 0.8, x + 7.6, w.height(x + 3, z) + 3.2, z + s * 3, { c: '#d8c8a8' });
+    w.prop(x + 2.4, z + s * 3.3, 0.8);
     k.box(1, 2.3, 0.05, x + 2.4, 2.1, z + s * 5, { c: s > 0 ? '#8a1a34' : '#d8a03a', ry: Math.PI / 2 });
   }
-  const y = w.height(x, z);
-  for (let i = 0; i < 3; i++) filo(k, [x + 4 + i * 3, y + 3.6 + i * 0.6, z - 2.8], [x + 4 + i * 3, y + 3.6 + i * 0.6, z + 2.8], 0.4, 7);
-  if (!w.Z.day) w.lamps.push([x + 4.4, y + 3, z, '#ffcf8a']);
+  k.box(3.2, 0.5, 6.2, x + 2.2, -0.44, z, { c: '#cbb898', p: 1 });
+  gradinata(w, k, x + 3.8, z, Math.PI / 2, 0);
+  // il muraglione sotto Palazzo Branda
+  k.at(32.3, -7.6, 20, Math.PI + 1.082, () => k.box(34.4, 7.3, 10.4, 0, 0, 0, { c: '#8a7260', p: 1 }));
+  // laggiu' il borgo in festa: tetti, torre, lucine, lo slargo in fondo ai gradini
+  const y = -5.7;
+  k.cyl(7.5, 7.8, 0.5, x + 21, y - 0.45, z, { c: '#b89a76', p: 1, s: 28 });
+  for (const [a, b, W, h, r] of [[17, -11, 7, 6.4, 0.2], [27, -11.5, 7.4, 7.4, -0.15], [34, -3.5, 7, 6.8, -1.5], [32, 7, 7.6, 7.6, -2.1], [21, 11.5, 7, 6.2, 3.1], [41, -13, 7.4, 7.8, -0.6], [43, 5, 7, 7.2, -1.7]])
+    k.at(x + a, w.height(x + a, z + b) - 0.25, z + b, r, () => casa(w, k, W, 6.4, h, HOUSES.borgo));
+  campanile(w, k, x + 40, z - 24, 18, 0.95, '#b08a68', '#e0ceac');
+  for (let i = 0; i < 9; i++) {
+    const a = (i * TAU) / 9;
+    filo(k, [x + 21, y + 7.4, z], [x + 21 + S(a) * 9, y + 4.6, z + C(a) * 9], 0.7, 9);
+  }
+  k.cyl(0.1, 0.16, 7.6, x + 21, y, z, { c: '#5a3a28', p: 2, s: 8 }).sph(0.3, x + 21, y + 7.7, z, { c: '#ffe0a0', e: 2.4, s: 10 });
+  for (const [a, b, c] of [[17.5, 4.2, '#8a1a34'], [23, 5, '#d8a03a'], [24.6, -4.4, '#3a78b8']]) k.box(2.6, 0.9, 1, x + a, y, z + b, LEGNO).box(3, 0.14, 1.7, x + a, y + 2.3, z + b, { c }).box(0.08, 2.3, 0.08, x + a - 1.3, y, z + b, LEGNO).box(0.08, 2.3, 0.08, x + a + 1.3, y, z + b, LEGNO);
+  if (!w.Z.day) w.lamps.push([x + 6, 2.2, z, '#ffcf8a'], [x + 21, y + 4, z, '#ffc070']);
 };
-export function salita(W) {
+// dal basso: i gradini che risalgono, e in cima le case della piazza
+const giu = LAND.borgo;
+LAND.borgo = (w, k) => {
+  w.solidi.push([0, 45, 8], [0, 58, 13]);
+  giu(w, k);
+  gradinata(w, k, 0, 50.6, Math.PI, 5.9);
+  k.box(13, 0.5, 5, 0, 5.5, 53, { c: '#b89a76', p: 1 });
+  for (const [x, z, W, h, r] of [[-12, 57, 7.6, 6.8, 2.8], [-4, 60.5, 7.8, 7.6, 3.14], [4.6, 60.5, 7.6, 6.6, 3.14], [12.6, 57, 7.4, 7.4, -2.8]]) k.at(x, w.height(x, z) - 0.25, z, r, () => casa(w, k, W, 6.4, h, HOUSES.castiglione));
+  for (const s of [-1, 1]) w.lamp?.(k, s * 5, 52);
+};
+export function discesa(W) {
   const f = F();
   G.thing(null, ...W.S.borgo, {
-    m: vuoto(), r: 3.2, label: 'Sali al borgo antico: Arte e degustazione', glow: '#ffd08a', gs: 2, gy: 2.2,
+    m: vuoto(), r: 3.2, label: 'Scendi al borgo antico: Arte e degustazione', glow: '#ffd08a', gs: 2, gy: 2.2,
     fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : f.prologo ? UI.toast('La festa può aspettare: prima il vostro compito') : G.enter('borgo')),
   });
 }
