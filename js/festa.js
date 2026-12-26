@@ -20,6 +20,8 @@ const X = -74,
     pasq: ['Pasq', -18.6, -12.4, 0.75, [['Pasq', 'Risotto. Mescolato con la pala della fucina. Pulita. Quasi.'], ['Pasq', 'Le fedi tengono? Bene. Le ho battute per durare. E il portafedi tenetelo in casa: il noce vuole compagnia.']]],
     laura: ['Laura', -20.1, -11.6, 1.1, [['Laura', 'L’orecchio storto di Whiskey l’hanno fotografato tutti. Pasq è diventato rosso come la fucina.'], ['Laura', 'Io il portafedi l’avevo solo disegnato. Lui l’ha fatto respirare.']]],
     cid: ['Rettore Cid', -8.4, -1.6, 1.9, [['Rettore Cid', 'In tutta l’Accademia non c’è un solo libro che spieghi una festa così. Domani ne scrivo uno.'], ['Rettore Cid', 'Domani! Che parola meravigliosa.']]],
+    simo: ['Simo', -19.9, 18.6, 2.2, [['Simo', 'Abbiamo dato l’esame e siamo venuti di corsa. Com’è andato? Oggi si parla della sposa.'], ['Simo', 'Il vostro computer è ancora acceso. Vi saluta.']], 'lab_invito'],
+    sara: ['Sara', -18.6, 17.4, 1.1, [['Sara', 'Che bella coppia che siete! Simo si è commosso. Dice che è il polline.'], ['Sara', 'Ho visto Mirk misurare la pista. In laboratorio misurava la moka.']], 'lab_invito'],
   };
 
 export const lookFesta = h => ({ ...(h === 'ste' ? SPOSO : h === 'sofy' ? SPOSA : FESTA[h]), calice: h === 'sofy' ? 0 : 1 });
@@ -61,7 +63,9 @@ function invitati() {
     ['Ste', 'Mirk, è perfetto.'],
     ['Mirk', 'È collaudato. ...Va bene, è perfetto. Come la mappa: quando la strada non c’era, l’abbiamo disegnata.'],
   ]);
-  for (const [k, [n, x, z, ry, L]] of Object.entries(CHI)) {
+  for (const [k, [n, x, z, ry, L, se]] of Object.entries(CHI)) {
+    // Simo e Sara vengono solo se li si è invitati
+    if (se && !G.S.flags[se]) continue;
     const e = (T[k] = attore({ ...(FESTA[k] || LOOKS[k]), weapon: 0, apron: 0, calice: k === 'elly' ? 0 : 1 }, x, z, ry, { n, h: HEROES[k] ? k : undefined, fisso: 0 }));
     G.world.prop(X + x, z, 0.5);
     parla(e, async d => {
@@ -306,6 +310,13 @@ async function torta(T, sposa) {
   await D.say('Ste', 'Riki, Fabri, Mirk. Siete venuti tutti e tre, senza chiedere quanto fosse lunga la strada. Compagni di tante avventure.');
   R.su(P, 0.45, 2.2);
   await D.say('Ste', 'La storia era la mia e di Sofia. Ma questa avventura è vostra.');
+  if (G.S.flags.arte_ok) {
+    R.su(T.fabri, -0.5);
+    await D.say('Fabri', 'Un momento. Questa è del primo anno a Castiglione, e l’avevo promessa a stasera.');
+    snd.sfx('pick');
+    await D.say('', 'Il tappo salta con un colpo secco. Gin e Whiskey spariscono sotto il tavolo, e Fabri versa per tutti.');
+    await D.say('Fabri', 'Ci vediamo qui l’anno prossimo. Qui, là, dove volete. Ma ci vediamo.');
+  }
   for (const [h, t] of [['riki', 'Agli sposi!'], ['fabri', 'Agli sposi! E a chi sotto il tavolo ha già finito il tonno.'], ['mirko', 'Agli sposi. Struttura solidissima.']]) {
     R.su(T[h], h === 'mirko' ? 0.5 : -0.5);
     await D.say(AMICI[h], t);

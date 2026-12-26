@@ -55,6 +55,18 @@ const OFFICINA = {
   },
 };
 
+// l'Università: un tema leggero, da corridoio con le finestre aperte
+const ATENEO = {
+  A: {
+    c: 'C Am F G C Em F+G C',
+    m: 'E5:2 G5:1 E5:1 C5:2 D5:1 E5:1 | C5:2 A4:2 E5:4 | F5:2 A5:1 F5:1 C5:2 F5:2 | D5:6 r:2 | E5:2 G5:1 E5:1 C5:2 G5:2 | B5:3 G5:1 E5:4 | A5:2 F5:2 G5:2 D5:2 | C5:6 r:2',
+  },
+  B: {
+    c: 'Am Em F C Dm Am G G',
+    m: 'A5:3 E5:1 C5:2 E5:2 | G5:3 E5:1 B4:4 | A4:2 C5:2 F5:3 E5:1 | E5:4 C5:4 | D5:2 F5:2 A5:3 F5:1 | E5:3 C5:1 A4:4 | B4:2 D5:2 G5:2 F5:2 | D5:6 r:2',
+  },
+};
+
 export const SPARTITI = {
   titolo: {
     bpm: 66,
@@ -220,6 +232,50 @@ export const SPARTITI = {
       ['A', 'dolce m', 'chitarra pic', 'pizzb valzer'],
       ['B', 'clarinetto m', 'chitarra pic', 'pizzb valzer', 'viole pad *.6'],
       ['A', 'chitarra m', 'fisa sec *.5', 'chitarra um *.6 -12', 'pizzb valzer', 'viole pad *.5'],
+    ],
+  },
+  // Arte e degustazione: fisarmonica, clarinetto e tamburello in piazza
+  borgo: {
+    bpm: 176,
+    n: 6,
+    sez: {
+      A: {
+        c: 'G C D G G C D G',
+        m: 'D5:2 B4:1 G4:1 A4:1 B4:1 | C5:2 E5:1 E5:2 D5:1 | D5:1 C5:1 B4:1 A4:2 F#4:1 | G4:3 D5:3 | G5:2 F#5:1 G5:1 D5:1 B4:1 | C5:1 D5:1 E5:1 G5:2 E5:1 | D5:2 C5:1 A4:1 B4:1 C5:1 | B4:1 A4:1 B4:1 G4:3',
+      },
+      B: {
+        c: 'Em Bm C G Am Em D D',
+        m: 'G5:2 F#5:1 E5:2 B4:1 | D5:2 C#5:1 B4:3 | E5:2 D5:1 C5:1 D5:1 E5:1 | D5:3 B4:3 | C5:2 E5:1 A5:2 G5:1 | G5:2 F#5:1 E5:3 | D5:1 E5:1 F#5:1 A5:2 F#5:1 | D5:5 r:1',
+      },
+    },
+    giro: [
+      ['A', 'fisa m', 'chitarra um *.8', 'pizzb valzer', 'legnetto =5.35.3 *.45'],
+      ['A', 'clarinetto m', 'fisa pad *.35', 'chitarra um *.8', 'pizzb valzer', 'legnetto =5.35.3 *.45', 'triangolo =3..... *.3'],
+      ['B', 'violini m *.8', 'fisa pad *.4', 'chitarra um *.8', 'pizzb valzer', 'legnetto =5.35.3 *.45'],
+      ['A', 'fisa m', 'violini sec *.6', 'chitarra um *.8', 'pizzb valzer', 'legnetto =5.35.3 *.5', 'triangolo =3..... *.3'],
+      ['B', 'flauto m', 'clarinetto sec *.6', 'chitarra pic', 'pizzb valzer', 'triangolo =3..3.. *.3'],
+      ['A', 'violini m *.8', 'fisa sec *.5', 'chitarra um *.8', 'pizz um *.6', 'pizzb valzer', 'legnetto =5.35.3 *.5'],
+    ],
+  },
+  ateneo: {
+    bpm: 100,
+    sez: ATENEO,
+    giro: [
+      ['A', 'flauto m', 'pizz um *.7', 'pizzb passo'],
+      ['A', 'clarinetto m', 'marimba arp *.5 -12', 'pizzb passo', 'viole pad *.5'],
+      ['B', 'oboe m', 'pizz um *.7', 'celli meta', 'viole pad *.6'],
+      ['A', 'violini m *.8', 'flauto sec *.6', 'marimba arp *.5 -12', 'pizzb passo', 'viole pad *.5'],
+    ],
+  },
+  lab_rosso: {
+    bpm: 92,
+    t: -3,
+    sez: ATENEO,
+    giro: [
+      ['A', 'marimba m', 'chitarra um *.6', 'pizzb meta'],
+      ['B', 'clarinetto m', 'marimba arp *.5 -12', 'pizzb meta', 'viole pad *.5'],
+      ['A', 'celesta m', 'chitarra pic', 'pizzb passo', 'legnetto =4...3... *.4'],
+      ['B', 'chitarra m', 'piano um *.4 -12', 'pizzb meta', 'viole pad *.5'],
     ],
   },
   caffe: {

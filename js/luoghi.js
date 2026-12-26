@@ -106,6 +106,36 @@ export const ZONES = {
     inner: 1,
     amb: 'ember',
   }),
+  borgo: Z('Il borgo antico', 'Castiglione Olona, Arte e degustazione', {
+    sky: sera('#2a1c4c', '#e88a58', '#6a4048', '#ffb45a', '#9a5a7a', 0.5, [-0.7, 0.16, -0.7], 0.5),
+    fog: ['#a0705c', 0.0062],
+    sun: ['#ffc088', 2.5],
+    hemi: ['#9a8ad0', '#7a5238', 1.5],
+    ground: '#7f8040',
+    ground2: '#a08c46',
+    road: '#b89a76',
+    amb: 'ember',
+  }),
+  ateneo: Z('Università dell’Insubria', 'Varese, l’atrio', {
+    sky: sera('#2c2560', '#f09a5e', '#6a4a5a', '#ffb870', '#9a6a88', 0.5),
+    fog: ['#4a4a48', 0.005],
+    sun: ['#ffd8a8', 1.8],
+    hemi: ['#b8c0d0', '#7a7060', 1.7],
+    ground: '#cfc6b6',
+    ground2: '#cfc6b6',
+    road: '#cfc6b6',
+    inner: 1,
+  }),
+  lab_rosso: Z('Laboratorio Rosso', 'Università dell’Insubria, secondo piano', {
+    sky: sera('#2c2560', '#f09a5e', '#6a4a5a', '#ffb870', '#9a6a88', 0.5),
+    fog: ['#4a2c30', 0.006],
+    sun: ['#ffd0b0', 1.7],
+    hemi: ['#c8b8c4', '#8a4a44', 1.6],
+    ground: '#b8aca4',
+    ground2: '#b8aca4',
+    road: '#b8aca4',
+    inner: 1,
+  }),
   casa_pasq: Z('Casa di Pasq e Laura', 'Castiglione Olona, accanto al caffè', {
     sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
     fog: ['#40322a', 0.006],
@@ -213,7 +243,7 @@ const FESTA = {
   win: '#ffc860',
   festa: 1,
 };
-export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'caffe'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -285,8 +315,34 @@ export const LAY = {
     rise: colline(0.8, 12),
     river: { w: 6, p: [[190, -20], [120, -44], [60, -52], [10, -46], [-40, -52], [-90, -36], [-170, -50]] },
     walls: 'gotico',
-    posti: { caffe: [-20.2, -21], casa_pasq: [-25.4, -14] },
+    posti: { caffe: [-20.2, -21], casa_pasq: [-25.4, -14], borgo: [28.6, -2.2] },
   }),
+  // il borgo della festa: la piazza, la corte dei quadri, quella del gusto e la cantina in fondo
+  borgo: {
+    shapes: [
+      [0, 0, 17.6, 5],
+      [0, 14, 0, 38, 4.4],
+      [-34, -6, 10.6, 4],
+      [0, 0, -34, -6, 3.4],
+      [33, -9, 10, 4],
+      [0, 0, 33, -9, 3.4],
+      [0, -10, 0, -36, 4.4],
+      [0, -41, 11.2, 4],
+    ],
+    paved: [0, 2, 4, 7],
+    S: {
+      spawn: [0, 32, Math.PI], hub: [0, 0], corteArte: [-34, -6], corteGusto: [33, -9], arena: [0, -41], gate: [0, -29.4], gateA: 0,
+      quadro: [-43.2, -5.8], quadroA: 1.59, goccia: [8.8, 9.2], tappi: [29.4, -13.6], maestro: [-3.4, -17.4, 0.35],
+    },
+    city: [
+      [0, 0, 17.6, 3, 7.6],
+      [-34, -6, 10.6, 1, 7],
+      [33, -9, 10, 1, 7],
+    ],
+    rise: colline(0.5, 5),
+  },
+  ateneo: { shapes: [[-4, 0, 4, 0, 6.4, 0]], paved: [], S: { spawn: [0, 4], hub: [0, 0], scale: [-3.2, -4.8] }, inner: 0.6, alto: 4.9, pietra: 1, rise: () => 0 },
+  lab_rosso: { shapes: [[-4.4, 0, 4.4, 0, 6.2, 0]], paved: [], S: { spawn: [0, 3.8], hub: [0, 0], pc: [8.4, -4.2] }, inner: 0.6, alto: 4.2, pietra: 1, rise: () => 0 },
   jerago: chain({ A: [16, -78, 21], B: [-30, -120, 20], arena: [4, -180, 24], n1: [56, -92, 9], n2: [-72, -130, 9], rise: colline(0.8, 10), walls: 'castello' }),
   gallarate: chain({ A: [18, -80, 22], B: [-28, -122, 21], arena: [2, -186, 25], n1: [62, -94, 9], n2: [-72, -132, 9], rise: colline(0.3, 4), walls: 'cotonificio', posti: { piazza: [-21.5, -5], brughiera: [27, -89], officina: [27.4, -6] } }),
   officina: { shapes: [[-6, 0, 6, 0, 6.6, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], pc: [7, -4] }, inner: 0.7, alto: 6, rise: () => 0 },

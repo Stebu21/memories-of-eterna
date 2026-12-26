@@ -29,7 +29,7 @@ export const DEBOLE = {
   spettro: ['ore', 'luce', 'incanto'], gargoyle: ['scoppio', 'fuoco'], serpe: ['lama', 'freccia'], cavaliere: ['scoppio', 'ore', 'incanto'], arpia: ['freccia', 'sogno'], cinghiale: ['freccia', 'lama'],
   tarma: ['fuoco', 'luce'], spoletta: ['lama', 'fuoco'], volpe_latta: ['scoppio', 'ore', 'incanto'], automa: ['scoppio', 'sogno'], falco_acciaio: ['freccia', 'scoppio'], vespa: ['fuoco', 'freccia', 'incanto'],
   guardiano: ['scoppio', 'lama'], anima: ['luce', 'ore'], chimera: ['luce', 'sogno', 'incanto'],
-  boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco', 'incanto'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio', 'incanto'],
+  boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_spirito: ['freccia', 'fuoco'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco', 'incanto'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio', 'incanto'],
 };
 
 export const ARTI = {

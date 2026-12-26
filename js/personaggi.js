@@ -54,6 +54,10 @@ export const LOOKS = {
   cinzia: { skin: '#f0c8ac', coat: '#3f8a80', trim: '#f6ead4', hair: '#b86a42', eyes: '#4a6a4a', eyeE: 0, fem: 1, hs: 'raccolti', skirt: 0.78, h: 0.93, bulk: 0.98 },
   mario: { skin: '#dcaa88', coat: '#4a5f78', trim: '#e8dcc0', hair: '#a8a29a', eyes: '#4a4a3a', eyeE: 0, hs: 'corti', beard: 3, skirt: 0, pants: '#4a4238', h: 1.02, bulk: 1.08 },
   laura: LAURA,
+  maestro: { skin: '#d8a27e', coat: '#5a2030', trim: '#e6c15a', hair: '#8a8078', hs: 'stempiato', beard: 1, beardL: 0.35, apron: '#3a2a24', skirt: 0, pants: '#2c2628', h: 1.02, bulk: 1.22, calice: 1 },
+  simo: { skin: '#e2b08c', coat: '#2f5a4a', trim: '#e8e2d4', hair: '#1a1412', eyes: '#3f8a4e', iride: ['#163a22', '#8ad088'], eyeE: 0, viso: 'fiero', beard: 3, hs: 'sfumati', skirt: 0, pants: '#2c3446', h: 0.97, bulk: 1 },
+  sara: { skin: '#f4cfb4', coat: '#7fa8d4', trim: '#f8f4ec', hair: '#e2b860', ciocche: '#f6dc94', eyes: '#3a78c0', iride: ['#1c4a8a', '#7ec0f0'], ciglia: '#5a4030', wg: '#e6c15a', eyeE: 0, fem: 1, bella: 1, hs: 'mossi', skirt: 0.6, pants: '#3a4a6a', h: 0.9, bulk: 0.88 },
+  portinaio: { skin: '#d8a684', coat: '#2f4a42', trim: '#d8c88a', hair: '#a8a29a', hs: 'stempiato', beard: 3, hat: 'occhialini', skirt: 0, h: 0.99, bulk: 1.1 },
   studentessa: { skin: '#e8b898', coat: '#1f6a4a', trim: '#f4ecd8', hair: '#3a2418', fem: 1, hs: 'treccia', hat: 'occhialini', skirt: 0.5, pants: '#2f3a5a', h: 0.96, bulk: 0.9 },
   zio: { coat: '#2f4f7a', trim: '#e8d8b0', hair: '#7a746c', hs: 'stempiato', beard: 1, beardL: 0.2, hat: 'occhialini', apron: '#c8a878', skirt: 0, bulk: 1.18 },
   zia: { coat: '#a8483a', trim: '#f0e0c0', hair: '#4a2c1c', fem: 1, hs: 'raccolti', apron: '#efe2c4', skirt: 0.76, h: 0.92, bulk: 1.08 },
@@ -73,6 +77,7 @@ export const VOCI = {
   Cinzia: pg('cinzia', 'mamma di Sofia', 'cinzia'), Mario: pg('mario', 'papà di Sofia', 'mario'),
   Gianna: pg('gianna', 'Caffè Lucioni', 'gianna'), Carluccio: pg('carluccio', 'Caffè Lucioni', 'carluccio'), Elena: pg('elena', 'Caffè Lucioni', 'elena'),
   Laura: pg('laura', 'ragazza di Pasq', 'laura'),
+  Simo: pg('simo', 'Laboratorio Rosso', 'simo'), Sara: pg('sara', 'Laboratorio Rosso', 'sara'), 'Maestro di cantina': pg('maestro', 'Arte e degustazione'),
   Studentessa: pg('studentessa', 'Università dell’Insubria'), Garzone: pg('garzone', 'Officine Scavello'), Sarto: pg('sarto', 'sartoria di Gallarate'), Bisonte: pg('', ''),
   '???': pg('', ''), 'Cavaliere Senza Tempo': pg('', ''), 'Drago d’Acciaio': pg('', ''),
 };
