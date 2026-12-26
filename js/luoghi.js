@@ -136,6 +136,17 @@ export const ZONES = {
     road: '#b8aca4',
     inner: 1,
   }),
+  casa_riki: Z('Casa di Riki', 'Vedano Olona, l’ultimo piano', {
+    sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
+    fog: ['#30303c', 0.006],
+    sun: ['#ffd8b0', 1.35],
+    hemi: ['#b8bcd8', '#7a5a48', 1.4],
+    ground: '#8a6a4c',
+    ground2: '#8a6a4c',
+    road: '#8a6a4c',
+    inner: 1,
+    amb: 'ember',
+  }),
   casa_pasq: Z('Casa di Pasq e Laura', 'Castiglione Olona, accanto al caffè', {
     sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
     fog: ['#40322a', 0.006],
@@ -243,7 +254,7 @@ const FESTA = {
   win: '#ffc860',
   festa: 1,
 };
-export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -261,6 +272,20 @@ function chain({ r = 29, m = 6, A, B, arena, n1, n2, w = 4.5, oltre = [], posti 
     ...o,
   };
 }
+// la casa di Riki, a Vedano: il cancello sulla piazza e, da li', un sistema suo (x a destra, z verso la piazza)
+const [RX, RZ, RY] = [-19.1, 24.4, 2.478],
+  RS = Math.sin(RY),
+  RC = Math.cos(RY);
+export const RIKI = {
+  p: [RX, RZ, RY],
+  da: (x, z) => [RX + x * RC + z * RS, RZ - x * RS + z * RC],
+  a: (x, z) => [(x - RX) * RC - (z - RZ) * RS, (x - RX) * RS + (z - RZ) * RC],
+  // la scala lungo la facciata: due rampe, il pianerottolo del primo piano, il balcone del secondo
+  scala: x => (x > 8.2 ? 0 : x > 3.6 ? (3.2 * (8.2 - x)) / 4.6 : x > 1.4 ? 3.2 : x > -3.2 ? 3.2 + (3.2 * (1.4 - x)) / 4.6 : 6.4),
+  su: (x, z) => z < -12.05 && z > -14.4 && x > -7.6 && x < 10.8,
+};
+// dalla porta di casa si esce sul balcone
+RIKI.fuori = [...RIKI.da(-5.2, -13.1), RY];
 const colline = (a, b) => (w, x, z, d) => a + fbm(x * 0.035 + 40, z * 0.035, 4) * b + d * 0.05;
 export const LAY = {
   varese: {
@@ -303,8 +328,31 @@ export const LAY = {
     river: { w: 6.5, p: [[-150, -10], [-90, -30], [-40, -50], [10, -46], [60, -54], [110, -40], [190, -60]] },
     walls: 'cappella',
     // il giardino di via Monetti
-    oltre: [[21.5, 25, 7.6, 8], [15, 17.4, 21.5, 25, 2.4]],
+    oltre: [
+      [21.5, 25, 7.6, 8], [15, 17.4, 21.5, 25, 2.4],
+      // il cortile di Riki, il cancello, la scala e il suo primo gradino
+      [...RIKI.da(-7.5, -6.3), ...RIKI.da(4.5, -6.3), 5.3], [...RIKI.da(0, 4), ...RIKI.da(0, -4), 2.2], [...RIKI.da(9.8, -13.2), ...RIKI.da(-6.2, -13.2), 0.95], [...RIKI.da(7.5, -8), ...RIKI.da(9.8, -13.2), 1.1],
+    ],
     posti: { casa: [21.5, 25] },
+    // il terreno resta piano sotto la casa
+    scava(x, z, h) {
+      const [a, b] = RIKI.a(x, z);
+      return h * (1 - smooth(19, 14.5, Math.abs(a + 1.5)) * smooth(-29, -24, b) * smooth(4, 1, b));
+    },
+    sali(x, z) {
+      const [a, b] = RIKI.a(x, z);
+      return RIKI.su(a, b) ? RIKI.scala(a) : null;
+    },
+    // da terra alla scala e ritorno: prima il piede della scala
+    tappa(da, a) {
+      const p = RIKI.a(da.x, da.z),
+        q = RIKI.a(a.x, a.z),
+        su = RIKI.su(...p),
+        giu = RIKI.su(...q);
+      if (su === giu) return null;
+      const [x, z] = RIKI.da(...(su ? (p[0] < 8.3 ? [9.4, -13.2] : [8.6, -10.4]) : p[1] < -11.1 && p[0] > 7.4 ? [9.7, -13.3] : [8.9, -11.6]));
+      return { x, z };
+    },
   }),
   castiglione: chain({
     A: [-16, -78, 20],
@@ -363,6 +411,11 @@ export const LAY = {
   casa_ste: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.85], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   casa_pasq: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
+  // l'openspace, l'anticamera e la porta tra le due
+  casa_riki: {
+    shapes: [[-3.4, -0.6, 3.4, -0.6, 4.35, 0], [-7.1, -3.9, 7.1, -3.9, 1.2], [-7.1, 2.65, 7.1, 2.65, 1.2], [-7.1, -3.9, -7.1, 2.65, 1.2], [7.1, -3.9, 7.1, 2.65, 1.2], [4.9, 5.7, 4.9, 3, 0.75], [3.8, 5.7, 7.2, 5.7, 1.2]],
+    paved: [], S: { spawn: [3.7, 5.7, Math.PI / 2], hub: [0, 0] }, inner: 0.6, alto: 4, rise: () => 0,
+  },
   caffe: { shapes: [[-3.8, 0, 3.8, 0, 5.4, 0]], paved: [], S: { spawn: [0, 3.4], hub: [0, 0] }, inner: 0.6, alto: 4, rise: () => 0 },
   samarate: chain({
     A: [-14, -80, 22],

@@ -5,6 +5,7 @@ import { Kit } from './models.js';
 import { ZONES, LAY, HOUSES, LAND, TREES, RUIN, casa, fiume, orologio, zoneLook } from './luoghi.js';
 import './paesi.js';
 import './ritrovi.js';
+import './riki.js';
 import { cartaMini, porta, tinteSuolo } from './provincia.js';
 
 const sdS = (s, x, z) => {
@@ -41,7 +42,7 @@ export class World {
   }
   clear() {
     if (!this.g) return;
-    this.stanza = null;
+    this.stanza = this.stanze = null;
     this.scene.remove(this.g);
     if (this.ora) this.scene.remove(this.ora);
     this.g.traverse(o => {
@@ -69,8 +70,13 @@ export class World {
     }
     return d;
   }
-  height(x, z) {
+  // suolo: il terreno e basta, senza le scale su cui si sale
+  height(x, z, suolo) {
     const L = this.L;
+    if (L.sali && !suolo) {
+      const s = L.sali(x, z);
+      if (s != null) return s;
+    }
     let h = 0;
     if (L.campo) return L.campo.sopra(x, z, this.HG ? this.quotaG(x, z) : L.campo.altezza(x, z));
     if (L.inner) return L.passo?.(x, z) || 0;
@@ -132,6 +138,10 @@ export class World {
       dz = z - c.z;
     return y < c.h && Math.abs(dx * c.c - dz * c.s) < c.w && Math.abs(dx * c.s + dz * c.c) < c.d;
   }
+  // la stanza in cui si trova p: mezza larghezza, mezza profondita', soffitto, centro, quanto togliere oltre la parete
+  stanzaDi(p) {
+    return this.stanze?.find(s => Math.abs(p.x - s[3]) <= s[0] && Math.abs(p.z - s[4]) <= s[1]) || this.stanza;
+  }
   // via: le case che si possono far sparire
   camBlock(x, z, y, via) {
     const L = this.L,
@@ -141,7 +151,7 @@ export class World {
     if (this.muri?.some(c => !via?.includes(c) && this.dentro(c, x, z, y))) return true;
     if (L.walls && L.walls !== 'pista' && this.arenaIn && this.arenaD(x, z) < -1.4) return true;
     // chi cammina vede sparire le case: a fermare restano gli edifici grandi e le colline
-    const muro = via && this.muri?.length ? this.solidi.some(([a, b, r]) => r >= 4 && Math.hypot(x - a, z - b) < r) : this.sdm(x, z) < 0;
+    const muro = via && this.muri?.length ? this.solidi.some(([a, b, r, v]) => r >= 4 && !v && Math.hypot(x - a, z - b) < r) : this.sdm(x, z) < 0;
     return d > 2.2 && (muro || this.height(x, z) + 0.35 > y - 0.5);
   }
   p(x, z, y = 0) {
@@ -279,7 +289,7 @@ export class World {
     for (let j = 0; j <= nz; j++)
       for (let i = 0; i <= nx; i++) {
         const e = Math.min(i, j, nx - i, nz - j) * st,
-          y = CP ? CP.altezza(x0 + i * st, z0 + j * st) : this.height(x0 + i * st, z0 + j * st);
+          y = CP ? CP.altezza(x0 + i * st, z0 + j * st) : this.height(x0 + i * st, z0 + j * st, 1);
         H[j * (nx + 1) + i] = this.L.inner ? y : lerp(-6, y, smooth(0, 22, e));
       }
     if (CP) this.HG = { x0, z0, st, nx, nz, H };

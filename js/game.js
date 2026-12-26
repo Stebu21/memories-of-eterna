@@ -1180,8 +1180,10 @@ export const G = (window.ETERNA = {
       return;
     }
     if (e.st !== 'idle' && (e.k += dt / (e.dur || 1)) >= 1) e.st = 'idle';
-    const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z),
-      d = dist2(e.p, P.p),
+    // per le scale si passa dal primo gradino
+    const q0 = this.world.L.tappa?.(e.p, P.p) || P.p,
+      a = Math.atan2(q0.x - e.p.x, q0.z - e.p.z),
+      d = q0 === P.p ? dist2(e.p, P.p) : dist2(e.p, q0) + 4,
       l = this.compagni(),
       keep = 2.2 + Math.min(3, l.indexOf(e)) * 0.5;
     if (d > 32) {
@@ -1514,7 +1516,7 @@ export const G = (window.ETERNA = {
       U.casaB.value[i].w = s.k;
       if (!c) return;
       U.casaA.value[i].set(c.x, c.z, c.s, c.c);
-      U.casaB.value[i].set(c.w + 0.15, c.d + 1, s.y, s.k); // anche balconi e tende
+      U.casaB.value[i].set(c.w + 0.15, c.d + (c.m ?? 1), s.y, s.k); // anche balconi e tende
     });
   },
   // un varco in quello che copre il protagonista
@@ -1531,8 +1533,10 @@ export const G = (window.ETERNA = {
       c = this.cam;
     this.camIn = false;
     U.vedi.value.z = U.casaB.value[0].w = U.casaB.value[1].w = 0;
-    const st0 = this.world.stanza;
-    U.stanza.value.set(...(st0 || [0, 0, 0]), st0 ? 1 : 0);
+    const st = this.world.stanzaDi(P.p);
+    if (st) U.stanza.value.set(st[0], st[1], st[2], st[5] || 0.55);
+    else U.stanza.value.w = 0;
+    U.stanzaC.value.set(st?.[3] || 0, st?.[4] || 0);
     // in velocita' il campo si apre
     const fov = (innerWidth < altezza() ? 72 : 58) + (P.cav ? clamp((P.sp - 6) / 10) * 9 : 0);
     if (Math.abs(c.fov - fov) > 0.05) {
@@ -1588,13 +1592,12 @@ export const G = (window.ETERNA = {
       hx = P.p.x,
       hy = P.p.y + (P.cav ? alt(P) + P.cav.alz * 0.6 : 1.62 * Math.min(1.05, HEROES[P.h].look.h || 1)),
       hz = P.p.z;
-    const st = this.world.stanza,
-      N = Math.ceil(D / 0.6);
+    const N = Math.ceil(D / 0.6);
     let L = D;
     if (st) {
       // al chiuso si puo' uscire di qualche passo: la parete di qua sparisce
       L = Math.min(D, 8.4);
-      for (const [a, v, m] of [[hx, Math.sin(this.yaw) * cp, st[0]], [hz, Math.cos(this.yaw) * cp, st[1]]]) if (Math.abs(v) > 0.01) L = Math.min(L, (m + 3.4 - a * Math.sign(v)) / Math.abs(v));
+      for (const [a, v, m] of [[hx - (st[3] || 0), Math.sin(this.yaw) * cp, st[0]], [hz - (st[4] || 0), Math.cos(this.yaw) * cp, st[1]]]) if (Math.abs(v) > 0.01) L = Math.min(L, (m + 3.4 - a * Math.sign(v)) / Math.abs(v));
       L = Math.max(1.1, L);
     }
     const via = [];
@@ -1613,7 +1616,7 @@ export const G = (window.ETERNA = {
     this.sfuma(via, dt);
     this.cl = this.camSnap ? L : damp(this.cl || L, L, L < this.cl ? 16 : 4, dt);
     V.set(hx + Math.sin(this.yaw) * cp * this.cl, hy + Math.sin(this.pitch) * this.cl, hz + Math.cos(this.yaw) * cp * this.cl);
-    V.y = Math.max(V.y, this.world.height(V.x, V.z) + 0.4);
+    V.y = Math.max(V.y, this.world.height(V.x, V.z, 1) + 0.4);
     if (st) V.y = Math.min(V.y, st[2] - 0.65);
     V2.set(hx, hy, hz).addScaledVector(up, 0.15);
     if (this.camSnap || !this.camT) {
