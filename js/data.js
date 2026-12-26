@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '4.9.2';
+export const VERSIONE = '4.10.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -146,7 +146,7 @@ export const confronto = (i, e) =>
   [['dmg', 'danno', ''], ['arm', 'armatura', ''], ['crit', 'critico', '%'], ['hp', 'vita', ''], ['abil', 'arti', '%'], ['vig', 'PM', '']]
     .filter(([k]) => i[k] || e?.[k])
     .map(([k, n, u]) => [n, `${i[k] || 0}${u}`, (i[k] || 0) - (e?.[k] || 0), u]);
-export const POSTO = { arma: 'Arma', armatura: 'Armatura', amuleto: 'Amuleto' };
+export const POSTO = { arma: 'Tempra delle armi', armatura: 'Armatura', amuleto: 'Amuleto' };
 export const money = m => `${Math.max(0, Math.round(m)).toLocaleString('it-IT')} oro`;
 
 /* ---------- Scorte e ricordi ---------- */
@@ -197,6 +197,13 @@ export const FOES = {
   anima: { n: 'Anima Penitente', m: { ghost: 1, coat: '#7d5a98', trim: '#d7bde2', hat: 'cappuccio', eyes: '#f4f6ff', weapon: 'bastone', wg: '#d7a0ff' }, hp: 66, d: 16, sp: 3.2, rg: 13, w: 0.75, cd: 2.2, xp: 34, shot: '#d7a0ff', fl: 1 },
   chimera: { n: 'Chimera del Crepuscolo', m: { kind: 'wyvern', coat: '#6a3a8a', trim: '#3a1a4a', eyes: '#f5b041', ala: ['#8a4aa8', '#6f3a90'], h: 0.95 }, hp: 92, d: 18, sp: 5, rg: 3, w: 0.6, cd: 1.9, xp: 38, r: 0.8, dash: 1, fl: 1, c: '#f5b041' },
   // capi: pat = sequenza degli attacchi
+  /* capi intermedi: aspettano oltre il velo di ogni paese */
+  mez_fungo: { n: 'Fungone delle Paludi', ph: 'Il cappello si gonfia', boss: 1, mez: 1, m: { kind: 'fungo', coat: '#b03a4a', trim: '#f4ecd8', h: 2.7 }, hp: 210, d: 10.5, sp: 2.4, rg: 4, w: 1, cd: 2, xp: 90, r: 1.4, shot: '#e08aff', c: '#e08aff', pat: ['spiral', 'slam', 'summon', 'rain'], sum: 'fungo' },
+  mez_campanaro: { n: 'Campanaro Muto', ph: 'Tira la corda, e non si sente niente', boss: 1, mez: 1, m: { ghost: 1, coat: '#3a4a5e', trim: '#d8b45a', hat: 'cappuccio', eyes: '#ffd86a', weapon: 'martello', wc: '#c9973a', wg: '#ffd86a', cape: '#1c2634', h: 1.95 }, hp: 400, d: 16, sp: 3.4, rg: 3.4, w: 0.8, cd: 1.7, xp: 110, r: 1.05, fl: 1, c: '#ffd86a', pat: ['slam', 'volley', 'clock', 'lines'] },
+  mez_arpia: { n: 'Regina delle Arpie', ph: 'Lo stormo risponde', boss: 1, mez: 1, m: { kind: 'bird', coat: '#7a3ab0', trim: '#ffd05a', eyes: '#fff06a', h: 2.2 }, hp: 430, d: 17, sp: 5.6, rg: 9, w: 0.7, cd: 1.7, xp: 130, r: 1.25, shot: '#e0a8ff', fl: 1, c: '#d08aff', pat: ['volley', 'charge', 'summon', 'spin'], sum: 'arpia' },
+  mez_falena: { n: 'Falena Madre', ph: 'La polvere copre la luce', boss: 1, mez: 1, m: { kind: 'moth', coat: '#e8d8b0', trim: '#a8483a', eyes: '#ff5a3a', h: 2.4 }, hp: 420, d: 15, sp: 4.6, rg: 9, w: 0.8, cd: 1.9, xp: 140, r: 1.25, shot: '#fff0c0', fl: 1, c: '#f0dca0', pat: ['spiral', 'rain', 'summon', 'volley'], sum: 'tarma' },
+  mez_pressa: { n: 'Capoturno', ph: 'Straordinario obbligatorio', boss: 1, mez: 1, m: { golem: 1, robot: 1, coat: '#c08a2a', glowC: '#ff3a2a', h: 2.15 }, hp: 540, d: 20, sp: 2.9, rg: 4, w: 1, cd: 1.8, xp: 170, r: 1.45, c: '#ff7a3a', pat: ['lines', 'slam', 'summon', 'breath'], sum: 'automa' },
+  mez_ombra: { n: 'Ste di Domani', ph: 'Schiocca le dita', boss: 1, mez: 1, m: { skin: '#8a86a8', hair: '#e8e6f4', barba: '#d0cee0', beard: 3, ciocche: '#f8f6ff', hs: 'normali', eyes: '#ff3a5a', eyeE: 2, coat: '#120e1e', trim: '#8a3aff', divisa: '#ff3a6a', pants: '#0e0b16', boots: '#08060c', belt: '#08060c', glove: '#120e1e', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, bracciali: '#ff3a6a', cape: '#2a0e3a', h: 1.5, bulk: 0.98 }, hp: 560, d: 22, sp: 4.6, rg: 9, w: 0.7, cd: 1.5, xp: 210, r: 0.95, shot: '#b04aff', c: '#c06aff', pat: ['volley', 'blink', 'lines', 'clock', 'spiral'] },
   boss_golem: { n: 'Guardiano del Lazzaretto', ph: 'Il rintocco si fa più fitto', boss: 1, m: { golem: 1, statua: 1, coat: '#9a958a', glowC: '#7fd3ff', h: 2.35 }, hp: 490, d: 17, sp: 2.5, rg: 4.2, w: 1, cd: 1.8, xp: 170, r: 1.5, c: '#7fd3ff', pat: ['slam', 'lines', 'rain'] },
   boss_cardinale: { n: 'Ombra del Cardinale', ph: 'La processione avanza', boss: 1, m: { ghost: 1, coat: '#a01f22', trim: '#f1c40f', hat: 'cardinale', eyes: '#ffd23a', weapon: 'pastorale', wg: '#ffd23a', cape: '#701418', h: 1.8 }, hp: 640, d: 22, sp: 3.1, rg: 15, w: 0.8, cd: 1.3, xp: 210, r: 1, c: '#ff5a4a', fl: 1, pat: ['volley', 'blink', 'summon', 'spiral', 'rain'], sum: 'spettro' },
   boss_cavaliere: { n: 'Cavaliere Senza Tempo', ph: 'Ottocento anni di furia', boss: 1, m: { coat: '#1b2036', trim: '#a05ad0', metal: '#39415a', plate: 1, pauldron: 1, hat: 'cimiero', cape: '#5a2a80', weapon: 'spadone', wc: '#b89ae0', wg: '#a05ad0', eyes: '#c08aff', bulk: 1.25, h: 1.7, glowT: 1 }, hp: 760, d: 24, sp: 4.2, rg: 4.3, w: 0.7, cd: 1.25, xp: 260, r: 1, c: '#c08aff', pat: ['charge', 'spin', 'lines', 'summon', 'clock'], sum: 'cavaliere' },

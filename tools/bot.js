@@ -2,13 +2,14 @@
 const G = window.ETERNA;
 const { HEROES } = await import('../js/data.js');
 const { consiglia, vivi } = await import('../js/turni.js');
+const { cuori, finale, forgia, grado, prossimo } = await import('../js/armi.js');
 const DT = 1 / 30;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // alle domande del capitolo della mappa risponde giusto, alle altre la prima voce
 G.pickOpt = o => Math.max(0, o.findIndex(t => /PHP|QGIS/.test(t)));
 
-export const bot = { abilita: 0.6, piedi: 0, sconfitte: 0, diario: [], mosse: {}, lotte: [] };
+export const bot = { abilita: 0.6, piedi: 0, sconfitte: 0, diario: [], mosse: {}, lotte: [], oro: 0 };
 let griglia = null,
   via = null,
   ingressi = 0,
@@ -98,7 +99,7 @@ function fermo() {
 // di solito segue i consigli del gioco, ogni tanto si distrae e colpisce e basta
 G.decidi = (B, a) => {
   const s = Math.random() < bot.abilita ? consiglia(B, a) : { k: 'attacco', t: vivi(B.ne)[0] };
-  const k = s.k === 'arte' ? HEROES[a.h].ab[s.i][0] : s.k === 'combo' ? s.c.id : s.k === 'estrema' ? `${a.h} estrema ${s.i}` : s.k;
+  const k = s.k === 'arte' ? HEROES[a.h].ab[s.i][0] : s.k === 'combo' ? s.c.id : s.k === 'finale' ? finale(G.S, a.h)[0] : s.k === 'estrema' ? `${a.h} estrema ${s.i}` : s.k;
   bot.mosse[k] = (bot.mosse[k] || 0) + 1;
   return s;
 };
@@ -126,7 +127,17 @@ function cresci() {
   }
   const v = i => i?.dmg || i?.arm || i?.val || 0;
   for (const i of [...S.inv]) if (v(i) > v(S.eq[i.slot])) G.equip(i);
+  // dagli armaioli: una alla volta, prima quella di chi si guida, poi la piu' semplice
+  const h = [S.who, ...[...S.team].sort((a, b) => grado(S, a) - grado(S, b))].find(h => { const p = prossimo(S, h, G.zoneId); return p && !p.no && S.oro >= p.oro + p.extra; });
+  if (!h) return;
+  const o = S.oro,
+    g = forgia(S, h, G.zoneId, 1);
+  G.forgiata(h);
+  bot.oro += o - S.oro;
+  bot.diario.push(`  forgiata: ${h}, grado ${g}, ${o - S.oro} oro`);
 }
+// come sta la squadra alla fine: oro, materiali e armi
+export const borsa = () => { const S = G.S; return { oro: Math.round(S.oro), speso: bot.oro, cuori: cuori(S), capi: Object.keys(S.mez).length, materiali: S.mat, armi: S.armi }; };
 
 function meta() {
   const o = G.STORY.objective(),
@@ -140,11 +151,7 @@ function meta() {
     const u = G.world.S?.uscita;
     if (u && o && /^Verso /.test(o.t) && G.zoneId !== G.STORY.meta()) return u;
   }
-  if (o?.p) return o.p;
-  // le campane di Castiglione non hanno una freccia: qui si suonano nell'ordine giusto
-  const st = G.STORY.st;
-  if (G.zoneId === 'castiglione' && st?.pts && st.n < 4) return [st.pts[st.n].x, st.pts[st.n].z];
-  return null;
+  return o?.p || null;
 }
 
 function turno() {

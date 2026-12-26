@@ -4,6 +4,7 @@ import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
 import { build, Kit } from './models.js';
 import { HEROES, FOES, genItem, money, RAR, POSTO, pregio } from './data.js';
+import { aspetto, dote, grado } from './armi.js';
 import { abbandona, camera as camBattaglia, intesa, passo, scontro } from './turni.js';
 import { gattiSu, togli } from './gatti.js';
 import { freccia } from './creature.js';
@@ -30,6 +31,10 @@ function migra(s) {
     s.lim = Math.min(100, s.lim || 0);
   }
   s.t45 = 1;
+  // armi personali, materiali e capi intermedi: arrivati con la versione 4.10
+  s.armi ||= {};
+  s.mat ||= {};
+  s.mez ||= {};
   // punti rimasti da spendere: si ricordano appena si riprende
   if (s.pts > 0 || s.sp > 0) s.cresce ||= s.lvl;
   if (!['riki', 'fabri', 'mirko'].includes(s.pro)) {
@@ -335,7 +340,7 @@ export const G = (window.ETERNA = {
     const o = { ...HEROES[h].look },
       w = this.S?.eq?.arma;
     if (w?.rar > 1) o.wg = RAR[w.rar][1];
-    return o;
+    return Object.assign(o, aspetto(h, this.S ? grado(this.S, h) : 0));
   },
   // l'amico scelto all'inizio, che parte con Ste; gli altri si ritrovano per strada
   get pro() {
@@ -372,6 +377,10 @@ export const G = (window.ETERNA = {
       q: {},
       seen: {},
       side: {},
+      // armi personali, materiali per forgiarle, capi intermedi battuti
+      armi: {},
+      mat: {},
+      mez: {},
       t: 0,
     };
     this.S.eq.arma = { ...genItem('arma', 1, 0, 'varese'), name: 'Tempra dell’Accademia' };
@@ -386,15 +395,17 @@ export const G = (window.ETERNA = {
       sum = k => e.reduce((a, i) => a + (i[k] || 0), 0),
       H = HEROES[h],
       P = k => S.sk[k] || 0,
-      A = S.attr;
+      A = S.attr,
+      // l'arma personale, forgiata dall'armaiolo
+      W = dote(S, h);
     return {
-      hp: Math.round((100 + A.tem * 12 + S.lvl * 13 + sum('hp')) * (1 + 0.1 * P('scorza')) * H.hp),
-      pm: Math.round((84 + A.arc * 4 + sum('vig')) * H.pm),
-      dmg: (S.eq.arma?.dmg || 8) * (1 + A.pot * 0.05) * H.dm,
+      hp: Math.round((100 + A.tem * 12 + S.lvl * 13 + sum('hp')) * (1 + 0.1 * P('scorza')) * H.hp + W.hp),
+      pm: Math.round((84 + A.arc * 4 + sum('vig')) * H.pm + W.pm),
+      dmg: (S.eq.arma?.dmg || 8) * (1 + A.pot * 0.05) * H.dm * W.danno,
       base: 1 + 0.08 * P('vigore'),
-      abil: 1 + A.arc * 0.04 + sum('abil') / 100 + (S.items.compasso_zii ? 0.04 : 0),
-      arm: sum('arm') + A.tem,
-      crit: 5 + A.des * 1.6 + sum('crit') + (S.items.campana ? 3 : 0),
+      abil: 1 + A.arc * 0.04 + (sum('abil') + W.abil) / 100 + (S.items.compasso_zii ? 0.04 : 0),
+      arm: sum('arm') + A.tem + W.arm,
+      crit: 5 + A.des * 1.6 + sum('crit') + W.crit + (S.items.campana ? 3 : 0),
       spd: 5.5 * H.spd * (1 + A.des * 0.008 + 0.04 * P('lesto')),
     };
   },
@@ -554,6 +565,22 @@ export const G = (window.ETERNA = {
     }
     UI.dirty = 1;
     snd.sfx('pick');
+  },
+  // un'arma appena forgiata: si vede addosso, e i valori cambiano subito
+  forgiata(h) {
+    const e = [this.P, ...this.compagni()].find(e => e.h === h);
+    if (!e) return;
+    const m = this.stats(h).hp;
+    e.hp += Math.max(0, m - e.max);
+    e.max = m;
+    if (e === this.P) return this.reskin();
+    e.sciolto?.dispose();
+    e.sciolto = null;
+    this.scene.remove(e.rig.group);
+    e.rig.dispose();
+    e.rig = build(this.look3d(h));
+    this.scene.add(e.rig.group);
+    UI.dirty = 1;
   },
   reskin() {
     const P = this.P;

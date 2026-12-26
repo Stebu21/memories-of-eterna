@@ -23,6 +23,7 @@ export const LOOKS = {
   martina: { skin: '#e8b898', hair: '#1c1310', fem: 1, hs: 'lunghi', coat: '#7a4ab8', trim: '#e8d8ff', skirt: 0.86, h: 1.05, bulk: 0.84 },
   alessia: { skin: '#edc2a4', hair: '#17100e', fem: 1, hs: 'raccolti', coat: '#c84a7a', trim: '#ffd8e4', skirt: 0.84, h: 0.92, bulk: 1.12 },
   bottegaio: { coat: '#c9883c', trim: '#5a3a20', hair: '#5a3a22', beard: 3, apron: '#efe2c4', bulk: 1.2, skirt: 0 },
+  armaiolo: { skin: '#cf9a78', coat: '#4a3a34', trim: '#c87a3a', hair: '#2a1c14', eyes: '#4a3020', eyeE: 0, beard: 3, hat: 'bandana', apron: '#6a4630', bare: 1, skirt: 0, pants: '#2f2a2a', bulk: 1.24, h: 1.03, weapon: 'mazza', wc: '#8a929a' },
   oste: { coat: '#b06a4a', trim: '#efe2c4', hair: '#8a4a22', fem: 1, hs: 'raccolti', apron: '#f4ecd8', skirt: 0.78, bulk: 1.15 },
   sacerdote: { coat: '#1f1c22', trim: '#e8e2d4', hair: '#b8b2a8', skirt: 0.86, hs: 'stempiato' },
   bibliotecaria: { coat: '#5e4a8a', trim: '#d8c8f0', hair: '#8a8a92', fem: 1, hs: 'raccolti', skirt: 0.8, hat: 'occhialini' },
@@ -79,5 +80,6 @@ export const VOCI = {
   Laura: pg('laura', 'ragazza di Pasq', 'laura'),
   Simo: pg('simo', 'Laboratorio Rosso', 'simo'), Sara: pg('sara', 'Laboratorio Rosso', 'sara'), 'Maestro di cantina': pg('maestro', 'Arte e degustazione'),
   Studentessa: pg('studentessa', 'Università dell’Insubria'), Garzone: pg('garzone', 'Officine Scavello'), Sarto: pg('sarto', 'sartoria di Gallarate'), Bisonte: pg('', ''),
+  'Apprendista di Pasq': pg('armaiolo', 'forgia di Pasq'), Capoturno: pg('', ''), 'Ste di Domani': pg('', 'quello che è rimasto ad aspettare'),
   '???': pg('', ''), 'Cavaliere Senza Tempo': pg('', ''), 'Drago d’Acciaio': pg('', ''),
 };

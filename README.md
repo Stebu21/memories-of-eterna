@@ -92,10 +92,29 @@ Enemies are visible in the field. Strike one and the party moves first; be caugh
 
 Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
 
+## Weapons
+
+Each hero has a weapon of their own, improved step by step at the armourers: five grades, each stronger than the one before. The fifth is the ultimate weapon, with its own look and an art that can be used once per battle, for free.
+
+- **Gold and materials**: monsters leave fangs, feathers, veils, gears and more, depending on what they are. If something is missing, the armourer supplies it for a price.
+- **Where**: every town has an armourer, and the further the town the better the work, from Varese (first grade) to Gallarate, Samarate and the Sacro Monte (fourth). With Pasq in the party, his own forge in Castiglione Olona makes them all.
+- **Ultimate weapons** come only from Pasq's forge and need a *Cuore d’Ora*, left by every boss and mid-boss. Bosses beaten in older saves count too.
+
+| Hero | Ultimate weapon | Art |
+|---|---|---|
+| Ste | Le Due Lancette | *Mezzanotte Esatta*: enormous damage to every enemy, who then lose their turn |
+| Riki | Notte Senza Fodero | *Mille Tagli in un Respiro*: twenty cuts, moving on to the next enemy when one falls |
+| Pasq | Prima Fiamma | *Calata del Sole*: the heaviest single blow in the game |
+| Fabri | Nona Vita | *La Notte dei Cento Gatti*: six charges of ghost cats on every enemy |
+| Elly | Primo Mattino | *Alba su Tutti*: raises and heals the whole party, and burns the enemies |
+| Mirk | Stazione Totale | *Punto Esatto*: two critical strikes from above on every enemy |
+| Vero | Chiave di Volta | *Rimonta Generale*: PM and Intesa filled, everyone faster and stronger |
+| Sofia | Radice di Luna | *Eclissi di Samarate*: burns and weakens the enemies, heals the party |
+
 ## Features
 
 - **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Sofia is a witch, with long wavy red hair, green eyes, an ancient gnarled staff with a glowing crystal and a broom for flying (she turns enemies into toads, heals from a cauldron, calls green fire and pulls down the moon). Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Gin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
-- **Seven boss fights** with patterns of their own, and 21 other enemies, each with a special move.
+- **Seven boss fights and six mid-bosses** with patterns of their own, and 21 other enemies, each with a special move. A mid-boss waits at the gate that opens after the puzzle of each town. Older saves find theirs on going back.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
 - **Mounts and vehicles**: horses, bicycles, flying brooms, Vero's scooters, the Bisonte tow truck, the Steel Dragon and rowing boats, all found along the main story (boats are free for everyone). Companions ride alongside, or all together on the dragon, and the cats find a seat everywhere.
@@ -103,8 +122,8 @@ Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
 - **Arte e degustazione**: the festival in the old borgo of Castiglione Olona, with stalls to taste from, painters in the courtyards, music and a crowd. Somebody has drunk the years off every label, and Fabri and his two cats follow the trail to the cellar. It comes before Jerago, and those who are already further on can go back to it at any time.
 - **Equipment made plain**: whatever is found shows up on a card of its own, compared with what is being worn and with a button to wear it at once. The bag marks better pieces, and one button wears the best of everything.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
-- **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
-- **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.5 still work; those of version 3 do not carry over.
+- **A puzzle before each Seal**, always with an arrow to the next step, quests, bounties, chests, shops, armourers, equipment and levels.
+- **Saves**: automatic, manual, and a code to move a game to another device. Saves of every version 4 still work; those of version 3 do not carry over.
 - **Generated in code**: models and animations. The only images are portraits and place pictures, taken from the game itself.
 - **Sound**: original themes for every place, three battle themes, a waltz for the homes and one main theme that comes back in major on the wedding day. A small orchestra of recorded instruments plays them live, so the music changes with the scene and picks up where it left off after a battle. Effects are real recordings in several takes, with room reverb, footsteps on grass, stone and wood, and the background sounds of each place.
 
@@ -118,6 +137,7 @@ js/game.js      game loop, exploration, camera, saves
 js/turni.js     turn-based battles: order, damage, enemies, battle camera
 js/arti.js      rules of arts, states, combos and enemy moves; js/abilita.js draws them
 js/lotta.js     battle interface
+js/armi.js      personal weapons, materials, recipes and armourers
 js/luoghi.js    the places; js/world.js builds terrain, sky and buildings
 js/provincia.js the open countryside between the towns; js/campagna.js what happens there
 js/cavalcature.js  mounts and vehicles

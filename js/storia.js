@@ -3,9 +3,9 @@ import { aCasa, allestisci, arrivo, obiettivo as obiettivoStrega, tick as strega
 import { THREE, TAU, lerp, sleep, esc } from './core.js';
 import { G } from './game.js';
 import { UI, D } from './ui.js';
-import { HEROES, GROUPS, OGG, RICORDI, genItem } from './data.js';
+import { FOES, HEROES, GROUPS, OGG, RICORDI, genItem } from './data.js';
 import { LOOKS, VOCI, FESTA, SPOSO } from './personaggi.js';
-import { NPCS, EVENTS, PROLOGHI, TESTIMONI, missionText, nextGoal, STREGA } from './trama.js';
+import { NPCS, EVENTS, MEZZI_CAPI, PROLOGHI, TESTIMONI, missionText, nextGoal, STREGA } from './trama.js';
 import { QUESTS, questState, questAccept, questProgressText, registerKill, questReadyToComplete } from './missioni.js';
 import { matrimonio, titoliDiCoda } from './scene.js';
 import { festa, obiettivoFesta } from './festa.js';
@@ -14,7 +14,7 @@ import { pc } from './pc.js';
 import { POSTI } from './provincia.js';
 import { scontro } from './turni.js';
 import { abbattuto, arrivati, campagna, campagnaTick, diarioCampagna, obiettivoCampagna, uscita } from './campagna.js';
-import { arretrati, dono } from './cavalcature.js';
+import { arretrati, dono, scendi } from './cavalcature.js';
 import { glow } from './gfx.js';
 import { atrio, entraLab, laboratorio } from './ateneo.js';
 import { borgo, borgoTick, entraBorgo, festaFinita, obiettivoBorgo, salita } from './borgo.js';
@@ -62,6 +62,7 @@ const PAESI = {
   varese: [
     ['varese_guardia', 'guardia', 'Guardia', 5, 31, 0.4],
     ['varese_mercante', 'passante3', 'Mercante', 13, 9, -2, 0, 'bottega'],
+    ['armaiolo', 'armaiolo', 'Armaiolo', 16, 20, -2.1, 0, 'armi'],
     ['varese_bimba', 'bimba', 'Bimba', 12, -15, -0.5, 'varese_corvi'],
     ['varese_casa', 'anziano', 'Cittadino', -13, -10, 1],
     ['varese_casa2', 'passante1', 'Cittadina', -10, 13, 2.4],
@@ -76,6 +77,7 @@ const PAESI = {
     ['accademia_allieva', 'allieva', 'Allieva', 3.5, -5, -1.3],
   ],
   vedano: [
+    ['armaiolo', 'armaiolo', 'Armaiolo', -14, 20, 1.98, 0, 'armi'],
     ['vedano_custode', 'sagrestano', 'Vecchio Sagrestano', 8, -15, 0],
     ['vedano_cittadino', 'passante2', 'Cittadino', -9, 6, 1.6],
     ['vedano_parco', 'custode', 'Custode del parco', 22, -6, -1.2, 'vedano_gundam'],
@@ -93,6 +95,7 @@ const PAESI = {
     ['caffe_elena', 'elena', 'Elena', -3.4, 1.4, 0.9, 0, 'bottega'],
   ],
   castiglione: [
+    ['armaiolo_pasq', 'armaiolo', 'Apprendista di Pasq', -20, -14, 0.96, 0, 'armi'],
     ['castiglione_palazzo', 'castellano', 'Custode del Palazzo', -14, -13, 0.8],
     ['castiglione_pittore', 'pittore', 'Pittore', -18, 3, 1.4, 'castiglione_spettri'],
     ['castiglione_dama', 'dama', 'Dama', 12, 15, -2.4, 'castiglione_reliquia'],
@@ -104,11 +107,13 @@ const PAESI = {
     ['jerago_bambino', 'bambino', 'Bambino', 4, 8, 2.6],
     ['jerago_contadina', 'contadina', 'Contadina', -18, 3, 1.4, 'jerago_cinghiali'],
     ['abitante2', 'passante1', 'Abitante', -12, -13, 0.8],
+    ['armaiolo', 'armaiolo', 'Armaiolo', 14, 20, -1.98, 0, 'armi'],
     ['smoke_zia', 'zia', 'Zia di Mirko', -26, -8.2, 1.4, 'jerago_pacco'],
     ['smoke_zio', 'zio', 'Zio di Mirko', -26.2, -3.8, 1.7, 0, 'bottega'],
     ['bottegaio', 'bottegaio', 'Bottegaio', 18, 7, -1.8, 0, 'bottega'],
   ],
   gallarate: [
+    ['armaiolo', 'armaiolo', 'Armaiolo', 24, -2, -1.49, 0, 'armi'],
     ['gallarate_autista', 'autista', 'Autista', 9, -15, -0.2],
     ['gallarate_sarto', 'sarto', 'Sarto', 16.6, 14.6, -2.3, 'gallarate_tarme'],
     ['gallarate_sarta', 'commessa', 'Commessa', 19.2, 9.6, -1.9, 0, 'bottega'],
@@ -117,6 +122,7 @@ const PAESI = {
   ],
   officina: [['gallarate_garzone', 'garzone', 'Garzone', -3.6, 2.4, 0.9]],
   samarate: [
+    ['armaiolo', 'armaiolo', 'Armaiolo', -14, 20, 1.98, 0, 'armi'],
     ['samarate_meccanico', 'meccanico', 'Meccanico', -18, 2, 1.4, 'samarate_automi'],
     ['samarate_nonna', 'nonna', 'Nonna del parco', 11, 16, -2.5],
     ['samarate_pilota', 'pilota', 'Vecchio Pilota', -11, -14, 0.8],
@@ -124,7 +130,10 @@ const PAESI = {
     ['oste', 'oste', 'Oste', -9, 12, 2.2, 0, 'ristoro'],
     ['bottegaio', 'bottegaio', 'Bottegaio', 18, 7, -1.8, 0, 'bottega'],
   ],
-  sacromonte: [['bottegaio', 'bottegaio', 'Bottegaio', 10, 5, -1.8, 0, 'bottega']],
+  sacromonte: [
+    ['armaiolo', 'armaiolo', 'Armaiolo', 6, 10, -1.4, 0, 'armi'],
+    ['bottegaio', 'bottegaio', 'Bottegaio', 10, 5, -1.8, 0, 'bottega'],
+  ],
   daverio: [
     ['daverio_cid', 'cid', 'Rettore Cid', 5, -15, 0],
     ['daverio_martina', 'martina', 'Martina', -7, -12, 0.6],
@@ -150,6 +159,8 @@ const TAGLIA = {
   sacromonte: 'Dorme in fondo alla terrazza a ovest. Si consiglia di non svegliarla.',
 };
 
+// le campane di Castiglione, nell'ordine in cui vanno suonate
+const CAMPANE = ['del gallo', 'della tavola imbandita', 'del primo lume', 'della civetta'];
 /* ---------- Le prove che sciolgono il velo di Eterna davanti a ogni arena ---------- */
 const PROVE = {
   vedano: {
@@ -169,31 +180,33 @@ const PROVE = {
   },
   castiglione: {
     t: 'Le quattro campane',
-    d: st => `Suonate le campane del borgo nell’ordine delle Ore: ${st.n} su 4`,
+    d: st => `Adesso la campana ${CAMPANE[st.n] || 'della civetta'}: ${st.n} su 4`,
     apre: ['Le campane rispondono', 'Il portone della Collegiata è libero'],
     su(W, st) {
-      const { A, B } = W.S,
-        N = ['del gallo', 'della tavola imbandita', 'del primo lume', 'della civetta'];
+      const { A, B } = W.S;
       st.n = 0;
-      punti(W, st, 'orologio', [[B[0] - 12, B[1] + 9], [A[0] + 12, A[1] + 9], [A[0] - 13, A[1] - 6], [B[0] + 11, B[1] - 11]], '#ffd84a', i => 'Suona la campana ' + N[i], p => {
+      punti(W, st, 'orologio', [[B[0] - 12, B[1] + 9], [A[0] + 12, A[1] + 9], [A[0] - 13, A[1] - 6], [B[0] + 11, B[1] - 11]], '#ffd84a', i => 'Suona la campana ' + CAMPANE[i], p => {
+        // da qui la freccia segue le campane, anche se Pasq non ha ancora spiegato nulla
+        st.via = 1;
         snd.sfx('bell');
         if (p.i === st.n) {
           ok(st, p, '#ffd84a', 1);
-          UI.toast(['Alba', 'Meriggio', 'Vespro', 'Notte'][st.n] + '. Il suono resta sospeso.');
+          const ora = ['Alba', 'Meriggio', 'Vespro', 'Notte'][st.n];
           if (++st.n === 4) STORY.apri('castiglione');
+          else UI.toast(`${ora}. Ora la campana ${CAMPANE[st.n]}: seguite la freccia`);
         } else {
-          st.n = 0;
-          for (const q of st.pts) {
-            q.fatto = 0;
-            q.gl.scale.setScalar(1.4);
-          }
+          // suonare fuori ordine non toglie nulla: dice soltanto qual e' la prossima
           snd.sfx('bad');
-          UI.toast('Non è la sua ora: le campane tacciono di nuovo');
+          UI.toast(`Prima la campana ${CAMPANE[st.n]}: seguite la freccia`);
         }
       });
       const l = mid(W.S.hub, A, 0.62);
       st.tavola = [l[0] + 3.6, l[1]];
-      G.thing('board', l[0] + 3.6, l[1], { ry: 0.4, cr: 1.1, label: 'Leggi la tavola', fn: () => (st.letta = 1) && UI.talk(null, async d => { await d.say('', '«Quattro campane per quattro Ore. Prima l’Alba, poi il Meriggio, poi il Vespro, infine la Notte. Chi sbaglia ora, ricominci la giornata.»'); await d.say('', 'Sotto, un’altra mano ha inciso un gallo, una tavola imbandita, un lume e una civetta.'); }) });
+      G.thing('board', l[0] + 3.6, l[1], { ry: 0.4, cr: 1.1, label: 'Leggi la tavola', fn: () => UI.talk(null, async d => { await d.say('', '«Quattro campane per quattro Ore. Prima l’Alba, poi il Meriggio, poi il Vespro, infine la Notte. Chi ha fretta, segua la luce.»'); await d.say('', 'Sotto, un’altra mano ha inciso un gallo, una tavola imbandita, un lume e una civetta.'); }) });
+    },
+    // la campana giusta pulsa, le altre aspettano in penombra
+    tick(dt, st) {
+      for (const p of st.pts) if (!p.fatto) p.gl.scale.setScalar(p.i === st.n ? 2.3 + Math.sin(G.time * 4) * 0.5 : 0.8);
     },
   },
   jerago: {
@@ -376,7 +389,7 @@ export const STORY = {
       s = S();
     this.trig = [];
     this.st = {};
-    this.boss = null;
+    this.boss = this.guardia = null;
     // una scena interrotta da una sconfitta non deve bloccare quella nuova
     this.occupato = 0;
     s.seen[id] = 1;
@@ -388,12 +401,15 @@ export const STORY = {
     }
     if (id === 'borgo') return borgo(this);
     // la sera delle lanterne Mario è in casa, non in giardino
-    const gente = (PAESI[id] || []).filter(r => !(s.flags.strega && r[0] === 'sofy_mario'));
+    const gente = (PAESI[id] || []).filter(r => !(s.flags.strega && ['sofy_mario', 'armaiolo'].includes(r[0])));
     if (s.flags.strega && id === 'casa_sofy') gente.push(['sofy_mario', 'mario', 'Mario', -2.6, 0.4, 1.9]);
     // finché Pasq è davanti al portone, Laura lo aspetta sulla porta di casa
     if (id === 'castiglione' && !s.flags.pasq_join) gente.push(['castiglione_laura', 'laura', 'Laura', -23.4, -10.4, 1]);
     if (id === 'casa_pasq' && !s.flags.pasq_join) gente.length = 0;
     for (const r of gente) this.abitante(r);
+    // accanto all'armaiolo, incudine e braciere
+    const fab = gente.find(r => r[7] === 'armi');
+    if (fab) G.thing('forgia', fab[3] + Math.cos(fab[5]) * 2.1, fab[4] - Math.sin(fab[5]) * 2.1, { ry: fab[5], cr: 1, r: 2.4, label: 'Alla forgia', glow: '#ff9a4a', gs: 1.5, gy: 1.1, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : UI.forgia(fab[2])) });
     if (FUORI[id]) {
       const [dove, at, t, z, r] = FUORI[id];
       G.thing(null, 0, z, { m: new THREE.Object3D(), r, label: t, glow: '#ffd08a', gs: id === 'accademia' ? 1.6 : 0.2, gy: id === 'accademia' ? 2.6 : 2.2, fn: () => G.enter(dove, { at }) });
@@ -483,6 +499,7 @@ export const STORY = {
     G.gateV.v.visible = !aperto;
     this.edicola(sh[0] + Math.cos(a) * 3.4, sh[1] - Math.sin(a) * 3.4);
     if (!aperto) PROVE[id].su(W, this.st);
+    else this.intermedio(id);
     this.arena(id);
   },
   /* ---------- Il prologo del protagonista ---------- */
@@ -751,6 +768,7 @@ export const STORY = {
       s.flags['v_' + e.id] = 1;
     });
     if (r === 'bottega') await UI.shop(e.n);
+    if (r === 'armi') await UI.forgia(e.n);
     if (r === 'ristoro' || r === 'caffe') this.ristora();
     if (r === 'caffe') {
       const n = s.lim < 100;
@@ -904,7 +922,60 @@ export const STORY = {
     G.shake = 0.5;
     G.gainXp(50 + s.lvl * 12);
     UI.banner(...PROVE[id].apre);
+    this.intermedio(id, 1);
     G.save(true);
+  },
+  // il capo intermedio: aspetta davanti al varco aperto. Chi era gia' passato di qui prima della versione 4.10 lo trova tornando
+  intermedio(id, ora) {
+    const s = S(),
+      M = MEZZI_CAPI[id],
+      g = G.gateV;
+    if (!M || s.mez[id] || F().prologo || F().strega) return;
+    const p = G.world.solve(new THREE.Vector3(g.x + Math.sin(g.a) * 2.5, 0, g.z + Math.cos(g.a) * 2.5), 1.2),
+      b = (this.guardia = G.foe(M.capo, p.x, p.z, { ry: g.a }));
+    b.yaw = g.a;
+    if (!ora && fatto(id)) G.later(3.5, () => this.guardia === b && UI.toast(`Davanti al varco aspetta un capo: ${b.n}`, '#ffd23a'));
+    if (ora) G.fx.emit(p.x, b.p.y + 2, p.z, b.D.c, { n: 120, sp: 6, up: 3, life: 1.6, g: 0, size: 0.2 });
+    this.trig.push({ x: p.x, z: p.z, r: 10, f: () => this.sbarra(id, b) });
+  },
+  async sbarra(id, b) {
+    const s = S(),
+      M = MEZZI_CAPI[id],
+      P = G.P;
+    if (this.occupato || b.st === 'die') return;
+    this.occupato = 1;
+    try {
+      if (P.cav) scendi(G);
+      const a = (b.yaw = Math.atan2(P.p.x - b.p.x, P.p.z - b.p.z));
+      G.peace = true;
+      s.check = { z: id, p: [P.p.x, P.p.z] };
+      if (!s.flags['vista_mez_' + id]) {
+        UI.apri();
+        G.fuoco = b;
+        G.wide = { x: lerp(b.p.x, P.p.x, 0.3), z: lerp(b.p.z, P.p.z, 0.3), a: a + 0.5, r: 8.5, h: 3, y: 2 };
+        G.camSnap = 1;
+        await this.dì(M.prima);
+        s.flags['vista_mez_' + id] = 1;
+        UI.endTalk();
+      }
+      G.mode = 'play';
+      if (!(await this.lotta(b))) return;
+      s.mez[id] = 1;
+      this.guardia = null;
+      UI.apri();
+      await this.dì(M.dopo);
+      UI.endTalk();
+      G.mode = 'play';
+      if (!s.flags.t_cuore) {
+        s.flags.t_cuore = 1;
+        UI.toast('Col Cuore d’Ora, Pasq forgia un’arma finale nella sua bottega di Castiglione', '#ffd23a');
+      }
+      G.save(true);
+    } finally {
+      this.occupato = 0;
+      G.fuoco = null;
+      G.peace = false;
+    }
   },
   arena(id) {
     const A = G.world.S.arena,
@@ -919,7 +990,7 @@ export const STORY = {
           for (const st of EVENTS[a.ev].doneSteps) for (const [n, t] of st.d) await d.say(n, t);
         }),
       });
-    else this.trig.push({ x: A[0], z: A[1], r: A[2] - 9, f: () => this.evento(a) });
+    else this.trig.push({ x: A[0], z: A[1], r: A[2] - 9, se: () => !this.guardia, f: () => this.evento(a) });
   },
 
   /* ---------- Daverio ---------- */
@@ -1371,7 +1442,7 @@ export const STORY = {
       if (UI.cresci()) return;
     }
     for (const t of [...this.trig])
-      if (near(t.x, t.z, t.r) && G.P.hp > 0 && !(G.gateV && !G.gateV.open)) {
+      if (near(t.x, t.z, t.r) && G.P.hp > 0 && !(G.gateV && !G.gateV.open) && (!t.se || t.se())) {
         this.trig = this.trig.filter(x => x !== t);
         Promise.resolve(t.f()).catch(e => {
           console.error(e);
@@ -1432,17 +1503,18 @@ export const STORY = {
     if (id === 'gallarate' && pc) return { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tornate da Ste e Mirk' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
     if (id === 'daverio') return { t: 'Il Giorno del Sì', d: 'Entrate in chiesa', p: W.S.chiesa, y: 4 };
     const gd = GUIDE[id],
-      g = gd && !f['v_' + gd] && !S().q[id] && G.ents.find(e => e.id === gd);
+      g = gd && !f['v_' + gd] && !S().q[id] && !this.st.via && G.ents.find(e => e.id === gd);
     if (g) return { t: L[2], d: `Parlate con ${{ vedano_custode: 'il Vecchio Sagrestano', jerago_castellano: 'il Castellano' }[gd] || g.n}`, p: [g.p.x, g.p.z] };
     const pr = PROVE[id],
       st = this.st;
     if (pr && !S().q[id] && st.pts) {
       const P = G.P.p,
         l = st.pts.filter(p => !p.fatto).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)),
-        // le campane non hanno una freccia: l'ordine va trovato
-        q = id === 'castiglione' ? !st.letta && { x: st.tavola[0], z: st.tavola[1] } : l[0];
+        // le campane vanno in ordine: la freccia porta alla prossima; altrove, al punto piu' vicino
+        q = id === 'castiglione' ? st.pts[st.n] : l[0];
       return { t: pr.t, d: pr.d(st), p: q && [q.x, q.z], y: 4.4 };
     }
+    if (pr && this.guardia) return { t: this.guardia.n, d: 'Sbarra la strada: affrontatelo', p: [this.guardia.p.x, this.guardia.p.z], y: 5 };
     if (pr) return { t: { vedano: 'La Chiesa del Lazzaretto', castiglione: 'La Collegiata', jerago: 'Il Castello di Jerago', gallarate: 'Il vecchio cotonificio', samarate: 'La pista delle officine', sacromonte: 'Il Santuario' }[id], d: 'Entrate', p: W.S.arena };
     return null;
   },

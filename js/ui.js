@@ -2,6 +2,7 @@
 import { THREE, clamp, esc, sleep, altezza, altezzaUI } from './core.js';
 import { G } from './game.js';
 import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem, POSTO, confronto, pregio } from './data.js';
+import { ARMERIA, MATERIALI, ULTIMO, cuori, effetto, finale, forgia, grado, nomeArma, prossimo } from './armi.js';
 import { STORY, paeseDi } from './storia.js';
 import { MEZZI, alterna, disponibili, monta, scendi, sella } from './cavalcature.js';
 import { segni } from './campagna.js';
@@ -66,6 +67,7 @@ const IC = {
   armatura: '<path d="M12 6l5 4h8l5-4 7 6-4 8-3-1v18H12V19l-3 1-4-8z"/><path d="M21 14v18M15 24h12"/>',
   amuleto: '<path d="M8 4c2 10 7 15 13 17 6-2 11-7 13-17"/><circle cx="21" cy="29" r="8"/><path d="M21 25l3 4-3 4-3-4z"/>',
   sacca: '<path d="M14 12a7 7 0 0 1 14 0M9 14h24l3 24H6zM15 22h12"/>',
+  finale: '<path d="M21 2l4 9 10-3-5 9 8 5-9 3 2 10-10-5-10 5 2-10-9-3 8-5-5-9 10 3z"/><circle cx="21" cy="20" r="5"/><path d="M12 40h18"/>',
   lim: '<path d="M9 4h24M9 38h24M11 4c0 9 10 11 10 17S11 29 11 38M31 4c0 9-10 11-10 17s10 8 10 17"/>',
 };
 for (const [k, d] of Object.entries({
@@ -667,7 +669,7 @@ export const UI = {
           'Squadra',
           `<div class="two"><div><p class="muted">Tu guidi un eroe, altri tre lo seguono: in battaglia siete in quattro. Chi resta in attesa può entrare con il comando Cambio. ${alTocco() ? 'Tocca il ritratto di un compagno' : 'Premi T'} per guidare un altro.</p>${ORDER.filter(h => S.party.includes(h))
             .map(h => `<button class="er ${h === io ? 'on' : ''}" data-h="${h}"><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${camp(h)}</em></button>`)
-            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa alle Officine Scavello</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>Arti</h3>${H.ab
+            .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa alle Officine Scavello</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>${nomeArma(io, grado(S, io))}</h3><p>${effetto(io, grado(S, io))}. ${prossimo(S, io, '') ? 'L’armaiolo di un paese può farne una migliore.' : ARMERIA[io].fin[1]}</p>${finale(S, io) ? `<div class="it">${this.ic('finale')}<div><b>${finale(S, io)[1]}</b><small>${finale(S, io)[2]} Una volta per battaglia, senza PM.</small></div></div>` : ''}<h3>Arti</h3>${H.ab
             .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[4]}`}</b><small>${a[3]}</small></div></div>`)
             .join('')}<h3>Tutto per tutto: ${MODI[io].n}</h3><p class="muted">Con un terzo della vita o meno, fino alla fine. Oppure dopo un turno di ${CONCENTRA[0]}, per ${DURATA} turni.</p>${MODI[io].arti.map(a => `<div class="it">${this.ic('lim')}<div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join('')}<p style="margin-top:12px"><button class="btn s" data-g="${io}" ${io === S.who ? 'disabled' : ''}>Guida ${H.n}</button> <button class="btn s" data-f="${io}" ${io === S.who ? 'disabled' : ''}>${S.team.includes(io) ? 'Lascia riposare' : 'Porta in campo'}</button></p></div></div>`,
         );
@@ -732,7 +734,7 @@ export const UI = {
         const b = this.shell(
           id,
           'Zaino',
-          `<div class="meg ${M.length ? 'si' : ''}"><p>${M.length ? `<b>Nello zaino c’è di meglio</b>${M.map(i => esc(i.name)).join(', ')}` : '<b>State indossando il meglio</b>Arma, armatura e amuleto valgono per tutta la squadra.'}</p>${M.length ? '<button class="btn on" data-meg="1">Indossa il meglio</button>' : ''}</div><div class="two"><div>${Object.keys(POSTO).map(posto).join('')}${S.inv.length ? '' : '<p class="muted" style="margin-top:10px">Nello zaino non c’è altro da indossare. I forzieri, le missioni e i nemici lasciano equipaggiamento.</p>'}</div><div>${sc.length ? '<h3>Scorte</h3>' : ''}${sc.map(([k, o]) => `<div class="it"><i style="background:${o.c}"></i><div><b>${o.n}${S.items[k] > 1 ? ` ×${S.items[k]}` : ''}</b><small>${o.d}</small></div>${o.uso ? `<button class="btn s" data-og="${k}">Usa</button>` : ''}</div>`).join('')}<h3>Squadra, livello ${S.lvl}</h3><p class="muted">Qui sotto i valori di ${esc(G.P.n)}.</p><div class="kv"><b>${money(S.oro)}</b><span>nella borsa</span><b>${S.pot}</b><span>pozioni</span><b>${st.hp}</b><span>punti vita</span><b>${Math.round(st.dmg * st.base)}</b><span>danno base</span><b>${st.arm}</b><span>armatura</span><b>${st.crit.toFixed(0)}%</b><span>colpo critico</span></div></div></div>`,
+          `<div class="meg ${M.length ? 'si' : ''}"><p>${M.length ? `<b>Nello zaino c’è di meglio</b>${M.map(i => esc(i.name)).join(', ')}` : '<b>State indossando il meglio</b>Tempra, armatura e amuleto valgono per tutta la squadra.'}</p>${M.length ? '<button class="btn on" data-meg="1">Indossa il meglio</button>' : ''}</div><div class="two"><div>${Object.keys(POSTO).map(posto).join('')}${S.inv.length ? '' : '<p class="muted" style="margin-top:10px">Nello zaino non c’è altro da indossare. I forzieri, le missioni e i nemici lasciano equipaggiamento.</p>'}</div><div>${sc.length ? '<h3>Scorte</h3>' : ''}${sc.map(([k, o]) => `<div class="it"><i style="background:${o.c}"></i><div><b>${o.n}${S.items[k] > 1 ? ` ×${S.items[k]}` : ''}</b><small>${o.d}</small></div>${o.uso ? `<button class="btn s" data-og="${k}">Usa</button>` : ''}</div>`).join('')}<h3>Materiali${cuori(S) > 0 ? `, ${cuori(S)} ${cuori(S) > 1 ? 'Cuori' : 'Cuore'} d’Ora` : ''}</h3>${this.resti()}<p class="muted">Gli armaioli dei paesi ci forgiano le armi di ognuno.</p><h3>Squadra, livello ${S.lvl}</h3><p class="muted">Qui sotto i valori di ${esc(G.P.n)}.</p><div class="kv"><b>${money(S.oro)}</b><span>nella borsa</span><b>${S.pot}</b><span>pozioni</span><b>${st.hp}</b><span>punti vita</span><b>${Math.round(st.dmg * st.base)}</b><span>danno base</span><b>${st.arm}</b><span>armatura</span><b>${st.crit.toFixed(0)}%</b><span>colpo critico</span></div></div></div>`,
         );
         // visto una volta, non e' piu' nuovo
         for (const i of S.inv) delete i.nuovo;
@@ -977,6 +979,65 @@ export const UI = {
           r();
         }, 1);
     });
+  },
+  /* ---------- Armaiolo ---------- */
+  // quello che l'arma d di un eroe da' in piu', e che cosa serve per la prossima
+  forgia(n) {
+    const S = G.S,
+      L = ORDER.filter(h => S.party.includes(h)),
+      z = G.zoneId,
+      pronta = h => {
+        const p = prossimo(S, h, z);
+        return p && !p.no && !p.manca && S.oro >= p.oro;
+      },
+      io = L.includes(this.fo) ? this.fo : L.find(pronta) || S.who,
+      A = ARMERIA[io],
+      g = grado(S, io),
+      p = prossimo(S, io, z),
+      fatta = this.fatta === io;
+    this.fatta = null;
+    this.fo = io;
+    const tinta = v => (v >= ULTIMO ? HEROES[io].c : ['#a89a88', '#8fe8a8', '#7ab8ff', '#ffd05a', '#d08aff'][v]),
+      carta = (v, extra, cl = '') => `<article class="tro ${cl}" style="--c:${tinta(v)}"><div class="ic pz" style="--c:${tinta(v)}">${svg(v >= ULTIMO ? 'finale' : HEROES[io].ab[0][0])}</div><div><b>${nomeArma(io, v)}</b><small>${effetto(io, v)}</small></div>${extra}</article>`,
+      serve = p ? Object.entries(p.mat).map(([k, q]) => { const ho = S.mat[k] || 0; return `<li class="${ho >= q ? 'si' : ''}"><i style="background:${MATERIALI[k][2]}"></i>${MATERIALI[k][q > 1 ? 1 : 0]} <b>${ho}/${q}</b><small>da ${MATERIALI[k][3]}</small></li>`; }).join('') + (p.cuori ? `<li class="${cuori(S) ? 'si' : ''}"><i style="background:#ffd23a"></i>Cuore d’Ora <b>${cuori(S)}/1</b><small>dai capi</small></li>` : '') : '',
+      tot = p ? p.oro + p.extra : 0;
+    const b = this.shell(
+      'forgia',
+      esc(n),
+      `<p>Avete <b>${money(S.oro)}</b>${cuori(S) > 0 ? ` e <b>${cuori(S)}</b> ${cuori(S) > 1 ? 'Cuori' : 'Cuore'} d’Ora` : ''}. Ogni eroe ha la sua arma: si somma alla Tempra, che è di tutta la squadra.</p><p class="chi">${L.map(h => `<button class="er2 ${h === io ? 'on' : ''}" data-h="${h}" aria-label="${HEROES[h].n}"><img src="img/${h}.jpg" alt=""><b>${HEROES[h].n}</b>${pronta(h) ? '<em>!</em>' : ''}</button>`).join('')}</p>
+      <div class="two"><div>${fatta ? `<p class="su">Fatto! Nelle mani di ${HEROES[io].n}: <b>${nomeArma(io, g)}</b>.</p>` : ''}<h3>${fatta ? 'Appena forgiata' : 'Adesso'}</h3>${carta(g, '', 'ora')}${p ? `<h3>${p.g >= ULTIMO ? 'Arma finale' : 'Prossima'}</h3>${carta(p.g, '')}${p.g >= ULTIMO ? `<p class="muted">${A.fin[1]}</p>` : ''}<ul class="serve">${serve}<li class="${S.oro >= p.oro ? 'si' : ''}"><i style="background:#e6c15a"></i>Lavoro <b>${money(p.oro)}</b></li></ul>${p.no ? `<p class="su">${p.no}.</p>` : p.manca ? `<button class="btn" data-fo="1" ${S.oro >= tot ? '' : 'disabled'}>Il resto ce lo mette lui: ${money(tot)}</button>` : `<button class="btn on" data-fo="0" ${S.oro >= p.oro ? '' : 'disabled'}>Forgia</button>`}` : ''}</div>
+      <div><h3>Tutte le armi di ${HEROES[io].n}</h3>${[1, 2, 3, 4].map(v => carta(v, v <= g ? '<em>✓</em>' : '', v <= g ? 'fatto' : '')).join('')}${carta(ULTIMO, g >= ULTIMO ? '<em>✓</em>' : '', g >= ULTIMO ? 'fatto' : '')}<p><b>${A.arte[1]}</b>. ${A.arte[2]} Una volta per battaglia, senza PM.</p><h3>Materiali</h3>${this.resti()}</div></div>`,
+      false,
+    );
+    this.on(b, 'h', h => {
+      this.fo = h;
+      this.forgia(n);
+    });
+    this.on(b, 'fo', x => {
+      if (!forgia(S, io, z, +x)) return;
+      G.forgiata(io);
+      snd.sfx('incudine');
+      setTimeout(() => snd.sfx(grado(S, io) >= ULTIMO ? 'limite' : 'incudine'), 220);
+      this.fatta = io;
+      if (grado(S, io) >= ULTIMO) this.cutin(io, nomeArma(io, ULTIMO), A.arte[1]);
+      this.dirty = 1;
+      G.save(true);
+      this.forgia(n);
+      q('.bd', this.pn).scrollTop = 0;
+    });
+    return new Promise(r => {
+      this.onClose = r;
+      if (G.fast)
+        setTimeout(() => {
+          this.closeAll();
+          r();
+        }, 1);
+    });
+  },
+  // i materiali che si hanno
+  resti() {
+    const l = Object.entries(MATERIALI).filter(([k]) => G.S.mat?.[k] > 0);
+    return l.length ? `<p class="resti">${l.map(([k, m]) => `<span><i style="background:${m[2]}"></i>${G.S.mat[k]} ${m[G.S.mat[k] > 1 ? 1 : 0]}</span>`).join('')}</p>` : '<p class="muted">Ancora nessuno: li lasciano i mostri, a ogni vittoria.</p>';
   },
   death() {
     setTimeout(
