@@ -105,7 +105,7 @@ export const tocca = (e, giu, su) => {
     if (!su) e.onclick = giu;
     return e;
   };
-const TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>colpire: chi colpisce per primo comincia la battaglia col turno</span><b>Spazio</b><span>capriola: al momento giusto si passa oltre un nemico</span><b>R</b><span>pozione per tutta la squadra</span><b>E</b><span>parlare, usare</span><b>T</b><span>passare a un altro eroe</span><b>V</b><span>montare in sella e smontare; in sella, Spazio per saltare</span><b>C I K J M</b><span>squadra, zaino, arti, diario, mappa</span><b>In battaglia</b><span>frecce e Invio, o i numeri; Esc torna indietro, X per il combattimento automatico</span>`,
+const TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</b><span>telecamera, rotella per lo zoom</span><b>Clic sinistro, F</b><span>colpire: chi colpisce per primo comincia la battaglia col turno</span><b>Spazio</b><span>capriola: al momento giusto si passa oltre un nemico</span><b>R</b><span>pozione per tutta la squadra</span><b>E</b><span>parlare, usare</span><b>G</b><span>scegliere chi guida</span><b>T</b><span>passare a un altro eroe</span><b>V</b><span>montare in sella e smontare; in sella, Spazio per saltare</span><b>C I K J M</b><span>squadra, zaino, arti, diario, mappa</span><b>In battaglia</b><span>frecce e Invio, o i numeri; Esc torna indietro, X per il combattimento automatico</span>`,
   DITA = [
     ['', 'Pollice a sinistra: ti muovi; fino al bordo, corri'],
     ['', 'Dito a destra: giri la telecamera'],
@@ -116,7 +116,7 @@ const TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</
     ['pot', 'pozione per tutta la squadra'],
   ]
     .map(([k, t]) => (k ? `<b>${svg(k)}</b><span>${t}</span>` : `<p>${t}</p>`))
-    .join('') + '<p>Tocca il ritratto di un compagno per guidarlo, la mappa tonda per aprire quella grande.</p><p>In battaglia si scelgono i comandi in basso; per colpire un nemico basta toccarlo.</p>',
+    .join('') + '<p>Tocca il ritratto grande in alto a sinistra per scegliere chi guida, quello di un compagno per passare subito a lui, la mappa tonda per aprire quella grande.</p><p>In battaglia si scelgono i comandi in basso; per colpire un nemico basta toccarlo.</p>',
   alTocco = () => document.body.classList.contains('touch');
 
 // alle nozze anche i ritratti sono vestiti a festa
@@ -130,7 +130,7 @@ export const UI = {
   init() {
     if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.body.classList.add('touch');
     this.hudE = $(
-      '<div class="hud off"><div class="vit"><div class="n"></div><div class="bar h"><i class="l"></i><i class="m"></i><em></em></div><div class="bar v"><i></i></div><div class="bar x"><i></i></div><div class="sig"></div><div class="cmp"></div></div><div class="map"><canvas width="264" height="264"></canvas><h3></h3><p></p></div><div class="abs"></div><div class="fls"></div><div class="wp" hidden></div><div class="boss" hidden><span></span><div class="bar"><i class="l"></i><i class="m"></i></div></div><button class="prompt" hidden></button><div class="toasts"></div></div>',
+      '<div class="hud off"><div class="vit"><button class="io" aria-label="Cambia chi guida" title="Cambia chi guida (G)"><img alt=""><b>Cambia</b></button><div class="n"></div><div class="bar h"><i class="l"></i><i class="m"></i><em></em></div><div class="bar v"><i></i></div><div class="bar x"><i></i></div><div class="sig"></div><div class="cmp"></div></div><div class="map"><canvas width="264" height="264"></canvas><h3></h3><p></p></div><div class="abs"></div><div class="fls"></div><div class="wp" hidden></div><div class="boss" hidden><span></span><div class="bar"><i class="l"></i><i class="m"></i></div></div><button class="prompt" hidden></button><div class="toasts"></div></div>',
     );
     const h = this.hudE;
     this.e = {
@@ -153,6 +153,8 @@ export const UI = {
       to: q('.toasts', h),
     };
     tocca(this.e.pr, () => G.use());
+    this.e.io = tocca(q('.io', h), () => this.capo());
+    this.e.im = q('img', this.e.io);
     tocca(this.e.n, () => alTocco() && this.panel('talenti'));
     this.e.mn = tocca($(`<button class="mn" aria-label="Menu">${svg('menu')}</button>`, h), () => this.panel('menu'));
     q('.map canvas', h).style.pointerEvents = 'auto';
@@ -193,6 +195,14 @@ export const UI = {
   },
   zone(Z) {
     this.banner(Z.name, Z.sub);
+  },
+  // Chi guida: un tocco sul ritratto grande, o G, e si sceglie fra tutta la squadra
+  puoCapo: () => !G.festa && G.S.party.length > 1,
+  capo() {
+    if (G.mode !== 'play' || this.open || !this.puoCapo()) return;
+    if (G.fight > 0) return this.toast('Non mentre combatti');
+    snd.sfx('ui');
+    this.panel('capo');
   },
   banner(t, s = '') {
     this.bn?.remove();
@@ -253,6 +263,9 @@ export const UI = {
     if (this.dirty) {
       this.dirty = 0;
       E.n.innerHTML = `${esc(P.n)} <span>Liv. ${S.lvl}</span>${S.pts || S.sp ? '<kbd>K</kbd>' : ''}${G.migliori().length ? '<kbd title="Nello zaino c’è di meglio">I Zaino</kbd>' : ''}`;
+      E.im.src = `img/${(G.festa && NOZZE[P.h]) || P.h}.jpg`;
+      E.io.classList.toggle('solo', !this.puoCapo());
+      E.io.classList.toggle('nuovo', !S.flags.t_guida);
       const meg = G.migliori().length;
       E.mn.classList.toggle('punti', S.pts + S.sp > 0 || meg > 0);
       E.sig.innerHTML = STORY.sigilliHTML();
@@ -672,7 +685,7 @@ export const UI = {
         const b = this.shell(
           id,
           'Squadra',
-          `<div class="two"><div><p class="muted">Tu guidi un eroe, altri tre lo seguono: in battaglia siete in quattro. Chi resta in attesa può entrare con il comando Cambio. ${alTocco() ? 'Tocca il ritratto di un compagno' : 'Premi T'} per guidare un altro.</p>${ORDER.filter(h => S.party.includes(h))
+          `<div class="two"><div><p class="muted">Tu guidi un eroe, altri tre lo seguono: in battaglia siete in quattro. Chi resta in attesa può entrare con il comando Cambio. ${alTocco() ? 'Tocca il ritratto grande in alto a sinistra' : 'Premi G'} per scegliere chi guida.</p>${ORDER.filter(h => S.party.includes(h))
             .map(h => `<button class="er ${h === io ? 'on' : ''}" data-h="${h}"><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${camp(h)}</em></button>`)
             .join('')}${via.map(h => `<button class="er" disabled><img src="img/${h}.jpg" alt="" onerror="this.style.visibility='hidden'"><b>${HEROES[h].n}</b><small>Sta tracciando la mappa alle Officine Scavello</small><em>Al PC</em></button>`).join('')}</div><div><h3>${H.n}, ${H.t.toLowerCase()}</h3><p>${H.d}</p><div class="kv" style="margin-top:8px"><b>${t.hp}</b><span>punti vita</span><b>${Math.round(t.dmg * t.base)}</b><span>danno base</span><b>${t.crit.toFixed(0)}%</b><span>colpo critico</span></div><h3>${nomeArma(io, grado(S, io))}</h3><p>${effetto(io, grado(S, io))}. ${prossimo(S, io, '') ? 'L’armaiolo di un paese può farne una migliore.' : ARMERIA[io].fin[1]}</p>${finale(S, io) ? `<div class="it">${this.ic('finale')}<div><b>${finale(S, io)[1]}</b><small>${finale(S, io)[2]} Una volta per battaglia, senza PM.</small></div></div>` : ''}<h3>Arti</h3>${H.ab
             .map(a => `<div class="it">${this.ic(a[0])}<div><b>${a[1]}${G.rank(io, a) ? '' : `, dal livello ${a[4]}`}</b><small>${a[3]}</small></div></div>`)
@@ -690,6 +703,29 @@ export const UI = {
           G.schiera(h);
           this.panel(id);
         });
+        break;
+      }
+      case 'capo': {
+        const via = S.via?.h || [],
+          dove = h => (h === S.who ? 'Guida' : S.team.includes(h) ? 'In campo' : 'In attesa');
+        const b = this.shell(
+          id,
+          'Chi guida?',
+          `<p class="muted">${S.party.some(h => dove(h) === 'In attesa') ? 'Chi è in attesa entra al posto di chi guida adesso.' : 'Gli altri lo seguono.'}</p><div class="capi">${ORDER.filter(h => S.party.includes(h) || via.includes(h))
+            .map(h => `<button class="er ${h === S.who ? 'on' : ''}" data-h="${h}" ${via.includes(h) ? 'disabled' : ''}><img src="img/${h}.jpg" alt=""><b>${HEROES[h].n}</b><small>${HEROES[h].t}</small><em>${via.includes(h) ? 'Al PC' : dove(h)}</em></button>`)
+            .join('')}</div>`,
+          false,
+        );
+        this.pn.firstChild.classList.add('stretto');
+        this.on(b, 'h', h => {
+          S.flags.t_guida = 1;
+          this.closeAll();
+          if (!G.guida(h)) return;
+          snd.sfx('cambio');
+          G.fx.emit(G.P.p.x, G.P.p.y + 1, G.P.p.z, HEROES[h].c, { n: 26, sp: 3, up: 2, life: 0.7, g: 0 });
+          this.toast(`Ora guida ${HEROES[h].n}`);
+        });
+        q('.er.on', b)?.focus({ preventScroll: true });
         break;
       }
       case 'trovato': {

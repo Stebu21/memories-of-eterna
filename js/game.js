@@ -13,7 +13,7 @@ import { UI } from './ui.js';
 import { STORY } from './storia.js';
 import { comincia, livelloStrega, tocca } from './strega.js';
 import { fineFesta } from './festa.js';
-import { MEZZI, alt, alterna, guida, posa, scendi, scorta, smonta, sprona } from './cavalcature.js';
+import { MEZZI, alt, alterna, guida, monta, posa, scendi, scorta, smonta, sprona } from './cavalcature.js';
 import { livello, posizione } from './campagna.js';
 
 const V = new THREE.Vector3(),
@@ -357,6 +357,7 @@ export const G = (window.ETERNA = {
       KeyR: () => this.potion(),
       KeyF: () => this.attack(),
       KeyT: () => this.cambia(),
+      KeyG: () => UI.capo(),
       KeyV: () => alterna(this),
     };
     m[k]?.();
@@ -454,8 +455,11 @@ export const G = (window.ETERNA = {
   scambia(c) {
     const P = this.P,
       S = this.S;
-    if (P.cav) scendi(this);
-    for (const k of ['h', 'rig', 'sciolto', 'p', 'yaw', 'hp', 'max', 'pm', 'n', 'st', 'k', 'dur', 'v', 'sp']) [P[k], c[k]] = [c[k], P[k]];
+    // in sella nessuno scende: ognuno tiene il suo mezzo; se il mezzo e' uno solo, ci si scambia il posto a bordo
+    if (P.cav && !c.cav && !scendi(this)) return;
+    const bordo = !!c.cav?.pass;
+    for (const k of ['h', 'rig', 'sciolto', 'armato', 'hp', 'max', 'pm', 'n', 'st', 'k', 'dur', 'v', ...(bordo ? [] : ['p', 'yaw', 'sp', 'cav'])]) [P[k], c[k]] = [c[k], P[k]];
+    if (P.cav && !bordo) [P.cav.i, c.cav.i] = [c.cav.i, P.cav.i];
     if (P.st !== 'die') P.st = 'idle';
     if (c.st !== 'die') c.st = 'idle';
     c.C = HEROES[c.h];
@@ -480,7 +484,12 @@ export const G = (window.ETERNA = {
   guida(h) {
     const S = this.S;
     if (this.fight > 0) return UI.toast('Non mentre combatti');
-    if (h === S.who) return;
+    if (h === S.who || this.festa || !S.party.includes(h)) return;
+    // chi e' gia' in campo prende la guida dov'e'; chi e' in attesa entra al posto di chi guidava
+    const c = this.compagni().find(e => e.h === h && !e.ally && e.st !== 'die');
+    if (c && this.P.st !== 'die') return this.scambia(c), true;
+    const k = this.P.cav?.k;
+    if (k && !scendi(this)) return;
     const old = S.who;
     S.team = S.team.filter(x => x !== h);
     if (S.team.length < 3) S.team.push(old);
@@ -492,6 +501,8 @@ export const G = (window.ETERNA = {
     P.max = P.hp = this.stats().hp;
     P.pm = this.stats().pm;
     this.spawnComps();
+    if (k && !MEZZI[k].acqua) monta(this, k, { zitto: 1 });
+    return true;
   },
   recluta(h) {
     const S = this.S;
