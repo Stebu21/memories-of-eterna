@@ -63,7 +63,8 @@ Graphics quality and camera distance can be changed in Menu → Opzioni.
 | Strike: whoever strikes first opens the battle with the first turn | left click, F | sword |
 | Roll; well timed, it slips past an enemy | Space | round arrow |
 | Mount and dismount; Space jumps while riding | V | horse |
-| Switch hero | T | portrait of a companion |
+| Choose who leads | G | large portrait, top left |
+| Switch to the next companion | T | portrait of a companion |
 | Potion for the whole party | R | flask |
 | Talk, use | E | tap the prompt |
 | Party, bag, abilities, journal, map, mounts | C, I, K, J, M; the panel has a tab for mounts | menu button, round map |

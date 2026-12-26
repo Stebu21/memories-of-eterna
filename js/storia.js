@@ -1402,7 +1402,8 @@ export const STORY = {
     if (id === 'lab_rosso') return entraLab(this);
     if (id === 'varese' && !f.t_lotta) {
       f.t_lotta = 1;
-      setTimeout(() => UI.toast(`${document.body.classList.contains('touch') ? 'Colpite per primi: la battaglia comincia col vostro turno' : 'Clic per colpire: chi colpisce per primo comincia col turno. T per guidare un altro'}`), G.fast ? 1 : 5200);
+      setTimeout(() => UI.toast(`${document.body.classList.contains('touch') ? 'Colpite per primi: la battaglia comincia col vostro turno' : 'Clic per colpire: chi colpisce per primo comincia col turno. G per scegliere chi guida'}`), G.fast ? 1 : 5200);
+      if (document.body.classList.contains('touch')) setTimeout(() => S().flags.t_guida || UI.toast('Per cambiare chi guida, toccate il ritratto in alto a sinistra'), G.fast ? 1 : 9500);
     }
   },
 
