@@ -92,7 +92,7 @@ function piazza(B) {
   // in verticale lo schermo e' stretto: le file si serrano, uno avanti e uno indietro
   const alto = altezza() > innerWidth;
   let meglio = null;
-  for (let i = 0; i < (B.capo ? 1 : 10); i++) {
+  for (let i = 0; i < 10; i++) {
     const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.63,
       F = { x: Math.sin(a), z: Math.cos(a) },
       L = { x: Math.cos(a), z: -Math.sin(a) },
@@ -118,6 +118,8 @@ function piazza(B) {
     // la telecamera deve avere spazio alle spalle della squadra
     for (const d of [5, 8]) if (W.camBlock(m.x - F.x * d, m.z - F.z * d, P.p.y + 3)) costo += 1.5;
     if (!meglio || costo < meglio.costo) meglio = { costo, a, F, L, posti };
+    // i capi hanno la loro arena: si cambia verso solo se c'e' un muro
+    if (B.capo && !i && costo < 1.5) break;
   }
   Object.assign(B, { c: m, a: meglio.a, F: meglio.F, S: meglio.L });
   for (const [e, x, z] of meglio.posti) {
@@ -397,6 +399,7 @@ function ferisci(B, t, d, o = {}) {
       return 0;
     }
   }
+  d = Math.max(1, Math.round(d));
   t.hp -= d;
   t.fl = 1;
   t.colpito = o.da;
@@ -834,7 +837,7 @@ async function benefici(B, a, R, t, pm0) {
     }
     intesa(100);
   }
-  if (R.scudo) for (const e of vivi(B.ar)) e.scudo = Math.max(e.scudo, e.max * R.scudo);
+  if (R.scudo) for (const e of vivi(B.ar)) e.scudo = Math.max(e.scudo, Math.round(e.max * R.scudo));
   if (R.curaA) for (const e of vivi(B.ar)) if (e.hp < e.max) cura(B, e, e.max * R.curaA);
   for (const [k, n] of R.amici || []) for (const e of vivi(R.b === 'amico' ? [t] : B.ar)) if (!((k === 'speranza' || k === 'promessa' || k === 'svelto') && e === a)) stato(B, e, k, n, a);
   for (const [k, n] of R.mio || []) stato(B, a, k, n, a);

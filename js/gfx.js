@@ -83,7 +83,7 @@ vec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<2;y++
 
 const PATTERN = `
 vec4 T(float l,vec2 u){return texture(uTile,vec3(u,l));}
-float gH=0.,gB=0.;
+float gH=0.,gB=0.,gL=1.6;
 vec3 paint(vec3 c, vec2 u, vec4 fx, vec3 wp, inout vec3 glow){
   float id=floor(fx.x+.5); if(id<9.5)fx.w=floor(fx.w*256.+.5)/256.;
   vec2 o=vec2(fx.w*7.31,fx.w*3.77);vec4 t;
@@ -108,11 +108,11 @@ vec3 paint(vec3 c, vec2 u, vec4 fx, vec3 wp, inout vec3 glow){
     vec4 pr=T(10.,r1),pr2=T(10.,r2);vec4 te=T(9.,r1*1.05),te2=T(9.,r2*1.4);
     vec3 so=c*mix(te.rgb*2.*(.6+.8*te2.g),pr.rgb*2.*(.55+.9*pr2.g),verde)*(.86+.28*m2);
     so=mix(so,so*vec3(1.10,1.02,.72),verde*smoothstep(.52,.8,g)*.55);
-    gH=mix(te.a,pr.a,verde);gB=mix(.05,.10,verde);
-    if(fx.w>.02){ vec2 ru=vec2(wp.x*.8+wp.z*.8,wp.y*1.25); vec4 k1=T(6.,ru*.13),k2=T(6.,ru.yx*.41); vec3 rk=mix(c,vec3(dot(c,vec3(.4,.5,.1))),.45)*k1.rgb*2.1*(.55+.9*k2.g); float q=smoothstep(.30,.52,fx.w+(k1.a-.5)*.35); so=mix(so,rk,q);gH=mix(gH,k1.a,q);gB=mix(gB,.35,q); }
+    gH=mix(te.a,pr.a,verde);gB=mix(.035,.0,verde);gL=.5;
+    if(fx.w>.02){ vec2 ru=vec2(wp.x*.8+wp.z*.8,wp.y*1.25); vec4 k1=T(6.,ru*.13),k2=T(6.,ru.yx*.41); vec3 rk=mix(c,vec3(dot(c,vec3(.4,.5,.1))),.45)*k1.rgb*2.1*(.55+.9*k2.g); float q=smoothstep(.30,.52,fx.w+(k1.a-.5)*.35); so=mix(so,rk,q);gH=mix(gH,k1.a,q);gB=mix(gB,.35,q);gL=mix(gL,2.5,q); }
     vec4 ci=T(8.,wp.xz*.235); vec3 lastre=uRoad*ci.rgb*2.12*(.84+.32*m2); vec3 batt=mix(uRoad,c*vec3(1.25,1.02,.8),.35)*te.rgb*2.1*(.6+.8*te2.g);
     float pav=smoothstep(.62,.80,fx.z), st=smoothstep(.34,.60,fx.z+(g-.5)*.30+(ci.a-.5)*.22*pav);
-    c=mix(so,mix(batt,lastre,pav),st); gH=mix(gH,mix(te.a,ci.a,pav),st);gB=mix(gB,mix(.04,.05,pav),st); return c; }
+    c=mix(so,mix(batt,lastre,pav),st); gH=mix(gH,mix(te.a,ci.a,pav),st);gB=mix(gB,mix(.04,.05,pav),st);gL=mix(gL,1.6,pav*st); return c; }
   c*=.88+.24*mac; return c; }
 // spigoli consumati dei solidi: un filo di luce e la normale che gira verso l'altra faccia
 vec2 gE=vec2(0.);
@@ -151,7 +151,7 @@ export function makeMat(skinned) {
         '#include <normal_fragment_maps>',
         `{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);
         ${skinned ? '' : 'if(gE.x!=0.||gE.y!=0.){vec2 ex=dFdx(vE),ey=dFdy(vE);vec3 Tu=(r1*ex.x+r2*ey.x)/det,Tv=(r1*ex.y+r2*ey.y)/det;normal=normalize(normal+Tu*gE.x*.75+Tv*gE.y*.75);}'}
-        if(gB>0.){float viva=clamp(1.4-length(vViewPosition)*.03,0.,1.);if(viva>0.){vec2 dh=vec2(dFdx(gH),dFdy(gH))*gB*viva;normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}}}`,
+        if(gB>0.){float viva=clamp(1.4-length(vViewPosition)*.03,0.,1.)*(1.-smoothstep(.008*gL,.034*gL,max(length(dx),length(dy))));if(viva>0.){vec2 dh=vec2(dFdx(gH),dFdy(gH))*gB*viva;normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}}}`,
       )
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=vColor.rgb*vFx.y+glow;`)
       .replace(

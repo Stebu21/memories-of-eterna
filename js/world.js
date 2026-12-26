@@ -125,11 +125,18 @@ export class World {
     return a ? a[2] - Math.hypot(x - a[0], z - a[1]) : -20;
   }
   // la telecamera non deve attraversare muri e colline
+  // c: centro, seno e coseno, mezza larghezza, mezza profondita', altezza del tetto
+  dentro(c, x, z, y) {
+    const dx = x - c.x,
+      dz = z - c.z;
+    return y < c.h && Math.abs(dx * c.c - dz * c.s) < c.w && Math.abs(dx * c.s + dz * c.c) < c.d;
+  }
   camBlock(x, z, y) {
     const L = this.L,
       d = this.sdf(x, z);
     if (L.inner) return d > L.inner || y > (L.alto || 8.6);
     if (L.campo) return this.height(x, z) + 0.35 > y - 0.5 || (d > 2.2 && L.campo.acquaD(x, z) > 3 && L.campo.bordo(x, z) < 0 && y < this.height(x, z) + 7);
+    if (this.muri?.some(c => this.dentro(c, x, z, y))) return true;
     if (L.walls && L.walls !== 'pista' && this.arenaIn && this.arenaD(x, z) < -1.4) return true;
     return d > 2.2 && (this.sdm(x, z) < 0 || this.height(x, z) + 0.35 > y - 0.5);
   }
@@ -150,6 +157,7 @@ export class World {
     this.anims = [];
     this.fonti = [];
     this.solidi = [];
+    this.muri = []; // le case, per tenerne fuori la telecamera
     this.block2 = null;
     this.HG = this.carta = this.reteC = this.fumo = null;
     this.barca = 0;

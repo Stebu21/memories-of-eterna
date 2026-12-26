@@ -423,6 +423,8 @@ export function casa(w, k, W, D, h, H, dietro = 0) {
     fh = h / F,
     n = Math.max(2, Math.round(W / 2.5)),
     lit = () => (day ? { c: '#5f7f98', e: 0.05 } : r() < 0.62 ? { c: r() > 0.3 ? '#ffc060' : '#ff9a4a', e: 1.35 } : { c: '#2c2838', e: 0 });
+  const m = k.m.elements;
+  w.muri?.push({ x: m[12], z: m[14], s: m[8], c: m[0], w: W / 2 + 0.7, d: D / 2 + 0.7, h: m[13] + h + 1.8 });
   k.box(W + 0.24, 0.7, D + 0.24, 0, -0.3, 0, { c: '#8a8078', p: 1 });
   k.box(W, h, D, 0, 0, 0, { c: cotto ? '#b06a4a' : wall, p: cotto ? 1 : 0, ao: 0.22 });
   if (sasso) k.box(W + 0.1, fh, D + 0.1, 0, 0, 0, { c: '#9a9084', p: 1 });
