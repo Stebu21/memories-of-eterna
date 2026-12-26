@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '4.8.0';
+export const VERSIONE = '4.8.1';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -46,8 +46,8 @@ export const HEROES = {
   },
   fabri: {
     n: 'Fabri', t: 'Ranger', el: 'freccia', arti: 'Caccia', pm: 0.95, c: '#6fe08a', hp: 1, dm: 0.96, spd: 1.08, ranged: '#a8f08a', freccia: 1, reach: 15,
-    d: 'Ranger della valle dell’Olona: cappuccio verde, arco e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Gin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
-    look: { skin: '#cf9a78', hair: '#1a1512', beard: 3, coat: '#4d6b3a', trim: '#a8763c', hat: 'ranger', off: 'arco', skirt: 0.34, gonna: 0.7, quiver: 1, pants: '#4a3a2c', boots: '#3a271a', belt: '#5a3a20', glove: '#5a3a20', gloved: 1, cape: '#2c5a34', capeL: 0.72, bulk: 0.95 },
+    d: 'Ranger della valle dell’Olona: giaccone scuro, arco nero e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Gin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
+    look: { skin: '#d6a07c', hair: '#1c1512', ciocche: '#33261f', viso: 'fiero', hs: 'sfumati', eyes: '#6a3f1e', caccia: 1, coat: '#3a4046', fodera: '#14573f', sciarpa: '#1d8a5e', trim: '#5f6a73', off: 'arco', wg: '#4dffa6', skirt: 0, pants: '#23272b', boots: '#2e221c', belt: '#5b3a26', glove: '#2a211d', gloved: 1, h: 1.03, bulk: 1 },
     ab: [
       ['raffica', 'Raffica', 16, 'Cinque frecce, una dietro l’altra. Trovano la strada da sole.', 1],
       ['agguato', 'Gin e Whiskey!', 18, 'I gatti saltano addosso a un nemico e ne fanno una preda: per tre turni i colpi critici fioccano.', 1],
@@ -58,7 +58,7 @@ export const HEROES = {
   elly: {
     n: 'Elly', t: 'Curatrice', el: 'luce', arti: 'Cure', pm: 1.2, c: '#a8ffc0', hp: 1, dm: 0.88, spd: 1, ranged: '#d8ffe0', reach: 14,
     d: 'Curatrice dell’ospedale di Castiglione, ha rimesso in piedi mezza valle dell’Olona. Fidanzata di Fabri, che richiama all’ordine con un solo sguardo, e mamma di Edo.',
-    look: { skin: '#e0ae8c', hair: '#2a1a10', eyes: '#7a4a21', eyeE: 0, fem: 1, hs: 'chignon', coat: '#f4f1ea', trim: '#3fae6a', skirt: 0.78, weapon: 'verga', wg: '#a8ffc0', borsa: '#8a5a34', bulk: 0.88, h: 0.98 },
+    look: { skin: '#ecbb96', hair: '#33201a', ciocche: '#432b21', ombra: '#241613', punte: '#9a6640', eyes: '#7a4824', iride: ['#2a140a', '#c08a50'], ciglia: '#2e1a14', eyeE: 0, fem: 1, bella: 1, sorriso: 1, hs: 'chioma', cura: 1, rimedi: 1, coat: '#2843a6', corpetto: '#f6efe0', trim: '#e8c46a', sleeve: '#ecbb96', skirt: 0.76, gonna: 1.25, weapon: 'verga', wg: '#a8ffc0', belt: '#e8c46a', pants: '#e8e0d2', boots: '#7a5236', bulk: 0.85, h: 0.96 },
     ab: [
       ['cura', 'Curara', 14, 'Mani calde e un unguento: cura molto un compagno e gli toglie ogni malanno.', 1],
       ['raggio', 'Luce Punitiva', 16, 'Anche chi cura sa farsi rispettare: un raggio su un nemico, che può restare accecato.', 1],

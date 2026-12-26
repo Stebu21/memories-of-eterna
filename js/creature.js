@@ -1,4 +1,5 @@
 // Aggiunte per Eterna: armi, cappelli, abiti e bestiario della provincia.
+import * as THREE from 'three';
 import { TAU, clamp, damp } from './core.js';
 import { ANIM, ARMI, EXTRA, HATS, Kit, MODELS, Rig, VISO, ciocca, modella, sfuma } from './models.js';
 
@@ -20,28 +21,51 @@ Object.assign(ARMI, {
     for (const s of [-1, 1]) k.cyl(0.2, 0.2, 0.03, s * 0.17, 0.66, 0, { c: '#eef3f6', rx: 1.57, mid: 1, s: 20 }).cyl(0.165, 0.165, 0.044, s * 0.16, 0.66, 0, { c: wc, rx: 1.57, mid: 1, s: 20, p: 4 }).box(0.12, 0.12, 0.05, s * 0.07, 0.6, 0, { c: '#5a544c' });
     k.cyl(0, 0.03, 0.16, 0, 0.82, 0, { c: wc, s: 4 });
   },
-  // l'arco del ranger: impugnatura di cuoio, flettenti ricurvi e corda
-  arco(k, wc) {
-    const N = 7,
+  // l'arco del ranger: legno nero, flettenti a doppia curva con una vena di luce, punte d'acciaio e corda
+  arco(k, wc, gl) {
+    const L = gl || '#4dffa6',
+      N = 12,
       P = i => {
         const u = i / N;
-        return [u * 0.66, 0.1 - 0.3 * u * u + (u > 0.8 ? (u - 0.8) * 0.75 : 0)];
+        return [u * 0.72, 0.1 + 0.07 * S(u * 3.6) - 0.34 * u * u + (u > 0.78 ? (u - 0.78) * 0.95 : 0)];
       };
-    k.box(0.036, 0.2, 0.05, 0, -0.1, 0.1, { c: '#6a4326' }).box(0.044, 0.03, 0.056, 0, -0.13, 0.1, { c: gold }).box(0.044, 0.03, 0.056, 0, 0.1, 0.1, { c: gold });
-    for (const s of [-1, 1])
+    k.box(0.034, 0.2, 0.05, 0, -0.1, 0.1, { c: '#2a211d' });
+    for (let i = 0; i < 4; i++) k.tor(0.028, 0.007, 0, -0.05 + i * 0.033, 0.1, { c: '#6a4326', rx: 1.57, s: 12 });
+    k.rock(0.026, 0, 0, 0.135, { c: L, p: 0, e: 1.8 });
+    for (const s of [-1, 1]) {
+      k.box(0.046, 0.028, 0.06, 0, s * 0.105 - 0.014, 0.1, { c: '#aab4bc' });
       for (let i = 0; i < N; i++) {
         const [a, b] = P(i),
-          [c, d] = P(i + 1);
-        k.box(0.032 - i * 0.002, Math.hypot(c - a, d - b) + 0.02, 0.03 - i * 0.002, 0, (s * (a + c)) / 2, (b + d) / 2, { c: i % 3 === 2 ? '#3f7a3a' : '#7d4e28', rx: Math.atan2(d - b, s * (c - a)), mid: 1, p: 2 });
+          [c, d] = P(i + 1),
+          q = { rx: Math.atan2(d - b, s * (c - a)), mid: 1 },
+          l = Math.hypot(c - a, d - b) + 0.012,
+          r = 0.036 - i * 0.0018;
+        k.box(r, l, r * 0.86, 0, (s * (a + c)) / 2, (b + d) / 2, { c: '#24262c', ...q });
+        if (i > 1 && i < N - 1) k.box(r * 0.3, l, r * 0.3, 0, (s * (a + c)) / 2, (b + d) / 2 + r * 0.42, { c: L, e: 1.5, ...q });
       }
+      // due lame sulla schiena dell'arco, e la punta
+      for (const i of [3, 6]) k.cyl(0, 0.017, 0.1, 0, s * P(i)[0], P(i)[1] + 0.03, { c: '#aab4bc', rx: s * 0.75 + (s < 0 ? 3.14 : 0), s: 4, fz: 1.6 });
+      k.cyl(0, 0.014, 0.06, 0, s * (P(N)[0] + 0.02), P(N)[1] + 0.004, { c: '#aab4bc', rx: s > 0 ? 0.5 : 2.64, mid: 1, s: 5 });
+    }
     const [y, z] = P(N);
-    k.box(0.006, y * 2, 0.006, 0, -y, z, { c: '#f4ead0', e: 0.2 });
+    k.box(0.005, y * 2, 0.005, 0, -y, z, { c: '#eafff4', e: 0.7 });
   },
+  // la verga di Elly: betulla chiara, un tralcio che sale e una goccia di luce tra due foglie d'oro
   verga(k, wc, gl) {
-    k.cyl(0.018, 0.024, 1.3, 0, -0.58, 0, { c: '#d9cdb4', s: 7 });
-    for (let i = 0; i < 9; i++) k.sph(0.024, 0.05 * S(i * 0.9), 0.05 + i * 0.075, 0.05 * Math.cos(i * 0.9), { c: '#3fae6a', s: 6 });
-    k.rock(0.07, 0, 0.84, 0, { c: gl, p: 0, e: 2.2 });
-    for (const s of [-1, 1]) k.box(0.2, 0.05, 0.02, s * 0.13, 0.73, 0, { c: '#e8d28a', rz: s * 0.45 });
+    const L = gl || '#a8ffc0',
+      oro = { c: '#e8c46a', e: 0.25 };
+    k.cyl(0.0165, 0.02, 1.4, 0, -0.66, 0, { c: '#eadfc8', s: 10 });
+    for (let i = 0; i < 7; i++) k.box(0.016, 0.005, 0.036, 0.006 * S(i * 2), -0.52 + i * 0.17, 0, { c: '#a89878', ry: i * 1.3, ni: 1 });
+    const T = [];
+    for (let i = 0; i < 12; i++) T.push([S(i * 0.95) * 0.025, 0.02 + i * 0.062, Math.cos(i * 0.95) * 0.025]);
+    ciocca(k, T, 0.0085, { c: '#2f8a58', onda: 0, n: 34 });
+    for (let i = 0; i < 8; i++) k.at(0, 0.09 + i * 0.08, 0, i * 2.1, () => k.sph(0.027, 0, 0, 0.046, { c: i % 2 ? '#4fbf7e' : '#36a066', kx: 0.55, ky: 0.24, kz: 1, rx: -0.55, s: 9 }));
+    k.tor(0.0205, 0.0065, 0, 0.72, 0, { ...oro, rx: 1.57, s: 14 });
+    for (const s of [-1, 1]) {
+      ciocca(k, [[0, 0.72, 0], [s * 0.07, 0.775, 0], [s * 0.086, 0.87, 0], [s * 0.03, 0.985, 0]], 0.021, { ...oro, onda: 0, n: 12 });
+      ciocca(k, [[0, 0.73, 0], [s * 0.1, 0.76, 0], [s * 0.165, 0.84, 0]], 0.018, { ...oro, onda: 0, n: 9 });
+    }
+    k.sph(0.036, 0, 0.845, 0, { c: L, e: 1.7, s: 16 }).cyl(0, 0.0335, 0.062, 0, 0.862, 0, { c: L, e: 1.7, s: 16 });
   },
   falcetto(k, wc) {
     k.cyl(0.022, 0.024, 0.7, 0, -0.3, 0, { c: wood, s: 6 }).tor(0.26, 0.032, 0.2, 0.44, 0, { c: '#c8d0c4', arc: 2.7, rz: 0.4, s: 16 }).sph(0.04, 0, 0.4, 0, { c: '#4d7a30', s: 7 });
@@ -124,15 +148,6 @@ Object.assign(ARMI, {
 /* ---------- Cappelli ---------- */
 const falda = (k, R, y, c, r = 0.165, h = 0.13, q = {}) => k.cyl(R, R * 0.985, 0.022, 0, y, 0, { c, s: 22, ...q }).cyl(r * 0.88, r, h, 0, y + 0.02, 0, { c, s: 16, ...q });
 Object.assign(HATS, {
-  // il cappuccio del ranger: aperto sul viso, con una ciocca che scappa fuori
-  ranger(k, o) {
-    const c = o.cape || o.coat;
-    k.sph(0.172, 0, 1.715, -0.052, { c, ky: 1.12, kz: 1.02, s: 18 }).cyl(0.02, 0.12, 0.17, 0, 1.79, -0.1, { c, rx: -0.95, s: 10 });
-    k.tor(0.148, 0.02, 0, 1.7, 0.052, { c: o.trim, rx: -0.12, s: 22 });
-    k.cyl(0.13, 0.25, 0.15, 0, 1.4, -0.015, { c, s: 16, fz: 0.85 }).tor(0.245, 0.013, 0, 1.405, -0.015, { c: o.trim, rx: 1.57, fz: 0.85, s: 24 });
-    for (let i = 0; i < 4; i++) k.sph(0.05, -0.06 + i * 0.036, 1.8 - 0.006 * i, 0.1, { c: o.hair, ky: 0.62, kz: 0.8, s: 8 });
-    k.sph(0.026, 0, 1.475, 0.155, { c: '#e6c15a', s: 8 });
-  },
   paglia(k) {
     falda(k, 0.33, 1.785, '#d9b862', 0.165, 0.12);
     k.cyl(0.168, 0.17, 0.035, 0, 1.808, 0, { c: '#7f3a24', s: 16 }).tor(0.25, 0.008, 0, 1.808, 0, { c: '#b8964a', rx: 1.57 }).tor(0.32, 0.012, 0, 1.8, 0, { c: '#b8964a', rx: 1.57 });
@@ -232,7 +247,23 @@ VISO.dolce = function (k, o, sk) {
     }
     k.sph(0.025, s * 0.132, 1.655, -0.008, { c: sk, kx: 0.45, s: 12 }).sph(0.007, s * 0.137, 1.624, 0.002, { c: o.wg || '#5affc8', s: 9, e: 1.2 });
     // labbra: l'arco di sopra, il sorriso agli angoli
-    k.sph(0.0118, s * 0.0085, 1.5945, 0.1258, { c: '#c6444f', ky: 0.4, kz: 0.42, rz: s * -0.2, ry: s * 0.25, s: 14, ni: 1 }).sph(0.004, s * 0.0205, 1.5945, 0.121, { c: '#b23c48', ky: 0.55, kz: 0.5, rz: s * 0.6, s: 8, ni: 1 });
+    if (!o.sorriso) k.sph(0.0118, s * 0.0085, 1.5945, 0.1258, { c: '#c6444f', ky: 0.4, kz: 0.42, rz: s * -0.2, ry: s * 0.25, s: 14, ni: 1 }).sph(0.004, s * 0.0205, 1.5945, 0.121, { c: '#b23c48', ky: 0.55, kz: 0.5, rz: s * 0.6, s: 8, ni: 1 });
+  }
+  if (o.sorriso) {
+    // un sorriso aperto, coi denti
+    const N = 14,
+      X = u => u * 0.0268,
+      su = u => 1.5945 + u * u * 0.0062 - 0.0008 * G(u, 0.2),
+      giu = u => 1.5945 + u * u * 0.0062 - 0.0135 * (1 - u * u) ** 0.8,
+      Z = u => 0.1296 - u * u * 0.0105;
+    for (let i = 0; i < N; i++) {
+      const u = ((i + 0.5) / N) * 2 - 1,
+        q = { rz: Math.atan(u * 0.46), ry: u * 0.7, mid: 1, ni: 1 },
+        h = su(u) - giu(u);
+      k.box(0.0046, h + 0.001, 0.003, X(u), (su(u) + giu(u)) / 2, Z(u) - 0.0014, { c: '#6a1f28', ry: u * 0.7, mid: 1, ni: 1 }).box(0.0046, h * 0.72, 0.003, X(u), su(u) - h * 0.38, Z(u) - 0.0004, { c: '#fffaf2', ry: u * 0.7, mid: 1, ni: 1, e: 0.12 });
+      k.box(0.005, 0.0046 - u * u * 0.0022, 0.0048, X(u), su(u) + 0.0018, Z(u), { c: '#b8474f', ...q }).box(0.005, 0.0054 - u * u * 0.003, 0.0052, X(u), giu(u) - 0.0016, Z(u), { c: '#d4636a', ...q, rz: Math.atan(u * 1.3) });
+    }
+    return;
   }
   k.sph(0.0158, 0, 1.5868, 0.1246, { c: '#dd646b', ky: 0.42, kz: 0.42, s: 16, ni: 1 }).box(0.034, 0.0016, 0.004, 0, 1.591, 0.1292, { c: '#8a2a36', mid: 1, ni: 1 }).sph(0.004, 0.004, 1.5875, 0.1308, { c: '#f8b0ae', ky: 0.35, kz: 0.3, s: 8, ni: 1 });
 };
@@ -373,6 +404,263 @@ function abito(k, o, g) {
   });
 }
 
+/* ---------- Fabri ---------- */
+// un viso deciso: mascella squadrata, naso dritto, barba corta e curata
+VISO.fiero = function (k, o, sk) {
+  const da = k.C.length,
+    G = (d, r) => Math.exp(-(d * d) / (r * r)),
+    liscio = (a, b, v) => {
+      const t = clamp((v - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    },
+    // dove cresce la barba: basette, mascella, mento e baffi; libere le guance e la bocca
+    barba = (x, y, z) => {
+      const X = Math.abs(x),
+        orlo = 1.578 + liscio(0.045, 0.118, X) * 0.066;
+      let b = liscio(orlo + 0.007, orlo - 0.007, y) * liscio(-0.055, -0.02, z);
+      if (z > 0.08) b = Math.max(b, liscio(0.041, 0.031, X) * liscio(1.6225, 1.6165, y) * liscio(1.603, 1.609, y), liscio(0.0095, 0.004, Math.abs(X - 0.0385)) * liscio(1.619, 1.61, y));
+      // il labbro resta scoperto
+      return b * (1 - G(X, 0.0245) * G(y - 1.593, 0.0115) * (z > 0.08 ? 1 : 0));
+    };
+  modella(k, 0, 1.672, 0, 56, 48, v => {
+    const { x, y, z } = v,
+      g = clamp(-y - 0.12),
+      av = clamp(z * 1.5);
+    let X = x * 0.139 * (1 - g ** 2.1 * 0.4),
+      Y = y * (y > 0 ? 0.168 : 0.155),
+      Z = z * (z > 0 ? 0.134 : 0.145) * (1 - g ** 2 * 0.16 * av) + g * av * 0.008;
+    // l'angolo della mascella, le arcate, gli zigomi
+    X += Math.sign(X) * 0.0085 * G(Y + 0.083, 0.034) * G(Z - 0.03, 0.05);
+    Z += 0.0055 * G(Math.abs(X) - 0.047, 0.032) * G(Y - 0.047, 0.013) * av;
+    Z -= 0.0105 * G(Math.abs(X) - 0.049, 0.028) * G(Y - 0.012, 0.02) * av;
+    Z += 0.0045 * G(Math.abs(X) - 0.074, 0.026) * G(Y + 0.026, 0.02) * av;
+    // naso dritto, bocca, mento
+    Z += av * (0.0205 * G(X, 0.0135) * G(Y + 0.0335, 0.0145) + 0.0135 * G(X, 0.0105) * G(Y + 0.004, 0.028) + 0.006 * G(Math.abs(X) - 0.0135, 0.007) * G(Y + 0.038, 0.009));
+    Z += av * (0.005 * G(X, 0.026) * G(Y + 0.081, 0.013) + 0.0125 * G(X, 0.031) * G(Y + 0.131, 0.022));
+    const b = barba(X, Y + 1.672, Z) * 0.0032;
+    v.set(X * (1 + b * 8), Y - b * 0.6, Z + (Z > 0 ? b : 0));
+  }, { c: sk });
+  // barba, rasatura sfumata ai lati e un po' di sole sulle guance
+  const H = o.barba || o.hair;
+  sfuma(k, da, (x, y, z) => {
+    const b = barba(x, y, z);
+    if (b > 0.02) return [H, b * 0.95];
+    // la sfumatura: bassa sulla nuca, davanti alle orecchie, alta sulla fronte
+    const linea = 1.55 + liscio(-0.09, 0, z) * 0.092 + liscio(0.04, 0.082, z) * 0.13 - 0.012 * G(Math.abs(x) - 0.075, 0.02) * (z > 0.05 ? 1 : 0),
+      t = liscio(linea - 0.012, linea + (z > 0.06 ? 0.006 : 0.05), y);
+    if (t > 0.02) return [o.hair, t * 0.96];
+    return z > 0.05 && ['#c8674e', 0.26 * G(Math.abs(x) - 0.078, 0.024) * G(y - 1.642, 0.016) + 0.16 * G(x, 0.013) * G(y - 1.638, 0.012)];
+  });
+  for (const s of [-1, 1]) {
+    k.at(s * 0.0495, 1.682, 0.1165, s * 0.27, () => {
+      k.sph(0.0262, 0, 0, 0, { ...BIANCO, ky: 0.62, kz: 0.38, s: 20 });
+      const x = s * -0.001;
+      k.sph(0.0168, x, 0.0006, 0.0052, { c: '#24120a', kz: 0.36, ky: 0.96, s: 16, ni: 1 }).sph(0.0146, x, 0, 0.0068, { c: o.eyes || '#6a3f1e', kz: 0.36, ky: 0.96, s: 16, ni: 1, e: 0.1 }).sph(0.009, x, -0.0058, 0.0088, { c: '#b87a3c', ky: 0.5, kz: 0.36, s: 12, ni: 1, e: 0.15 });
+      k.sph(0.0074, x, 0.0008, 0.0098, { c: '#0c0806', kz: 0.4, s: 11, ni: 1 }).sph(0.004, x + 0.0052, 0.0055, 0.0122, { c: '#ffffff', kz: 0.5, e: 0.9, s: 8, ni: 1 });
+      // palpebra bassa, sguardo sicuro
+      k.sph(0.0285, 0, 0.0118, -0.0012, { c: sk, ky: 0.48, kz: 0.44, s: 18, ni: 1 }).sph(0.0275, 0, -0.0155, -0.002, { c: sk, ky: 0.36, kz: 0.4, s: 16, ni: 1 });
+      for (let i = -3; i < 4; i++) {
+        const u = i / 3;
+        k.box(0.0098, 0.0036, 0.006, u * 0.0235, 0.0098 - u * u * 0.0052, 0.0108 - u * u * 0.005, { c: '#1a0f0a', rz: -u * 0.42, mid: 1, ni: 1 });
+      }
+    });
+    // sopracciglia folte e dritte, più alte verso le tempie
+    for (let i = 0; i < 7; i++) {
+      const u = i / 6;
+      k.box(0.0125, 0.0135 - u * 0.0075, 0.009, s * (0.021 + u * 0.058), 1.712 + u * 0.0135 - Math.max(0, u - 0.7) * 0.035, 0.1345 - u * u * 0.029, { c: H, rz: s * (0.24 - Math.max(0, u - 0.6) * 1.5), ry: s * (0.1 + u * 0.62), mid: 1, ni: 1 });
+    }
+    k.sph(0.029, s * 0.139, 1.662, -0.008, { c: sk, kx: 0.42, ky: 1.2, kz: 0.85, rx: -0.15, s: 14 }).sph(0.019, s * 0.1465, 1.665, -0.004, { c: '#a8674a', kx: 0.36, ky: 1.2, kz: 0.8, rx: -0.15, s: 12, ni: 1 }).sph(0.0095, s * 0.1495, 1.6565, -0.001, { c: sk, kx: 0.4, s: 9, ni: 1 });
+  }
+  // labbra chiuse, con mezzo sorriso da una parte
+  k.sph(0.0185, 0, 1.5895, 0.1245, { c: '#b4644f', ky: 0.3, kz: 0.42, s: 16, ni: 1 }).sph(0.018, 0, 1.5965, 0.1245, { c: '#9c5040', ky: 0.22, kz: 0.42, s: 16, ni: 1 });
+  for (let i = -3; i < 4; i++) k.box(0.0088, 0.0021, 0.004, i * 0.0072, 1.5935 + (i > 0 ? i * i * 0.0006 : i * i * 0.0001), 0.1318 - i * i * 0.0007, { c: '#4a2018', rz: i > 0 ? i * 0.15 : 0, mid: 1, ni: 1 });
+};
+// capelli corti ai lati e più lunghi sopra, portati indietro
+function sfumati(k, o) {
+  const L = [o.hair, o.ciocche || o.hair];
+  k.sph(0.134, 0, 1.733, -0.024, { c: o.hair, ky: 0.96, kz: 1.0, s: 26 });
+  for (let r = 0; r < 4; r++)
+    for (let i = -3; i <= 3; i++) {
+      const u = i / 3,
+        x = u * (0.098 - r * 0.006) + (r % 2 ? 0.012 : 0),
+        z = 0.098 - r * 0.052 - u * u * 0.034,
+        y = 1.808 + r * 0.02 - u * u * (0.026 + r * 0.008) - Math.max(0, r - 2) * 0.022,
+        su = (0.05 - r * 0.009) * (1 - u * u * 0.45);
+      ciocca(k, [[x, y - 0.012, z], [x * 1.02 + 0.006, y + su * 0.8, z + 0.006 - r * 0.004], [x * 1.0 + 0.014, y + su, z - 0.035], [x * 0.94 + 0.02, y + su * 0.55 - r * 0.012, z - 0.085]], 0.029, { c: L[(i + r + 8) % 2], onda: 0.002, n: 9 });
+    }
+}
+// il giaccone da caccia: code aperte, collo di pelliccia grigia, spallaccio, cinghie e frecce che brillano
+function caccia(k, o, g) {
+  const cuoio = '#5b3a26',
+    luce = o.wg || '#4dffa6',
+    ferro = '#7c8892',
+    pelo = ['#6f757e', '#585d66', '#878d96'],
+    pesi = v => {
+      const t = clamp(-v.y / 0.62 + 0.5) * 0.62,
+        r = clamp(0.5 + v.x / 0.3);
+      return [[1, 1 - t], [8, t * r], [10, t * (1 - r)]];
+    };
+  // le code: aperte davanti, foderate
+  k.b(1, () => {
+    for (const [d, c] of [[0, o.coat], [-0.008, o.fodera]]) {
+      const q = new THREE.CylinderGeometry(0.178 * g + d, 0.285 * g + d, 0.62, 22, 5, true, 0.62, TAU - 1.24);
+      if (d) q.scale(-1, 1, 1);
+      k.add(q.toNonIndexed(), 1, 1, 0.84, 0, 0.67, 0, { c, w: pesi, ni: d ? 1 : 0 });
+    }
+    k.cyl(0.18 * g, 0.182 * g, 0.05, 0, 0.955, 0, { c: cuoio, fz: 0.8, s: 20 }).box(0.06, 0.056, 0.02, 0, 0.952, 0.147 * g, { c: ferro });
+    // coltello e borsellino
+    k.box(0.05, 0.1, 0.075, -0.176 * g, 0.85, 0.055, { c: cuoio, ry: -0.6 }).box(0.03, 0.19, 0.02, 0.178 * g, 0.78, 0.07, { c: '#2a211d', ry: 0.9, rz: 0.12 }).cyl(0.012, 0.012, 0.08, 0.172 * g, 0.965, 0.075, { c: ferro, s: 7, rz: 0.12 });
+  });
+  k.b(2, () => {
+    // maglia sotto, giacca incrociata sopra, bordi d'acciaio
+    k.box(0.15 * g, 0.4, 0.02, 0, 1.03, 0.139 * g, { c: '#1c2022', rx: 0.06 });
+    for (const s of [-1, 1]) k.box(0.085 * g, 0.43, 0.026, s * 0.094 * g, 1.01, 0.139 * g, { c: o.coat, rx: 0.07, rz: s * -0.1 }).box(0.01, 0.43, 0.03, s * 0.052 * g, 1.01, 0.142 * g, { c: ferro, rx: 0.07, rz: s * -0.1 });
+    // bandoliera di traverso, con la spilla a testa di gatto
+    k.box(0.042, 0.56, 0.018, 0, 0.995, 0.163 * g, { c: cuoio, rz: 0.62, rx: 0.03 }).box(0.042, 0.56, 0.018, 0, 0.995, -0.157 * g, { c: cuoio, rz: -0.62 });
+    k.at(0.02, 1.235, 0.176 * g, 0, () => {
+      k.sph(0.024, 0, 0, 0, { c: '#c3ccd3', ky: 0.86, kz: 0.42, s: 14 });
+      for (const s of [-1, 1]) k.cyl(0, 0.0105, 0.022, s * 0.0145, 0.012, 0, { c: '#c3ccd3', rz: s * -0.25, s: 4, fz: 0.5 }).sph(0.0042, s * 0.009, 0.002, 0.0095, { c: luce, e: 1.8, s: 7, ni: 1 });
+    });
+    // sciarpa smeraldo e collo di pelliccia
+    k.tor(0.094, 0.031, 0, 1.472, 0.004, { c: o.fodera, rx: 1.45, s: 24 }).tor(0.088, 0.024, 0, 1.503, -0.004, { c: o.sciarpa, rx: 1.7, s: 24 });
+    for (let i = 0; i < 15; i++) {
+      const a = 0.66 + (i / 14) * (TAU - 1.32);
+      k.sph(0.05, S(a) * 0.142 * (0.6 + g * 0.4), 1.458, Math.cos(a) * 0.118 - 0.004, { c: pelo[1], ky: 0.86, s: 10 });
+    }
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 20; i++) {
+        const a = 0.6 + ((i + (j % 2) * 0.5) / 20) * (TAU - 1.2),
+          R = 0.13 + j * 0.02,
+          y = 1.5 - j * 0.022 + 0.004 * S(i * 2.3),
+          s = S(a),
+          z = Math.cos(a) * 0.84;
+        ciocca(k, [[s * R, y, z * R - 0.004], [s * (R + 0.034), y + 0.002, z * (R + 0.034) - 0.004], [s * (R + 0.056), y - 0.034 - 0.008 * S(i * 1.7 + j), z * (R + 0.054) - 0.004]], 0.024, { c: pelo[(i * 2 + j) % 3], onda: 0, n: 3, ni: j < 3 || i % 2 });
+      }
+    // faretra
+    k.at(-0.045, 1.22, -0.215 * g, 0, () => {
+      k.cyl(0.066, 0.052, 0.5, 0, -0.27, 0, { c: '#2a211d', s: 12 }).tor(0.066, 0.009, 0, 0.225, 0, { c: ferro, rx: 1.57, s: 18 }).tor(0.06, 0.007, 0, 0, 0, { c: ferro, rx: 1.57, s: 18 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i * TAU) / 6,
+          x = S(a) * 0.034,
+          z = Math.cos(a) * 0.034;
+        k.cyl(0.0045, 0.0045, 0.2, x, 0.18, z, { c: '#2a2c30', s: 5 }).at(x, 0.315 + (i % 2) * 0.025, z, a, () => k.box(0.034, 0.075, 0.004, 0, 0, 0, { c: i % 3 ? luce : '#eef4f0', mid: 1, e: i % 3 ? 0.9 : 0.1 }).box(0.004, 0.075, 0.034, 0, 0, 0, { c: i % 3 ? luce : '#eef4f0', mid: 1, e: i % 3 ? 0.9 : 0.1 }));
+      }
+    }, 0, 0.42);
+  });
+  // spallaccio a piastre sul braccio dell'arco, bracciali di cuoio
+  k.b(4, () => {
+    for (let i = 0; i < 3; i++) k.sph((0.1 - i * 0.008) * g, 0.247 + i * 0.012, 1.432 - i * 0.052, 0, { c: i % 2 ? '#3d444a' : '#2a2f34', ky: 0.62, s: 16 }).tor((0.0975 - i * 0.008) * g, 0.0055, 0.248 + i * 0.012, 1.416 - i * 0.052, 0, { c: ferro, rx: 1.57, s: 20 });
+  });
+  for (const s of [-1, 1])
+    k.b(s > 0 ? 5 : 7, () => {
+      k.cyl(0.063 * g, 0.054 * g, 0.17, s * 0.25, 0.925, 0, { c: cuoio, s: 12 });
+      for (let i = 0; i < 2; i++) k.tor((0.0585 + i * 0.0035) * g, 0.006, s * 0.25, 0.955 + i * 0.09, 0, { c: ferro, rx: 1.57, s: 16 });
+      if (s > 0) k.box(0.012, 0.11, 0.012, 0.25 + 0.057 * g, 0.955, 0, { c: luce, e: 1.4 });
+    });
+  // stivali alti con le fibbie
+  for (const [b, s] of [[9, 1], [11, -1]]) k.b(b, () => { for (let i = 0; i < 3; i++) k.tor((0.0625 + i * 0.004) * g, 0.006, s * 0.105, 0.17 + i * 0.09, 0, { c: i === 1 ? ferro : cuoio, rx: 1.57, s: 14 }); });
+}
+
+/* ---------- Elly ---------- */
+// capelli castani lunghissimi: riga in mezzo, radici lisce, onde larghe e punte schiarite dal sole
+function chioma(k, o) {
+  const da = k.C.length,
+    L = [o.hair, o.ciocche || o.hair, o.ombra || o.hair],
+    g = o.bulk,
+    P = [[2, 14], [2]],
+    pesi = q => y => {
+      const t = clamp((1.6 - y) / 0.3);
+      return q.length > 1 ? [[3, 1 - t], [2, t * 0.55], [14, t * 0.45]] : [[3, 1 - t], [2, t]];
+    };
+  k.sph(0.1435, 0, 1.732, -0.04, { c: L[2], ky: 0.97, kz: 0.98, s: 24 });
+  for (const s of [-1, 1]) {
+    // dalla riga alle tempie, lisci sulla calotta
+    for (let i = 0; i < 6; i++) {
+      const z = 0.086 - i * 0.034,
+        h = Math.sqrt(Math.max(0.002, 0.0246 - (z + 0.026) ** 2));
+      ciocca(k, [[0.003 * s, 1.722 + h * 1.0, z], [s * h * 0.52, 1.722 + h * 0.92, z], [s * h * 0.95, 1.722 + h * 0.38, z - 0.01], [s * (h + 0.006), 1.65, z - 0.02], [s * (h + 0.004), 1.57, z - 0.026]], 0.034, { c: L[i % 2], onda: 0.001, n: 7 });
+    }
+    // incorniciano il viso, scoprendo la fronte
+    ciocca(k, [[0.004 * s, 1.874, 0.052], [s * 0.052, 1.852, 0.106], [s * 0.112, 1.777, 0.108], [s * 0.142, 1.68, 0.066], [s * 0.147, 1.58, 0.05]], 0.03, { c: L[1], onda: 0.002, n: 15 });
+    ciocca(k, [[0.004 * s, 1.872, 0.04], [s * 0.06, 1.856, 0.088], [s * 0.121, 1.782, 0.086], [s * 0.148, 1.68, 0.044], [s * 0.151, 1.57, 0.03]], 0.031, { c: L[0], onda: 0.002, n: 15 });
+    // le onde davanti alle spalle: piene da una parte, leggere dall'altra
+    const N = s > 0 ? 5 : 3;
+    for (let i = 0; i < N; i++) {
+      const u = i / 4,
+        fondo = (s > 0 ? 0.98 : 1.1) + ((i * 3) % 4) * 0.022;
+      ciocca(k, [[s * 0.128, 1.77 - u * 0.02, 0.05 - u * 0.05], [s * (0.15 + u * 0.012), 1.62, 0.052 - u * 0.05], [s * (0.152 + u * 0.03), 1.48, 0.06 - u * 0.035], [s * (0.136 + u * 0.055) * (0.5 + g * 0.5), 1.36, (0.15 - u * 0.05) * g + 0.012], [s * (0.112 + u * 0.075) * g, 1.19, (0.196 - u * 0.06) * g], [s * (0.1 + u * 0.075) * g, fondo, (0.19 - u * 0.055) * g]], 0.041, { c: L[(i + (s > 0)) % 3], onda: 0.019, giri: 2.3 + (i % 2) * 0.35, fase: s * (1 + i * 0.5), pesi: pesi(P[1]), n: 16 });
+    }
+  }
+  // la cascata sulla schiena
+  for (let j = 0; j < 2; j++)
+    for (let i = 0; i < 9 - j; i++) {
+      const a = ((i - (4 - j / 2)) / 4) * (1.45 - j * 0.25),
+        x = S(a),
+        z = -Math.cos(a),
+        R = 0.13 - j * 0.014,
+        m = 0.162 * g + j * 0.018,
+        fondo = 0.97 + Math.abs(a) * 0.05 + ((i * 7 + j * 3) % 4) * 0.022;
+      ciocca(k, [[x * R, 1.775 - j * 0.03, z * R - 0.02], [x * (R + 0.02), 1.6, z * (R + 0.016) - 0.022], [x * (m + 0.024), 1.42, z * (m - 0.012) - 0.034], [x * (m + 0.02), 1.2, z * (m + 0.01) - 0.034], [x * (m - 0.012), fondo, z * (m + 0.002) - 0.03]], 0.043 - j * 0.004, { c: L[(i * 2 + j) % 3], onda: 0.015, giri: 2.1 + (i % 3) * 0.25, fase: i * 1.7 + j, pesi: pesi(P[0]), n: 13 });
+    }
+  sfuma(k, da, (x, y) => y < 1.42 && [o.punte, 0.78 * clamp((1.42 - y) / 0.4)]);
+  // un fermaglio di fiorellini bianchi sopra l'orecchio
+  for (const [x, y, z, r] of [[-0.138, 1.752, 0.062, 1], [-0.152, 1.722, 0.046, 0.8], [-0.128, 1.782, 0.068, 0.75]])
+    k.at(x, y, z, -1.05, () => {
+      for (let p = 0; p < 5; p++) k.sph(0.0112, S((p * TAU) / 5) * 0.0125, Math.cos((p * TAU) / 5) * 0.0125, 0.004, { c: '#fffaf0', kz: 0.5, s: 8, ni: 1, e: 0.15 });
+      k.sph(0.0068, 0, 0, 0.0095, { c: '#f0c050', s: 7, ni: 1, e: 0.3 });
+    }, 0, 0, r);
+}
+// l'abito della curatrice: corpetto coi lacci d'oro, spalline arricciate, rami ricamati sull'orlo
+function cura(k, o, g) {
+  const oro = { c: '#e8c46a', e: 0.25 },
+    L = o.skirt || 0.7,
+    R = y => 0.17 * g + (0.98 - y) * 0.22 * (o.gonna || 1) * g;
+  k.b(2, () => {
+    k.cyl(0.199 * g, 0.165 * g, 0.215, 0, 1.025, 0.002, { c: o.corpetto, fz: 0.7, s: 22 });
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) k.box(0.046, 0.0055, 0.006, 0, 1.062 + i * 0.043, 0.134 * g + i * 0.0036, { ...oro, rz: s * 0.6, mid: 1 });
+    // scollo tondo, pelle, e un filo d'oro con la goccia
+    k.sph(0.105 * g, 0, 1.437, 0.06 * g, { c: o.skin, ky: 0.6, kz: 0.98, s: 30, ni: 1 });
+    for (const s of [-1, 1]) ciocca(k, [[0, 1.378, 0.163 * g], [s * 0.04 * g, 1.386, 0.16 * g], [s * 0.077 * g, 1.413, 0.143 * g], [s * 0.098 * g, 1.448, 0.112 * g], [s * 0.104 * g, 1.478, 0.06 * g], [s * 0.1 * g, 1.492, 0]], 0.017, { c: o.coat, onda: 0, n: 16, ni: 1 });
+    k.tor(0.064, 0.0028, 0, 1.463, 0.088 * g, { ...oro, rx: 0.55, rz: 3.14, arc: 3.14, s: 28 }).sph(0.0095, 0, 1.408, 0.161 * g, { c: o.wg || '#6affb0', ky: 1.35, s: 10, e: 1 });
+  });
+  k.b(1, () => {
+    k.tor(0.177 * g, 0.0115, 0, 0.965, 0, { ...oro, rx: 1.5, s: 28 });
+    // rami: uno stelo che gira sull'orlo, con le foglie ai lati
+    for (let i = 0; i < 40; i++) {
+      const a = (i * TAU) / 40,
+        y = 0.98 - L + 0.085 + S(i * 0.94) * 0.018,
+        r = R(y) + 0.005;
+      k.at(S(a) * r, y, Math.cos(a) * r * 0.82, a, () => k.sph(0.0165, 0, i % 2 ? 0.02 : -0.02, 0, { c: i % 2 ? '#3fae6a' : '#6fce92', kx: 0.5, kz: 0.2, rz: i % 2 ? -0.5 : 3.6, s: 9, ni: 1 }).box(0.03, 0.004, 0.004, 0, 0, 0, { ...oro, mid: 1, ni: 1 }));
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4,
+        y = 0.98 - L * (0.25 + 0.5 * ((i * 0.618) % 1)),
+        r = R(y) + 0.004;
+      k.at(S(a) * r, y, Math.cos(a) * r * 0.82, a, () => k.sph(0.0085, 0, 0, 0, { ...oro, kz: 0.4, s: 7, ni: 1 }));
+    }
+  });
+  for (const s of [-1, 1]) {
+    // la spallina a sbuffo: pieghe di raso raccolte in un nastro
+    k.b(s > 0 ? 4 : 6, () => {
+      const x = s * 0.244 * (g * 0.5 + 0.5);
+      for (let i = 0; i < 9; i++) {
+        const a = (i * TAU) / 9;
+        k.sph(0.047, x + S(a) * 0.04, 1.414, Math.cos(a) * 0.044, { c: o.coat, ky: 1.28, rz: S(a) * -0.25, s: 11 });
+      }
+      k.sph(0.07, x - s * 0.012, 1.452, 0, { c: o.coat, ky: 0.62, s: 14 }).tor(0.066, 0.0085, x + s * 0.002, 1.353, 0, { ...oro, rx: 1.57, s: 20 });
+    });
+    k.b(s > 0 ? 5 : 7, () => k.tor(0.0475 * g, 0.005, s * 0.25, 0.945, 0, { ...oro, rx: 1.57, s: 16 }));
+  }
+  // la borsa dei rimedi, alla cintura, con due boccette
+  if (o.rimedi)
+    k.b(1, () =>
+      k.at(0.196 * g, 0.83, 0.05, 1.25, () => {
+        k.box(0.15, 0.12, 0.06, 0, -0.03, 0.02, { c: '#7a4e30' }).box(0.155, 0.055, 0.066, 0, 0.045, 0.02, { c: '#5a3722' }).sph(0.011, 0, 0.055, 0.055, { ...oro, s: 8 });
+        for (const [x, q] of [[-0.036, '#6affb0'], [0.036, '#ffb070']]) k.cyl(0.0125, 0.0125, 0.05, x, 0.09, 0.02, { c: q, e: 0.9, s: 8 }).cyl(0.008, 0.008, 0.014, x, 0.14, 0.02, { c: '#c89a62', s: 7 });
+      }),
+    );
+}
+
 /* ---------- Dettagli del corpo e degli abiti ---------- */
 EXTRA.push((k, o, g, sk) => {
   const H = { c: o.hair };
@@ -387,6 +675,10 @@ EXTRA.push((k, o, g, sk) => {
     });
   if (o.hs === 'mossi') k.b(3, () => mossi(k, o));
   if (o.hs === 'lisci') k.b(3, () => lisci(k, o));
+  if (o.hs === 'sfumati') k.b(3, () => sfumati(k, o));
+  if (o.hs === 'chioma') k.b(3, () => chioma(k, o));
+  if (o.caccia) caccia(k, o, g);
+  if (o.cura) cura(k, o, g);
   if (o.strega) strega(k, o, g);
   if (o.sposa) abito(k, o, g);
   k.b(3, () => {

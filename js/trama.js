@@ -103,7 +103,7 @@ export const NPCS = {
     { if:{ has:['sigillo_alba','da_fabri'], not:['sigillo_meriggio'] }, name:'Guardia',
       lines:['Il Lazzaretto tace, finalmente. A Castiglione, invece, dalla Collegiata si vede una candela accesa, sempre la stessa. Qualcuno là dentro tiene duro.'] },
     { if:{ has:['sigillo_alba'], not:['sigillo_meriggio'] }, name:'Guardia',
-      lines:['Avete sistemato il Lazzaretto di Vedano? Allora provate a Castiglione Olona: dicono che un ranger si sia chiuso nella Collegiata. Uno moro, col cappuccio verde e due gatti grigi alle calcagna.'] },
+      lines:['Avete sistemato il Lazzaretto di Vedano? Allora provate a Castiglione Olona: dicono che un ranger si sia chiuso nella Collegiata. Uno moro, barba corta, giaccone scuro e due gatti grigi alle calcagna.'] },
     { name:'Guardia', lines:['La strada per Vedano Olona parte a sud-est. State sulla via: nei campi gironzolano brutte bestie.'] },
   ],
   vedano_custode: [
