@@ -52,7 +52,7 @@ export function parco(w, k) {
 
 /* ---------- La festa ---------- */
 // filo di lucine tra due punti
-function filo(k, a, b, g, n) {
+export function filo(k, a, b, g, n) {
   const p = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;

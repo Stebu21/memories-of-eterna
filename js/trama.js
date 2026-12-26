@@ -223,7 +223,65 @@ export const NPCS = {
     { name:'Elena', lines:['La mamma fa il caffè, il papà racconta le storie. Io faccio tutto il resto.', 'Tengo anche due cose utili per chi viaggia. Date un’occhiata.'] },
   ],
 
+  // --- Castiglione, il borgo antico: Arte e degustazione ---
+  borgo_rosso: [
+    { if:{ has:['game_done'] }, name:'Vignaiola', lines:['Gli sposi e tutta la compagnia! Rosso della valle, annata nuova. Nuova davvero, stavolta.'] },
+    { if:{ has:['arte_ok'] }, name:'Vignaiola', lines:['Ecco dove vi avevo visti! Tavolo in fondo, ogni anno, sempre gli ultimi ad alzarvi.', 'Rosso della valle. E sull’etichetta c’è di nuovo l’anno: guardate che bello.'] },
+    { name:'Vignaiola', lines:['Rosso della valle! Di che annata? ...Che strano. Ce l’ho sulla punta della lingua.', 'Sull’etichetta c’era un numero. Adesso è bianca, e non me ne ricordo nemmeno uno.'] },
+  ],
+  borgo_bianco: [
+    { if:{ has:['arte_ok'] }, name:'Vignaiolo', lines:['Il bianco si beve fresco e si ricorda a lungo. Da oggi, di nuovo.'] },
+    { name:'Vignaiolo', lines:['Il ghiaccio è lo stesso di venerdì. Non si scioglie. Per noi dei bianchi, il tempo fermo ha i suoi vantaggi.'] },
+  ],
+  borgo_formaggi: [
+    { if:{ has:['arte_ok'] }, name:'Casaro', lines:['Questo ha dodici mesi. Lo dice il cartellino, e adesso il cartellino dice la verità.'] },
+    { name:'Casaro', lines:['Stagionato... quanto? Il cartellino è vuoto. Mio nonno mi toglierebbe il coltello di mano.', 'Quei due gatti grigi li conosco. Li conosco? Il formaggio lo sposto più in là, per sicurezza.'] },
+  ],
+  borgo_salumi: [
+    { if:{ has:['arte_ok'] }, name:'Norcino', lines:['Taglio fine, come piace a voi. Me lo sono ricordato da solo, guardate un po’.'] },
+    { name:'Norcino', lines:['Salame affettato al coltello! C’è un signore con la spada che ogni anno si offre di farlo lui. O me lo sono sognato?'] },
+  ],
+  borgo_ceramiche: [
+    { if:{ has:['arte_ok'] }, name:'Ceramista', lines:['Sotto ogni piatto scrivo la data. Sono tornate tutte. Ho pianto su una zuppiera.'] },
+    { name:'Ceramista', lines:['Sotto ogni piatto scrivo la data. Oggi li ho girati tutti: niente. Come se li avessi fatti nessuna sera.'] },
+  ],
+  borgo_miele: [
+    { if:{ has:['arte_ok'] }, name:'Apicoltore', lines:['Acacia, castagno e tiglio. Le api sono tornate a litigare: buon segno.'] },
+    { name:'Apicoltore', lines:['Acacia, castagno e tiglio. Un assaggio non si nega a nessuno.', 'Le api stanno ferme a mezz’aria da venerdì. Educatissime. Non mi piace.'] },
+  ],
+  borgo_polenta: [
+    { if:{ has:['arte_ok'] }, name:'Polentaia', lines:['La polenta è venuta su! Tre giorni di mestolo, ma è venuta su.'] },
+    { name:'Polentaia', lines:['Giro la polenta da venerdì. Tutti i venerdì. Ho un braccio così e l’altro così.', 'E il paiolo dei tavoli si svuota da solo. Qualcuno assaggia senza chiedere.'] },
+  ],
+  borgo_castagne: [
+    { name:'Caldarrostaio', lines:['Calde, calde! Attenti alle dita. Lo dico ogni anno, e ogni anno c’è chi non ascolta.'] },
+  ],
+  borgo_pittrice: [
+    { if:{ has:['arte_ok'] }, name:'Pittrice', lines:['La tavolata è tornata intera, con la data e tutto il resto.', 'L’avevo dipinta il primo anno, da lontano. Eravate gli unici che si divertivano anche quando pioveva.'] },
+    { if:{ has:['arte_via'] }, name:'Pittrice', lines:['Il quadro grande mi si scolora sotto gli occhi. Non è la luce e non è la vernice: è come se se lo stessero bevendo.'] },
+    { name:'Pittrice', lines:['Arte da una parte, degustazione dall’altra. In mezzo ci si perde: è il bello della festa.'] },
+  ],
+  borgo_maestro: [
+    { if:{ has:['game_done'] }, name:'Maestro di cantina', lines:['L’avete aperta, poi, quella bottiglia? Non ditemelo. Lo vedo dalla faccia.', 'Ci vediamo qui l’anno prossimo.'] },
+    { if:{ has:['arte_ok'] }, name:'Maestro di cantina', lines:['La cantina è silenziosa, le annate sono al loro posto. La botte grande l’ho girata col tappo verso il muro.', 'Ci vediamo qui l’anno prossimo. Che bella frase.'] },
+    { if:{ has:['arte_via'] }, name:'Maestro di cantina', lines:['Dalla cantina sento cantare. Io lì dentro ho solo botti. Le botti, di solito, non cantano.'] },
+    { name:'Maestro di cantina', lines:['Benvenuti ad Arte e degustazione! Il borgo antico apre i cortili: quadri a sinistra, cucina a destra, vino dappertutto.', 'La festa doveva durare una sera. Siamo al terzo giorno della stessa.'] },
+  ],
+  borgo_nonna: [
+    { if:{ has:['arte_ok'] }, name:'Signora col calice', lines:['Adesso ricordo: ho conosciuto mio marito qui, davanti ai formaggi. Lui guardava i formaggi.'] },
+    { name:'Signora col calice', lines:['Ho conosciuto mio marito a questa festa. Era... davanti a un banco. Quale banco? Che sciocca, non mi viene.'] },
+  ],
+  borgo_bimbo: [
+    { if:{ has:['arte_ok'] }, name:'Bimbo', lines:['Il gatto con l’orecchio storto mi ha rubato una crosta. Il migliore della festa.'] },
+    { name:'Bimbo', lines:['Ho visto una goccia viola che andava in salita! Nessuno mi crede.'] },
+  ],
+
   // --- Varese: l'Università dell'Insubria ---
+  ateneo_portinaio: [
+    { if:{ has:['game_done'] }, name:'Portinaio', lines:['Congratulazioni allo sposo! In bacheca c’è ancora la vostra foto della laurea. No, scherzo: quella l’ha presa il Laboratorio Rosso.'] },
+    { if:{ has:['eterna_vinta'] }, name:'Portinaio', lines:['È sabato: per la prima volta in tre giorni posso chiudere a chiave. Fate con calma, però: al secondo piano studiano ancora.'] },
+    { name:'Portinaio', lines:['Università dell’Insubria, buonasera. L’orario di chiusura è alle sei e un quarto. Capite il mio problema.', 'Il Laboratorio Rosso è al secondo piano. Ci sono due ragazzi che studiano da venerdì. Se salite, portate i saluti.'] },
+  ],
   varese_studentessa: [
     { if:{ has:['game_done'] }, name:'Studentessa', lines:['Ho dato l’esame. Trenta. Dopo tre venerdì di ripasso, vorrei vedere.'] },
     { if:{ has:['eterna_vinta'] }, name:'Studentessa', lines:['È arrivato domani! L’esame è OGGI! Dove ho messo gli appunti?'] },
@@ -436,6 +494,108 @@ export const EVENTS = {
       ]},
     ],
     doneSteps:[ { d:[['','La chiesa è silenziosa. Il guardiano veglia di nuovo, immobile, come ha fatto per secoli.']] } ],
+  },
+
+  // la pista delle annate: Fabri, i gatti e lo Spirito di Vino (js/borgo.js)
+  arte_apre: { steps:[
+    { d:[
+      ['','Il borgo antico è in festa: lucine da una finestra all’altra, bancarelle di vino e di formaggi, i quadri nei cortili e tutta la valle in piazza. Arte e degustazione.'],
+      ['Ste','Ci veniamo ogni anno. Da quanti anni?'],
+      ['Fabri','Da tantissimi. A un certo punto ho perso il conto, e non era nemmeno tardi.'],
+      ['Riki','Le bancarelle sono sempre quelle. Noi anche.','+riki'],
+      ['Vignaiola','Benvenuti! Prima volta da queste parti?'],
+      ['Fabri','...Prima volta? Mi versa da bere da una vita!'],
+      ['','Sulle bottiglie le etichette sono bianche. Manca l’annata, su tutte.'],
+      ['Mirk','Anche sui manifesti. C’è il giorno e c’è il mese. L’anno, no.','+mirko'],
+      ['Fabri','Fermi. Guardate i gatti.'],
+      ['','Gin e Whiskey hanno il naso a terra. Tra le pietre brilla una fila di gocce viola.'],
+      ['Fabri','Qualcuno si è portato via le annate. Tutte le sere passate qui, una per una. E se le beve.'],
+      ['Ste','Una pista tra mille persone, tre cortili e dieci odori diversi.'],
+      ['Fabri','È il mio lavoro, Ste. Stavolta fate strada a me e ai due colleghi. E non pestate le gocce.'],
+    ]},
+    { flag:'arte_via' },
+  ] },
+  arte_1: { steps:[
+    { d:[
+      ['','Una goccia di vino sta ferma a un dito da terra. Non cade.'],
+      ['Fabri','Non sa di uva. Sa di pioggia. È l’anno che è venuto giù il diluvio e siamo rimasti sotto il tendone a cantare.'],
+      ['Ste','È vero! Come ho fatto a dimenticarlo?'],
+      ['Fabri','Non l’hai dimenticato. Te l’hanno preso. Finché la goccia era qui, non ce l’avevi tu.'],
+      ['Elly','Fammi vedere gli occhi. ...Stai bene. Hai solo un buco nella testa, a forma di festa.','+elly'],
+      ['Riki','Io ricordo soltanto che cantavate male.','+riki'],
+      ['Fabri','Le gocce salgono verso il cortile dei quadri. Gin, Whiskey: piano, e niente salame.'],
+    ]},
+    { flag:'arte_1' },
+  ] },
+  arte_2: { steps:[
+    { d:[
+      ['','Un quadro grande: una tavolata sotto le lucine, quattro amici di spalle, un gatto. In basso, dove c’era la data, la tela è bianca.'],
+      ['Ste','Quelli siamo noi.'],
+      ['Fabri','Il primo anno. Guarda le schiene: Ste, Riki, io, Mirk. E Gin che non voleva stare in posa.'],
+      ['Riki','Si vede che la mia è la schiena migliore.','+riki'],
+      ['','Mentre Fabri parla, una delle figure perde un po’ di colore.'],
+      ['Fabri','Prima si beve le sere. Poi si beve chi c’era seduto. No. Questa no.'],
+      ['Pasq','Per terra. Tappi.','+pasq'],
+      ['Fabri','Tappi di sughero, tutti nella stessa direzione. Portano alla corte del gusto, dall’altra parte della piazza.'],
+    ]},
+    { flag:'arte_2' },
+  ] },
+  arte_3: { steps:[
+    { d:[
+      ['','Tra i tavoli c’è un mucchio di tappi. Su ognuno era stampato un anno. Adesso sono tutti lisci.'],
+      ['Fabri','Whiskey soffia. Whiskey non soffia mai, si limita a giudicare.'],
+      ['','I calici sul tavolo si svuotano da soli, uno alla volta. Con molta educazione.'],
+      ['Ste','Ombre.'],
+      ['Fabri','Ombre che bevono gratis. Quelle le cacciano da tutte le feste.'],
+    ]},
+    { flag:'arte_3' },
+  ] },
+  arte_botte: { steps:[ { d:[['','La botte grande della cantina. Da dentro qualcuno conta sottovoce, ridacchia e perde il segno. Poi tace, come se vi avesse sentiti.']] } ] },
+  arte_quadro: { steps:[ { d:[
+    ['','Una tavolata sotto le lucine, quattro amici di spalle e un gatto. Il cartellino dice «La tavolata». Al posto della data c’è solo la tela.'],
+    ['Ste','Ci assomigliano.','+ste'],
+  ] } ] },
+  arte_quadro_dopo: { steps:[ { d:[
+    ['','«La tavolata»: quattro amici di spalle, un gatto e, in basso, la scritta dorata «il primo anno».'],
+    ['Fabri','Ogni volta che lo guardo, Gin è un po’ più offeso.','+fabri'],
+    ['Ste','L’anno prossimo ci mettiamo girati dall’altra parte.','+ste'],
+  ] } ] },
+  arte: {
+    steps:[
+      { d:[
+        ['','In fondo alla cantina la botte grande trema, ride e canta. Tutto insieme.'],
+        ['???','...hic! Questa sa di primo bacio dietro il campanile. Questa sa di pioggia. E QUESTA... oh, questa sa di quattro amici e due gatti!'],
+        ['Fabri','Quella rimettila giù.'],
+        ['???','E perché? Il tempo è fermo! Un’annata nuova non arriverà mai più. Tanto vale finire quelle vecchie!','~eterna_vinta'],
+        ['???','E perché? Il tempo è ripartito, e la gente col tempo si dimentica! Tanto vale che le finisca io!','#eterna_vinta'],
+        ['Ste','Chi sei?'],
+        ['???','Lo Spirito di Vino! L’unico! Il millesimato! ...hic!'],
+        ['Pasq','Un gioco di parole. Stiamo per combattere contro un gioco di parole.','+pasq'],
+        ['Riki','Posso affettarlo?','+riki'],
+        ['Fabri','Lui sì. La botte no: là dentro ci sono tutte le nostre sere.'],
+      ]},
+      { battle:'boss_spirito' },
+      { d:[
+        ['','Lo Spirito di Vino fa un ultimo singhiozzo, chiede scusa e sparisce. Dalla botte si alza una luce viola e oro: le annate volano via, una per una, e tornano sulle etichette.'],
+        ['','In piazza la musica si ferma. Poi si sente gridare: «Ma io quelli li conosco! Vengono qui tutti gli anni!»'],
+        ['Pasq','Andiamo a farci salutare. Voi due con calma.','+pasq'],
+        ['','Fabri resta seduto sul bordo del torchio, coi gatti tra i piedi. Ste si siede di fianco.'],
+        ['Fabri','Hai presente che cosa diciamo ogni anno, prima di andare via?'],
+        ['Ste','«Ci vediamo qui l’anno prossimo.»'],
+        ['Fabri','L’ho detto così tante volte che non lo sentivo più. Oggi sì. Se il tempo resta fermo, l’anno prossimo non arriva. E a me non manca il vino, Ste. Mi manca quella frase.','~eterna_vinta'],
+        ['Fabri','L’ho detto così tante volte che non lo sentivo più. Oggi sì. Il tempo è ripartito, Ste: l’anno prossimo arriva davvero.','#eterna_vinta'],
+        ['Ste','Allora andiamo a riprendercelo. E l’anno prossimo portiamo anche Edo.','~eterna_vinta'],
+        ['Ste','E l’anno prossimo portiamo anche Edo.','#eterna_vinta'],
+        ['Fabri','Edo col suo drago, Gin e Whiskey, e tutti voi. Ci vorrà un tavolo più grande.'],
+        ['','Il Maestro di cantina esce dal portone con una bottiglia piena di polvere.'],
+        ['Maestro di cantina','Questa è del primo anno che siete venuti. L’avevo messa da parte per un’occasione.'],
+        ['Fabri','L’occasione ce l’abbiamo. Questa la apro io, al matrimonio.','~game_done'],
+        ['Fabri','L’occasione c’è già stata, ma noi siamo bravissimi a trovarne altre.','#game_done'],
+        ['','Avete la Bottiglia del Primo Anno! Prossima meta: Jerago.','~sigillo_vespro'],
+        ['','Avete la Bottiglia del Primo Anno!','#sigillo_vespro'],
+      ]},
+      { item:'bottiglia', qty:1 }, { flag:'arte_ok' }, { heal:true },
+    ],
   },
 
   collegiata: {
@@ -965,7 +1125,8 @@ export function missionText(flags){
   if (!flags.sigillo_vespro) mancanti.push(`Jerago (Sigillo del Vespro, ${flags.da_mirko ? 'Vero' : 'Mirk'})`);
   else if (!flags.mappa_ok) return mapMission(flags);
   if (!flags.sigillo_notte) mancanti.push('Samarate (Sigillo della Notte)');
-  return `Sigilli: ${sig}/4. Da recuperare: ${mancanti.join(', ')}.`;
+  const arte = flags.sigillo_meriggio && !flags.arte_ok ? ' A Castiglione, nel borgo antico, c’è Arte e degustazione: qualcuno ha rubato le annate, e Fabri ha trovato una pista.' : '';
+  return `Sigilli: ${sig}/4. Da recuperare: ${mancanti.join(', ')}.${arte}`;
 }
 
 // Prossima meta per la freccia: mappa di destinazione (o paese da raggiungere)
@@ -976,7 +1137,8 @@ export function nextGoal(flags){
   if (flags.strega) return 'samarate';
   if (!flags.sigillo_alba) return 'vedano';
   if (!flags.sigillo_meriggio) return 'castiglione';
-  if (!flags.sigillo_vespro) return 'jerago';
+  // la festa del borgo viene prima di Jerago, ma chi è già andato avanti può tornarci quando vuole
+  if (!flags.sigillo_vespro) return flags.arte_ok || flags.arte_dopo ? 'jerago' : 'borgo';
   if (!flags.mappa_inizio) return 'officina_vero';
   if (!flags.punto_piazza) return 'gallarate';
   if (!flags.punto_brughiera) return 'world';
@@ -986,8 +1148,8 @@ export function nextGoal(flags){
   return 'sacromonte';
 }
 // L’evento da raggiungere in quella mappa, e il nome scritto sullo schermo
-const GOAL_EVENT = { vedano:'lazzaretto', castiglione:'collegiata', jerago:'castello', gallarate:'punto_piazza', world:'punto_brughiera', cotonificio:'bisonte', samarate:'officina', sacromonte:'finale', daverio:'nozze' };
-const GOAL_NAME = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', jerago:'Jerago', officina_vero:'Officine Scavello (Gallarate)', gallarate:'palina in piazza', world:'palina nella brughiera',
+const GOAL_EVENT = { vedano:'lazzaretto', castiglione:'collegiata', borgo:'arte', jerago:'castello', gallarate:'punto_piazza', world:'punto_brughiera', cotonificio:'bisonte', samarate:'officina', sacromonte:'finale', daverio:'nozze' };
+const GOAL_NAME = { accademia:'Accademia (Varese)', vedano:'Vedano Olona', castiglione:'Castiglione Olona', borgo:'borgo antico di Castiglione', jerago:'Jerago', officina_vero:'Officine Scavello (Gallarate)', gallarate:'palina in piazza', world:'palina nella brughiera',
   cotonificio:'cotonificio di Gallarate', samarate:'Samarate', sacromonte:'Sacro Monte', daverio:'chiesa di Daverio' };
 export function goalEvent(flags){ const g = nextGoal(flags); return g === 'officina_vero' ? (flags.bisonte_ok ? 'mappa_finale' : 'mappa') : GOAL_EVENT[g]; }
 export function goalName(flags){ return GOAL_NAME[nextGoal(flags)]; }

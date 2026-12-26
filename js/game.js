@@ -328,7 +328,7 @@ export const G = (window.ETERNA = {
   },
   // condizione di una battuta: vedi l'inizio di trama.js
   vale(c) {
-    return !c || c.split(' ').every(k => (k[0] === '+' ? this.S.party.includes(k.slice(1)) : k[0] === '-' ? !this.S.party.includes(k.slice(1)) : k[0] === '!' ? !k.slice(1).split(',').includes(this.pro) : k.split(',').includes(this.pro)));
+    return !c || c.split(' ').every(k => (k[0] === '#' ? !!this.S.flags[k.slice(1)] : k[0] === '~' ? !this.S.flags[k.slice(1)] : k[0] === '+' ? this.S.party.includes(k.slice(1)) : k[0] === '-' ? !this.S.party.includes(k.slice(1)) : k[0] === '!' ? !k.slice(1).split(',').includes(this.pro) : k.split(',').includes(this.pro)));
   },
   newGame(pro = 'riki') {
     this.S = {
@@ -558,7 +558,7 @@ export const G = (window.ETERNA = {
     if (this.S.flags.prologo) return 1;
     if (this.S.flags.strega) return livelloStrega();
     if (this.zoneId === 'provincia') return livello(this.P?.p.x || 0, this.P?.p.z || 0);
-    const base = { varese: 0, vedano: 0, castiglione: 1, jerago: 2, gallarate: 2.5, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
+    const base = { varese: 0, vedano: 0, castiglione: 1, borgo: 1.6, jerago: 2, gallarate: 2.5, samarate: 3, sacromonte: 4 }[this.zoneId] ?? 0;
     return 1 + Math.max(base, this.zoneId === 'varese' ? this.sigilli() * 0.6 : 0) * 1.6;
   },
   // alla festa guida Ste da solo: nel salvataggio resta la squadra di prima
@@ -1393,7 +1393,11 @@ export const G = (window.ETERNA = {
           if (i.gl) i.gl.visible = false;
           continue;
         }
-        if (i.gl) i.gl.visible = true;
+        if (i.gl) {
+          i.gl.visible = true;
+          // un alone tra la camera e chi guida gli schiarirebbe i capelli
+          i.gl.material.opacity = 0.8 * clamp((i.gl.position.distanceTo(this.cam.position) - P.p.distanceTo(this.cam.position)) / 1.5 + 1);
+        }
         const d = Math.hypot(x - P.p.x, z - P.p.z);
         if (i.auto && d < (i.r || 1.5)) {
           i.fn(i);

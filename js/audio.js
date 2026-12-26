@@ -154,6 +154,8 @@ const POSTI = {
   titolo: { vento: 0.22, acqua: 0.14 },
   falo: { fuoco: 0.6, grilli: 0.12 },
   caffe: { gente: 0.4 },
+  borgo: { gente: 0.42, vento: 0.08 },
+  ateneo: { gente: 0.1 },
   casa_ste: { fuoco: 0.3 },
   casa_pasq: { fuoco: 0.3 },
   festa: { gente: 0.3 },
@@ -161,7 +163,7 @@ const POSTI = {
 };
 // giorno: il tempo e' ripartito, e tornano gli uccelli
 export function posto(z, giorno) {
-  luogo = z && typeof z === 'object' ? z : z ? { ...POSTI[z], ...(giorno && ['varese', 'vedano', 'castiglione', 'jerago', 'gallarate', 'samarate', 'sacromonte', 'daverio', 'provincia'].includes(z) ? { uccelli: 0.3 } : 0) } : null;
+  luogo = z && typeof z === 'object' ? z : z ? { ...POSTI[z], ...(giorno && ['varese', 'vedano', 'castiglione', 'borgo', 'jerago', 'gallarate', 'samarate', 'sacromonte', 'daverio', 'provincia'].includes(z) ? { uccelli: 0.3 } : 0) } : null;
   if (!A) return;
   const t = A.currentTime;
   for (const a of amb) {

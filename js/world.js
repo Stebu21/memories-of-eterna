@@ -101,7 +101,7 @@ export class World {
   // che cosa si calpesta
   terra(x, z) {
     const L = this.L;
-    if (L.alto) return L === LAY.officina ? 'pietra' : 'legno';
+    if (L.alto) return L.pietra || L === LAY.officina ? 'pietra' : 'legno';
     if (!L.paved.length && L.passo) return 'pietra';
     return (L.paved.length ? this.sdf0(x, z) : this.id === 'provincia' ? Math.min(...this.shapes.map(s => sdS(s, x, z))) : 1) < 0 ? 'pietra' : 'erba';
   }

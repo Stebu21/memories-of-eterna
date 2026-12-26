@@ -85,7 +85,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;pointer-e
 /* ---------- Telefono e tablet ---------- */
 .kv.toc{grid-template-columns:44px 1fr;gap:7px 12px;align-items:center}.kv.toc p{grid-column:1/3;margin:0}.kv.toc b{background:#1a1114;border-radius:50%;width:42px;height:42px;padding:7px}.kv.toc svg{display:block;width:100%;height:100%}
 .pan header nav{display:flex;gap:4px}.ab kbd{font:inherit}.vit kbd{font:700 12px var(--t);background:var(--gold);color:#1a1012;padding:0 6px;border-radius:3px;text-shadow:none}
-body.touch:has(.hud:not(.off)):not(:has(.scr,.pc,.end,.title,.cine)) #joy{display:block}
+body.touch:has(.hud:not(.off)):not(:has(.scr,.pc,.term,.end,.title,.cine)) #joy{display:block}
 .touch kbd{display:none}
 .touch .giu{filter:brightness(1.7);scale:.93}
 /* i pulsanti: x e y sono le distanze del centro dall'angolo in basso a destra */
@@ -190,3 +190,8 @@ body.touch:has(.hud:not(.off)):not(:has(.scr,.pc,.end,.title,.cine)) #joy{displa
 /* solo dove c'e' un puntatore vero: sul telefono l'ultimo tasto toccato resterebbe acceso */
 @media(hover:hover) and (pointer:fine){.menu button:hover{color:var(--gold);transform:translateX(9px)}.btn:hover:not(:disabled,.on){background:#7a2a1c}.tab:hover{color:#8e2f1e}.dlg .op button:hover{background:#7a2a1c}.world button:hover:not(:disabled){background:#7a2a1c}.chips button:hover{box-shadow:0 0 0 1px var(--gold)}.er:hover{background:#fff5}.eroi [data-h]:not(.ind):hover{transform:translateY(-5px);box-shadow:0 0 0 3px var(--c),0 14px 40px #000}}
 .agg{position:fixed;inset:0;z-index:60;display:grid;place-content:center;text-align:center;gap:8px;padding:24px;background:var(--ink);color:#fff3da;animation:agg .7s both}.agg b{font:600 26px/1.2 Cinzel,serif}.agg p{margin:0;font-size:18px;opacity:.85}@keyframes agg{from{opacity:0}}
+/* il vecchio computer del Laboratorio Rosso */
+.term{position:absolute;inset:0;z-index:15;pointer-events:auto!important;background:radial-gradient(#3a0d10,#0c0304 75%);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.term section{width:min(820px,100%);height:min(640px,100%);display:flex;flex-direction:column;background:#d8ccb0;border-radius:18px;padding:clamp(10px,2vw,22px);box-shadow:0 30px 80px #000c,inset 0 0 0 2px #efe6d0}
+.term pre{flex:1;min-height:0;margin:0;overflow:hidden;border-radius:14px;padding:clamp(12px,2.4vw,24px);background:repeating-linear-gradient(#0000 0 2px,#0004 2px 4px),radial-gradient(#4a0c0e,#1c0506);color:#ff7a66;text-shadow:0 0 7px #ff3a2ab0;font:600 clamp(12px,1.9vw,17px)/1.45 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap}
+.term footer{display:flex;justify-content:flex-end;gap:10px;padding-top:12px;flex-wrap:wrap}.term .btn{min-height:44px}

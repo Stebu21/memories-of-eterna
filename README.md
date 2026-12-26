@@ -99,7 +99,8 @@ Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
 - **Mounts and vehicles**: horses, bicycles, flying brooms, Vero's scooters, the Bisonte tow truck, the Steel Dragon and rowing boats, all found along the main story (boats are free for everyone). Companions ride alongside, or all together on the dragon, and the cats find a seat everywhere.
-- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Officine Scavello in Gallarate, where Vero works; Caffè Lucioni in the square of Castiglione Olona, with Gianna, Carluccio and their daughter Elena; next door, the house of Pasq and Laura, with the carving bench and a fireplace; the Università degli Studi dell'Insubria in Varese; the house of Cinzia and Mario, Sofia's parents, in Samarate.
+- **Places to visit**: the villa of Piera and Sergio, Ste's parents, in Vedano Olona, with its garden and fireplace; Smoke One in Jerago, the stationer's and tobacconist's of Mirk's aunt and uncle, with a side quest; Officine Scavello in Gallarate, where Vero works; Caffè Lucioni in the square of Castiglione Olona, with Gianna, Carluccio and their daughter Elena; next door, the house of Pasq and Laura, with the carving bench and a fireplace; the Università degli Studi dell'Insubria in Varese, with its hall and, on the second floor, the Laboratorio Rosso; the house of Cinzia and Mario, Sofia's parents, in Samarate.
+- **Arte e degustazione**: the festival in the old borgo of Castiglione Olona, with stalls to taste from, painters in the courtyards, music and a crowd. Somebody has drunk the years off every label, and Fabri and his two cats follow the trail to the cellar. It comes before Jerago, and those who are already further on can go back to it at any time.
 - **Equipment made plain**: whatever is found shows up on a card of its own, compared with what is being worn and with a button to wear it at once. The bag marks better pieces, and one button wears the best of everything.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
@@ -122,7 +123,8 @@ js/provincia.js the open countryside between the towns; js/campagna.js what happ
 js/cavalcature.js  mounts and vehicles
 js/aggiorna.js  automatic updates that keep the game in progress
 js/villa.js     the park of Villa Morotti and the party decorations
-js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the university, Sofia's home, the home of Pasq and Laura
+js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the front of the university, Sofia's home, the home of Pasq and Laura
+js/borgo.js     the old borgo of Castiglione and its festival; js/ateneo.js the university from the inside, with the Laboratorio Rosso
 js/models.js, js/creature.js   characters and enemies
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world

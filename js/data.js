@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '4.8.1';
+export const VERSIONE = '4.9.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -47,7 +47,7 @@ export const HEROES = {
   fabri: {
     n: 'Fabri', t: 'Ranger', el: 'freccia', arti: 'Caccia', pm: 0.95, c: '#6fe08a', hp: 1, dm: 0.96, spd: 1.08, ranged: '#a8f08a', freccia: 1, reach: 15,
     d: 'Ranger della valle dell’Olona: giaccone scuro, arco nero e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Gin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
-    look: { skin: '#d6a07c', hair: '#1c1512', ciocche: '#33261f', viso: 'fiero', hs: 'sfumati', eyes: '#6a3f1e', caccia: 1, coat: '#3a4046', fodera: '#14573f', sciarpa: '#1d8a5e', trim: '#5f6a73', off: 'arco', wg: '#4dffa6', skirt: 0, pants: '#23272b', boots: '#2e221c', belt: '#5b3a26', glove: '#2a211d', gloved: 1, h: 1.03, bulk: 1 },
+    look: { skin: '#d6a07c', hair: '#1c1512', ciocche: '#33261f', viso: 'fiero', hs: 'sfumati', eyes: '#54301a', caccia: 1, coat: '#3a4046', fodera: '#14573f', sciarpa: '#1d8a5e', trim: '#5f6a73', off: 'arco', wg: '#4dffa6', skirt: 0, pants: '#23272b', boots: '#2e221c', belt: '#5b3a26', glove: '#2a211d', gloved: 1, h: 1.03, bulk: 1 },
     ab: [
       ['raffica', 'Raffica', 16, 'Cinque frecce, una dietro l’altra. Trovano la strada da sole.', 1],
       ['agguato', 'Gin e Whiskey!', 18, 'I gatti saltano addosso a un nemico e ne fanno una preda: per tre turni i colpi critici fioccano.', 1],
@@ -115,7 +115,7 @@ export const RAR = [
   ['Raro', '#6aa8f0'],
   ['Leggendario', '#f0a63c'],
 ];
-const LUOGO = { varese: 'di Varese', vedano: 'dell’Olona', castiglione: 'di Castiglione', jerago: 'di Jerago', gallarate: 'di Gallarate', samarate: 'delle Officine', sacromonte: 'del Sacro Monte', daverio: 'di Daverio', provincia: 'delle strade' };
+const LUOGO = { varese: 'di Varese', vedano: 'dell’Olona', castiglione: 'di Castiglione', jerago: 'di Jerago', gallarate: 'di Gallarate', samarate: 'delle Officine', sacromonte: 'del Sacro Monte', daverio: 'di Daverio', provincia: 'delle strade', borgo: 'del Borgo Antico' };
 const ADJ = [['consunta', 'da viaggio', 'semplice'], ['lucente', 'fidata', 'ben battuta'], ['runica', 'del Capitano', 'cesellata'], ['dell’Alba', 'delle Ore', 'del Giorno del Sì']];
 const r = Math.random, pick = a => a[(r() * a.length) | 0];
 export function genItem(slot, lvl, rar, zone) {
@@ -167,6 +167,8 @@ export const RICORDI = {
   portafedi: ['Portafedi di Noce', 'Intagliato da Pasq, con Laura a tenere la lanterna: una clessidra, due gatti e due nicchie per le fedi. L’orecchio di Whiskey è storto, come quello vero.'],
   fedi: ['Fedi Nuziali', 'Forgiate da Pasq con un filo d’oro del Sigillo del Meriggio.'],
   bouquet: ['Bouquet per Sofia', 'Rose del mastio, erica e una spiga di grano. Tre nodi da ponte: non si smonta.'],
+  bottiglia: ['Bottiglia del Primo Anno', 'Dalla cantina di Arte e degustazione. La apre Fabri, al matrimonio. L’anno sull’etichetta è tornato al suo posto.'],
+  badge: ['Badge del Laboratorio Rosso', 'Di plastica, mezzo smagnetizzato. Apre una porta sola, al secondo piano dell’Insubria. Dietro c’è scritto: «rosso2».'],
   mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
 };
 
@@ -198,6 +200,7 @@ export const FOES = {
   boss_golem: { n: 'Guardiano del Lazzaretto', ph: 'Il rintocco si fa più fitto', boss: 1, m: { golem: 1, statua: 1, coat: '#9a958a', glowC: '#7fd3ff', h: 2.35 }, hp: 490, d: 17, sp: 2.5, rg: 4.2, w: 1, cd: 1.8, xp: 170, r: 1.5, c: '#7fd3ff', pat: ['slam', 'lines', 'rain'] },
   boss_cardinale: { n: 'Ombra del Cardinale', ph: 'La processione avanza', boss: 1, m: { ghost: 1, coat: '#a01f22', trim: '#f1c40f', hat: 'cardinale', eyes: '#ffd23a', weapon: 'pastorale', wg: '#ffd23a', cape: '#701418', h: 1.8 }, hp: 640, d: 22, sp: 3.1, rg: 15, w: 0.8, cd: 1.3, xp: 210, r: 1, c: '#ff5a4a', fl: 1, pat: ['volley', 'blink', 'summon', 'spiral', 'rain'], sum: 'spettro' },
   boss_cavaliere: { n: 'Cavaliere Senza Tempo', ph: 'Ottocento anni di furia', boss: 1, m: { coat: '#1b2036', trim: '#a05ad0', metal: '#39415a', plate: 1, pauldron: 1, hat: 'cimiero', cape: '#5a2a80', weapon: 'spadone', wc: '#b89ae0', wg: '#a05ad0', eyes: '#c08aff', bulk: 1.25, h: 1.7, glowT: 1 }, hp: 760, d: 24, sp: 4.2, rg: 4.3, w: 0.7, cd: 1.25, xp: 260, r: 1, c: '#c08aff', pat: ['charge', 'spin', 'lines', 'summon', 'clock'], sum: 'cavaliere' },
+  boss_spirito: { n: 'Lo Spirito di Vino', ph: 'Va giù tutto d’un fiato', boss: 1, m: { kind: 'spirito', coat: '#6e1233', trim: '#e8b84a', eyes: '#ffe27a', h: 1.5 }, hp: 640, d: 21, sp: 3, rg: 8, w: 0.8, cd: 1.4, xp: 230, r: 1.3, c: '#f0607a', pat: ['spin', 'rain', 'volley', 'summon', 'spiral'], sum: 'spettro' },
   boss_bisonte: { n: 'Il Bisonte', ph: 'Il motore va su di giri', boss: 1, m: { kind: 'truck', coat: '#e0a020', trim: '#23262c', eyes: '#ff4a2a', h: 1.5 }, hp: 830, d: 24, sp: 4, rg: 5.4, w: 0.8, cd: 1.35, xp: 290, r: 2.4, c: '#ffb03a', pat: ['charge', 'slam', 'volley', 'charge', 'lines', 'spin', 'rain'] },
   boss_drago_acciaio: { n: 'Drago d’Acciaio', ph: 'Turbine al massimo', boss: 1, m: { kind: 'dragon', coat: '#8a979c', trim: '#3a464e', h: 2.5 }, hp: 900, d: 25, sp: 3.4, rg: 6, w: 0.8, cd: 1.3, xp: 320, r: 2.6, c: '#ff7a3a', pat: ['breath', 'charge', 'rain', 'spin', 'volley', 'slam'] },
   boss_eterna: { n: 'Eterna, Strega del Tempo', boss: 1, m: { coat: '#3a1a5a', trim: '#f1c40f', skirt: 0.84, fem: 1, hair: '#d8d0ea', hs: 'lunghi', skin: '#d8c8dc', eyes: '#ffd86a', hat: 'strega', cape: '#1a0b2a', weapon: 'clessidra', wg: '#ffd86a', orologio: 1, h: 1.35, bulk: 0.95 }, hp: 700, d: 26, sp: 3.6, rg: 14, w: 0.7, cd: 1.1, xp: 200, r: 0.8, c: '#c08aff', fl: 1, float: 1, pat: ['clock', 'volley', 'blink', 'spiral', 'rain', 'summon'], sum: 'anima' },
