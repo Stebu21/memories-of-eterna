@@ -1,0 +1,451 @@
+{
+ "ste": {
+  "sesso": "male",
+  "corpo": {
+   "muscoli": 0.6,
+   "peso": 0.45,
+   "det": {
+    "head/head-oval": 0.5,
+    "nose/nose-hump-decr": 0.5,
+    "eyes/*-eye-corner2-up": 0.3,
+    "expression/units/caucasian/mouth-corner-puller": 0.2,
+    "head/head-fat-incr": 0.3,
+    "cheek/*-cheek-volume-incr": 0.35,
+    "mouth/mouth-angles-up": 0.45,
+    "armslegs/upperlegs-height-incr": 0.35,
+    "armslegs/lowerlegs-height-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.55,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.3,
+   "naso": 0.92,
+   "testa": 1.19,
+   "affina": 0.035,
+   "taglio": 0.03,
+   "stretta": 0.02,
+   "occhi_y": 1.12
+  },
+  "o": {
+   "pelle": "#e8b492",
+   "iride": [
+    "#2a1408",
+    "#84491f"
+   ],
+   "sopr": "#1c1311",
+   "sopr_s": 0.062,
+   "sopr_arco": 0.07,
+   "sopr_inc": 0.01,
+   "barba": 0.8,
+   "barba_c": "#241a17",
+   "nuca": "#1b181d",
+   "labbra": "#b9705f",
+   "labbra_s": 0.5,
+   "trucco": 0.3,
+   "guance": 0.35,
+   "ciglia": "#140e0c",
+   "capelli": "#241f24",
+   "ciocche": "#4a4048",
+   "ombra": "#0d0a0e",
+   "taglio": "normali"
+  }
+ },
+ "sofia": {
+  "sesso": "female",
+  "corpo": {
+   "muscoli": 0.45,
+   "peso": 0.42,
+   "det": {
+    "head/head-oval": 0.7,
+    "chin/chin-width-decr": 0.2,
+    "mouth/mouth-lowerlip-volume-incr": 0.6,
+    "mouth/mouth-upperlip-volume-incr": 0.5,
+    "mouth/mouth-angles-up": 0.5,
+    "cheek/*-cheek-volume-incr": 0.5,
+    "head/head-fat-incr": 0.45,
+    "nose/nose-scale-vert-decr": 0.25,
+    "nose/nose-point-up": 0.12,
+    "nose/nose-hump-decr": 0.4,
+    "forehead/forehead-nubian-incr": 0.35,
+    "eyebrows/eyebrows-trans-backward": 0.6,
+    "armslegs/upperlegs-height-incr": 0.35,
+    "armslegs/lowerlegs-height-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.35,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.6,
+   "naso": 0.94,
+   "testa": 1.23,
+   "bocca": 1.0,
+   "affina": 0.1,
+   "stretta": 0.04,
+   "taglio": 0.05,
+   "occhi_y": 1.05,
+   "larghi": 0.02
+  },
+  "o": {
+   "pelle": "#f8d6c0",
+   "iride": [
+    "#0c4a2c",
+    "#6fe08a"
+   ],
+   "sopr": "#8a3a1c",
+   "sopr_s": 0.04,
+   "sopr_arco": 0.1,
+   "labbra": "#cc5a58",
+   "labbra_s": 0.85,
+   "trucco": 0.4,
+   "guance": 0.55,
+   "ciglia": "#2a120c",
+   "nuca": "#8e2412",
+   "lentiggini": 1,
+   "capelli": "#b8371a",
+   "ciocche": "#f07a3a",
+   "ombra": "#6a180c",
+   "taglio": "mossi",
+   "lunghezza": 3.4,
+   "sopr_inc": 0.0
+  }
+ },
+ "riki": {
+  "sesso": "male",
+  "corpo": {
+   "muscoli": 1.0,
+   "peso": 0.86,
+   "det": {
+    "head/head-rectangular": 0.4,
+    "chin/chin-width-incr": 0.3,
+    "eyes/*-eye-corner2-up": 0.4,
+    "head/head-fat-incr": 0.55,
+    "cheek/*-cheek-volume-incr": 0.55,
+    "mouth/mouth-angles-up": 0.45,
+    "armslegs/upperlegs-height-incr": 0,
+    "armslegs/lowerlegs-height-incr": 0,
+    "neck/neck-scale-horiz-incr": 0.5,
+    "neck/neck-scale-depth-incr": 0.3,
+    "torso/torso-scale-horiz-incr": 0.35,
+    "torso/torso-muscle-pectoral-incr": 0.4,
+    "armslegs/*-upperarm-muscle-incr": 0.6,
+    "armslegs/*-lowerarm-muscle-incr": 0.5,
+    "torso/torso-vshape-decr": 0.5,
+    "torso/torso-scale-depth-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.55,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.12,
+   "naso": 0.95,
+   "testa": 1.19,
+   "taglio": 0.03,
+   "affina": 0.035,
+   "occhi_y": 1.12
+  },
+  "o": {
+   "pelle": "#d9a47e",
+   "iride": [
+    "#1c0f08",
+    "#6a3c1c"
+   ],
+   "sopr": "#0e0b0b",
+   "sopr_s": 0.07,
+   "sopr_arco": 0.07,
+   "sopr_inc": 0.01,
+   "barba": 1.0,
+   "barba_c": "#120e0e",
+   "nuca": "#101010",
+   "labbra": "#a8654f",
+   "labbra_s": 0.45,
+   "trucco": 0.25,
+   "guance": 0.3,
+   "ciglia": "#0e0a0a",
+   "capelli": "#17151a",
+   "ciocche": "#3e3a48",
+   "ombra": "#070608",
+   "taglio": "coda",
+   "lung": 0.75
+  },
+  "alt": -0.4
+ },
+ "elly": {
+  "sesso": "female",
+  "corpo": {
+   "muscoli": 0.45,
+   "peso": 0.42,
+   "det": {
+    "head/head-oval": 0.7,
+    "chin/chin-width-decr": 0.2,
+    "mouth/mouth-lowerlip-volume-incr": 0.6,
+    "mouth/mouth-upperlip-volume-incr": 0.5,
+    "mouth/mouth-angles-up": 0.5,
+    "cheek/*-cheek-volume-incr": 0.5,
+    "head/head-fat-incr": 0.45,
+    "nose/nose-scale-vert-decr": 0.25,
+    "nose/nose-point-up": 0.12,
+    "nose/nose-hump-decr": 0.4,
+    "forehead/forehead-nubian-incr": 0.35,
+    "eyebrows/eyebrows-trans-backward": 0.6,
+    "head/head-round": 0.25,
+    "mouth/mouth-scale-horiz-incr": 0.25,
+    "armslegs/upperlegs-height-incr": 0.35,
+    "armslegs/lowerlegs-height-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.35,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.6,
+   "naso": 0.94,
+   "testa": 1.23,
+   "bocca": 1.0,
+   "affina": 0.1,
+   "stretta": 0.04,
+   "taglio": 0.05,
+   "occhi_y": 1.05,
+   "larghi": 0.015
+  },
+  "o": {
+   "pelle": "#f2c6a4",
+   "iride": [
+    "#2a140a",
+    "#c08a50"
+   ],
+   "sopr": "#33201a",
+   "sopr_s": 0.045,
+   "sopr_arco": 0.1,
+   "labbra": "#c8625a",
+   "labbra_s": 0.8,
+   "trucco": 0.4,
+   "guance": 0.6,
+   "ciglia": "#2a1a12",
+   "nuca": "#241613",
+   "capelli": "#33201a",
+   "ciocche": "#74462e",
+   "ombra": "#180d0a",
+   "punte": "#9a6640",
+   "taglio": "chioma",
+   "lunghezza": 2.9,
+   "riga": -0.15,
+   "sopr_inc": 0.0
+  }
+ },
+ "fabri": {
+  "sesso": "male",
+  "corpo": {
+   "muscoli": 0.65,
+   "peso": 0.45,
+   "det": {
+    "head/head-oval": 0.4,
+    "cheek/*-cheek-volume-incr": 0.3,
+    "head/head-fat-incr": 0.25,
+    "chin/chin-width-incr": 0.2,
+    "nose/nose-hump-decr": 0.3,
+    "mouth/mouth-angles-up": 0.45,
+    "armslegs/upperlegs-height-incr": 0.35,
+    "armslegs/lowerlegs-height-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.55,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.3,
+   "naso": 0.93,
+   "testa": 1.19,
+   "affina": 0.04,
+   "taglio": 0.04,
+   "stretta": 0.02,
+   "occhi_y": 1.12
+  },
+  "o": {
+   "pelle": "#e2ad88",
+   "iride": [
+    "#1e0f07",
+    "#7a4622"
+   ],
+   "sopr": "#1c1512",
+   "sopr_s": 0.062,
+   "sopr_arco": 0.07,
+   "sopr_inc": 0.01,
+   "barba": 0.45,
+   "barba_c": "#2a1c16",
+   "nuca": "#1c1512",
+   "labbra": "#b46a5a",
+   "labbra_s": 0.45,
+   "trucco": 0.25,
+   "guance": 0.35,
+   "ciglia": "#120c0a",
+   "capelli": "#2a1f1a",
+   "ciocche": "#5a4334",
+   "ombra": "#0e0907",
+   "taglio": "sfumati"
+  }
+ },
+ "pasq": {
+  "sesso": "male",
+  "corpo": {
+   "muscoli": 0.95,
+   "peso": 0.62,
+   "det": {
+    "head/head-square": 0.35,
+    "cheek/*-cheek-volume-incr": 0.4,
+    "head/head-fat-incr": 0.4,
+    "chin/chin-width-incr": 0.35,
+    "mouth/mouth-angles-up": 0.45,
+    "armslegs/upperlegs-height-incr": 0.35,
+    "armslegs/lowerlegs-height-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.55,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.28,
+   "naso": 1.0,
+   "testa": 1.19,
+   "taglio": 0.03,
+   "occhi_y": 1.12
+  },
+  "o": {
+   "pelle": "#e6b08e",
+   "iride": [
+    "#173a68",
+    "#8cc0f2"
+   ],
+   "sopr": "#3a271c",
+   "sopr_s": 0.07,
+   "sopr_arco": 0.07,
+   "sopr_inc": 0.01,
+   "barba": 1.0,
+   "barba_c": "#3a261b",
+   "nuca": null,
+   "labbra": "#b46a5a",
+   "labbra_s": 0.45,
+   "trucco": 0.2,
+   "guance": 0.5,
+   "ciglia": "#1c120e",
+   "capelli": "#4a3022",
+   "ciocche": "#8a5c40",
+   "ombra": "#1c100a",
+   "taglio": null,
+   "lung": 0.45,
+   "nb": 110
+  }
+ },
+ "mirko": {
+  "sesso": "male",
+  "corpo": {
+   "muscoli": 0.6,
+   "peso": 0.55,
+   "det": {
+    "head/head-round": 0.3,
+    "cheek/*-cheek-volume-incr": 0.4,
+    "head/head-fat-incr": 0.35,
+    "nose/nose-hump-decr": 0.3,
+    "mouth/mouth-angles-up": 0.45,
+    "armslegs/upperlegs-height-incr": 0.35,
+    "armslegs/lowerlegs-height-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.55,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.3,
+   "naso": 0.95,
+   "testa": 1.19,
+   "taglio": 0.03,
+   "stretta": 0.01,
+   "occhi_y": 1.12
+  },
+  "o": {
+   "pelle": "#dda683",
+   "iride": [
+    "#1c1008",
+    "#6a4020"
+   ],
+   "sopr": "#1a1512",
+   "sopr_s": 0.065,
+   "sopr_arco": 0.07,
+   "sopr_inc": 0.01,
+   "barba": 0.95,
+   "barba_c": "#1e1613",
+   "nuca": "#1a1512",
+   "labbra": "#b0685a",
+   "labbra_s": 0.45,
+   "trucco": 0.2,
+   "guance": 0.45,
+   "ciglia": "#120c0a",
+   "capelli": "#241c1a",
+   "ciocche": "#4e4038",
+   "ombra": "#0c0807",
+   "taglio": "corti",
+   "lung": 0.18,
+   "nb": 100
+  }
+ },
+ "vero": {
+  "sesso": "female",
+  "corpo": {
+   "muscoli": 0.45,
+   "peso": 0.42,
+   "det": {
+    "head/head-oval": 0.7,
+    "chin/chin-width-decr": 0.2,
+    "mouth/mouth-lowerlip-volume-incr": 0.6,
+    "mouth/mouth-upperlip-volume-incr": 0.5,
+    "mouth/mouth-angles-up": 0.5,
+    "cheek/*-cheek-volume-incr": 0.5,
+    "head/head-fat-incr": 0.45,
+    "nose/nose-scale-vert-decr": 0.25,
+    "nose/nose-point-up": 0.12,
+    "nose/nose-hump-decr": 0.4,
+    "forehead/forehead-nubian-incr": 0.35,
+    "eyebrows/eyebrows-trans-backward": 0.6,
+    "head/head-round": 0.2,
+    "armslegs/upperlegs-height-incr": 0.35,
+    "armslegs/lowerlegs-height-incr": 0.35,
+    "eyes/*-eye-height2-incr": 0.35,
+    "eyes/*-eye-epicanthus-out": 0.6
+   }
+  },
+  "stile": {
+   "occhi": 1.6,
+   "occhi_y": 1.05,
+   "larghi": 0.015,
+   "naso": 0.92,
+   "testa": 1.23,
+   "affina": 0.09,
+   "taglio": 0.07,
+   "stretta": 0.04
+  },
+  "o": {
+   "pelle": "#e8b592",
+   "iride": [
+    "#140a06",
+    "#7a4a28"
+   ],
+   "sopr": "#120d10",
+   "sopr_s": 0.045,
+   "sopr_arco": 0.12,
+   "sopr_inc": 0.02,
+   "labbra": "#b84a62",
+   "labbra_s": 0.85,
+   "trucco": 0.7,
+   "ombretto": [
+    0.66,
+    0.42,
+    0.72
+   ],
+   "guance": 0.55,
+   "ciglia": "#0e080c",
+   "nuca": "#0e0b10",
+   "capelli": "#17131c",
+   "ciocche": "#4a3a5c",
+   "ombra": "#060408",
+   "taglio": "lunghi",
+   "lunghezza": 3.2,
+   "riga": 0.0
+  }
+ }
+}

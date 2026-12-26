@@ -18,10 +18,17 @@ const testa = (b, o = 0) => {
   const n = new DataView(b).getUint32(o + 4, true);
   return [JSON.parse(new TextDecoder().decode(new Uint8Array(b, o + 8, n))), o + 8 + n];
 };
-const scarica = async f => {
-  const r = await fetch(CARTELLA + f);
-  if (!r.ok) throw new Error(f + ' ' + r.status);
-  return r;
+// una rete ballerina non deve far sparire nessuno: tre tentativi
+export const scarica = async (f, n = 0) => {
+  try {
+    const r = await fetch(CARTELLA + f);
+    if (!r.ok) throw new Error(f + ' ' + r.status);
+    return r;
+  } catch (e) {
+    if (n > 1) throw e;
+    await new Promise(k => setTimeout(k, 500 + n * 1500));
+    return scarica(f, n + 1);
+  }
 };
 let inMosse;
 const caricaMosse = () =>
@@ -273,7 +280,7 @@ export class Persona {
     this.bordo = contorno(null);
     this.fam = o.off === 'arco' ? 'arco' : o.weapon ? FAMIGLIA[o.weapon] || 'uno' : 'mani';
     this.battito = 1 + Math.random() * 3;
-    this.umore = o.umore ?? 0.35;
+    this.umore = o.umore ?? 0.6;
     this.st0 = '';
     const a = carica(o.mod);
     if (a.h && MOSSE) this.vesti(a.h);
@@ -975,7 +982,7 @@ export class Persona {
     this.f2 = damp(this.f2 || 0, grinta, 8, dt);
     c = Math.max(c, this.f1 * 0.25, this.f2 * 0.12);
     // a riposo le palpebre stanno un filo piu' su che nel modello: sguardo sveglio
-    c = c * 1.16 - 0.16;
+    c = c * 1.3 - 0.3;
     O[I.lid_l].rotation.x = this.h.lid[0] * c;
     O[I.lid_r].rotation.x = this.h.lid[1] * c;
     const parla = s.talk ? 1 : 0;
@@ -989,8 +996,8 @@ export class Persona {
       const j = I['bocca_' + n],
         b = I['brow_' + n];
       O[j].position.set(B[j][0] + k * 0.0028 * riso, B[j][1] + 0.0042 * riso, B[j][2] - 0.0014 * riso);
-      O[b].position.set(B[b][0] - k * 0.002 * this.f2, B[b][1] + this.f3 * S(t * 1.9) * 0.0025 + this.f1 * 0.003 - this.f2 * 0.0035 - dolore * 0.003, B[b][2]);
-      O[b].rotation.z = k * (this.f2 * 0.09 + dolore * -0.1);
+      O[b].position.set(B[b][0] - k * 0.002 * this.f2, B[b][1] + this.f3 * S(t * 1.9) * 0.0025 + this.f1 * 0.003 + this.umore * 0.0018 - this.f2 * 0.0045 - dolore * 0.003, B[b][2]);
+      O[b].rotation.z = k * (this.f2 * 0.12 + dolore * -0.1 - 0.13 * Math.max(0, 1 - this.f2) * (0.4 + this.umore));
     }
     // piccoli movimenti degli occhi
     if ((this.sgT = (this.sgT || 0) - dt) < 0) {
