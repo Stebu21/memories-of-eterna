@@ -1,7 +1,7 @@
 # Memories of Eterna — I Sigilli delle Ore (Game Boy Advance)
 
 Branch `gba` of [memories-of-eterna](https://github.com/Stebu21/memories-of-eterna): the same story as the
-web game (branch `web`) and the Android app (branch `apk`), as a real Game Boy Advance ROM written in C.
+web game (branch `web`, version 3.1) and the Android app (branch `android`), as a real Game Boy Advance ROM written in C.
 
 *Dedicated to Riki, Fabri and Gnagno: companions of every adventure, and now my best men.*
 
@@ -55,7 +55,7 @@ On Ubuntu:
 ```
 sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi
 npm install -g playwright
-node tools/sync-web.mjs                                    # game data from the branch web into web/js/data
+node tools/sync-web.mjs                                    # game data of web version 3.1 into web/js/data
 NODE_PATH=$(npm root -g) node tools/gen-assets.mjs         # gen/assets.c, gen/ids.h and previews in build/
 node tools/build.mjs                                       # build/menace.gba
 cp build/menace.gba memories-of-eterna.gba
@@ -89,7 +89,7 @@ Without GDB the test ROM still plays through in mGBA and can be watched.
 
 ## Map data
 
-The streets on the PC (`web/js/data/mappa.js`) come from the branch `web`: © OpenStreetMap contributors,
+The streets on the PC (`web/js/data/mappa.js`) come from version 3.1 of the branch `web`: © OpenStreetMap contributors,
 [Open Database License](https://www.openstreetmap.org/copyright).
 
 ## Real hardware

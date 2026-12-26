@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GLYPHS, ALIAS } from './font.mjs';
 
-// game data of the web version (branch web of memories-of-eterna), copied into web/js/ by tools/sync-web.mjs
+// game data of web version 3.1 (branch web of memories-of-eterna), copied into web/js/ by tools/sync-web.mjs
 export const WEB = new URL('../web/js/', import.meta.url).pathname;
 const imp = f=>import(new URL('../web/js/' + f, import.meta.url).href);
 export const [{ CHARACTERS }, { MONSTERS, ZONES }, { ABILITIES, COMBOS }, { ITEMS, SHOPS, INN_PRICES }, { EQUIP, TOMES }, { NPCS, EVENTS, TESTIMONI, WEDDING }, { QUESTS }] =
