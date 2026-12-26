@@ -120,7 +120,7 @@ const PAESI = {
     ['gallarate_sacrestano', 'sagrestano', 'Sagrestano', -19, 4, 1.3],
     ['gallarate_bimbo', 'bambino', 'Bimbo', 4, 8.6, 2.6],
   ],
-  officina: [['gallarate_garzone', 'garzone', 'Garzone', -3.6, 2.4, 0.9]],
+  officina: [['gallarate_garzone', 'garzone', 'Garzone', -3.6, 2.4, 0.9], ['officina_giuseppe', 'giuseppe', 'Giuseppe', 3.4, 1.7, -0.7]],
   samarate: [
     ['armaiolo', 'armaiolo', 'Armaiolo', -14, 20, 1.98, 0, 'armi'],
     ['samarate_meccanico', 'meccanico', 'Meccanico', -18, 2, 1.4, 'samarate_automi'],

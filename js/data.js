@@ -14,7 +14,7 @@ export const HEROES = {
   ste: {
     n: 'Ste', t: 'Stregone', el: 'ore', arti: 'Ore', pm: 1.15, c: '#a98aff', hp: 0.95, dm: 1.08, spd: 1, ranged: '#a98aff', tinte: ['#5aa8ff', '#ff5a72', '#b07aff'], reach: 16,
     d: 'Il più forte stregone uscito dall’Accademia del Sacro Monte, e lo sa. Divisa nera, capelli corti, barba corta e un orologio ricamato sulla schiena: le ore le sente arrivare prima degli altri. Niente bastone, bastano le mani. Promesso sposo di Sofia, l’unica che lo fa arrossire.',
-    look: { skin: '#dba585', hair: '#1b181d', barba: '#231c1b', beard: 3, ciocche: '#2b2527', hs: 'normali', eyes: '#5a3620', eyeE: 0, coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
+    look: { mod: 'ste', skin: '#dba585', hair: '#1b181d', barba: '#231c1b', beard: 3, ciocche: '#2b2527', hs: 'normali', eyes: '#5a3620', eyeE: 0, coat: '#23263f', trim: '#4a55c8', divisa: '#6a8aff', pants: '#1a1c2c', boots: '#12131c', belt: '#12131c', glove: '#23263f', skirt: 0.3, gonna: 0.5, mani: 1, weapon: 0, h: 1.07, bulk: 0.96 },
     ab: [
       ['ora_blu', 'Ora Blu', 18, 'Riavvolge il tempo in un punto: tutti i nemici ci vengono trascinati dentro e rallentano.', 1],
       ['ora_rossa', 'Ora Rossa', 16, 'Un’ora in un istante: un urto durissimo su un nemico, che perde anche il posto nel giro dei turni.', 1],
@@ -25,7 +25,7 @@ export const HEROES = {
   riki: {
     n: 'Riki', t: 'Samurai', el: 'lama', arti: 'Shura', pm: 0.85, c: '#ff6a5a', hp: 1.08, dm: 1.1, spd: 1.04, reach: 2.8, slash: '#ffc0b0',
     d: 'Capelli lunghi legati indietro, braccia tatuate e barba lunga. Amico di Ste da una vita: dove va uno, va l’altro. La sua katana dello stile Shura non conosce esitazione.',
-    look: { skin: '#cf9870', hair: '#101010', beard: 1, beardL: 0.6, hs: 'coda', coat: '#8c1f24', trim: '#e6d2a8', bare: 1, tattoo: '#28384c', skirt: 0.5, weapon: 'katana', wc: '#dfe8f0', h: 0.95, bulk: 1.18, strap: 1, pants: '#23232c' },
+    look: { mod: 'riki', skin: '#cf9870', hair: '#101010', beard: 1, beardL: 0.6, hs: 'coda', coat: '#8c1f24', trim: '#e6d2a8', bare: 1, tattoo: '#28384c', skirt: 0.5, weapon: 'katana', wc: '#dfe8f0', h: 0.95, bulk: 1.18, strap: 1, pants: '#23232c' },
     ab: [
       ['iaijutsu', 'Iaijutsu', 12, 'Estrazione fulminea su un nemico: spesso critica, e il turno dopo arriva prima.', 1],
       ['vento', 'Lama del Vento', 18, 'Un fendente che viaggia col vento e trapassa tutti i nemici.', 1],
@@ -36,7 +36,7 @@ export const HEROES = {
   pasq: {
     n: 'Pasq', t: 'Fabbro', el: 'fuoco', arti: 'Forgia', pm: 0.85, c: '#ff9a4a', hp: 1.3, dm: 1.15, spd: 0.94, reach: 2.9, slash: '#ffd0a0', slow: 1.16,
     d: 'Fabbro di Castiglione e cavaliere templare: cotta di maglia, sopravveste con la croce rossa e un’ascia che si è forgiato da solo. Parla poco, batte molto.',
-    look: { skin: '#d8a282', hair: '#291c15', beard: 1, viso: 'fiero', folta: 4.5, hs: 'calvo', eyes: '#3b7dd8', iride: ['#173a68', '#8cc0f2'], eyeE: 0, coat: '#efe9dc', trim: '#9a1c1c', croce: 1, sleeve: '#8d949c', metal: '#9aa4b0', pauldron: 1, skirt: 0.62, weapon: 'ascia', wc: '#c8d0d8', bulk: 1.26, h: 1.01 },
+    look: { mod: 'pasq', skin: '#d8a282', hair: '#291c15', beard: 1, viso: 'fiero', folta: 4.5, hs: 'calvo', eyes: '#3b7dd8', iride: ['#173a68', '#8cc0f2'], eyeE: 0, coat: '#efe9dc', trim: '#9a1c1c', croce: 1, sleeve: '#8d949c', metal: '#9aa4b0', pauldron: 1, skirt: 0.62, weapon: 'ascia', wc: '#c8d0d8', bulk: 1.26, h: 1.01 },
     ab: [
       ['scintille', 'Pioggia di Scintille', 16, 'L’ascia batte a terra: scintille su tutti i nemici, che continuano a bruciare.', 1],
       ['scudo', 'Scudo Forgiato', 20, 'Piastre battute a mano assorbono i danni per tutti. E i nemici guardano lui.', 1],
@@ -47,7 +47,7 @@ export const HEROES = {
   fabri: {
     n: 'Fabri', t: 'Ranger', el: 'freccia', arti: 'Caccia', pm: 0.95, c: '#6fe08a', hp: 1, dm: 0.96, spd: 1.08, ranged: '#a8f08a', freccia: 1, reach: 15,
     d: 'Ranger della valle dell’Olona: giaccone scuro, arco nero e un passo che non si sente. Fidanzato di Elly e papà del piccolo Edo. Lo seguono due gatti grigi, Gin e Whiskey, che lo aiutano a cacciare. Quando ne hanno voglia.',
-    look: { skin: '#d6a07c', hair: '#1c1512', ciocche: '#33261f', viso: 'fiero', hs: 'sfumati', eyes: '#54301a', caccia: 1, coat: '#3a4046', fodera: '#14573f', sciarpa: '#1d8a5e', trim: '#5f6a73', off: 'arco', wg: '#4dffa6', skirt: 0, pants: '#23272b', boots: '#2e221c', belt: '#5b3a26', glove: '#2a211d', gloved: 1, h: 1.03, bulk: 1 },
+    look: { mod: 'fabri', skin: '#d6a07c', hair: '#1c1512', ciocche: '#33261f', viso: 'fiero', hs: 'sfumati', eyes: '#54301a', caccia: 1, coat: '#3a4046', fodera: '#14573f', sciarpa: '#1d8a5e', trim: '#5f6a73', off: 'arco', wg: '#4dffa6', skirt: 0, pants: '#23272b', boots: '#2e221c', belt: '#5b3a26', glove: '#2a211d', gloved: 1, h: 1.03, bulk: 1 },
     ab: [
       ['raffica', 'Raffica', 16, 'Cinque frecce, una dietro l’altra. Trovano la strada da sole.', 1],
       ['agguato', 'Gin e Whiskey!', 18, 'I gatti saltano addosso a un nemico e ne fanno una preda: per tre turni i colpi critici fioccano.', 1],
@@ -58,7 +58,7 @@ export const HEROES = {
   elly: {
     n: 'Elly', t: 'Curatrice', el: 'luce', arti: 'Cure', pm: 1.2, c: '#a8ffc0', hp: 1, dm: 0.88, spd: 1, ranged: '#d8ffe0', reach: 14,
     d: 'Curatrice dell’ospedale di Castiglione, ha rimesso in piedi mezza valle dell’Olona. Fidanzata di Fabri, che richiama all’ordine con un solo sguardo, e mamma di Edo.',
-    look: { skin: '#ecbb96', hair: '#33201a', ciocche: '#432b21', ombra: '#241613', punte: '#9a6640', eyes: '#7a4824', iride: ['#2a140a', '#c08a50'], ciglia: '#2e1a14', eyeE: 0, fem: 1, bella: 1, sorriso: 1, hs: 'chioma', cura: 1, rimedi: 1, coat: '#2843a6', corpetto: '#f6efe0', trim: '#e8c46a', sleeve: '#ecbb96', skirt: 0.76, gonna: 1.25, weapon: 'verga', wg: '#a8ffc0', belt: '#e8c46a', pants: '#e8e0d2', boots: '#7a5236', bulk: 0.85, h: 0.96 },
+    look: { mod: 'elly', skin: '#ecbb96', hair: '#33201a', ciocche: '#432b21', ombra: '#241613', punte: '#9a6640', eyes: '#7a4824', iride: ['#2a140a', '#c08a50'], ciglia: '#2e1a14', eyeE: 0, fem: 1, bella: 1, sorriso: 1, hs: 'chioma', cura: 1, rimedi: 1, coat: '#2843a6', corpetto: '#f6efe0', trim: '#e8c46a', sleeve: '#ecbb96', skirt: 0.76, gonna: 1.25, weapon: 'verga', wg: '#a8ffc0', belt: '#e8c46a', pants: '#e8e0d2', boots: '#7a5236', bulk: 0.85, h: 0.96 },
     ab: [
       ['cura', 'Curara', 14, 'Mani calde e un unguento: cura molto un compagno e gli toglie ogni malanno.', 1],
       ['raggio', 'Luce Punitiva', 16, 'Anche chi cura sa farsi rispettare: un raggio su un nemico, che può restare accecato.', 1],
@@ -69,7 +69,7 @@ export const HEROES = {
   mirko: {
     n: 'Mirk', t: 'Geniere', el: 'scoppio', arti: 'Genio', pm: 1, c: '#ff9a3a', hp: 1.16, dm: 1.02, spd: 0.97, reach: 3.1, slash: '#ffc07a',
     d: 'Mirko, per tutti Mirk: camice tecnico, visore sulla fronte, computer al polso e un’asta laser per misurare qualunque cosa. Geniere, ma del tipo che i ponti prima li simula. Cuore d’oro, già dato a Vero, sua moglie. All’università ha tracciato mappe con Ste per tre notti di fila.',
-    look: { skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.5, hs: 'corti', hat: 'visore', coat: '#eef2f5', trim: '#ff8a2a', tech: '#5ae0ff', weapon: 'asta', wg: '#5ae0ff', bulk: 1.1, pants: '#2a3038', boots: '#20262e', belt: '#20262e', glove: '#20262e', gloved: 1, skirt: 0.52, gonna: 0.6 },
+    look: { mod: 'mirko', skin: '#cf9a78', hair: '#1a1512', beard: 1, beardL: 0.5, hs: 'corti', hat: 'visore', coat: '#eef2f5', trim: '#ff8a2a', tech: '#5ae0ff', weapon: 'asta', wg: '#5ae0ff', bulk: 1.1, pants: '#2a3038', boots: '#20262e', belt: '#20262e', glove: '#20262e', gloved: 1, skirt: 0.52, gonna: 0.6 },
     ab: [
       ['granata', 'Granata a Impulso', 16, 'Un lampo azzurro, un botto: colpisce tutti, e qualcuno resta fermo.', 1],
       ['mine', 'Mine Intelligenti', 20, 'Cinque mine attorno ai nemici: a ogni loro turno ne salta una.', 1],
@@ -80,7 +80,7 @@ export const HEROES = {
   vero: {
     n: 'Vero', t: 'Fata Meccanica', el: 'sogno', arti: 'Officina', pm: 1.1, c: '#e08aff', hp: 0.95, dm: 1.02, spd: 1.03, ranged: '#e08aff', reach: 15,
     d: 'Veronica, solare, lunghi capelli neri e ali viola come l’ora del tramonto. Moglie di Mirk, lavora alle Officine Scavello di Gallarate: la sua polvere di fata addormenta gli incubi, la sua chiave inglese sveglia i motori.',
-    look: { skin: '#d8a27e', hair: '#0e0b10', eyes: '#2a1a10', eyeE: 0, fem: 1, hs: 'lunghi', coat: '#6f3a96', trim: '#e8c8ff', skirt: 0.72, ali: '#c07aff', hat: 'diadema', weapon: 'inglese', wg: '#e08aff', cintura: '#7a5230', h: 0.9, bulk: 1.08 },
+    look: { mod: 'vero', skin: '#d8a27e', hair: '#0e0b10', eyes: '#2a1a10', eyeE: 0, fem: 1, hs: 'lunghi', coat: '#6f3a96', trim: '#e8c8ff', skirt: 0.72, ali: '#c07aff', hat: 'diadema', weapon: 'inglese', wg: '#e08aff', cintura: '#7a5230', h: 0.9, bulk: 1.08 },
     ab: [
       ['sonno', 'Sonno Fatato', 18, 'Polvere dei sogni: i nemici crollano addormentati, finché qualcuno non li colpisce.', 1],
       ['rugiada', 'Rugiada del Mattino', 20, 'Gocce fatate ridanno PV e PM a tutta la squadra.', 1],
@@ -91,7 +91,7 @@ export const HEROES = {
   sofy: {
     n: 'Sofia', t: 'Strega', el: 'incanto', arti: 'Incanti', pm: 1.15, c: '#36e2b4', hp: 0.97, dm: 1.1, spd: 1.06, ranged: '#5affc8', reach: 16,
     d: 'Lunghi capelli rossi e mossi, occhi verdi, un bastone antico che fa luce da solo e una scopa per volare. Strega di Samarate, di quelle buone: guarisce con un calderone, trasforma i prepotenti in rospi e tra un incantesimo e l’altro sposa Ste.',
-    look: { skin: '#f4cdb2', hair: '#b8371a', ciocche: '#dc5a28', ombra: '#8e2412', eyes: '#2fae5e', fem: 1, bella: 1, hs: 'mossi', strega: 1, coat: '#1d4a44', corpetto: '#14262c', trim: '#e09a60', pants: '#1a2024', boots: '#2a1c1c', belt: '#5a3424', skirt: 0.78, gonna: 1.35, hat: 'luna', weapon: 'antico', wg: '#5affc8', h: 0.94, bulk: 0.84 },
+    look: { mod: 'sofia', skin: '#f4cdb2', hair: '#b8371a', ciocche: '#dc5a28', ombra: '#8e2412', eyes: '#2fae5e', fem: 1, bella: 1, hs: 'mossi', strega: 1, coat: '#1d4a44', corpetto: '#14262c', trim: '#e09a60', pants: '#1a2024', boots: '#2a1c1c', belt: '#5a3424', skirt: 0.78, gonna: 1.35, hat: 'luna', weapon: 'antico', wg: '#5affc8', h: 0.94, bulk: 0.84 },
     ab: [
       ['rospo', 'Rospo!', 16, 'Un nemico diventa un rospo per due turni: colpisce pianissimo e subisce più danni. I capi resistono, ma si indeboliscono.', 1],
       ['calderone', 'Calderone', 24, 'Un mestolo a testa: cura tutta la squadra, e per tre turni si colpisce più forte.', 1],

@@ -14,6 +14,7 @@ const X = -74,
     piera: ['Piera', 9.3, -0.6, -1.9, [['Piera', 'Sei bellissimo. Anche i capelli. Quasi.'], ['Piera', 'E mangia, che avete combattuto a stomaco vuoto per un venerdì intero.']]],
     sergio: ['Sergio', 10.6, 0.1, -2, [['Sergio', 'Ho controllato il prato palmo a palmo. Tenuto come si deve. Si può ballare.'], ['Sergio', 'Bravo, Ste.']]],
     vero: ['Vero', 12.2, 22.4, -2, [['Vero', 'Il Bisonte è qui fuori coi nastri bianchi e il serbatoio pieno. Quando volete scappare, fischiate.'], ['Vero', 'Mirk ha misurato la pista tre volte. Se non balla almeno una canzone, lo sollevo con la gru.']]],
+    giuseppe: ['Giuseppe', 14.4, 21, -1.7, [['Giuseppe', 'Permettetemi un brindisi, a bassa voce: a voi due, e al tempo che da oggi riprende a camminare.'], ['Giuseppe', 'Vero ride da tutta la sera. Per un padre non c’è musica più bella. Vi ringrazio.']]],
     elly: ['Elly', -13, 23.6, 2.1, [['Elly', 'Edo ha deciso che il draghetto è il quarto testimone. Non ho avuto il coraggio di dirgli di no.'], ['Elly', 'Siate felici, voi due. È una prescrizione della curatrice.']]],
     martina: ['Martina', 15.6, -7.4, -2.2, [['Martina', 'Sofia ha già ballato con tutti gli zii. La sposa è lei, ma la maratona è nostra.']]],
     alessia: ['Alessia', 14.2, -8.6, -1.9, [['Alessia', 'Il bouquet lo prendo io. Non è una speranza, è un piano: ho già studiato la traiettoria con Mirk.']]],
@@ -66,7 +67,7 @@ function invitati() {
   for (const [k, [n, x, z, ry, L, se]] of Object.entries(CHI)) {
     // Simo e Sara vengono solo se li si è invitati
     if (se && !G.S.flags[se]) continue;
-    const e = (T[k] = attore({ ...(FESTA[k] || LOOKS[k]), weapon: 0, apron: 0, calice: k === 'elly' ? 0 : 1 }, x, z, ry, { n, h: HEROES[k] ? k : undefined, fisso: 0 }));
+    const e = (T[k] = attore({ ...(FESTA[k] || LOOKS[k]), weapon: k === 'giuseppe' ? 'chiave' : 0, apron: 0, calice: ['elly', 'giuseppe'].includes(k) ? 0 : 1 }, x, z, ry, { n, h: HEROES[k] ? k : undefined, fisso: 0 }));
     G.world.prop(X + x, z, 0.5);
     parla(e, async d => {
       for (const [w, t] of L) await d.say(w, t);

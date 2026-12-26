@@ -2,7 +2,7 @@
 import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, altezza, altezzaUI } from './core.js';
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
-import { build, Kit } from './models.js';
+import { build, Kit, PERSONE } from './models.js';
 import { HEROES, FOES, genItem, money, RAR, POSTO, pregio } from './data.js';
 import { aspetto, dote, grado } from './armi.js';
 import { abbandona, camera as camBattaglia, intesa, passo, scontro } from './turni.js';
@@ -177,6 +177,9 @@ export const G = (window.ETERNA = {
   applySet() {
     snd.setVol(this.set.m, this.set.s);
     const q = this.set.q;
+    PERSONE.bassa = 2 - q;
+    PERSONE.cam = this.cam;
+    PERSONE.suona = (n, r) => (r.o.muto || this.fast ? 0 : snd.sfx(n));
     if (this.post) {
       this.post.samples = q > 1 ? 4 : 0;
       this.world.q = q;
@@ -698,6 +701,10 @@ export const G = (window.ETERNA = {
     this.talkE = null;
     this.frame(0.016);
     if (!o.scena) this.save(true);
+    // prima di aprire il sipario devono esserci tutti: chi e' in zona e chi puo' entrare in squadra
+    PERSONE.sgombera?.(S.party.map(h => HEROES[h].look.mod));
+    PERSONE.pronti?.(S.party.map(h => HEROES[h].look.mod));
+    await PERSONE.attesa?.();
     await UI.loading(Z, false);
     this.mode = 'play';
     if (!o.scena) {
@@ -972,6 +979,8 @@ export const G = (window.ETERNA = {
     this.zonesFx.push({ t: 0, delay: 0.8, r: 3, c: '#ff5a3a', shape: 0, live: 0, ...o });
   },
   slash(e, R, tilt, c, flip) {
+    // la spada di luce lascia scie del suo colore
+    if (e.rig.o.fin === 'luce' && c !== '#fff') c = e.rig.o.wg;
     const m = this.slashes.find(s => s.userData.t >= 1) || this.slashes[0];
     m.visible = true;
     m.userData.t = 0;
@@ -1324,7 +1333,7 @@ export const G = (window.ETERNA = {
     r.flash(e.fl * 0.75);
     const vis = !(e.player && this.camIn);
     r.group.visible = vis && !e.nascosto && !e.davanti;
-    r.anim({ dt, st: e.player && e.st0 && this.mode === 'talk' ? e.st0 : e.st, k: clamp(e.k), v: e.vr, sp: e.sp, talk: this.talkE === e && UI.speaking });
+    r.anim({ dt, st: e.player && e.st0 && this.mode === 'talk' ? e.st0 : e.st, k: clamp(e.k), v: e.vr, sp: e.sp, talk: this.talkE === e && UI.speaking, guardia: this.mode === 'turni' });
   },
   shotsUp(dt) {
     for (const s of this.shots) {

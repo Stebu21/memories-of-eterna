@@ -8,6 +8,34 @@ const S = Math.sin,
   gold = '#c99a3a',
   wood = '#5b3a24';
 
+/* ---------- La lama di luce ---------- */
+// un'anima bianca e un alone che trema; accesa: 0 rientrata nell'elsa, 1 tutta fuori
+export function lamaLuce(gl) {
+  const g = new THREE.Group(),
+    c = new THREE.Color(gl),
+    anima = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 1.08, 6, 12).translate(0, 0.552, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.6, 1.7).lerp(c, 0.12) })),
+    alone = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.062, 1.1, 8, 18).translate(0, 0.552, 0),
+      new THREE.ShaderMaterial({
+        uniforms: { c: { value: c }, k: { value: 1 } },
+        vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
+        fragmentShader: 'uniform vec3 c;uniform float k;varying vec3 n,v;void main(){float d=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c*(pow(d,3.)*.85+pow(d,9.)*1.5)*k,1.);}',
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+  g.add(anima, alone);
+  g.position.y = 0.2;
+  g.accesa = (q, t) => {
+    g.visible = q > 0.01;
+    g.scale.set(1, Math.max(0.01, q), 1);
+    alone.material.uniforms.k.value = 1 + 0.09 * S(t * 31) + 0.06 * S(t * 47);
+  };
+  g.butta = () => [anima, alone].forEach(m => (m.geometry.dispose(), m.material.dispose()));
+  return g;
+}
+
 /* ---------- Armi ---------- */
 Object.assign(ARMI, {
   katana(k, wc) {
@@ -150,19 +178,21 @@ Object.assign(ARMI, {
     k.tor(0.062, 0.0105, 0, 0.94, 0, { c: '#ffe8c4', arc: 4.1, rz: 2.7, s: 26, e: 0.7 }).cyl(0.012, 0.02, 0.07, 0, 0.84, 0, { c: r, s: 9 }).rock(0.024, 0, 0.945, 0, { c: gl || '#5affc8', p: 0, e: 2 });
   },
   /* ---------- Le armi finali: una per ognuno (js/armi.js) ---------- */
-  // Notte Senza Fodero: lama nera piu' lunga, col filo rosso che respira e la guardia a petali
-  notte(k, wc, gl) {
-    k.cyl(0.021, 0.018, 0.36, 0, -0.22, 0, { c: '#14101a', s: 8 }).sph(0.024, 0, -0.23, 0, { c: gold, ky: 0.7, s: 10 });
-    for (let i = 0; i < 5; i++) k.box(0.046, 0.013, 0.046, 0, -0.18 + i * 0.062, 0, { c: gl, ry: i % 2 ? 0.8 : 0, e: 0.4 });
-    for (let i = 0; i < 6; i++) k.at(0, 0.145, 0, (i * TAU) / 6, () => k.sph(0.036, 0, 0, 0.062, { c: i % 2 ? '#2a2030' : gold, ky: 0.28, s: 9 }));
-    const x = i => -0.0028 * i * i;
-    for (let i = 0; i < 9; i++) {
-      k.box(0.05 - i * 0.001, 0.162, 0.014, x(i), 0.15 + i * 0.15, 0, { c: '#17131f', rz: 0.0195 * i, p: 4 });
-      k.box(0.011, 0.162, 0.018, x(i) + 0.024, 0.15 + i * 0.15, 0, { c: gl, rz: 0.0195 * i, e: 2.1 });
-    }
-    k.cyl(0, 0.031, 0.16, x(9.3), 1.49, 0, { c: '#17131f', s: 4, fz: 0.32, rz: 0.2 }).cyl(0, 0.012, 0.15, x(9.3) + 0.018, 1.49, 0, { c: gl, s: 4, rz: 0.2, e: 2.1 });
-    // un nastro strappato, legato al pomolo
-    for (const s of [-1, 1]) ciocca(k, [[0, -0.22, 0], [s * 0.06, -0.3, 0.02], [s * 0.05, -0.42, 0.05], [s * 0.1, -0.54, 0.04]], 0.011, { c: '#8a1a28', onda: 0, n: 10 });
+  // Raggio Shura: un'elsa d'acciaio brunito fasciata come quella di una katana. La lama e' di luce (lamaLuce, sotto) e si accende quando serve
+  luce(k, wc, gl) {
+    const ac = { c: '#c4ccd6', p: 4 },
+      nero = { c: '#17181f' };
+    k.cyl(0.0245, 0.0245, 0.27, 0, -0.15, 0, { ...nero, s: 14 });
+    // la fasciatura a rombi, rossa come la sua giacca
+    for (let i = 0; i < 6; i++) k.tor(0.0255, 0.0052, 0, -0.125 + i * 0.036, 0, { c: '#9c2430', rx: 1.57 + (i % 2 ? 0.34 : -0.34), s: 16 });
+    // pomolo, anello e gancio da cintura
+    k.cyl(0.031, 0.027, 0.03, 0, -0.18, 0, { ...ac, s: 14 }).sph(0.027, 0, -0.18, 0, { ...ac, ky: 0.55, s: 12 }).tor(0.017, 0.004, 0, -0.208, 0, { c: gold, s: 14, p: 4 });
+    // il collo con le alette, il cristallo a vista e il pulsante
+    k.cyl(0.03, 0.026, 0.03, 0, 0.095, 0, { c: gold, s: 14, p: 4 }).cyl(0.021, 0.021, 0.035, 0, 0.122, 0, { c: gl, e: 1.7, s: 12 });
+    for (let i = 0; i < 4; i++) k.at(0, 0.12, 0, (i * TAU) / 4 + 0.4, () => k.box(0.009, 0.04, 0.008, 0.026, 0, 0, ac));
+    k.cyl(0.034, 0.03, 0.022, 0, 0.156, 0, { ...ac, s: 16 }).cyl(0.027, 0.034, 0.03, 0, 0.178, 0, { ...ac, s: 16 }).cyl(0.02, 0.02, 0.006, 0, 0.206, 0, { ...nero, s: 12 });
+    k.box(0.012, 0.03, 0.012, 0, 0.055, 0.0265, { c: gold }).sph(0.0065, 0, 0.082, 0.029, { c: gl, e: 2, s: 8 });
+    if (!k.spenta) k.cyl(0.014, 0.017, 1.08, 0, 0.2, 0, { c: '#eefaff', e: 1.6, s: 10 }).sph(0.014, 0, 1.28, 0, { c: '#eefaff', e: 1.6, s: 10 });
   },
   // Prima Fiamma: bipenne d'oro con una brace viva in mezzo
   fiamma(k, wc, gl) {
@@ -275,8 +305,13 @@ Object.assign(ARMI, {
     k.rock(0.075, 0, 1.06, 0, { c: gl, p: 0, e: 2.5 });
     for (let i = 0; i < 5; i++) k.rock(0.014, S(i * 2.2) * 0.27, 1.02 + 0.055 * i, Math.cos(i * 2.2) * 0.1, { c: i % 2 ? '#5affc8' : '#fff6d8', p: 0, e: 2.4 });
   },
-  chiave(k) {
-    k.cyl(0.02, 0.02, 0.4, 0, -0.1, 0, { c: '#a8b0b8', s: 6 }).tor(0.055, 0.02, 0, 0.35, 0, { c: '#a8b0b8', arc: 4.4, rz: -0.6, s: 12 });
+  // chiave combinata: stelo sottile, occhio in fondo e forchetta in cima, d'acciaio cromato
+  chiave(k, wc) {
+    const c = { c: wc || '#c2cad2', p: 4 };
+    k.cyl(0.019, 0.019, 0.5, 0, -0.16, 0, { ...c, s: 14, fz: 0.62 }).tor(0.036, 0.0125, 0, -0.195, 0, { ...c, s: 24 });
+    k.cyl(0.033, 0.019, 0.07, 0, 0.32, 0, { ...c, s: 14, fz: 0.5 });
+    for (const s of [-1, 1]) k.cyl(0.014, 0.022, 0.075, s * 0.038, 0.4, 0, { ...c, s: 12, rz: s * -0.12, fz: 0.75 }).sph(0.014, s * 0.0335, 0.476, 0, { ...c, s: 10, kz: 0.75 });
+    k.tor(0.044, 0.0165, 0, 0.408, 0, { ...c, arc: Math.PI, rz: Math.PI, s: 22 });
   },
 });
 

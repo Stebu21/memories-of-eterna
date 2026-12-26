@@ -1,6 +1,6 @@
 // Modelli procedurali: costruttore di geometrie, personaggi, creature e animazioni.
 import { THREE, TAU, clamp, lerp, damp, rng } from './core.js';
-import { envMat, inkMat, makeMat } from './gfx.js';
+import { envMat, inkMat, ombraMat, makeMat } from './gfx.js';
 
 const V = new THREE.Vector3(),
   N = new THREE.Vector3(),
@@ -9,18 +9,23 @@ const V = new THREE.Vector3(),
   C = new THREE.Color(),
   NM = new THREE.Matrix3(),
   M1 = new THREE.Matrix4();
-const cache = new Map();
+const cache = new Map(),
+  GEO = {};
 const geo = (k, f) => {
   let g = cache.get(k);
   if (!g) {
     g = f();
     if (g.index) g = g.toNonIndexed();
     cache.set(k, g);
+    GEO[k] = g;
   }
   return g;
 };
 
 export class Kit {
+  // quante foglie (qualita') e se si sta modellando una creatura: il suo pelo non e' una chioma
+  static folto = 1;
+  static vivo = false;
   constructor() {
     this.P = [];
     this.N = [];
@@ -30,6 +35,7 @@ export class Kit {
     this.O = [];
     this.I = [];
     this.W = [];
+    this.E = [];
     this.m = new THREE.Matrix4();
     this.st = [];
     this.bone = 0;
@@ -66,7 +72,9 @@ export class Kit {
     NM.setFromMatrix4(w);
     const sd = this.r(),
       ao = o.ao ?? (sy > 2.2 ? 0.34 : 0),
-      rad = Math.max(sx, sz);
+      rad = Math.max(sx, sz),
+      tetto = g === GEO.g,
+      cubo = g === GEO.b && Math.min(sx, sy, sz) > 0.05 && Math.max(sx, sy, sz) < 40;
     for (let i = 0; i < p.count; i++) {
       const lx = p.getX(i) * sx,
         ly = p.getY(i) * sy,
@@ -89,6 +97,23 @@ export class Kit {
         u = lx;
         v = ly;
       }
+      let lu = 0,
+        lv = 0,
+        q0 = o.mix || 0;
+      if (tetto && ay > 0.05 && az < 0.5) {
+        // le file di coppi scendono lungo la falda
+        const f = Math.hypot(sx / 2, sy);
+        u = lz;
+        v = (p.getY(i) - 1) * f;
+      }
+      if (cubo) {
+        // distanza dagli spigoli della faccia, per consumarli
+        const [a, b, la, lb] = ay > ax && ay > az ? [lx, lz, sx, sz] : ax > az ? [lz, ly, sz, sy] : [lx, ly, sx, sy];
+        lu = a + la / 2;
+        lv = b + lb / 2;
+        q0 = Math.round(la * 100) * 4096 + Math.round(lb * 100);
+      }
+      this.E.push(lu, lv);
       this.U.push(u + x * 0.37, v);
       const l = Math.hypot(lx, ly, lz) || 1;
       V.set(lerp(lx / l, N.x, 0.5), lerp(ly / l, N.y, 0.5), lerp(lz / l, N.z, 0.5))
@@ -103,7 +128,7 @@ export class Kit {
       this.N.push(N.x, N.y, N.z);
       const k = ao ? 1 - ao * (1 - clamp((p.getY(i) + 0.5) * 1.15)) : 1;
       this.C.push(r * k, gg * k, b * k);
-      this.F.push(o.p || 0, o.e || 0, o.mix || 0, sd);
+      this.F.push(o.p || 0, o.e || 0, q0, sd);
       const q = wts || [[this.bone, 1]];
       for (let j = 0; j < 4; j++) {
         this.I.push(q[j]?.[0] ?? 0);
@@ -145,6 +170,7 @@ export class Kit {
   }
   sph(r, x = 0, y = 0, z = 0, o = {}) {
     const s = o.s || 14;
+    if (o.p === 5 && !Kit.vivo && s > 6 && r > 0.22) return this.fronda(r, x, y, z, o);
     return this.add(
       geo('s' + s, () => new THREE.SphereGeometry(1, s, Math.max(6, (s * 0.7) | 0))),
       r * (o.kx || 1),
@@ -156,6 +182,121 @@ export class Kit {
       o,
       true,
     );
+  }
+  // un ritaglio di foglie o d'erba: quadrato con la sagoma presa dalle piastre (12 fronde, 13 erba e fiori)
+  ritaglio(id, q, c, X, Y, n, P, mosso) {
+    const [cx, cy] = [(q % 2) * 0.5, q > 1 ? 0.5 : 0],
+      e = 0.004;
+    NM.setFromMatrix4(this.m);
+    N.copy(n).applyMatrix3(NM).normalize();
+    for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
+      V.copy(P).addScaledVector(X, a).addScaledVector(Y, b).applyMatrix4(this.m);
+      this.P.push(V.x, V.y, V.z);
+      this.N.push(N.x, N.y, N.z);
+      this.C.push(c.r, c.g, c.b);
+      this.U.push(cx + (a > 0 ? 0.5 - e : e), cy + (b ? e : 0.5 - e));
+      this.F.push(id, 0, id === 13 ? (b ? mosso : 0) : mosso, 0);
+      this.E.push(0, 0);
+      this.O.push(0, 0, 0);
+      this.I.push(this.bone, 0, 0, 0);
+      this.W.push(1, 0, 0, 0);
+    }
+  }
+  // chioma: un cuore scuro e tanti ciuffi di foglie rivolti in fuori
+  fronda(r, x, y, z, o) {
+    const kx = o.kx || 1,
+      ky = o.ky || 1,
+      kz = o.kz || 1,
+      R = this.r,
+      rm = r * Math.cbrt(kx * ky * kz),
+      n = Math.round(clamp(9 + 7 * Math.pow(rm, 1.35) * Math.sqrt(Math.max(kx, ky, kz) / Math.min(kx, ky, kz)), 8, 46) * Kit.folto),
+      B = new THREE.Color(o.c),
+      c = new THREE.Color(),
+      d = new THREE.Vector3(),
+      P = new THREE.Vector3(),
+      X = new THREE.Vector3(),
+      Y = new THREE.Vector3(),
+      up = new THREE.Vector3(0, 1, 0);
+    this.add(geo('s9', () => new THREE.SphereGeometry(1, 9, 6)), r * kx * 0.8, r * ky * 0.84, r * kz * 0.8, x, y, z, { ...o, c: c.copy(B).multiplyScalar(0.5), ao: 0 }, true);
+    for (let i = 0; i < n; i++) {
+      const t = 1 - (2 * (i + 0.5)) / n,
+        a = i * 2.39996 + R() * 0.6,
+        q = Math.sqrt(1 - t * t);
+      d.set(q * Math.cos(a), t, q * Math.sin(a));
+      const g = Math.min(rm, 1.9) * (0.62 + R() * 0.3) + 0.1;
+      P.set(x + d.x * r * kx * 0.80, y + d.y * r * ky * 0.84, z + d.z * r * kz * 0.8);
+      // il ciuffo guarda in fuori, un po' a caso
+      X.set(R() - 0.5, R() - 0.5, R() - 0.5).addScaledVector(d, 1.5).normalize();
+      Y.crossVectors(Math.abs(X.y) > 0.9 ? V.set(1, 0, 0) : up, X).normalize();
+      const Z = X.clone().cross(Y),
+        w = R() * TAU;
+      X.copy(Y).multiplyScalar(Math.cos(w)).addScaledVector(Z, Math.sin(w));
+      Y.multiplyScalar(-Math.sin(w)).addScaledVector(Z, Math.cos(w));
+      P.addScaledVector(Y, -g);
+      const l = (0.70 + 0.42 * (d.y * 0.5 + 0.5)) * (0.88 + R() * 0.26);
+      c.copy(B).multiplyScalar(l * 1.12);
+      c.r *= 0.92 + R() * 0.2;
+      this.ritaglio(12, (R() * 4) | 0, c, X.multiplyScalar(g), Y.multiplyScalar(g * 2), d.clone().addScaledVector(up, 0.25).normalize(), P, 0.022 + 0.012 * rm);
+    }
+    return this;
+  }
+  // un palco d'abete: cono scuro e fronde che pendono in fuori
+  palco(R, h, y, c) {
+    const B = new THREE.Color(c),
+      q = new THREE.Color(),
+      n = Math.round((7 + R * 7) * Kit.folto),
+      a0 = this.r() * TAU;
+    this.cyl(0.02, R * 0.72, h, 0, y, 0, { c: '#' + q.copy(B).multiplyScalar(0.5).getHexString(), p: 5, s: 7, ao: 0 });
+    for (let l = 0; l < 2; l++)
+      for (let i = 0; i < n - l * 3; i++) {
+        const a = a0 + ((i + l * 0.5) * TAU) / (n - l * 3) + this.r() * 0.2,
+          f = l ? 0.56 : 0.92,
+          g = R * (l ? 0.46 : 0.52),
+          d = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)),
+          Y = d.clone().multiplyScalar(-1.0).add(V.set(0, 0.85 + this.r() * 0.25, 0)).normalize(),
+          X = new THREE.Vector3(d.z, 0, -d.x);
+        q.copy(B).multiplyScalar((l ? 1.15 : 0.92) * (0.88 + this.r() * 0.26));
+        this.ritaglio(12, (this.r() * 4) | 0, q, X.multiplyScalar(g), Y.clone().multiplyScalar(g * 2.1), d.clone().add(V.set(0, 0.7, 0)).normalize(), new THREE.Vector3(d.x * R * f, y + (l ? h * 0.22 : -0.1) - g * 0.25, d.z * R * f), 0.02);
+      }
+    return this;
+  }
+  // foglie sulle facce di una siepe squadrata
+  fogliame(w, h, d, c, y = 0) {
+    const B = new THREE.Color(c),
+      q = new THREE.Color(),
+      n = Math.min(90, Math.round((w * h * 2 + w * d + d * h * 2) * 3.4 * Kit.folto)),
+      r = this.r;
+    for (let i = 0; i < n; i++) {
+      const u = r() * (2 * w * h + w * d + 2 * d * h),
+        s = r() < 0.5 ? -1 : 1,
+        g = 0.2 + r() * 0.12,
+        [P, N_] = u < 2 * w * h ? [[(r() - 0.5) * w, r() * h, (s * d) / 2], [0, 0.25, s]] : u < 2 * w * h + w * d ? [[(r() - 0.5) * w, h, (r() - 0.5) * d], [0, 1, 0]] : [[(s * w) / 2, r() * h, (r() - 0.5) * d], [s, 0.25, 0]],
+        Z = new THREE.Vector3(...N_).add(V.set(r() - 0.5, r() - 0.5, r() - 0.5)).normalize(),
+        X = new THREE.Vector3(0.3, 1, 0.2).cross(Z).normalize(),
+        Y = Z.clone().cross(X);
+      q.copy(B).multiplyScalar(0.8 + r() * 0.5);
+      this.ritaglio(12, (r() * 4) | 0, q, X.multiplyScalar(g), Y.clone().multiplyScalar(2 * g), new THREE.Vector3(...N_).normalize(), new THREE.Vector3(...P).add(V.set(0, y, 0)).addScaledVector(Y, -g), 0.012);
+    }
+    return this;
+  }
+  // un cespo d'erba (o un fiore, q = 3) che cresce da terra
+  erba(x, y, z, h, c, q = 0, giri = 2) {
+    const C1 = new THREE.Color(c),
+      up = new THREE.Vector3(0, 1, 0),
+      a0 = this.r() * Math.PI;
+    for (let i = 0; i < giri; i++) {
+      const a = a0 + (i * Math.PI) / giri;
+      this.ritaglio(13, q, C1, new THREE.Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(h * 0.55), new THREE.Vector3((this.r() - 0.5) * 0.3 * h, h, (this.r() - 0.5) * 0.3 * h), up, new THREE.Vector3(x, y, z), 0.05 * h);
+    }
+    return this;
+  }
+  fiore(x, y, z, r, c) {
+    const g = new THREE.Color(c),
+      n = new THREE.Vector3((this.r() - 0.5) * 0.9, 1, (this.r() - 0.5) * 0.9).normalize(),
+      X = new THREE.Vector3(1, 0, 0).cross(n).normalize(),
+      Y = n.clone().cross(X);
+    this.ritaglio(13, 3, g, X.multiplyScalar(r), Y.clone().multiplyScalar(2 * r), n, new THREE.Vector3(x, y, z).addScaledVector(Y, -r), 0.012);
+    return this;
   }
   dome(r, x, y, z, o = {}) {
     return this.add(
@@ -250,6 +391,7 @@ export class Kit {
     f('color', this.C, 3);
     f('puv', this.U, 2);
     f('fx', this.F, 4);
+    if (!skin) f('ed', this.E, 2);
     if (skin) {
       f('od', this.O, 3);
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.I, 4));
@@ -280,6 +422,7 @@ export class Kit {
         ['color', this.C, 3],
         ['puv', this.U, 2],
         ['fx', this.F, 4],
+        ['ed', this.E, 2],
       ]) {
         const w = q * 3,
           a = new Float32Array(m * w);
@@ -287,6 +430,7 @@ export class Kit {
         g.setAttribute(name, new THREE.BufferAttribute(a, q));
       }
       const e = new THREE.Mesh(g, envMat);
+      e.customDepthMaterial = ombraMat;
       e.castShadow = !b.far;
       e.receiveShadow = !b.far;
       out.push(e);
@@ -296,6 +440,7 @@ export class Kit {
   mesh(shadow = true) {
     const m = new THREE.Mesh(this.geometry(), envMat);
     m.castShadow = m.receiveShadow = shadow;
+    m.customDepthMaterial = ombraMat;
     return m;
   }
 }
@@ -709,7 +854,7 @@ export function humanoid(o) {
         }
       const H = { c: o.hair },
         hs = ['elmo', 'cimiero', 'cappuccio', 'mitra', 'ranger'].includes(o.hat) ? 'n' : o.hs || 'corti';
-      if (hs === 'stempiato') {
+      if (hs === 'stempiato' || hs === 'chierica') {
         k.sph(0.146 * dw, 0, 1.685, -0.04, { ...H, ky: 0.8, kz: 0.98 });
         for (const s of [-1, 1]) k.box(0.028, 0.1, 0.08, s * 0.137, 1.64, 0.02, H);
       } else if (hs === 'normali') k.sph(0.146 * dw, 0, 1.712, -0.02, { ...H, ky: 0.92, kz: 1.02 });
@@ -1617,4 +1762,13 @@ export const ANIM = {
   },
 };
 export const MODELS = { human: humanoid, wolf, crab, wyvern, kraken };
-export const build = o => (MODELS[o.kind] || humanoid)(o);
+// chi ha un modello in modelli/ (o.mod) nasce da js/persona.js
+export const PERSONE = { crea: null, bassa: 0 };
+export const build = o => {
+  Kit.vivo = true;
+  try {
+    return o.mod && PERSONE.crea ? PERSONE.crea(o) : (MODELS[o.kind] || humanoid)(o);
+  } finally {
+    Kit.vivo = false;
+  }
+};

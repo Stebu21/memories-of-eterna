@@ -740,13 +740,13 @@ function prato(w, r) {
     G1 = col(w.Z.ground),
     G2 = col(w.Z.ground2),
     fatti = {
-      ciuffo: q => [0, 1, 2, 3].forEach(i => q.cyl(0, 0.05, 0.36 + (i % 2) * 0.16, Math.sin(i * 2) * 0.16, -0.03, Math.cos(i * 2) * 0.16, { c: '#ffffff', s: 3, rx: Math.cos(i * 2) * 0.32, rz: -Math.sin(i * 2) * 0.32, ao: 0 })),
+      ciuffo: q => q.erba(0, -0.04, 0, 0.62, '#ffffff', 0).erba(0.22, -0.04, 0.16, 0.5, '#e8f0e0', 1, 1),
       grano: q => [0, 1, 2, 3, 4].forEach(i => q.cyl(0.012, 0.02, 0.95, Math.sin(i * 2.4) * 0.3, 0, Math.cos(i * 2.4) * 0.3, { c: '#e8d08a', s: 3, rx: 0.12, ao: 0 }).cyl(0.01, 0.05, 0.26, Math.sin(i * 2.4) * 0.3, 0.88, Math.cos(i * 2.4) * 0.3 + 0.11, { c: '#ffe08a', s: 4, rx: 0.3 })),
       mais: q => {
         q.cyl(0.03, 0.045, 1.9, 0, 0, 0, { c: '#a8c060', s: 4, ao: 0 }).cyl(0.02, 0.07, 0.3, 0.1, 0.95, 0, { c: '#ffd84a', s: 5, rz: -0.35 }).cyl(0, 0.06, 0.3, 0, 1.85, 0, { c: '#d8b860', s: 4 });
         for (let i = 0; i < 5; i++) q.at(0, 0.4 + i * 0.3, 0, i * 2.4, () => q.box(0.09, 0.02, 0.62, 0, 0, 0.27, { c: '#8fb84a', rx: -0.55 }));
       },
-      fiore: q => [0, 1, 2].forEach(i => q.cyl(0.012, 0.015, 0.34, Math.sin(i * 2.1) * 0.24, 0, Math.cos(i * 2.1) * 0.24, { c: '#6f8f42', s: 3 }).sph(0.075, Math.sin(i * 2.1) * 0.24, 0.36, Math.cos(i * 2.1) * 0.24, { c: '#ffffff', s: 5 })),
+      fiore: q => [0, 1, 2, 3].forEach(i => q.erba(Math.sin(i * 2.1) * 0.26, -0.04, Math.cos(i * 2.1) * 0.26, 0.3, '#7a9a4a', 2, 1).fiore(Math.sin(i * 2.1) * 0.26, 0.26 + (i % 3) * 0.06, Math.cos(i * 2.1) * 0.26, 0.095, '#ffffff')),
       canna: q => [0, 1, 2].forEach(i => q.cyl(0.015, 0.025, 1.7 + i * 0.25, Math.sin(i * 2) * 0.22, 0, Math.cos(i * 2) * 0.22, { c: '#b0b868', s: 3, rx: 0.06, ao: 0 }).cyl(0.045, 0.045, 0.3, Math.sin(i * 2) * 0.22, 1.5 + i * 0.25, Math.cos(i * 2) * 0.22 + 0.08, { c: '#7a4a2a', s: 6 })),
       erica: q => [0, 1, 2].forEach(i => q.sph(0.2, Math.sin(i * 2.1) * 0.24, 0.1, Math.cos(i * 2.1) * 0.24, { c: '#c878a8', p: 5, ky: 0.8, s: 5 })),
     },

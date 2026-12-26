@@ -286,8 +286,42 @@ function fischia(N, v = 0.07) {
   o.start(t0);
   o.stop(t + 0.05);
 }
+// due voci appena stonate che battono, dietro un filtro che segue l'altezza: N = [quando, nota in Hz, forza]
+function ronza(N, luce) {
+  const t = A.currentTime,
+    f = A.createBiquadFilter(),
+    g = A.createGain(),
+    fine = N[N.length - 1][0];
+  f.type = 'lowpass';
+  f.Q.value = 4;
+  const V = [1, 1.012, 2.006].map((k, i) => {
+    const o = A.createOscillator(),
+      v = A.createGain();
+    o.type = i === 2 ? 'triangle' : 'sawtooth';
+    v.gain.value = i === 2 ? 0.5 : 0.32;
+    o.connect(v);
+    v.connect(f);
+    o.start(t);
+    o.stop(t + fine + 0.05);
+    return [o, k];
+  });
+  N.forEach(([d, h, v], i) => {
+    const m = i ? 'linearRampToValueAtTime' : 'setValueAtTime';
+    for (const [o, k] of V) o.frequency[m](h * k, t + d);
+    f.frequency[m]((luce * h) / 150, t + d);
+    g.gain[m](v * 0.3, t + d);
+  });
+  f.connect(g);
+  g.connect(SF);
+}
 const FX = {
   swing: () => c('fruscio', 0.55, { j: 0.16 }),
+  // la spada di luce: si accende con un sibilo che sale in un ronzio, e il ronzio si piega quando fende l'aria
+  accendi: () => ronza([[0, 58, 0], [0.07, 190, 0.5], [0.24, 92, 0.34], [0.9, 92, 0.2], [1.5, 92, 0]], 1900),
+  raggio: () => {
+    ronza([[0, 92, 0.1], [0.09, 148, 0.6], [0.2, 112, 0.42], [0.42, 88, 0]], 1500);
+    c('fruscio', 0.2, { r: 0.7 });
+  },
   hit: () => {
     c('pugno', 0.6);
     c('taglio', 0.3, { r: 1.1 });

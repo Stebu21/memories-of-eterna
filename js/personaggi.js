@@ -63,6 +63,8 @@ export const LOOKS = {
   zio: { coat: '#2f4f7a', trim: '#e8d8b0', hair: '#7a746c', hs: 'stempiato', beard: 1, beardL: 0.2, hat: 'occhialini', apron: '#c8a878', skirt: 0, bulk: 1.18 },
   zia: { coat: '#a8483a', trim: '#f0e0c0', hair: '#4a2c1c', fem: 1, hs: 'raccolti', apron: '#efe2c4', skirt: 0.76, h: 0.92, bulk: 1.08 },
   garzone: { coat: '#4a5f8a', trim: '#e07a2a', hair: '#8a4a22', hat: 'berretto', skirt: 0, bare: 1, h: 0.96, weapon: 'chiave' },
+  // il papà di Vero: smoking, papillon e chiave inglese sempre in mano
+  giuseppe: { skin: '#dcaa88', coat: '#16171c', trim: '#0c0d11', hair: '#8e8a86', eyes: '#4a3a2a', eyeE: 0, hs: 'chierica', beard: 0, skirt: 0, pants: '#15161b', h: 0.96, bulk: 1.1, weapon: 'chiave', wc: '#d4dbe2', inMano: 1 },
   sarto: { coat: '#3a3a52', trim: '#e8d8a8', hair: '#2a2420', hs: 'stempiato', beard: 3, hat: 'occhialini', apron: '#d8d0e4', skirt: 0 },
   commessa: { coat: '#8a5a9a', trim: '#f4e4f8', hair: '#6a3a1e', fem: 1, hs: 'chignon', skirt: 0.78, h: 0.96 },
   autista: { coat: '#5a4a34', trim: '#d0a860', hair: '#3a2a1e', beard: 1, beardL: 0.3, hat: 'berretto', skirt: 0, bulk: 1.15 },
@@ -77,9 +79,16 @@ export const VOCI = {
   Piera: pg('piera', 'mamma di Ste', 'piera'), Sergio: pg('sergio', 'papà di Ste', 'sergio'), 'Zia di Mirko': pg('zia', 'cartoleria Smoke One', 'zia'), 'Zio di Mirko': pg('zio', 'cartoleria Smoke One', 'zio'),
   Cinzia: pg('cinzia', 'mamma di Sofia', 'cinzia'), Mario: pg('mario', 'papà di Sofia', 'mario'),
   Gianna: pg('gianna', 'Caffè Lucioni', 'gianna'), Carluccio: pg('carluccio', 'Caffè Lucioni', 'carluccio'), Elena: pg('elena', 'Caffè Lucioni', 'elena'),
+  Giuseppe: pg('giuseppe', 'papà di Vero, Officine Scavello', 'giuseppe'),
   Laura: pg('laura', 'ragazza di Pasq', 'laura'),
   Simo: pg('simo', 'Laboratorio Rosso', 'simo'), Sara: pg('sara', 'Laboratorio Rosso', 'sara'), 'Maestro di cantina': pg('maestro', 'Arte e degustazione'),
   Studentessa: pg('studentessa', 'Università dell’Insubria'), Garzone: pg('garzone', 'Officine Scavello'), Sarto: pg('sarto', 'sartoria di Gallarate'), Bisonte: pg('', ''),
   'Apprendista di Pasq': pg('armaiolo', 'forgia di Pasq'), Capoturno: pg('', ''), 'Ste di Domani': pg('', 'quello che è rimasto ad aspettare'),
   '???': pg('', ''), 'Cavaliere Senza Tempo': pg('', ''), 'Drago d’Acciaio': pg('', ''),
 };
+
+// ognuno ha il suo modello in modelli/ (js/persona.js); chi ha un corpo suo (il camion) resta com'e'
+for (const k in LOOKS) if (!LOOKS[k].kind) LOOKS[k] = { ...LOOKS[k], mod: LOOKS[k].mod || k };
+for (const k in FESTA) FESTA[k] = { ...FESTA[k], mod: 'festa_' + k };
+SPOSO.mod = 'sposo';
+SPOSA.mod = 'sposa';

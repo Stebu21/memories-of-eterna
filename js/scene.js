@@ -251,12 +251,13 @@ export async function matrimonio() {
       // i genitori dello sposo, in prima fila
       attore({ ...LOOKS.piera, weapon: 0 }, -3.1, -10.3, Math.PI - 0.1, { n: 'Piera' });
       attore({ ...LOOKS.sergio, weapon: 0 }, -4.4, -10.2, Math.PI - 0.1, { n: 'Sergio' });
+      attore({ ...LOOKS.giuseppe, weapon: 0 }, -5.7, -10.15, Math.PI - 0.1, { n: 'Giuseppe' });
       T.pasq = attore(FESTA.pasq, 3.1, -10.3, Math.PI + 0.1, { n: 'Pasq', h: 'pasq' });
       T.laura = attore(FESTA.laura, 4.3, -10.25, Math.PI + 0.1, { n: 'Laura' });
       T.elly = attore(FESTA.elly, 5.5, -10.2, Math.PI + 0.1, { n: 'Elly', h: 'elly' });
       sposa = T.sofy = attore(SPOSA, 0, 19.4, Math.PI, { n: 'Sofia', h: 'sofy', st: 'hold', nascosto: 1 });
       // invitati nei banchi
-      const L = Object.keys(LOOKS).filter(k => !HEROES[k] && !['edo', 'cid', 'eterna', 'martina', 'alessia', 'sacerdote', 'guardia', 'bottegaio', 'piera', 'sergio', 'bisonte', 'laura'].includes(k));
+      const L = Object.keys(LOOKS).filter(k => !HEROES[k] && !['edo', 'cid', 'eterna', 'martina', 'alessia', 'sacerdote', 'guardia', 'bottegaio', 'piera', 'sergio', 'bisonte', 'laura', 'giuseppe'].includes(k));
       let n = 0;
       T.invitati = [];
       for (let i = 0; i < 5; i++)
