@@ -2,14 +2,14 @@
 import json,sys,zlib,os; import numpy as np; import corpo as c; from veste import *; import abiti,costumi; from esporta import esporta
 K=json.load(open('looks.json')); V_=json.load(open('volti.json'))
 # eta (quota di 'old'), corporatura, statura, ritocchi al volto
-E=dict(giuseppe=.46,cid=.34,eterna=0,bottegaio=.12,oste=.10,sacerdote=.28,bibliotecaria=.24,sagrestano=.34,giardiniere=.30,anziano=.36,castellano=.24,pilota=.28,nonna=.36,piera=.20,sergio=.24,gianna=.32,carluccio=.33,cinzia=.18,mario=.22,maestro=.20,portinaio=.24,zio=.22,zia=.16,autista=.08,dama=.05)
-P=dict(giuseppe=.72,bottegaio=.78,armaiolo=.68,oste=.70,maestro=.78,carluccio=.70,zio=.76,zia=.66,autista=.74,alessia=.60,martina=.30,sergio=.64,mario=.62,portinaio=.66,gianna=.64,piera=.60,nonna=.62,cinzia=.52,elena=.42,laura=.36,sara=.38,simo=.45,passante2=.55,guardia=.5,giardiniere=.58,allieva=.38,studentessa=.40)
+E=dict(giuseppe=.46,cid=.34,eterna=0,bottegaio=.12,oste=.10,sacerdote=.28,bibliotecaria=.24,sagrestano=.34,giardiniere=.30,anziano=.36,castellano=.24,pilota=.28,nonna=.36,piera=.30,sergio=.40,gianna=.32,carluccio=.33,cinzia=.18,mario=.22,maestro=.20,portinaio=.24,zio=.22,zia=.16,autista=.08,dama=.05)
+P=dict(giuseppe=.72,bottegaio=.78,armaiolo=.68,oste=.70,maestro=.78,carluccio=.70,zio=.76,zia=.66,autista=.74,alessia=.60,martina=.30,sergio=.70,mario=.62,portinaio=.66,gianna=.64,piera=.46,nonna=.62,cinzia=.52,elena=.42,laura=.36,sara=.38,simo=.45,passante2=.55,guardia=.5,giardiniere=.58,allieva=.38,studentessa=.40)
 Mu=dict(giuseppe=.46,armaiolo=.92,guardia=.8,garzone=.65,meccanico=.75,bottegaio=.6,maestro=.6,giardiniere=.6)
 A_=dict(martina=.45,alessia=-.38,laura=-.55,simo=-.30,sara=-.45,sergio=.1,anziano=-.4,nonna=-.55,gianna=-.4,sagrestano=-.35,cinzia=-.2,piera=-.25,zia=-.3,allieva=-.3,allievo=-.2,guardia=.25,cid=.1,eterna=.6,armaiolo=.2,elena=-.1)
 TIPI=dict(giuseppe=dict(tipo='giacca',falda=1.7,camicia='#fbf8f2',fiocco='#0b0c10',bavero='#2c2e38',gilet='#1d1e25',pochette=1,boots='#0d0d12'),cid=dict(tipo='tonaca',fascia='#e8c860',lung=7.6),bottegaio=dict(man=1.15,gilet='#5a3a20'),armaiolo=dict(man=.95,alte=1.2),sacerdote=dict(tipo='tonaca',fascia='#3a3440',stola='#6a2a7a',lung=7.8),allievo=dict(tipo='giacca',falda=2.4,camicia='#f0e8d8',cravatta='#a03a3a'),guardia=dict(tipo='armatura'),sagrestano=dict(tipo='tonaca',fascia='#8a7a66',lung=7.2),
  giardiniere=dict(man=1.2,alte=1.1,bretelle='#5a3a24'),custode=dict(tipo='giacca',falda=1.3,cravatta='#23324a'),anziano=dict(gilet='#5a5044'),pittore=dict(man=1.3),castellano=dict(tipo='giacca',falda=3.6,gilet='#5a2a2a',alte=1.0),meccanico=dict(man=1.05,bretelle='#c88a3a',alte=1.2),pilota=dict(tipo='giacca',falda=2.2,alte=.9,camicia='#e8d8b0'),passante2=dict(tipo='giacca',falda=2.6,gilet='#3a3428'),passante3=dict(gilet='#4a3424'),
- sergio=dict(gilet='#4a5a40'),carluccio=dict(tipo='camicia',man=1.2),mario=dict(tipo='giacca',falda=1.5,camicia='#e8dcc0'),maestro=dict(man=1.2,gilet='#3a1822'),simo=dict(tipo='giacca',falda=1.4,camicia='#e8e2d4'),portinaio=dict(tipo='giacca',falda=1.4,gilet='#d8c88a',cravatta='#8a2a2a'),zio=dict(man=1.4,gilet='#24405f'),garzone=dict(man=1.0,bretelle='#e07a2a',alte=1.25),sarto=dict(man=1.9,gilet='#5a5a78',cravatta='#a83a4a'),autista=dict(tipo='giacca',falda=1.4,camicia='#e8d8b0'),
- oste=dict(corpetto='#6a3a2a',man=.8),bibliotecaria=dict(man=1.85,colletto=1,sbuffo=.05,scialle='#8a7ab8'),allieva=dict(man=1.8,colletto=1,sbuffo=.08,lung=4.4,alte=1.0),dama=dict(tipo='sera',lung=8.0),contadina=dict(corpetto='#6a4a2a',man=.8),nonna=dict(man=1.85,scialle='#e4d8ec',sbuffo=.05,lung=6.4),passante1=dict(man=1.3,corpetto='#4a3458'),piera=dict(man=1.2,colletto=1),gianna=dict(man=1.2,colletto=1),elena=dict(man=.8),cinzia=dict(man=1.8,colletto=1,sbuffo=.06),laura=dict(man=.75,colletto=1,lung=5.2),sara=dict(man=1.0,lung=3.2,pants='#3a4a6a',alte=1.0,colletto=1),studentessa=dict(man=1.8,colletto=1,lung=3.0,pants='#2f3a5a',alte=1.0),zia=dict(man=1.2,corpetto='#6a2a24'),commessa=dict(man=1.2,corpetto='#5a3468',colletto=1),
+ sergio=dict(tipo='maglione',camicia='#ece8dc',righe_c='#54504c',boots='#232a3a'),carluccio=dict(tipo='camicia',man=1.2),mario=dict(tipo='giacca',falda=1.5,camicia='#e8dcc0'),maestro=dict(man=1.2,gilet='#3a1822'),simo=dict(tipo='giacca',falda=1.4,camicia='#e8e2d4'),portinaio=dict(tipo='giacca',falda=1.4,gilet='#d8c88a',cravatta='#8a2a2a'),zio=dict(man=1.4,gilet='#24405f'),garzone=dict(man=1.0,bretelle='#e07a2a',alte=1.25),sarto=dict(man=1.9,gilet='#5a5a78',cravatta='#a83a4a'),autista=dict(tipo='giacca',falda=1.4,camicia='#e8d8b0'),
+ oste=dict(corpetto='#6a3a2a',man=.8),bibliotecaria=dict(man=1.85,colletto=1,sbuffo=.05,scialle='#8a7ab8'),allieva=dict(man=1.8,colletto=1,sbuffo=.08,lung=4.4,alte=1.0),dama=dict(tipo='sera',lung=8.0),contadina=dict(corpetto='#6a4a2a',man=.8),nonna=dict(man=1.85,scialle='#e4d8ec',sbuffo=.05,lung=6.4),passante1=dict(man=1.3,corpetto='#4a3458'),piera=dict(tipo='golfino',sotto='#f4f0e6',pants='#4a4b51',boots='#2c2a2e'),gianna=dict(man=1.2,colletto=1),elena=dict(man=.8),cinzia=dict(man=1.8,colletto=1,sbuffo=.06),laura=dict(man=.75,colletto=1,lung=5.2),sara=dict(man=1.0,lung=3.2,pants='#3a4a6a',alte=1.0,colletto=1),studentessa=dict(man=1.8,colletto=1,lung=3.0,pants='#2f3a5a',alte=1.0),zia=dict(man=1.2,corpetto='#6a2a24'),commessa=dict(man=1.2,corpetto='#5a3468',colletto=1),
  martina=dict(tipo='sera',lung=8.4,gemma='#e0b8ff'),alessia=dict(tipo='sera',lung=8.0,gemma='#ffc0d8'),eterna=dict(tipo='sera',lung=8.6,gemma='#ffd86a',oro=1))
 EDO=dict(coat='#7fc0e8',trim='#ffffff',pants='#3f5a8a')
 # nemici umani: schede proprie (gli altri nemici sono in scultura.py)
@@ -36,10 +36,10 @@ def scheda(n):
     if base in V_:
         d=json.loads(json.dumps(V_[base])); f=d['sesso']=='female'
         ab=dict(coat=l['coat'],trim=l['trim'],pants=l.get('pants','#2a2c36'),fiore=l.get('fiore'))
-        if n=='sposa': ab.update(tipo='sposa',luna=0); d['o']['lunghezza']=3.3
+        if n=='sposa': ab.update(tipo='sposa',luna=0,boots='#f4ece0'); d['o']['lunghezza']=3.3
         elif f: ab.update(tipo='sera',lung=8.2,pants=None,diadema=0,**(dict(coat='#1a171f',trim='#d6d2e6',gioielli=1,gemma='#c07aff') if n=='festa_vero' else {}))
-        else: ab.update(tipo='frac',gilet={'sposo':'#e8e2d0','festa_riki':'#6a1e22','festa_fabri':'#c8b060','festa_mirko':'#4a5464','festa_pasq':'#8a6a3a'}[n],falda=2.0,boots='#17131a',fiocco={'sposo':'#f4efe4'}.get(n,l['trim']))
-        if n=='sposo': ab.update(coat='#1c2038',falda=3.0,trim='#d8c890')
+        else: ab.update(tipo='frac',gilet={'sposo':'#f1eee6','festa_riki':'#6a1e22','festa_fabri':'#c8b060','festa_mirko':'#4a5464','festa_pasq':'#8a6a3a'}[n],falda=2.0,boots='#17131a',fiocco={'sposo':'#f4efe4'}.get(n,l['trim']))
+        if n=='sposo': d['o'].update(taglio='corti',corto=.72,vol=.7); ab.update(coat='#43454f',pants='#43454f',falda=3.3,trim='#e4e6ec',plastron='#eceef3',cardo=1,fiore=None,camicia='#ffffff',bavero='#3a3c47')
         d['o']['ab']=ab; d['fn']=abiti.donna if f else abiti.uomo; d['fine']=1; return d
     if n=='ombra':
         d=json.loads(json.dumps(V_['ste'])); d['o'].update(pelle='#a79fc4',iride=['#5a0014','#ff3a5a'],sopr='#d8d4ea',barba_c='#d4d0e6',nuca='#c8c4dc',labbra='#8a5a80',guance=.05,capelli='#e6e2f4',ciocche='#ffffff',ombra='#8a80b0',trucco=.5); d['o']['ab']=dict(coat='#120e1e',trim='#8a3aff'); d['fn']=ombra_; d['fine']=1; return d
@@ -59,9 +59,12 @@ def scheda(n):
     if hat=='cimiero': hs='corti'
     if hat in('berretto','paglia','bandana','elmo','basco') and hs in('normali','sfumati'): hs='corti'
     o=dict(pelle=pelle,iride=ir,sopr=scuro_(hc,.75) if hc[1] in '01234567' else hc,sopr_s=.058 if not f else .042,sopr_arco=.08 if not f else .10,sopr_inc=0.0,labbra='#b9705f' if not f else '#c4605a',labbra_s=.45 if not f else .75,trucco=.2 if not f else .35,guance=.45 if not f else .55,ciglia='#1c120e',nuca=hc,capelli=hc,ciocche=l.get('ciocche') or chiaro_(hc,.28),ombra=scuro_(hc,.42),taglio=hs,seme=int(g.integers(99)))
+    hs={'sergio':'indietro','piera':'ricci'}.get(base,hs); o['taglio']=hs if 'taglio' in o else o.get('taglio')
     if f: o['lunghezza']={'lunghi':3.2,'lisci':3.6,'mossi':2.9,'treccia':2.0}.get(hs,2.4); o['riga']=float(g.uniform(-.25,.25))
     if hs=='chierica': o['chierica']=1
     if base=='giuseppe': o.update(sopr='#5c5650',sopr_s=.07); det.update({'mouth/mouth-angles-up':.8})
+    if base=='sergio': o.update(sopr='#a8a296',sopr_s=.05); gl=dict(col='#c4beb2',tondi=1,g=.018,r=.315)
+    if base=='piera': o.update(sopr='#6e6a66'); det.update({'mouth/mouth-angles-up':1.,'mouth/mouth-scale-horiz-incr':.5})
     if hat: o['vol']=.35; o['gonfio']=.17
     b=l.get('beard')
     if b: o['barba']=.85 if b==3 else 1.; o['barba_c']=scuro_(hc,.85) if hc[1] in '01234567' else hc

@@ -78,7 +78,7 @@ def dipingi(V,o,N=1024,AO=None):
         zona=barba(x,y,z,m,o); gr=np.clip(.86+.10*gaussian_filter(np.random.default_rng(2).normal(size=(N,N)),(1.6,.8)).ravel()*3,0,1)
         mix(esa(o.get('barba_c','#2a1e1a'))*1.0,zona*gr*o['barba'])
     if o.get('nuca'):   # ombra dei capelli sul cuoio capelluto
-        mix(esa(o['nuca']),cuoio(P,m,o)*.94*(1-np.where((P[:,2]<-1.12)&(o.get('taglio') in('corti','sfumati','normali','stempiato')),sm(.35,.6,m['orec']),sm(.05,.25,m['orec'])))*(1-(np.abs(P[:,0])>.77)*(P[:,1]<.42)*(P[:,2]>-1.65)*(o.get('taglio') in('corti','sfumati','normali','stempiato'))))
+        mix(esa(o['nuca']),cuoio(P,m,o)*.94*(1-np.where((P[:,2]<-1.12)&(o.get('taglio') in('corti','sfumati','normali','stempiato','indietro','ricci')),sm(.35,.6,m['orec']),sm(.05,.25,m['orec'])))*(1-(np.abs(P[:,0])>.77)*(P[:,1]<.42)*(P[:,2]>-1.65)*(o.get('taglio') in('corti','sfumati','normali','stempiato','indietro','ricci'))))
     if o.get('lentiggini'):
         g=np.random.default_rng(5); 
         for _ in range(60):

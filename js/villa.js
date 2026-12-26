@@ -9,11 +9,17 @@ export const FIORI = ['#ff8a2a', '#ff9a3a', '#e0342a', '#c0246a', '#7a1f4a', '#5
 
 // composizione di fiori: r raggio, h altezza, n quanti
 export function mazzo(w, k, x, y, z, r, h, n) {
-  for (let i = 0; i < n * 0.6; i++) k.sph(0.15 + w.r() * 0.1, x + (w.r() - 0.5) * r * 1.7, y + w.r() * h, z + (w.r() - 0.5) * r * 1.7, { c: w.r.pick(['#3f6a34', '#4f7a3a', '#5f8a44']), s: 5 });
+  // un'anima verde scura, foglie che spuntano e fiori aperti verso fuori
+  for (let i = 0; i < n * 0.35; i++) k.sph(0.13 + w.r() * 0.08, x + (w.r() - 0.5) * r * 1.3, y + w.r() * h, z + (w.r() - 0.5) * r * 1.3, { c: '#2f5230', s: 5 });
+  for (let i = 0; i < n * 0.7; i++) {
+    const a = w.r() * TAU,
+      q = r * (0.7 + w.r() * 0.35);
+    k.foglie(0.15 + w.r() * 0.1, x + S(a) * q, y + w.r() * h, z + C(a) * q, { c: w.r.pick(['#3f6a34', '#4f7a3a', '#6a9450']), ry: a, rx: 0.9 });
+  }
   for (let i = 0; i < n; i++) {
     const a = w.r() * TAU,
-      q = r * (0.75 + w.r() * 0.35);
-    k.sph(0.1 + w.r() * 0.09, x + S(a) * q, y + w.r() * h, z + C(a) * q, { c: w.r.pick(FIORI), s: 6 });
+      q = r * (0.8 + w.r() * 0.35);
+    k.corolla(0.1 + w.r() * 0.08, x + S(a) * q, y + w.r() * h, z + C(a) * q, { c: w.r.pick(FIORI), ry: a, rx: 0.75 + w.r() * 0.7 });
   }
 }
 // cedro del Libano: palchi larghi e piatti
@@ -132,8 +138,8 @@ function allestimento(w, k) {
     k.cyl(1.15, 1.34, 0.86, 0, 0, 0, { c: '#fbf6ea', s: 20 }).cyl(1.18, 1.18, 0.05, 0, 0.86, 0, { c: '#ffffff', s: 20 });
     k.cyl(0.68, 0.68, 0.05, 0, 0.91, 0, { c: '#e6c15a', s: 24 }).cyl(0.6, 0.6, 0.24, 0, 0.95, 0, { c: '#fff6e8', s: 24 });
     for (let i = 0; i < 20; i++) k.sph(0.04, S((i * TAU) / 20) * 0.6, 0.98, C((i * TAU) / 20) * 0.6, { c: '#ffffff', s: 5 });
-    for (let i = 0; i < 13; i++) k.sph(0.065 + w.r() * 0.035, S((i * TAU) / 13) * 0.48, 1.22, C((i * TAU) / 13) * 0.48, { c: FIORI[i % FIORI.length], s: 6 });
-    for (let i = 0; i < 9; i++) k.sph(0.07 + w.r() * 0.03, S(i * 2.4) * 0.24 * Math.sqrt(i / 9), 1.22, C(i * 2.4) * 0.24 * Math.sqrt(i / 9), { c: FIORI[(i * 2) % FIORI.length], s: 6 });
+    for (let i = 0; i < 13; i++) k.corolla(0.085 + w.r() * 0.035, S((i * TAU) / 13) * 0.48, 1.22, C((i * TAU) / 13) * 0.48, { c: FIORI[i % FIORI.length], s: 6 });
+    for (let i = 0; i < 9; i++) k.corolla(0.09 + w.r() * 0.03, S(i * 2.4) * 0.24 * Math.sqrt(i / 9), 1.22, C(i * 2.4) * 0.24 * Math.sqrt(i / 9), { c: FIORI[(i * 2) % FIORI.length], s: 6 });
     k.cyl(0.055, 0.06, 0.3, 0.86, 0.91, -0.3, { c: '#2f4a34', s: 8 }).cyl(0.022, 0.05, 0.16, 0.86, 1.21, -0.3, { c: '#d9a83c', s: 8 });
     // fontane di scintille
     for (const [x, z] of [[-1.75, -2.6], [1.75, -2.6], [-3, 1.3], [3, 1.3]]) k.cyl(0.1, 0.14, 0.42, x, 0, z, { c: '#4a4a50', s: 8 });

@@ -118,6 +118,8 @@ const TASTI = `<b>W A S D</b><span>muoversi, Maiusc per correre</span><b>Mouse</
     .join('') + '<p>Tocca il ritratto di un compagno per guidarlo, la mappa tonda per aprire quella grande.</p><p>In battaglia si scelgono i comandi in basso; per colpire un nemico basta toccarlo.</p>',
   alTocco = () => document.body.classList.contains('touch');
 
+// alle nozze anche i ritratti sono vestiti a festa
+const NOZZE = { ste: 'sposo', sofy: 'sposa', riki: 'festa_riki', fabri: 'festa_fabri', mirko: 'festa_mirko', pasq: 'festa_pasq', elly: 'festa_elly', vero: 'festa_vero' };
 export const UI = {
   open: null,
   dirty: 1,
@@ -474,7 +476,8 @@ export const UI = {
     this.dirty = 1;
   },
   line(who, text) {
-    const c = STORY.cast(who);
+    const c = { ...STORY.cast(who) };
+    if (NOZZE[c.img] && /^(sposo|sposa|festa_)/.test(G.P?.rig?.o?.mod || '')) c.img = NOZZE[c.img];
     this.dl.classList.toggle('nar', !who);
     this.dl.innerHTML = `${c.img ? `<img src="img/${c.img}.jpg" alt="" onerror="this.remove()">` : ''}<div class="bx">${who ? `<h3>${esc(c.n)}${c.t ? `<small>${esc(c.t)}</small>` : ''}</h3>` : ''}<p></p><div class="go">Continua</div></div>`;
     const p = q('p', this.dl),

@@ -2,8 +2,8 @@
 import { HEROES } from './data.js';
 const H = k => HEROES[k].look;
 const EDO = { hair: '#5a3a22', coat: '#7fc0e8', trim: '#ffffff', pants: '#3f5a8a', drago: 1, h: 0.5, bimbo: 1, skin: '#edbf9f', skirt: 0 };
-export const SPOSO = { ...H('ste'), coat: '#23253c', trim: '#e8e2d0', cape: 0, weapon: 0, medal: 0, skirt: 0, frac: 1, beard: 3, pants: '#4a4c58', fiore: '#fff4e0', hat: 0, divisa: 0, glove: 0 };
-export const SPOSA = { ...H('sofy'), coat: '#fbf7ee', trim: '#f0e2c0', skirt: 0.93, gonna: 1.5, velo: 1, weapon: 0, bouquet: 1, belt: '#f0e2c0', hat: 'luna', strega: 0, sposa: 1, bareSh: 1, pants: '#f6f1e6', boots: '#efe6d4' };
+export const SPOSO = { ...H('ste'), umore: 1, coat: '#3f4352', trim: '#e4e6ec', cape: 0, weapon: 0, medal: 0, skirt: 0, frac: 1, beard: 3, pants: '#3f4352', fiore: '#7d9aa8', hat: 0, divisa: 0, glove: 0 };
+export const SPOSA = { ...H('sofy'), umore: 1, coat: '#fbf7ee', trim: '#f0e2c0', skirt: 0.93, gonna: 1.5, velo: 1, weapon: 0, bouquet: 1, belt: '#f0e2c0', hat: 'luna', strega: 0, sposa: 1, bareSh: 1, pants: '#f6f1e6', boots: '#efe6d4' };
 const elegante = (l, o) => ({ ...l, weapon: 0, off: 0, cape: 0, strap: 0, borsa: 0, apron: 0, pauldron: 0, quiver: 0, ...o });
 const LAURA = { skin: '#efc8aa', coat: '#b85c68', trim: '#f8ead8', hair: '#54392a', ciocche: '#67483a', eyes: '#7a3f1c', iride: ['#2e160a', '#c08850'], ciglia: '#46291b', wg: '#e6c15a', eyeE: 0, fem: 1, bella: 1, hs: 'lisci', hat: 'tondi', skirt: 0.76, h: 0.87, bulk: 0.86 };
 export const FESTA = {
@@ -47,8 +47,8 @@ export const LOOKS = {
   passante1: { coat: '#7a5a8a', trim: '#e0d0b0', hair: '#4a2e1e', fem: 1, hs: 'raccolti', skirt: 0.8 },
   passante2: { coat: '#4a6a5a', trim: '#d0c090', hair: '#2a2018', beard: 3, skirt: 0.4 },
   passante3: { coat: '#8a5a3a', trim: '#e8d8b0', hair: '#a87a4a', hat: 'berretto', skirt: 0 },
-  piera: { skin: '#e4b492', coat: '#5f86b0', trim: '#f4ecd8', hair: '#8a5f3c', eyes: '#5a3a22', eyeE: 0, fem: 1, hs: 'raccolti', apron: '#f4e6d0', skirt: 0.76, h: 0.94, bulk: 1.02 },
-  sergio: { skin: '#d8a482', coat: '#6b7f58', trim: '#efe4c8', hair: '#b4aea6', eyes: '#4a3a2a', eyeE: 0, hs: 'stempiato', beard: 3, skirt: 0, pants: '#4a4438', h: 1.02, bulk: 1.08 },
+  piera: { skin: '#e6b698', coat: '#8f8e8a', trim: '#e6e2d8', hair: '#a3a19c', eyes: '#5a3a22', eyeE: 0, fem: 1, hs: 'raccolti', skirt: 0, pants: '#4a4b51', h: 0.94, bulk: 0.98, umore: 1 },
+  sergio: { skin: '#dca888', coat: '#4a6070', trim: '#ece8dc', hair: '#ece8dd', eyes: '#4a3a2a', eyeE: 0, hs: 'corti', skirt: 0, pants: '#3a2f32', h: 1.02, bulk: 1.12 },
   gianna: { skin: '#e8bc9c', coat: '#a83a3a', trim: '#f8ecd4', hair: '#d8d2ca', eyes: '#5a4030', eyeE: 0, fem: 1, hs: 'raccolti', apron: '#f8f0e0', skirt: 0.78, h: 0.9, bulk: 1.06 },
   carluccio: { skin: '#dcaa88', coat: '#f0e8d8', trim: '#8a2a2a', hair: '#e8e4dc', eyes: '#4a3a2a', eyeE: 0, hs: 'stempiato', beard: 1, beardL: 0.12, apron: '#8a2a2a', skirt: 0, pants: '#3a3438', h: 0.97, bulk: 1.12 },
   elena: { skin: '#efc4a4', coat: '#c85a48', trim: '#fbf0dc', hair: '#5a3420', eyes: '#5a3a22', eyeE: 0, fem: 1, hs: 'raccolti', apron: '#4a2a24', skirt: 0.76, h: 0.97, bulk: 0.92 },
