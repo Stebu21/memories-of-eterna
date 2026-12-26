@@ -4,7 +4,7 @@ Dedicated to Riki, Fabri and Mirk. The game is how Ste asks them to be his best 
 
 Play online: https://stebu21.github.io/memories-of-eterna/
 
-A 3D role-playing game that runs in the browser, in Italian: free third-person exploration of open towns and countryside, turn-based battles, a cel-shaded look with ink outlines. The older version 3.1 is at commit `192956d`, in the history of the branch `web`.
+A 3D role-playing game that runs in the browser, in Italian: free third-person exploration of open towns and countryside, turn-based battles, sculpted and hand-dressed characters with expressive faces, moving hair and cloth, and a soft painted look with ink outlines. The older version 3.1 is at commit `192956d`, in the history of the branch `web`.
 
 ## Branches
 
@@ -32,6 +32,8 @@ Sofia does not wait to be rescued. After the first Seal the story moves to Samar
 
 In Castiglione, Pasq forges the wedding rings from the gold of the Seal, then goes home, next to Caffè Lucioni, and carves the ring holder out of walnut: two niches, an hourglass and the two cats. His girlfriend Laura draws it and holds the lantern. On the wedding day Gin carries it to the altar.
 
+Sofia travels with Spugna, her French bulldog. Spugna follows her on foot, rides along on the broom and on every vehicle, and has a move of its own in battle, as Fabri's cats do. At Officine Scavello the party meets Giuseppe, Vero's father, already in his dinner jacket with a wrench in hand.
+
 The main story also gives the party its mounts, one chapter at a time: horses found in the cloister of the Lazzaretto, bicycles repaired by Pasq and Laura, Sofia's flying brooms, Vero's scooters, the keys of the Bisonte, and in the end the Steel Dragon itself, which Vero repairs and Sofia frees from the spell. It flies low, with the whole party on its back.
 
 Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to Officine Scavello, the mechanic's workshop in Gallarate where she works, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party, so whoever leads Mirk leads Vero for a while: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
@@ -43,7 +45,7 @@ Once everyone is together, the group gathers around a campfire. Ste asks Riki, F
 Plain ES modules on top of [Three.js](https://threejs.org) r187 (WebGL 2), vendored in `vendor/three/`. No build step, CDN or npm install.
 
 - **Browser**, desktop or mobile. Serve the folder and open `index.html`.
-- **PWA**: installable, and playable offline after the first visit.
+- **PWA**: installable, and playable offline after the first visit: the heroes are stored at once, the other models when they are first met. On Wi-Fi or on a computer the rest is stored in the background.
 - **Automatic updates**: when the game is reopened and a new release is online, it saves, reloads and resumes from the same spot. It never does so during a battle, a dialogue or a trial left half done, and never without a verified save.
 
 ```sh
@@ -145,20 +147,22 @@ js/aggiorna.js  automatic updates that keep the game in progress
 js/villa.js     the park of Villa Morotti and the party decorations
 js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the front of the university, Sofia's home, the home of Pasq and Laura
 js/borgo.js     the old borgo of Castiglione and its festival; js/ateneo.js the university from the inside, with the Laboratorio Rosso
-js/models.js, js/creature.js   characters and enemies
+js/persona.js   people: skinned bodies, recorded moves, faces, springs for hair and cloth
+js/bestie.js    creatures, bosses, mounts and pets; js/models.js, js/creature.js the modelling kit, weapons and props
+modelli/        the models, made by tools/atelier/
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world
 js/strega.js    Sofia's own chapter in Samarate
-js/gatti.js     Gin and Whiskey
+js/gatti.js     Gin, Whiskey and Spugna
 js/scene.js     title, opening, wedding, credits; js/festa.js the party
 js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets
 js/audio.js     music, effects, footsteps and background sounds; js/orchestra.js plays the scores in js/spartiti.js
 suoni/          recorded instruments and effects, packed by tools/suoni/prepara.py
 js/ui.js, js/data.js
-tools/          serve.mjs, playtest.mjs and its bot.js, mappa/ (the map of the story, PHP and QGIS)
+tools/          serve.mjs, playtest.mjs and its bot.js, mappa/ (the map of the story, PHP and QGIS), atelier/ (the offline model pipeline, Python and Node)
 ```
 
-When a file is added or changed, raise the version in `CACHE` and update `FILES` in `sw.js`. A new release also changes `VERSIONE` in `js/data.js`, shown on the title screen, and `package.json`.
+When a file is added or changed, raise the version in `CACHE` and update `FILES` in `sw.js`. After adding a model, list it in `modelli/elenco.json`. A new release also changes `VERSIONE` in `js/data.js`, shown on the title screen, and `package.json`.
 
 ## The map
 
@@ -185,6 +189,9 @@ PIEDI=1 npm test         # goes from town to town by road, on foot and on horseb
 
 - [Three.js](https://github.com/mrdoob/three.js): MIT licence, see `vendor/three/LICENSE`.
 - Street data in `tools/mappa/` and `js/mappa-dati.js`: © OpenStreetMap contributors, [Open Database License](https://www.openstreetmap.org/copyright), taken from the [Overture Maps](https://overturemaps.org) transportation theme.
+- Human base mesh, morph targets and skin weights: [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. Faces, hair, clothes and creatures are made by the scripts in `tools/atelier/`.
+- Recorded human animations: [Mesh2Motion](https://github.com/scottpetrovic/mesh2motion-app), CC0.
+- [meshoptimizer](https://github.com/zeux/meshoptimizer) by Arseny Kapoulkine, MIT licence: used offline to simplify the models.
 - Recorded instruments: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, CC0, and the FluidR3 GM soundfont by Frank Wen, MIT licence.
 - Recorded effects: [Kenney](https://kenney.nl), [OpenGameArt](https://opengameart.org) and [Freesound](https://freesound.org) contributors, and the SFX Kit by Wyzowl, all CC0. Details in `suoni/LICENSES.txt`.
 - Fonts [Alegreya](https://github.com/huertatipografica/Alegreya) and [Cinzel](https://github.com/NDISCOVER/Cinzel): SIL Open Font License 1.1, see `fonts/`.

@@ -3,7 +3,7 @@
 import { THREE } from './core.js';
 import { U, uTile } from './gfx.js';
 import { BESTIE, PERSONE } from './models.js';
-import { LUCE, RUMORE } from './persona.js';
+import { LUCE, RUMORE, scarica } from './persona.js';
 
 /* ---------- Archivio ---------- */
 // 24 byte a vertice: posizione, motivo, luce propria, normale, colore (+ casella ricolorabile), ossa, pesi
@@ -38,8 +38,8 @@ function monta(b) {
 const carica = n =>
   (BESTIE.archivio[n] ??= (() => {
     const a = { h: null };
-    a.p = fetch('modelli/' + n + '.bin')
-      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+    a.p = scarica(n + '.bin')
+      .then(r => r.arrayBuffer())
       .then(b => (a.h = monta(b)))
       .catch(e => {
         console.warn('creatura', n, e);

@@ -107,6 +107,20 @@ export function riprendi() {
   G.enter(n.zone, { at: n.at }).then(() => UI.toast(n.da === VERSIONE ? 'La partita riprende da qui' : `Gioco aggiornato alla versione ${VERSIONE}. La partita è salva`, '#8aff9a'));
   return true;
 }
+// il resto dei modelli si mette da parte con calma, cosi' poi si gioca anche senza rete: mai sui dati del telefono
+async function riserva() {
+  const c = navigator.connection,
+    casa = c?.type ? ['wifi', 'ethernet'].includes(c.type) : matchMedia('(pointer: fine), (display-mode: fullscreen), (display-mode: standalone)').matches;
+  if (!casa || c?.saveData || !window.caches || !navigator.serviceWorker?.controller) return;
+  try {
+    for (const f of await (await fetch('modelli/elenco.json')).json()) {
+      if (await caches.match('modelli/' + f)) continue;
+      while (document.hidden || G.B) await new Promise(r => setTimeout(r, 4000));
+      await (await fetch('modelli/' + f)).arrayBuffer();
+      await new Promise(r => setTimeout(r, 400));
+    }
+  } catch {}
+}
 export function aggiornamenti() {
   // chi mette via il telefono ritrova tutto
   const via = () => calma() && G.save(true);
@@ -133,4 +147,5 @@ export function aggiornamenti() {
   setTimeout(controlla, 4000);
   setInterval(controlla, RIPOSO);
   setInterval(prova, 1000);
+  setTimeout(riserva, 60000);
 }

@@ -1,5 +1,7 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v22';
+const CACHE = 'memories-of-eterna-3d-v23';
+// Models are large and rarely change: they live in their own cache, which survives a new release
+const MODELS = 'memories-of-eterna-modelli';
 const FILES = [
   './',
   'index.html',
@@ -9,6 +11,7 @@ const FILES = [
   'js/aggiorna.js',
   'js/ateneo.js',
   'js/audio.js',
+  'js/bestie.js',
   'js/borgo.js',
   'js/orchestra.js',
   'js/spartiti.js',
@@ -29,6 +32,7 @@ const FILES = [
   'js/models.js',
   'js/paesi.js',
   'js/pc.js',
+  'js/persona.js',
   'js/personaggi.js',
   'js/provincia.js',
   'js/scene.js',
@@ -63,6 +67,7 @@ const FILES = [
   'img/falo.jpg',
   'img/gallarate.jpg',
   'img/gianna.jpg',
+  'img/giuseppe.jpg',
   'img/jerago.jpg',
   'img/lago.jpg',
   'img/laura.jpg',
@@ -124,19 +129,42 @@ const FILES = [
   'vendor/three/three.core.js',
   'vendor/three/three.module.js',
 ];
+// the heroes; the rest is stored when first met, or in the background by js/aggiorna.js
+const HEROES = [
+  'modelli/mosse.bin',
+  'modelli/piastre.webp',
+  'modelli/rilievo.webp',
+  'modelli/ste.bin',
+  'modelli/ste.webp',
+  'modelli/riki.bin',
+  'modelli/riki.webp',
+  'modelli/fabri.bin',
+  'modelli/fabri.webp',
+  'modelli/mirko.bin',
+  'modelli/mirko.webp',
+  'modelli/pasq.bin',
+  'modelli/pasq.webp',
+  'modelli/elly.bin',
+  'modelli/elly.webp',
+  'modelli/vero.bin',
+  'modelli/vero.webp',
+  'modelli/sofia.bin',
+  'modelli/sofia.webp',
+];
+const store = url => (new URL(url).pathname.includes('/modelli/') ? MODELS : CACHE);
 // GitHub Pages lets the browser keep files for ten minutes: here every file is checked with the server, so versions never mix
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches
-      .open(CACHE)
-      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()),
+    Promise.all([
+      caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))),
+      caches.open(MODELS).then(c => c.addAll(HEROES.map(f => new Request(f, { cache: 'no-cache' })))),
+    ]).then(() => self.skipWaiting()),
   );
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
     (async () => {
-      const old = (await caches.keys()).filter(k => k !== CACHE);
+      const old = (await caches.keys()).filter(k => k !== CACHE && k !== MODELS);
       await Promise.all(old.map(k => caches.delete(k)));
       await self.clients.claim(); // js/aggiorna.js then saves, reloads and resumes, at a quiet moment
     })(),
@@ -150,7 +178,7 @@ self.addEventListener('fetch', e => {
       .then(r => {
         if (r.ok) {
           const copy = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
+          caches.open(store(e.request.url)).then(c => c.put(e.request, copy));
         }
         return r;
       })
