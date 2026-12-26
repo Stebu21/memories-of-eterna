@@ -315,6 +315,8 @@ function libreria(w, k, L, H) {
 }
 const [NORD, SUD, X] = [-5.2, 4, 8.5];
 const H = 4.4;
+// la porta dell'anticamera, accanto alla libreria, e quella chiusa, dall'altra parte della TV
+const [PA, PC] = [-6.9, 4.9];
 LAND.casa_riki = (w, k) => {
   const muro = '#ece6da',
     scuro = '#39414e';
@@ -323,54 +325,60 @@ LAND.casa_riki = (w, k) => {
   // openspace e anticamera: ognuna perde la parete dal lato della telecamera
   w.stanza = [X, (SUD - NORD) / 2, H, 0, (SUD + NORD) / 2, 0.75];
   w.stanze = [
-    [3, 1.55, H, 5.5, 5.75, 0.3],
+    [3, 1.55, H, PA + 0.6, 5.75, 0.3],
     [X, (SUD - NORD) / 2 + 0.2, H, 0, (SUD + NORD) / 2 + 0.2, 0.75],
   ];
   const zm = (SUD + NORD) / 2,
     zl = SUD - NORD;
-  k.box(X * 2, 0.1, zl + 0.3, 0, -0.09, zm + 0.15, { c: '#a87c54', p: 2, ao: 0 }).box(6, 0.1, 3.1, 5.5, -0.09, 5.75, { c: '#b8a894', p: 8, ao: 0 });
+  k.box(X * 2, 0.1, zl + 0.3, 0, -0.09, zm + 0.15, { c: '#a87c54', p: 2, ao: 0 }).box(6, 0.1, 3.1, PA + 0.6, -0.09, 5.75, { c: '#b8a894', p: 8, ao: 0 });
   for (let i = 0; i < 22; i++) k.box(0.025, 0.02, zl, -X + i * 0.81, 0, zm, { c: '#7d5838', ao: 0 });
   // muri: di fronte uno scuro, dietro il divano; gli altri chiari
   k.box(X * 2 + 0.6, H, 0.3, 0, 0, NORD - 0.15, { c: scuro, ao: 0.14 });
-  k.box(0.3, H, zl, -X - 0.15, 0, zm, { c: muro, ao: 0.14 }).box(0.3, H, zl + 3.4, X + 0.15, 0, zm + 1.7, { c: muro, ao: 0.14 });
+  k.box(0.3, H, zl, -X - 0.15, 0, zm, { c: muro, ao: 0.14 }).box(0.3, H, zl, X + 0.15, 0, zm, { c: muro, ao: 0.14 });
+  // il retro del muro, visto dall'anticamera, si perde nel buio
+  k.box(0.03, H + 0.3, zl + 0.3, -X - 0.33, 0, zm - 0.1, { c: '#000000', ao: 0 });
   // la parete della TV, col varco verso l'anticamera
-  k.box(12.6, H, 0.2, -2.2, 0, SUD + 0.1, { c: muro, ao: 0.14 }).box(2.8, H, 0.2, 7.1, 0, SUD + 0.1, { c: muro, ao: 0.14 }).box(1.6, H - 2.7, 0.2, 4.9, 2.7, SUD + 0.1, { c: muro });
-  for (const s of [-1, 1]) k.box(0.12, 2.76, 0.34, 4.9 + s * 0.82, 0, SUD + 0.1, { c: BIANCO });
-  k.box(1.76, 0.12, 0.34, 4.9, 2.7, SUD + 0.1, { c: BIANCO });
+  k.box(14.6, H, 0.2, 1.2, 0, SUD + 0.1, { c: muro, ao: 0.14 }).box(1.7, H, 0.2, -8.55, 0, SUD + 0.1, { c: muro, ao: 0.14 }).box(1.6, H - 2.7, 0.2, PA, 2.7, SUD + 0.1, { c: muro });
+  for (const s of [-1, 1]) k.box(0.12, 2.76, 0.34, PA + s * 0.82, 0, SUD + 0.1, { c: BIANCO });
+  k.box(1.76, 0.12, 0.34, PA, 2.7, SUD + 0.1, { c: BIANCO });
   // l'anta aperta contro il muro dell'anticamera
-  k.box(1.5, 2.62, 0.07, 6.5, 0.02, SUD + 0.27, { c: LEGNO, p: 2 }).sph(0.05, 7.1, 1.05, SUD + 0.36, { c: '#c8ccd2', s: 8, p: 4 });
+  k.box(1.5, 2.62, 0.07, PA + 1.6, 0.02, SUD + 0.27, { c: LEGNO, p: 2 }).sph(0.05, PA + 2.2, 1.05, SUD + 0.36, { c: '#c8ccd2', s: 8, p: 4 });
   // battiscopa, soffitto, travetti
-  k.box(X * 2, 0.14, 0.05, 0, 0, NORD + 0.03, { c: BIANCO }).box(12.6, 0.14, 0.05, -2.2, 0, SUD - 0.03, { c: BIANCO }).box(0.05, 0.14, zl, X - 0.03, 0, zm, { c: BIANCO });
-  k.box(X * 2 + 0.6, 0.3, zl + 0.4, 0, H, zm, { c: '#f2ece0' }).box(6.4, 0.3, 3.4, 5.5, H, 5.9, { c: '#f2ece0' });
+  k.box(X * 2, 0.14, 0.05, 0, 0, NORD + 0.03, { c: BIANCO }).box(14.6, 0.14, 0.05, 1.2, 0, SUD - 0.03, { c: BIANCO }).box(0.05, 0.14, zl, X - 0.03, 0, zm, { c: BIANCO });
+  k.box(X * 2 + 0.6, 0.3, zl + 0.4, 0, H, zm, { c: '#f2ece0' }).box(6.4, 0.3, 3.4, PA + 0.6, H, 5.9, { c: '#f2ece0' });
   for (let i = -3; i <= 3; i++) k.box(0.2, 0.22, zl, i * 2.6, H - 0.22, zm, { c: MORO, p: 2 });
 
-  /* L'anticamera */
-  k.box(0.3, H, 1.1, 2.35, 0, 4.7, { c: muro }).box(0.3, H, 0.75, 2.35, 0, 6.95, { c: muro }).box(0.3, H - 2.6, 1.4, 2.35, 2.6, 5.9, { c: muro }).box(6.3, H, 0.3, 5.5, 0, 7.45, { c: '#c9b79a', ao: 0.14 });
-  // la porta sul balcone
-  k.box(0.12, 2.6, 1.4, 2.36, 0, 5.9, { c: '#7a1f24', p: 2 }).box(0.16, 0.6, 0.66, 2.36, 1.55, 5.9, { c: '#ffb070', e: 0.9 }).sph(0.05, 2.48, 1.05, 6.42, { c: '#e6c15a', s: 8, p: 4 });
-  k.box(0.9, 0.03, 1.3, 3.1, 0.005, 5.9, { c: '#4a5a4a' });
-  // l'appendiabiti: assi, pomoli, giacche, una sciarpa, lo zaino dell'allenamento
-  k.at(5.6, 0, 7.28, Math.PI, () => {
-    k.box(3.2, 0.9, 0.06, 0, 1.25, 0, { c: LEGNO, p: 2 }).box(3.3, 0.06, 0.34, 0, 2.18, 0.14, { c: MORO, p: 2 });
-    for (let i = 0; i < 6; i++) k.cyl(0.03, 0.03, 0.14, -1.3 + i * 0.52, 1.94, 0.09, { c: '#c8ccd2', rx: 1.57, mid: 1, s: 8, p: 4 });
-    const giacca = (x, c, c2, h = 1) => k.box(0.42, h, 0.16, x, 1.9 - h, 0.14, { c }).box(0.13, h * 0.85, 0.14, x - 0.27, 1.84 - h * 0.85, 0.13, { c, rz: -0.07 }).box(0.13, h * 0.85, 0.14, x + 0.27, 1.84 - h * 0.85, 0.13, { c, rz: 0.07 }).box(0.03, h * 0.94, 0.17, x, 1.92 - h, 0.146, { c: c2 }).sph(0.13, x, 1.9, 0.13, { c, ky: 0.7, s: 10 });
-    giacca(-1.3, '#a8242c', '#1c1c22', 0.95);
-    giacca(-0.52, '#26262c', '#c8ccd2', 1.15);
-    giacca(0.78, '#3f5a48', '#d8b878', 0.9);
-    k.box(0.16, 0.95, 0.07, 0.24, 0.98, 0.13, { c: '#e8e0cc' }).box(0.17, 0.08, 0.08, 0.24, 1.1, 0.13, { c: '#c0392b' });
-    k.sph(0.26, 1.3, 1.45, 0.24, { c: '#2a3040', ky: 1.25, kz: 0.7, s: 14 }).box(0.3, 0.2, 0.08, 1.3, 1.26, 0.41, { c: '#3a4258' });
-    // sulla mensola cappelli e casco; sotto, la panchetta e le scarpe
-    k.sph(0.17, -0.9, 2.26, 0.14, { c: '#22242c', ky: 0.75, s: 14 }).sph(0.21, 0.9, 2.36, 0.14, { c: '#c81e26', s: 18, p: 4 }).box(0.3, 0.11, 0.06, 0.9, 2.32, 0.32, { c: '#1a2028', p: 4 });
-    k.box(2.6, 0.08, 0.42, 0, 0.42, 0.2, { c: LEGNO, p: 2 });
-    for (const s of [-1, 1]) k.box(0.08, 0.42, 0.4, s * 1.22, 0, 0.2, { c: MORO, p: 2 });
-    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) k.box(0.1, 0.09, 0.28, -0.9 + i * 0.6 + s * 0.07, 0.02, 0.22, { c: ['#c81e26', '#1c1c22', '#e8e4dc', '#4a5a6a'][i] }).box(0.1, 0.03, 0.3, -0.9 + i * 0.6 + s * 0.07, 0, 0.23, { c: '#f0ece4' });
+  /* L'anticamera, scritta come se la porta fosse a 4.9 */
+  const DA = PA - 4.9;
+  k.at(DA, 0, 0, 0, () => {
+    k.box(0.3, H, 3.6, 8.65, 0, 5.8, { c: muro, ao: 0.14 });
+    k.box(0.3, H, 1.1, 2.35, 0, 4.7, { c: muro }).box(0.3, H, 0.75, 2.35, 0, 6.95, { c: muro }).box(0.3, H - 2.6, 1.4, 2.35, 2.6, 5.9, { c: muro }).box(6.3, H, 0.3, 5.5, 0, 7.45, { c: '#c9b79a', ao: 0.14 });
+    // la porta sul balcone
+    k.box(0.12, 2.6, 1.4, 2.36, 0, 5.9, { c: '#7a1f24', p: 2 }).box(0.16, 0.6, 0.66, 2.36, 1.55, 5.9, { c: '#ffb070', e: 0.9 }).sph(0.05, 2.48, 1.05, 6.42, { c: '#e6c15a', s: 8, p: 4 });
+    k.box(0.9, 0.03, 1.3, 3.1, 0.005, 5.9, { c: '#4a5a4a' });
+    // l'appendiabiti: assi, pomoli, giacche, una sciarpa, lo zaino dell'allenamento
+    k.at(5.6, 0, 7.28, Math.PI, () => {
+      k.box(3.2, 0.9, 0.06, 0, 1.25, 0, { c: LEGNO, p: 2 }).box(3.3, 0.06, 0.34, 0, 2.18, 0.14, { c: MORO, p: 2 });
+      for (let i = 0; i < 6; i++) k.cyl(0.03, 0.03, 0.14, -1.3 + i * 0.52, 1.94, 0.09, { c: '#c8ccd2', rx: 1.57, mid: 1, s: 8, p: 4 });
+      const giacca = (x, c, c2, h = 1) => k.box(0.42, h, 0.16, x, 1.9 - h, 0.14, { c }).box(0.13, h * 0.85, 0.14, x - 0.27, 1.84 - h * 0.85, 0.13, { c, rz: -0.07 }).box(0.13, h * 0.85, 0.14, x + 0.27, 1.84 - h * 0.85, 0.13, { c, rz: 0.07 }).box(0.03, h * 0.94, 0.17, x, 1.92 - h, 0.146, { c: c2 }).sph(0.13, x, 1.9, 0.13, { c, ky: 0.7, s: 10 });
+      giacca(-1.3, '#a8242c', '#1c1c22', 0.95);
+      giacca(-0.52, '#26262c', '#c8ccd2', 1.15);
+      giacca(0.78, '#3f5a48', '#d8b878', 0.9);
+      k.box(0.16, 0.95, 0.07, 0.24, 0.98, 0.13, { c: '#e8e0cc' }).box(0.17, 0.08, 0.08, 0.24, 1.1, 0.13, { c: '#c0392b' });
+      k.sph(0.26, 1.3, 1.45, 0.24, { c: '#2a3040', ky: 1.25, kz: 0.7, s: 14 }).box(0.3, 0.2, 0.08, 1.3, 1.26, 0.41, { c: '#3a4258' });
+      // sulla mensola cappelli e casco; sotto, la panchetta e le scarpe
+      k.sph(0.17, -0.9, 2.26, 0.14, { c: '#22242c', ky: 0.75, s: 14 }).sph(0.21, 0.9, 2.36, 0.14, { c: '#c81e26', s: 18, p: 4 }).box(0.3, 0.11, 0.06, 0.9, 2.32, 0.32, { c: '#1a2028', p: 4 });
+      k.box(2.6, 0.08, 0.42, 0, 0.42, 0.2, { c: LEGNO, p: 2 });
+      for (const s of [-1, 1]) k.box(0.08, 0.42, 0.4, s * 1.22, 0, 0.2, { c: MORO, p: 2 });
+      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) k.box(0.1, 0.09, 0.28, -0.9 + i * 0.6 + s * 0.07, 0.02, 0.22, { c: ['#c81e26', '#1c1c22', '#e8e4dc', '#4a5a6a'][i] }).box(0.1, 0.03, 0.3, -0.9 + i * 0.6 + s * 0.07, 0, 0.23, { c: '#f0ece4' });
+    });
+    for (const x of [4.6, 5.6, 6.6]) w.prop(x + DA, 7.5, 0.6);
+    // in fondo, specchio e portaombrelli
+    k.box(0.06, 1.7, 0.8, X - 0.04, 0.5, 5.6, { c: MORO, p: 2 }).box(0.07, 1.56, 0.66, X - 0.05, 0.57, 5.6, { c: '#b8ccd8', e: 0.12, p: 4 }).cyl(0.17, 0.14, 0.5, 8.1, 0, 6.85, { c: '#5a5f66', s: 14, p: 4 });
+    for (const [i, c] of ['#1c1c22', '#c81e26'].entries()) k.cyl(0.035, 0.02, 0.8, 8.06 + i * 0.09, 0.12, 6.85, { c, s: 7, rz: i ? -0.12 : 0.1 });
+    w.lamps.push([5.4 + DA, 3, 5.6, '#ffdca8']);
+    k.cyl(0.3, 0.24, 0.14, 5.4, H - 0.14, 5.7, { c: '#fff0d0', e: 1.6, s: 20 });
   });
-  for (const x of [4.6, 5.6, 6.6]) w.prop(x, 7.5, 0.6);
-  // in fondo, specchio e portaombrelli
-  k.box(0.06, 1.7, 0.8, X - 0.04, 0.5, 5.6, { c: MORO, p: 2 }).box(0.07, 1.56, 0.66, X - 0.05, 0.57, 5.6, { c: '#b8ccd8', e: 0.12, p: 4 }).cyl(0.17, 0.14, 0.5, 8.1, 0, 6.85, { c: '#5a5f66', s: 14, p: 4 });
-  for (const [i, c] of ['#1c1c22', '#c81e26'].entries()) k.cyl(0.035, 0.02, 0.8, 8.06 + i * 0.09, 0.12, 6.85, { c, s: 7, rz: i ? -0.12 : 0.1 });
-  w.lamps.push([5.4, 3, 5.6, '#ffdca8']);
-  k.cyl(0.3, 0.24, 0.14, 5.4, H - 0.14, 5.7, { c: '#fff0d0', e: 1.6, s: 20 });
 
   /* A sinistra: la parete dei manga, da muro a muro e quasi fino al soffitto */
   k.at(-X + 0.2, 0, zm, 1.57, () => libreria(w, k, zl - 0.06, 3.7));
@@ -425,7 +433,7 @@ LAND.casa_riki = (w, k) => {
     else for (let i = 0; i < 4; i++) k.tor(0.22, 0.045, x - 0.3 + i * 0.2, 2.05 + (i % 2) * 0.12, NORD + 0.1, { c: i % 2 ? '#f8f4ea' : '#2f6fc0', arc: 2.6, s: 14 });
   }
 
-  /* Di fronte al divano: il mobile della TV; a destra la porta chiusa */
+  /* Di fronte al divano: il mobile della TV; di fianco la porta chiusa */
   k.at(-3.4, 0, SUD - 0.3, Math.PI, () => {
     k.box(4.4, 0.44, 0.5, 0, 0.12, 0, { c: '#2c313a' }).box(4.5, 0.05, 0.54, 0, 0.56, 0, { c: LEGNO, p: 2 });
     for (let i = 0; i < 4; i++) k.box(1.04, 0.36, 0.03, -1.63 + i * 1.086, 0.16, 0.25, { c: i % 3 ? '#1c2028' : '#e8e2d6' });
@@ -438,7 +446,7 @@ LAND.casa_riki = (w, k) => {
     for (const x of [-1.75, -1.4]) k.box(0.18, 0.05, 0.1, x, 0.61, 0.1, { c: x < -1.5 ? '#26262c' : '#c81e26', ry: x }).sph(0.045, x - 0.08, 0.63, 0.13, { c: '#26262c', s: 8 }).sph(0.045, x + 0.08, 0.63, 0.13, { c: '#26262c', s: 8 });
   });
   for (let x = -5.4; x < -1.3; x += 0.7) w.prop(x, SUD, 0.62);
-  k.box(1.5, 2.72, 0.1, -7.1, 0, SUD - 0.03, { c: BIANCO }).box(1.2, 2.55, 0.14, -7.1, 0, SUD - 0.05, { c: LEGNO, p: 2 }).box(0.86, 0.95, 0.17, -7.1, 1.4, SUD - 0.05, { c: '#7a5030', p: 2 }).box(0.86, 0.9, 0.17, -7.1, 0.3, SUD - 0.05, { c: '#7a5030', p: 2 }).sph(0.05, -6.62, 1.05, SUD - 0.17, { c: '#e6c15a', s: 8, p: 4 });
+  k.box(1.5, 2.72, 0.1, PC, 0, SUD - 0.03, { c: BIANCO }).box(1.2, 2.55, 0.14, PC, 0, SUD - 0.05, { c: LEGNO, p: 2 }).box(0.86, 0.95, 0.17, PC, 1.4, SUD - 0.05, { c: '#7a5030', p: 2 }).box(0.86, 0.9, 0.17, PC, 0.3, SUD - 0.05, { c: '#7a5030', p: 2 }).sph(0.05, PC - 0.48, 1.05, SUD - 0.17, { c: '#e6c15a', s: 8, p: 4 });
   k.box(1.5, 2.1, 0.05, 1.3, 1.2, SUD - 0.02, { c: '#1c1a20' }).box(1.36, 1.96, 0.06, 1.3, 1.27, SUD - 0.03, { c: '#e0d4b8' });
   for (const [x, y, c] of [[0.95, 2.5, '#c81e26'], [1.65, 2.5, '#2f6fc0'], [0.95, 1.6, '#3f8a5a'], [1.65, 1.6, '#e6a030']]) k.sph(0.24, x, y, SUD - 0.07, { c, kz: 0.1, s: 20 }).sph(0.1, x, y, SUD - 0.09, { c: '#f8f4ea', kz: 0.15, s: 14 });
 
@@ -553,7 +561,7 @@ export function dentroDaRiki(ST) {
         if (ha('fabri')) await d.say('Fabri', 'Lo dicevi anche dieci minuti fa.');
       }),
   });
-  T(-7.1, 3.3, { r: 1.3, label: 'Prova la porta', fn: () => UI.talk(null, d => d.say('Riki', 'Di là c’è il resto della casa. E non ho ancora messo in ordine.')) });
+  T(PC, 3.3, { r: 1.3, label: 'Prova la porta', fn: () => UI.talk(null, d => d.say('Riki', 'Di là c’è il resto della casa. E non ho ancora messo in ordine.')) });
   T(4.5, -0.3, {
     r: 1.9, label: 'Siediti all’isola',
     fn: () =>
