@@ -51,7 +51,7 @@ const FUORI = {
   accademia: ['varese', [0, -50, 0], 'Esci in città', 19.6, 3],
   officina: ['gallarate', [24.5, -6, -1.57], 'Esci in piazza', 6.3, 2.7],
   casa_ste: ['vedano', [20, 22.5, -2.4], 'Esci in giardino', 4.9, 2],
-  casa_riki: ['vedano', RIKI.fuori, 'Esci sul balcone', [3.1, 5.8], 1.5],
+  casa_riki: ['vedano', RIKI.fuori, 'Esci sul balcone', [-8.7, 5.8], 1.5],
   casa_sofy: ['samarate', [20, 22.5, -2.4], 'Esci in giardino', 5, 2],
   caffe: ['castiglione', [-18.4, -19.2, 0.77], 'Esci in piazza', 5, 2],
   casa_pasq: ['castiglione', [-23.2, -12.6, 1], 'Esci in piazza', 5, 2],
@@ -1501,7 +1501,7 @@ export const STORY = {
     const pc = nextGoal(f) === 'officina_vero';
     if (id === 'officina') return pc ? { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'Officine Scavello', d: 'Uscite in piazza', p: [0, 6.3] };
     if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Scaldatevi al camino, poi uscite', p: [0, 4.9] };
-    if (id === 'casa_riki') return { t: 'La casa di Riki', d: 'Date un’occhiata alla libreria, poi uscite', p: [3.1, 5.8] };
+    if (id === 'casa_riki') return { t: 'La casa di Riki', d: 'Date un’occhiata alla libreria, poi uscite', p: [-8.7, 5.8] };
     if (id === 'casa_sofy') return { t: 'La casa dei genitori di Sofia', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'casa_pasq') return { t: 'La casa di Pasq e Laura', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'caffe') return { t: 'Caffè Lucioni', d: 'Un caffè da Gianna, poi in piazza', p: [0, 5] };
