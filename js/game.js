@@ -1,5 +1,5 @@
 // Motore di gioco: scena, telecamera, giocatore, nemici in giro, compagni. Le battaglie sono in turni.js.
-import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, altezza } from './core.js';
+import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, altezza, altezzaUI } from './core.js';
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
 import { build, Kit } from './models.js';
@@ -129,8 +129,17 @@ export const G = (window.ETERNA = {
       Object.assign(this.set, JSON.parse(localStorage.getItem('eterna3d.opzioni') || '{}'));
     } catch {}
     this.applySet();
+    document.documentElement.classList.toggle('icona', !!navigator.standalone);
     addEventListener('resize', () => this.resize());
     this.resize();
+    // dall'icona su iPhone la misura giusta arriva in ritardo, a volte senza avvisare
+    if (navigator.standalone) {
+      const misura = () => this.misure !== [innerWidth, altezza(), altezzaUI()].join() && this.resize();
+      visualViewport?.addEventListener('resize', misura);
+      addEventListener('pageshow', misura);
+      addEventListener('scroll', () => scrollTo(0, 0));
+      setInterval(misura, 1000);
+    }
     this.input(canvas);
     let last = performance.now(),
       acc = 0,
@@ -180,7 +189,13 @@ export const G = (window.ETERNA = {
     const w = innerWidth,
       h = altezza(),
       d = Math.min(devicePixelRatio || 1, [0.8, 1, 1.5][this.set.q]) * this.scale;
-    document.documentElement.style.setProperty('--h', h + 'px');
+    const R = document.documentElement,
+      u = altezzaUI();
+    this.misure = [w, h, u].join();
+    R.style.setProperty('--h', h + 'px');
+    R.style.setProperty('--u', u + 'px');
+    // se manca un pezzo in fondo, il margine per la barra di iPhone e' gia' quasi tutto li'
+    R.classList.toggle('corto', h > u);
     this.r.setPixelRatio(1);
     this.r.setSize(Math.max(2, (w * d) | 0), Math.max(2, (h * d) | 0), false);
     this.cam.aspect = w / h;
