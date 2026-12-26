@@ -525,7 +525,7 @@ const TAVOLINI = [[6.4, 6.6], [-6.8, 5.4], [-7.4, -4.2], [6.8, -6.2], [2.4, 9.8]
 // un visitatore qualunque: stesso taglio, colori suoi
 const TINTE = ['#8a5a9a', '#c8643c', '#3f7a6a', '#4a5f8a', '#b8864a', '#a83a4a', '#5f7a3f', '#d8a86a', '#2f4f6a', '#7a4a3a', '#c88aa8', '#6a6a7a'],
   CAPELLI = ['#1c1512', '#4a2e1e', '#7a4a24', '#2a2018', '#a87a4a', '#5a3420', '#b8b0a8'],
-  BASI = ['passante1', 'passante2', 'commessa', 'passante3', 'dama', 'anziano', 'studentessa', 'mario', 'cinzia', 'autista', 'nonna', 'sarto'];
+  BASI = ['passante1', 'passante2', 'commessa', 'passante3', 'dama', 'anziano', 'studentessa', 'allievo', 'contadina', 'autista', 'nonna', 'sarto'];
 const visita = (i, o) => ({ ...LOOKS[BASI[i % BASI.length]], coat: TINTE[(i * 5) % TINTE.length], hair: CAPELLI[(i * 3) % CAPELLI.length], weapon: 0, apron: 0, cape: 0, ...(i % 3 ? {} : { hat: 0 }), calice: 1, ...o });
 let folla = [],
   giro = [],

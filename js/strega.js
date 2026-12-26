@@ -156,6 +156,7 @@ export async function aCasa(STORY) {
     return { p: new THREE.Vector3(0, 0, -2.5) };
   }, () => ({ x: 0, z: -1.6, a: 0.95, r: 5.6, h: 2.2, y: 1.3 }), STREGA.casa);
   F().strega_casa = 1;
+  P.p.set(2.9, 0, 0.1);
   P.yaw = 0;
   G.yaw = Math.PI;
   G.save(true);
