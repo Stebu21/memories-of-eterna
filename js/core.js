@@ -57,10 +57,11 @@ export const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const col = h => new THREE.Color(h);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
-// Altezza vera dello schermo. Aperto dall'icona su iPhone il browser si dimentica la striscia dell'orologio,
-// e in fondo resterebbe una fascia nera.
+// Aperto dall'icona su iPhone il browser si dimentica la striscia dell'orologio: la pagina finisce prima dello schermo.
+// La scena arriva comunque fino in fondo; comandi e testi restano in altezzaUI, la parte che si vede di sicuro.
 export const altezza = () => {
   const h = innerHeight,
     s = innerHeight > innerWidth ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   return navigator.standalone && s > h && s - h < 100 ? s : h;
 };
+export const altezzaUI = () => innerHeight;

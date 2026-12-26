@@ -1,5 +1,5 @@
 // Interfaccia: HUD, dialoghi, pannelli, botteghe.
-import { THREE, clamp, esc, sleep, altezza } from './core.js';
+import { THREE, clamp, esc, sleep, altezza, altezzaUI } from './core.js';
 import { G } from './game.js';
 import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem, POSTO, confronto, pregio } from './data.js';
 import { STORY, paeseDi } from './storia.js';
@@ -310,10 +310,10 @@ export const UI = {
         y = s.y - 16;
       if (!s.v) {
         x = innerWidth - x;
-        y = altezza() * 0.8;
+        y = altezzaUI() * 0.8;
       }
       x = clamp(x, 60, innerWidth - 60);
-      y = clamp(y, 90, altezza() - 130);
+      y = clamp(y, 90, altezzaUI() - 130);
       E.wp.hidden = d < 6;
       E.wp.style.transform = `translate(${x}px,${y}px)`;
       if (E.wd !== d) E.wp.textContent = (E.wd = d) + ' passi';
