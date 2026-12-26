@@ -1133,6 +1133,8 @@ export const LAND = {
   },
   daverio(w, k) {
     const open = w.Z.day;
+    // niente alberi dentro la chiesa, il campanile e la villa
+    w.solidi.push([0, -32, 9], [0, -44, 9], [13.5, -34, 3], [-87, -29, 7], [-74, -29, 8], [-61, -29, 7]);
     k.at(0, 0, -25, 0, () => {
       for (let i = 0; i < 3; i++) k.box(13 - i * 0.8, 0.22, 1.2, 0, i * 0.2 - 0.05, 3.4 - i * 0.8, { c: '#d8ccb8' });
       k.at(0, 0.5, 0, 0, () => facciata(w, k, 16, 12.5, { c: '#f4e6c6', c2: '#d9b890', open, pg: 2, ph: 4, vetro: '#ffd07a' }));
@@ -1238,7 +1240,7 @@ export const LAND = {
           k.tor(1.1, 0.18, s * 8.9, 8.3, zz, { c: '#e0c8a0', ry: 1.57, arc: Math.PI, s: 14 });
           for (let q = 0; q < 4; q++) for (let e = 0; e < 2; e++) k.box(0.3, 1.1, 0.94, s * 9.05, 4 + q * 1.12, zz - 0.48 + e * 0.96, { c: c[(i + q * 2 + e * 3) % 6], e: 0.95 });
           raggio(w, s * 8.6, 7, zz, s, c[i % 6]);
-          for (let b = 0; b < 6; b++) k.sph(0.16, s * 4.95, 1.14 + 0.05 * S(b * 2), 12.6 - i * 3.6 + (b - 2.5) * 0.12, { c: ['#fff', '#ffd6e0', '#f6e2a0'][b % 3], s: 6 });
+          for (let b = 0; b < 6; b++) k.corolla(0.15, s * 4.95, 1.14 + 0.05 * S(b * 2), 12.6 - i * 3.6 + (b - 2.5) * 0.12, { c: ['#fff', '#ffd6e0', '#f6e2a0'][b % 3], s: 6 });
         }
       }
       for (let i = 0; i < 7; i++) {
@@ -1253,7 +1255,7 @@ export const LAND = {
     for (const s of [-1, 1]) {
       k.cyl(0.05, 0.12, 0.5, s * 1.6, 1.67, -22.6, { c: '#d9a83c' }).cyl(0.05, 0.05, 0.6, s * 1.6, 2.1, -22.6, { c: '#fffbe8' }).sph(0.07, s * 1.6, 2.78, -22.6, { c: '#ffd070', e: 3, ky: 1.6 });
       k.cyl(0.5, 0.35, 1.1, s * 3.9, 0.5, -21.4, { c: '#e8dcc4' });
-      for (let i = 0; i < 18; i++) k.sph(0.2, s * 3.9 + (w.r() - 0.5) * 1.2, 1.7 + w.r() * 1.1, -21.4 + (w.r() - 0.5) * 1, { c: w.r.pick(['#ffffff', '#ffd6e0', '#f0a0b8', '#f6e2a0', '#5f9a48']), s: 7 });
+      mazzo(w, k, s * 3.9, 1.55, -21.4, 0.62, 1.1, 46);
       k.cyl(0.4, 0.45, 9, s * 5.4, 0.4, -27.6, { c: '#f8f0dc', s: 12 }).box(1.2, 0.4, 1.2, s * 5.4, 9.3, -27.6, { c: '#d9a83c' });
 
     }

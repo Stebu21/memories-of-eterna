@@ -290,6 +290,64 @@ export class Kit {
     }
   }
   // chioma: un cuore scuro e tanti ciuffi di foglie rivolti in fuori
+  // una corolla vera: tre giri di petali a coppa attorno al bocciolo, girata verso l'alto e un po' a caso
+  corolla(r, x, y, z, o = {}) {
+    const g = geo('corolla', () => {
+      const P = [],
+        F = [];
+      for (const [n, a0, r0, r1, h0, h1, l] of [[5, 0, 0.1, 1, -0.12, 0.3, 0.62], [5, 0.63, 0.08, 0.72, 0, 0.55, 0.5], [3, 0.3, 0.04, 0.34, 0.1, 0.66, 0.36]])
+        for (let i = 0; i < n; i++) {
+          const a = a0 + (i * TAU) / n,
+            c = Math.cos(a),
+            s = Math.sin(a),
+            k = P.length / 3,
+            v = (q, t, h) => P.push(c * q - s * t, h, s * q + c * t);
+          v(r0, -l * 0.35, h0);
+          v(r0, l * 0.35, h0);
+          v(lerp(r0, r1, 0.66), -l, h0 + (h1 - h0) * 0.55);
+          v(lerp(r0, r1, 0.66), l, h0 + (h1 - h0) * 0.55);
+          v(r1, 0, h1);
+          F.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
+        }
+      const q = new THREE.BufferGeometry();
+      // due facce per petalo: si vede anche da sotto
+      const m = P.length / 3;
+      q.setAttribute('position', new THREE.Float32BufferAttribute([...P, ...P], 3));
+      q.setIndex([...F, ...F.map((_, i) => F[i - (i % 3) + 2 - (i % 3)] + m)]);
+      q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(m * 4), 2));
+      q.computeVertexNormals();
+      return q;
+    });
+    const R = this.r,
+      c = new THREE.Color(o.c),
+      l = 0.86 + R() * 0.3;
+    c.multiplyScalar(l);
+    return this.add(g, r, r, r, x, y, z, { ao: 0.3, ry: R() * TAU, ...o, c });
+  }
+  // un ciuffo di foglie lanceolate
+  foglie(r, x, y, z, o = {}) {
+    const g = geo('foglie', () => {
+      const P = [],
+        F = [];
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4,
+          e = 0.15 + 0.75 * ((i * 0.37) % 1),
+          d = new THREE.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)),
+          t = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)),
+          k = P.length / 3;
+        for (const [q, s, h] of [[0.05, 0, 0], [0.55, -0.24, 0.06], [0.55, 0.24, 0.06], [1.15, 0, -0.08]]) P.push(d.x * q + t.x * s, d.y * q + h, d.z * q + t.z * s);
+        F.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      }
+      const q = new THREE.BufferGeometry(),
+        m = P.length / 3;
+      q.setAttribute('position', new THREE.Float32BufferAttribute([...P, ...P], 3));
+      q.setIndex([...F, ...F.map((_, i) => F[i - (i % 3) + 2 - (i % 3)] + m)]);
+      q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(m * 4), 2));
+      q.computeVertexNormals();
+      return q;
+    });
+    return this.add(g, r, r, r, x, y, z, { ao: 0.45, ry: this.r() * TAU, ...o });
+  }
   fronda(r, x, y, z, o) {
     const kx = o.kx || 1,
       ky = o.ky || 1,

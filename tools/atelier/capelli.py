@@ -73,12 +73,24 @@ def pettina(t,stile,g,o):
             alto=sm(.25,.95,p[1]); 
             if stile=='normali': v=np.array([.55+.25*p[0],.10,.62])*alto+np.array([np.sign(p[0])*.1,-1,-.18])*(1-alto); L=.34+.52*alto; of=.05+.17*alto*vol
             elif stile=='sfumati': v=np.array([-.75,.35,.25-.5*alto]); L=.30+.42*alto; of=.05+.24*alto*vol
-            else: v=np.array([-.35+.3*p[0],.18,.75])*alto+np.array([0,-1,-.15])*(1-alto); L=.26+.36*alto; of=.045+.14*alto*vol
+            else: v=np.array([-.35+.3*p[0],.18,.75])*alto+np.array([0,-1,-.15])*(1-alto); L=(.26+.36*alto)*o.get('corto',1); of=.045+.14*alto*vol
             # il ciuffo davanti si alza
             fr=sm(-.55,-.2,p[2])*alto; v=v+np.array([.15,.62,-.75])*fr*(1.0 if stile!='corti' else .7); of+=.10*fr*vol; v=v+g.normal(size=3)*.20
             d=tangente(v,nn)+nn*(.45*alto+.25*fr)
             P,N=ciocca(t,p,nn,d,L*g.uniform(.8,1.2),of*g.uniform(.75,1.25),lambda q,n,u,v=v:tangente(v,n)*.5,grav=.05+.2*(1-alto),inerzia=.8,passo=.07)
             metti(P,N,.15*g.uniform(.75,1.15)*(.7+.3*alto),k=7,sp=.40,punta=1.15,lati=5)
+    if stile=='indietro':
+        # pettinati all'indietro, un po' lunghi sulla nuca
+        for p,nn in radici(t,135,g,o,filtro=lambda p:p[1]>.05 or p[2]<-1.45):
+            alto=sm(.25,.95,p[1]); fr=sm(-.55,-.2,p[2])*alto; lat=np.sign(p[0])*min(1,abs(p[0])*3)
+            v=np.array([.10*lat+.12,.10,-1.])*alto+np.array([.03*lat,-.62,-.85])*(1-alto)+np.array([.1,.55,.1])*fr+g.normal(size=3)*.09; L=.62+.50*alto; of=.06+.15*alto*vol+.09*fr*vol
+            P,N=ciocca(t,p,nn,tangente(v,nn)+nn*(.25*alto+.35*fr),L*g.uniform(.85,1.2),of*g.uniform(.8,1.2),lambda q,n,u,v=v:tangente(np.array([v[0]*.6,-.25-.5*u,-.8]),n)*.55,grav=.10,inerzia=.8,passo=.08); metti(P,N,.16*g.uniform(.8,1.15),k=8,sp=.34,punta=.8,lati=5)
+    if stile=='ricci':
+        # ricci corti e vaporosi
+        for p,nn in radici(t,175,g,o,filtro=lambda p:p[1]>.0 or p[2]<-1.35):
+            alto=sm(.1,.95,p[1]); a=g.uniform(0,2*np.pi); fr=sm(-.55,-.2,p[2])*alto
+            v=np.array([np.cos(a)*.7+.25,np.sin(a)*.4+.15,.25*np.sin(a*1.7)-.15])*alto+np.array([np.sign(p[0])*.12,-.85,-.25+.3*np.sin(a)])*(1-alto)+np.array([.35,.15,.45])*fr; L=.62+.28*alto; of=.13+.20*alto*vol
+            P,N=ciocca(t,p,nn,tangente(v,nn)+nn*(.75+.2*alto),L*g.uniform(.8,1.25),of*g.uniform(.6,1.4),lambda q,n,u,v=v:tangente(v,n)*.5+np.array([0,-.25*u,0]),grav=.12,inerzia=.75,passo=.05,ricci=.085,freq=11,fase=a); metti(P,N,.13*g.uniform(.8,1.2),k=13,sp=.45,punta=.7,lati=5)
     if stile in('coda','raccolti','chignon','treccia'):
         nodo=np.array({'coda':[0,.62,-2.18],'raccolti':[0,.30,-2.2],'chignon':[0,1.05,-1.75],'treccia':[0,-.55,-1.95]}[stile])
         for p,nn in radici(t,60,g,o):
@@ -147,10 +159,10 @@ def suddividi(P,F,d):
     return P2,np.concatenate([np.stack(q,1) for q in((a,x,z),(x,b,y),(z,y,c_),(x,y,z))]),d2
 def calotta(t,TB,stile,o):
     """guscio liscio sotto le ciocche: niente cuoio in vista, righe della tinta che seguono il pettine"""
-    P=t.P; d=cuoio(P,t.m,{**o,'_d':1}); ore=t.m['orec']; F=TB[(d[TB].max(1)>-.04)&(ore[TB].max(1)<np.where((P[TB][:,:,2].max(1)<-1.12)&(stile in('corti','sfumati','normali','stempiato')),.45,.10))&(P[TB][:,:,1].max(1)>-1.05)&~((np.abs(P[TB][:,:,0]).max(1)>.77)&(P[TB][:,:,1].min(1)<.42)&(P[TB][:,:,2].max(1)>-1.65)&(stile in('corti','sfumati','normali','stempiato')))&~((P[TB][:,:,1].min(1)<.5)&(P[TB][:,:,2].max(1)>-.42))]
+    P=t.P; d=cuoio(P,t.m,{**o,'_d':1}); ore=t.m['orec']; F=TB[(d[TB].max(1)>-.04)&(ore[TB].max(1)<np.where((P[TB][:,:,2].max(1)<-1.12)&(stile in('corti','sfumati','normali','stempiato','indietro','ricci')),.45,.10))&(P[TB][:,:,1].max(1)>-1.05)&~((np.abs(P[TB][:,:,0]).max(1)>.77)&(P[TB][:,:,1].min(1)<.42)&(P[TB][:,:,2].max(1)>-1.65)&(stile in('corti','sfumati','normali','stempiato','indietro','ricci')))&~((P[TB][:,:,1].min(1)<.5)&(P[TB][:,:,2].max(1)>-.42))]
     P,F,d=suddividi(P,F,d); TB=F
     u,F2=np.unique(F,return_inverse=True); F2=F2.reshape(-1,3); Q=P[u]; n=normali(P,F)[u]; n=n*.45+(Q-C0)/np.linalg.norm(Q-C0,axis=1,keepdims=True)*.55; n/=np.linalg.norm(n,axis=1,keepdims=True)
-    al=sm(.2,1.,Q[:,1]); vol=o.get('vol',1.); of={'normali':.05+.13*al*vol,'corti':.04+.09*al*vol,'sfumati':.028+.16*sm(.45,.9,Q[:,1])*vol,'stempiato':.03+0*al,'chierica':.045+0*al,'coda':.05+.07*al*vol,'raccolti':.05+.10*al*vol,'chignon':.05+.09*al*vol,'treccia':.05+.09*al*vol}.get(stile,.09+.17*al*vol)
+    al=sm(.2,1.,Q[:,1]); vol=o.get('vol',1.); of={'normali':.05+.13*al*vol,'corti':.04+.09*al*vol,'sfumati':.028+.16*sm(.45,.9,Q[:,1])*vol,'indietro':.05+.13*al*vol,'ricci':.09+.17*al*vol,'stempiato':.03+0*al,'chierica':.045+0*al,'coda':.05+.07*al*vol,'raccolti':.05+.10*al*vol,'chignon':.05+.09*al*vol,'treccia':.05+.09*al*vol}.get(stile,.09+.17*al*vol)
     r=sm(-.02,.24,d[u]); V=Q+n*((of*r-.015*(1-r)))[:,None]
     x,y,z=Q.T
     if stile in('coda','raccolti','chignon','treccia'):
@@ -158,6 +170,7 @@ def calotta(t,TB,stile,o):
     elif stile in('lunghi','mossi','chioma','lisci'):
         rg=o.get('riga',.22)*sm(-1.6,-.6,z); uu=(z+2.3-.55*np.abs(x-rg))/2.6*.62; vv=.10+np.clip(np.abs(np.arctan2(x-rg,y+.4))/2.4,0,.9)
         V=V-n*(.10*np.exp(-((x-rg)/.07)**2)*al*vol)[:,None]
+    elif stile=='indietro': uu=(x*.55+.12*np.sign(x)*np.maximum(0,.6-y)+2); vv=.15+.6*np.clip((z+.3)/-2,0,1)
     else: uu=(np.arctan2(x,z+1.0)/np.pi+1)*1.4; vv=.15+.6*np.clip((1.2-y)/2,0,1)
     F2=F2[:, [0,1,2]]; nn=normali(V,F2); nn=nn*.6+n*.4; nn/=np.linalg.norm(nn,axis=1,keepdims=True)
     # cucitura: u ripetuta a specchio dentro la fascia

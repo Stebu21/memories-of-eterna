@@ -425,16 +425,17 @@ export class Persona {
     if (o.bouquet)
       inMano('r', k => {
         k.cyl(0.02, 0.028, 0.17, 0, -0.1, 0, { c: '#5a8a4a', s: 9 }).cyl(0.031, 0.026, 0.05, 0, -0.03, 0, { c: '#fbf4ea', s: 12 });
-        const C = ['#ff9a3a', '#7a9aff', '#ffb0a0', '#ff8a2a', '#5a4ad8', '#fff2e0'];
+        const C = ['#ff9416', '#ff7d0e', '#ffa62a', '#ffc24a'],
+          L = ['#a9a8ea', '#9298e0', '#b9b2ee'];
         for (let i = 0; i < 20; i++) {
           const a = i * 2.4,
-            d = Math.sqrt(i / 20) * 0.1,
+            d = Math.sqrt(i / 20) * 0.115,
             y = 0.13 - d * d * 5;
-          for (let j = 0; j < 5; j++) k.sph(0.015, S(a) * d + S(j * 1.256) * 0.014, y, Math.cos(a) * d + Math.cos(j * 1.256) * 0.014, { c: C[i % 6], ky: 0.75, s: 7 });
+          for (let j = 0; j < 5; j++) k.sph(0.018, S(a) * d + S(j * 1.256) * 0.017, y, Math.cos(a) * d + Math.cos(j * 1.256) * 0.017, { c: S(a) * d < -0.035 ? L[i % 3] : C[i % 4], ky: 0.75, s: 7 });
           k.sph(0.009, S(a) * d, y + 0.01, Math.cos(a) * d, { c: '#fff0b0', s: 6 });
         }
         for (let i = 0; i < 9; i++) k.box(0.022, 0.075, 0.006, S(i * 0.7) * 0.1, 0.03, Math.cos(i * 0.7) * 0.1, { c: i % 2 ? '#6a9a56' : '#4f7f44', ry: i * 0.7, rx: 0.6 });
-        for (const x of [-1, 1]) k.box(0.012, 0.17, 0.004, x * 0.012, -0.2, 0.028, { c: '#fff6ea', rz: x * 0.1 });
+        for (const x of [-1, 1]) k.box(0.012, 0.17, 0.004, x * 0.012, -0.2, 0.028, { c: '#93a6dc', rz: x * 0.1 });
       }, { punto: [-0.055, -0.2, 0.25], due: 1 });
     if (o.lanterna)
       inMano('l', k => {
@@ -473,10 +474,78 @@ export class Persona {
     if (o.rings) for (let i = 0; i < 3; i++) appendi('spine_02', k => k.tor(0.7 + i * 0.12, 0.012, 0, 0, 0, { c: o.trim || '#d9a83c', e: 1.1, s: 60 }).tor(0.7 + i * 0.12, 0.02, 0, 0, 0, { c: '#fff0c0', e: 1.6, s: 10, arc: 0.5 }), [0, 0.05, 0], { gira: [0.5 + i * 0.35, 0.8 - i * 0.5, 0.3 * i], giro: i * 1.1 });
     for (const a of this.acc) if (a.giro) a.nodo.rotation.set(a.giro, a.giro * 0.7, 0);
     if (o.ali && !o.golem) this.mettiAli(o.ali);
+    if (o.velo) this.mettiVelo();
     if (o.bimboInBraccio) {
       this.figlio = new Persona({ mod: 'edo', drago: 1, bimbo: 1, umore: 0.6 });
       this.inner.add(this.figlio.group);
     }
+  }
+  // velo da sposa: tulle trasparente che parte dalla nuca, scende dietro le spalle e finisce in uno strascico
+  mettiVelo() {
+    const na = 24,
+      nl = 18,
+      g = new THREE.BufferGeometry(),
+      F = [],
+      C = new Float32Array((na + 1) * (nl + 1) * 4);
+    for (let j = 0, k = 0; j <= nl; j++)
+      for (let i = 0; i <= na; i++, k++) {
+        const orlo = Math.max(Math.abs((i / na) * 2 - 1) ** 24, (j / nl) ** 30);
+        C.set([1, 1, 1, 0.3 + 0.5 * orlo + 0.14 * (0.5 + 0.5 * S(i * 1.9)) + 0.25 * (1 - j / nl) ** 8], k * 4);
+        if (j < nl && i < na) F.push(k, k + 1, k + na + 1, k + 1, k + na + 2, k + na + 1);
+      }
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((na + 1) * (nl + 1) * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(C, 4));
+    g.setIndex(F);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#f4f4f8', emissive: '#55565c', vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    m.frustumCulled = false;
+    this.inner.add(m);
+    this.velo = { m, na, nl, scia: new THREE.Vector3(), qui: null };
+    (this.extra ??= []).push(m);
+  }
+  muoviVelo(dt) {
+    const { m, na, nl, scia } = this.velo,
+      I = this.h.ix,
+      T = this.X[I.head],
+      q = this.W[I.head],
+      P = m.geometry.attributes.position,
+      A = P.array,
+      M = this.inner.matrixWorld,
+      ora = v0.setFromMatrixPosition(M);
+    // la stoffa resta un poco indietro rispetto a chi cammina
+    this.velo.qui ??= ora.clone();
+    v1.copy(this.velo.qui).sub(ora).divideScalar(Math.max(dt, 0.008));
+    if (v1.length() > 12) v1.set(0, 0, 0);
+    this.velo.qui.copy(ora);
+    v1.applyQuaternion(q0.setFromRotationMatrix(m0.extractRotation(M)).invert()).multiplyScalar(0.1);
+    scia.lerp(v1, Math.min(1, dt * 3));
+    for (let j = 0, k = 0; j <= nl; j++) {
+      const t = j / nl,
+        su = Math.max(0, 1 - t * 5),
+        giu = clamp((t - 0.12) / 0.88);
+      for (let i = 0; i <= na; i++, k += 3) {
+        const u = (i / na) * 2 - 1,
+          a = u * (1.5 - 0.35 * giu),
+          r = 0.045 + 0.105 * Math.sqrt(clamp(t * 11)) + 0.055 * clamp(t * 5 - 0.5) + 0.17 * giu,
+          piega = 0.016 * S(u * 21 + 1) * clamp(t * 3) * (0.5 + giu);
+        const y = 0.142 - 0.03 * u * u * clamp(t * 8);
+        let x = S(a) * (r + piega),
+          z = -0.02 - Math.cos(a) * (r + piega);
+        v2.set(x, y, z);
+        if (su) v3.copy(v2).applyQuaternion(q);
+        else v3.copy(v2);
+        v2.lerp(v3, su).add(T);
+        const h0 = T.y + 0.142;
+        let yy = v2.y - Math.max(0, t - 0.03) * (h0 + 0.3),
+          zz = v2.z - 0.12 * giu * giu + S(this.t * 1.1 + u * 2 + t * 4) * 0.012 * giu + scia.z * giu;
+        const terra = 0.02 + 0.006 * (S(u * 21) + 1);
+        if (yy < terra) ((zz -= (terra - yy) * 0.9), (yy = terra));
+        A[k] = v2.x + S(this.t * 0.9 + t * 5) * 0.01 * giu + scia.x * giu;
+        A[k + 1] = yy;
+        A[k + 2] = zz;
+      }
+    }
+    P.needsUpdate = true;
+    m.geometry.computeVertexNormals();
   }
   // ali di vetro: due vele per lato, con le nervature che brillano
   mettiAli(c) {
@@ -855,6 +924,7 @@ export class Persona {
     if (this.acc) this.reggi(s, dt);
     this.viso(s, dt);
     this.molle(dt);
+    if (this.velo) this.muoviVelo(dt);
   }
   // dita chiuse sull'arma, sguardo, respiro
   ritocchi(s) {
