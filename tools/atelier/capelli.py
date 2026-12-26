@@ -124,9 +124,13 @@ def pettina(t,stile,g,o):
             v=np.array([lato*1.0,-.25,-.35-.55*davanti])*alto+np.array([lato*.25,-1,-.30-.65*davanti])*(1-alto)
             def fl(q,n,u,v=v,lato=lato,da=davanti):
                 a=sm(.35,1.0,q[1]); w=np.array([lato*1.0,-.3,-.30-.5*da])*a+np.array([lato*.12*(q[1]>-.3),-1,(-.45 if q[1]>-.5 else .0)])*(1-a); return tangente(w,n)*.75 if q[1]>-.6 else np.zeros(3)
-            Lc=(Lm+.9*sm(.0,1.1,p[1]))*g.uniform(.80,1.06); of=(.07+.17*vol*g.uniform(.35,1.)+.10*alto*vol)
+            if stile=='lisci':   # una tenda liscia, pari in fondo, che cade dietro le spalle
+                dt_=sm(-.95,-1.45,p[2])
+                def fl(q,n,u,v=v,lato=lato,da=davanti,dt_=dt_):
+                    a=sm(.35,1.0,q[1]); w=np.array([lato*1.0,-.3,-.45-.35*da])*a+np.array([lato*(.16 if q[1]>-.2 else .05)*(1-dt_),-1,-.45+.35*da*(abs(q[0])>.5)])*(1-a); return tangente(w,n)*.75 if q[1]>-.8 else np.array([lato*.06*(1-dt_)-.05*q[0]*dt_,0,-.04-.42*dt_*(q[1]>-2.1)])
+            Lc=(Lm+.9*sm(.0,1.1,p[1]))*(g.uniform(.95,1.03) if stile=='lisci' else g.uniform(.80,1.06)); of=(.07+.17*vol*g.uniform(.35,1.)+.10*alto*vol)
             P,N=ciocca(t,p,nn,tangente(v,nn)+nn*(.35*alto+.45*davanti*alto)*vol,Lc,of,fl,grav=.22,inerzia=.72,passo=.13,ricci=ric*g.uniform(.7,1.3),freq=o.get('freq',4.2),fase=np.sign(p[0])*.6+p[2]*1.2+g.uniform(-.35,.35))
-            metti(P,N,o.get('w',.27)*g.uniform(.7,1.2),k=o.get('k',15),sp=.30,punta=.95,lati=5)
+            metti(P,N,o.get('w',.27)*g.uniform(.7,1.2),k=o.get('k',15),sp=.18 if stile=='lisci' else .30,punta=.45 if stile=='lisci' else .95,lati=5 if stile!='lisci' else 3)
         # ciocche fini pettinate dalla riga verso i lati: coprono la calotta sopra la fronte
         for i in range(17 if vol>.5 else 0):
             for lt in (-1,1):
@@ -136,12 +140,12 @@ def pettina(t,stile,g,o):
                 def fl(q,n,u,lt=lt,da=da): a=sm(.30,.95,q[1]); return tangente(np.array([lt*1.0,-.25,-.10-.75*da*sm(.1,.7,u)])*a+np.array([lt*.1,-1,-.40-.3*da])*(1-a),n)*.9
                 P,N=ciocca(t,p,nn,tangente(v,nn)+nn*.22*vol,g.uniform(1.15,1.6),(.09+.13*vol*g.uniform(.6,1.)),fl,grav=.10,inerzia=.72,passo=.10); metti(P,N,.17*g.uniform(.8,1.2),k=9,sp=.26,punta=.8,radice=.35,lati=5)
         # ciuffi sul viso
-        for s,x in ((1,.30),(1,.52),(-1,.18),(-1,.40),(-1,.60)) if o.get('ciuffi',1) else ():
+        for s,x in () if not o.get('ciuffi',1) else ((1,.34),(1,.56),(-1,.42),(-1,.62)) if stile=='lisci' else ((1,.30),(1,.52),(-1,.18),(-1,.40),(-1,.60)):
             h=t.raggio(np.array([x*s,1.02,.62-.1*abs(x)]))
             if h is None: continue
             p,nn=h; v=np.array([s*1.0,.05,.55])
             def fl(q,n,u,s=s): return np.array([s*(.75 if q[1]>.35 else .10),-.45,.06])*.55
-            P,N=ciocca(t,p,nn,tangente(v,nn)*.8+nn*.42,o.get('ciuffo_l',1.75)*g.uniform(.8,1.1),.13,fl,grav=.20,inerzia=.75,passo=.11,ricci=ric*.9,freq=4.2,fase=s); metti(P,N,.15,k=11,sp=.36,lati=5)
+            P,N=ciocca(t,p,nn,tangente(v,nn)*.8+nn*.42,o.get('ciuffo_l',1.75)*g.uniform(.8,1.1),.13,fl,grav=.20,inerzia=.75,passo=.11,ricci=ric*.9,freq=4.2,fase=s); metti(P,N,.15 if stile!='lisci' else .23,k=11,sp=.36 if stile!='lisci' else .2,lati=5)
     M.pulisci()
     if stile=='chierica':
         for p,nn in radici(t,150,g,o,filtro=lambda p:p[1]<.60 and p[2]<-.66):
@@ -163,7 +167,7 @@ def calotta(t,TB,stile,o):
     P,F,d=suddividi(P,F,d); TB=F
     u,F2=np.unique(F,return_inverse=True); F2=F2.reshape(-1,3); Q=P[u]; n=normali(P,F)[u]; n=n*.45+(Q-C0)/np.linalg.norm(Q-C0,axis=1,keepdims=True)*.55; n/=np.linalg.norm(n,axis=1,keepdims=True)
     al=sm(.2,1.,Q[:,1]); vol=o.get('vol',1.); of={'normali':.05+.13*al*vol,'corti':.04+.09*al*vol,'sfumati':.028+.16*sm(.45,.9,Q[:,1])*vol,'indietro':.05+.13*al*vol,'ricci':.09+.17*al*vol,'stempiato':.03+0*al,'chierica':.045+0*al,'coda':.05+.07*al*vol,'raccolti':.05+.10*al*vol,'chignon':.05+.09*al*vol,'treccia':.05+.09*al*vol}.get(stile,.09+.17*al*vol)
-    r=sm(-.02,.24,d[u]); V=Q+n*((of*r-.015*(1-r)))[:,None]
+    r=sm(-.02,.24,d[u]); V=Q+n*((of*r-(.07 if stile=='lisci' else .015)*(1-r)))[:,None]
     x,y,z=Q.T
     if stile in('coda','raccolti','chignon','treccia'):
         nd=np.array({'coda':[0,.62,-2.18],'raccolti':[0,.30,-2.2],'chignon':[0,1.05,-1.75],'treccia':[0,-.55,-1.95]}[stile]); q=Q-nd; w=np.arctan2(q[:,1]+.35*q[:,2]*0,np.abs(q[:,0])+1e-6)/np.pi+.5; uu=w*1.3; vv=1-np.clip(np.linalg.norm(q,axis=1)/2.6,0,1)

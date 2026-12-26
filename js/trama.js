@@ -387,19 +387,19 @@ export const NPCS = {
                              'Le macchine? Partono tutte. È che poi tornano indietro da sole.'] },
   ],
   officina_giuseppe: [
-    { if:{ has:['game_done'] }, name:'Giuseppe', lines:['È stata una cerimonia splendida, sobria e piena d’affetto. Vi ringrazio di cuore per avermi voluto con voi.',
+    { if:{ has:['game_done'] }, name:'Giuseppe', lines:['Caro Esteban, è stata una cerimonia splendida, sobria e piena d’affetto. Vi ringrazio di cuore per avermi voluto con voi.',
                                                         'Vi auguro una vita lunga, serena e ben regolata. Con un poco di cura, le cose belle non si guastano.'] },
-    { if:{ has:['eterna_vinta'] }, name:'Giuseppe', lines:['Buongiorno, e finalmente buon sabato. Permettetemi di farvi i miei più sinceri auguri.',
+    { if:{ has:['eterna_vinta'] }, name:'Giuseppe', lines:['Buongiorno, Esteban, e finalmente buon sabato. Permettetemi di farvi i miei più sinceri auguri.',
                                                            'Ripongo gli attrezzi, mi sistemo il papillon e vi raggiungo a Daverio. Non vorrei mai far attendere una sposa.'] },
-    { if:{ has:['mappa_ok'] }, name:'Giuseppe', lines:['Dunque la strada per Samarate è di nuovo al suo posto. Un lavoro ammirevole, lasciatemelo dire.',
+    { if:{ has:['mappa_ok'] }, name:'Giuseppe', lines:['Dunque la strada per Samarate è di nuovo al suo posto. Un lavoro ammirevole, Esteban, lasciatemelo dire.',
                                                        'Andate con calma, e abbiate cura gli uni degli altri. Questa porta, per voi, resta aperta.'] },
-    { if:{ has:['bisonte_ok'] }, name:'Giuseppe', lines:['Lo sentite, il Bisonte? Che voce rotonda. Un motore, quando lo si ascolta con pazienza, dice sempre di che cosa ha bisogno.',
+    { if:{ has:['bisonte_ok'] }, name:'Giuseppe', lines:['Lo sentite, Esteban, il Bisonte? Che voce rotonda. Un motore, quando lo si ascolta con pazienza, dice sempre di che cosa ha bisogno.',
                                                          'Mia figlia questa pazienza ce l’ha da quando era bambina. Ne sono molto orgoglioso.'] },
-    { if:{ has:['mappa_inizio'] }, name:'Giuseppe', lines:['Mio genero e il signor Ste sono assorti nel loro lavoro. Parlo piano, per non disturbarli.',
+    { if:{ has:['mappa_inizio'] }, name:'Giuseppe', lines:['Mio genero ed Esteban sono assorti nel loro lavoro. Parlo piano, per non disturbarli.',
                                                            'Se posso esservi utile in qualche modo, non esitate a chiedere. È un piacere, davvero.'] },
     { if:{ has:['sigillo_vespro'] }, name:'Giuseppe', lines:['Vero, tesoro. Che gioia riaverti qui. Non ero preoccupato: so quanto vali. Ma ora sono più contento.',
-                                                             'E voi siate i benvenuti. Vi sono grato di averla accompagnata fino a casa.'] },
-    { name:'Giuseppe', lines:['Buonasera, e benvenuti. Giuseppe Scavello, il padre di Veronica. È un vero piacere conoscervi.',
+                                                             'E voi siate i benvenuti. Esteban, vi sono grato di averla accompagnata fino a casa.'] },
+    { name:'Giuseppe', lines:['Buonasera, Esteban, e benvenuti a tutti. Giuseppe Scavello, il padre di Veronica. È un vero piacere conoscervi.',
                              'Perdonate la chiave inglese: domani ci sono delle nozze e mi ero già vestito, ma un motore in attesa merita la stessa cortesia di un ospite.',
                              'Mia figlia è salita al castello di Jerago per un orologio. Se la incontrate, abbiate la gentilezza di dirle che suo padre la pensa.'] },
   ],
@@ -587,7 +587,7 @@ export const EVENTS = {
   // la pista delle annate: Fabri, i gatti e lo Spirito di Vino (js/borgo.js)
   arte_apre: { steps:[
     { d:[
-      ['','Il borgo antico è in festa: lucine da una finestra all’altra, bancarelle di vino e di formaggi, i quadri nei cortili e tutta la valle in piazza. Arte e degustazione.'],
+      ['','Giù dalla gradinata, sotto la piazza, il borgo antico è in festa: lucine da una finestra all’altra, bancarelle di vino e di formaggi, i quadri nei cortili e tutta la valle in giro col calice. Arte e degustazione.'],
       ['Ste','Ci veniamo ogni anno. Da quanti anni?'],
       ['Fabri','Da tantissimi. A un certo punto ho perso il conto, e non era nemmeno tardi.'],
       ['Riki','Le bancarelle sono sempre quelle. Noi anche.','+riki'],
@@ -1213,7 +1213,7 @@ export function missionText(flags){
   if (!flags.sigillo_vespro) mancanti.push(`Jerago (Sigillo del Vespro, ${flags.da_mirko ? 'Vero' : 'Mirk'})`);
   else if (!flags.mappa_ok) return mapMission(flags);
   if (!flags.sigillo_notte) mancanti.push('Samarate (Sigillo della Notte)');
-  const arte = flags.sigillo_meriggio && !flags.arte_ok ? ' A Castiglione, nel borgo antico, c’è Arte e degustazione: qualcuno ha rubato le annate, e Fabri ha trovato una pista.' : '';
+  const arte = flags.sigillo_meriggio && !flags.arte_ok ? ' A Castiglione, nel borgo antico, giù sotto la piazza, c’è Arte e degustazione: qualcuno ha rubato le annate, e Fabri ha trovato una pista.' : '';
   return `Sigilli: ${sig}/4. Da recuperare: ${mancanti.join(', ')}.${arte}`;
 }
 

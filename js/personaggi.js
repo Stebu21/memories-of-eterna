@@ -5,9 +5,9 @@ const EDO = { hair: '#5a3a22', coat: '#7fc0e8', trim: '#ffffff', pants: '#3f5a8a
 export const SPOSO = { ...H('ste'), umore: 1, coat: '#3f4352', trim: '#e4e6ec', cape: 0, weapon: 0, medal: 0, skirt: 0, frac: 1, beard: 3, pants: '#3f4352', fiore: '#7d9aa8', hat: 0, divisa: 0, glove: 0 };
 export const SPOSA = { ...H('sofy'), umore: 1, coat: '#fbf7ee', trim: '#f0e2c0', skirt: 0.93, gonna: 1.5, velo: 1, weapon: 0, bouquet: 1, belt: '#f0e2c0', hat: 'luna', strega: 0, sposa: 1, bareSh: 1, pants: '#f6f1e6', boots: '#efe6d4' };
 const elegante = (l, o) => ({ ...l, weapon: 0, off: 0, cape: 0, strap: 0, borsa: 0, apron: 0, pauldron: 0, quiver: 0, ...o });
-const LAURA = { skin: '#efc8aa', coat: '#b85c68', trim: '#f8ead8', hair: '#54392a', ciocche: '#67483a', eyes: '#7a3f1c', iride: ['#2e160a', '#c08850'], ciglia: '#46291b', wg: '#e6c15a', eyeE: 0, fem: 1, bella: 1, hs: 'lisci', hat: 'tondi', skirt: 0.76, h: 0.87, bulk: 0.86 };
+const LAURA = { skin: '#efc8aa', coat: '#c0485a', trim: '#f4e8da', pants: '#4f74a6', hair: '#54392a', ciocche: '#67483a', eyes: '#7a3f1c', iride: ['#2e160a', '#c08850'], ciglia: '#46291b', wg: '#e6c15a', eyeE: 0, fem: 1, bella: 1, hs: 'lisci', hat: 'tondi', h: 0.87, bulk: 0.86 };
 export const FESTA = {
-  laura: elegante(LAURA, { coat: '#d98a6a', trim: '#fff0dc', skirt: 0.88 }),
+  laura: elegante(LAURA, { coat: '#6f96d2', trim: '#fff0dc', skirt: 0.88 }),
   riki: elegante(H('riki'), { bare: 0, coat: '#2a2c36', trim: '#c8443a', frac: 1, skirt: 0, pants: '#2a2c36', fiore: '#e0584a' }),
   fabri: elegante(H('fabri'), { caccia: 0, coat: '#2c4434', trim: '#e6c15a', frac: 1, skirt: 0, pants: '#26342c', fiore: '#f0d060', hat: 0, glove: 0, gloved: 0 }),
   mirko: elegante(H('mirko'), { coat: '#2c3440', trim: '#ff8a2a', frac: 1, skirt: 0, pants: '#262c36', fiore: '#ffb060', hat: 0, tech: 0, glove: 0, gloved: 0 }),

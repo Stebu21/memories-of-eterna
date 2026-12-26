@@ -1,5 +1,5 @@
 // I luoghi della provincia: atmosfera, piante, architetture.
-import { THREE, TAU, fbm, lerp } from './core.js';
+import { THREE, TAU, clamp, fbm, lerp, smooth } from './core.js';
 import { U, crinali, glow, makeLiquid, vasca } from './gfx.js';
 import { Kit } from './models.js';
 import { mazzo, parco } from './villa.js';
@@ -316,6 +316,13 @@ export const LAY = {
     river: { w: 6, p: [[190, -20], [120, -44], [60, -52], [10, -46], [-40, -52], [-90, -36], [-170, -50]] },
     walls: 'gotico',
     posti: { caffe: [-20.2, -21], casa_pasq: [-25.4, -14], borgo: [28.6, -2.2] },
+    // a est la piazza finisce: la gradinata scende nella conca del borgo antico
+    scava(x, z, h) {
+      if (x < 31) return h;
+      const q = Math.abs(z + 2.2);
+      h = lerp(h, -6 + fbm(x * 0.05, z * 0.05, 3) * 0.8, smooth(33, 44, x) * smooth(34, 18, q) * smooth(104, 84, x));
+      return lerp(h, Math.min(h, -0.5 - 5.8 * clamp((x - 32) / 11)), smooth(4.9, 3.3, q) * smooth(31, 32.2, x));
+    },
   }),
   // il borgo della festa: la piazza, la corte dei quadri, quella del gusto e la cantina in fondo
   borgo: {
@@ -340,6 +347,13 @@ export const LAY = {
       [33, -9, 10, 1, 7],
     ],
     rise: colline(0.5, 5),
+    // si arriva dall'alto: alle spalle la gradinata risale alla piazza
+    scava(x, z, h) {
+      if (z < 34) return h;
+      const q = Math.abs(x);
+      h = Math.max(h, lerp(h, 6.4, smooth(36, 49, z) * smooth(46, 26, q)));
+      return lerp(h, 5.9 * clamp((z - 39.4) / 11) - 0.4 * smooth(39, 40, z), smooth(5.6, 4.4, q));
+    },
   },
   ateneo: { shapes: [[-4, 0, 4, 0, 6.4, 0]], paved: [], S: { spawn: [0, 4], hub: [0, 0], scale: [-3.2, -4.8] }, inner: 0.6, alto: 4.9, pietra: 1, rise: () => 0 },
   lab_rosso: { shapes: [[-4.4, 0, 4.4, 0, 6.2, 0]], paved: [], S: { spawn: [0, 3.8], hub: [0, 0], pc: [8.4, -4.2] }, inner: 0.6, alto: 4.2, pietra: 1, rise: () => 0 },
@@ -915,8 +929,8 @@ export const LAND = {
   castiglione(w, k) {
     ponte(w, k, -7, -47, 0.2, 16, '#b08a68');
     // Palazzo Branda e portico, a lato della strada per la provincia
-    w.solidi.push([33.5, 17.8, 9], [28.6, 27, 7], [38.4, 8.6, 7]);
-    k.at(33.5, 0, 17.8, Math.PI + 1.082, () => {
+    w.solidi.push([32.3, 20, 9], [27.4, 29.2, 7], [37.2, 10.8, 7]);
+    k.at(32.3, 0, 20, Math.PI + 1.082, () => {
       k.box(34, 11, 10, 0, -0.4, 0, { c: '#c98a5c', p: 1 }).box(35, 0.5, 11, 0, 10.4, 0, { c: '#e6d6b4' });
       for (let i = -4; i <= 4; i++) {
         k.box(1.4, 2.8, 0.2, i * 3.6, 6, 5.05, { c: w.Z.win, e: w.Z.day ? 0.1 : 1.3 }).tor(0.8, 0.16, i * 3.6, 8.8, 5.1, { c: '#e6d6b4', arc: Math.PI, s: 12 }).cyl(0.09, 0.09, 2.8, i * 3.6, 6, 5.2, { c: '#efe4cc', s: 6 });

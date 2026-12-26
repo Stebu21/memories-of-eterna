@@ -19,7 +19,7 @@ import { abbattuto, arrivati, campagna, campagnaTick, diarioCampagna, obiettivoC
 import { arretrati, dono, scendi } from './cavalcature.js';
 import { glow } from './gfx.js';
 import { atrio, entraLab, laboratorio } from './ateneo.js';
-import { borgo, borgoTick, entraBorgo, festaFinita, obiettivoBorgo, salita } from './borgo.js';
+import { borgo, borgoTick, entraBorgo, festaFinita, obiettivoBorgo, discesa } from './borgo.js';
 import * as snd from './audio.js';
 
 const S = () => G.S,
@@ -445,7 +445,7 @@ export const STORY = {
     if (id === 'castiglione') G.thing(null, W.S.caffe[0], W.S.caffe[1], { m: new THREE.Object3D(), r: 3, label: 'Entra al Caffè Lucioni', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('caffe')) });
     if (id === 'castiglione') G.thing(null, W.S.casa_pasq[0], W.S.casa_pasq[1], { m: new THREE.Object3D(), r: 2.7, label: 'Entra da Pasq e Laura', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('casa_pasq')) });
     if (id === 'varese') G.thing(null, 12.4, 61, { m: new THREE.Object3D(), r: 3.4, label: 'Entra all’Università', glow: '#8ad0a8', gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('ateneo')) });
-    if (id === 'castiglione') salita(W);
+    if (id === 'castiglione') discesa(W);
     // chi parte per Jerago lascia la festa a dopo
     if (id === 'jerago' && !f.arte_ok) f.arte_dopo = 1;
     if (id === 'castiglione' && !f.pasq_join) this.amico('castiglione_pasq_npc', 'pasq', 7, -14, -0.1);
@@ -1274,7 +1274,7 @@ export const STORY = {
     if (f.eterna_vinta) UI.banner('Sabato', 'Entrate in chiesa: vi aspettano');
     else if (f.bisonte_ok && !f.mappa_ok) UI.banner('Le paline sono a posto', 'Tornate da Ste e Mirk, davanti al PC');
     else if (f.mappa_inizio && !f.mappa_ok) UI.banner('Le tre paline', `${['riki', 'fabri'].includes(G.pro) ? 'Vero vi fa strada' : 'Guida Vero'}: in piazza, nella brughiera e al cotonificio`);
-    else if (nextGoal(f) === 'borgo') UI.banner('Il borgo antico è in festa', G.zoneId === 'castiglione' ? 'Arte e degustazione: salite dall’arco, a est della piazza' : 'Arte e degustazione, a Castiglione Olona');
+    else if (nextGoal(f) === 'borgo') UI.banner('Il borgo antico è in festa', G.zoneId === 'castiglione' ? 'Arte e degustazione: giù per la gradinata, a est della piazza' : 'Arte e degustazione, a Castiglione Olona');
     else if (m) {
       const come = f.mappa_ok ? (document.body.classList.contains('touch') ? 'Aprite la mappa e toccate il paese.' : 'Aprite la mappa (M) e scegliete il paese.') : 'Partite col carro.';
       UI.banner(this.luoghi[m][2], `${f.testimoni_ok ? 'L’ultima salita' : 'La prossima meta'}. ${come}`);
@@ -1501,7 +1501,7 @@ export const STORY = {
     if (id === 'caffe') return { t: 'Caffè Lucioni', d: 'Un caffè da Gianna, poi in piazza', p: [0, 5] };
     if (f.game_done) return { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };
     const L = this.luoghi[m];
-    if (id === 'castiglione' && nextGoal(f) === 'borgo') return { t: 'Arte e degustazione', d: 'Salite al borgo antico, a est della piazza', p: W.S.borgo, y: 4 };
+    if (id === 'castiglione' && nextGoal(f) === 'borgo') return { t: 'Arte e degustazione', d: 'Scendete al borgo antico: la gradinata è a est della piazza', p: W.S.borgo, y: 4 };
     if (id !== m) return { t: `Verso ${L[2]}`, d: f.mappa_ok ? 'Aprite la mappa, o prendete la strada' : 'Partite col carro, o a piedi dalla porta', p: this.carro, y: 4.6 };
     if (id === 'gallarate' && pc) return { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tornate da Ste e Mirk' : 'Entrate: la strada per Samarate parte da qui', p: W.S.officina, y: 4 };
     if (id === 'daverio') return { t: 'Il Giorno del Sì', d: 'Entrate in chiesa', p: W.S.chiesa, y: 4 };
