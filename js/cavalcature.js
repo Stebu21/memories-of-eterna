@@ -60,9 +60,9 @@ const MANTI = {
   vero: { coat: '#3a2a3c', trim: '#c07aff', manto: '#6f3a96' },
   sofy: { coat: '#2a2428', trim: '#e09a60', manto: '#1d4a44' },
 };
-export const manto = h => ({ kind: 'cavallo', ...(MANTI[h] || MANTI.fabri) });
+export const manto = h => ({ kind: 'cavallo', mod: 'b_cavallo_' + (MANTI[h] ? h : 'fabri'), ...(MANTI[h] || MANTI.fabri) });
 const mezzo = (k, h) =>
-  k === 'cavallo' ? manto(h) : k === 'bici' || k === 'moto' ? { kind: k, coat: HEROES[h]?.c || '#3a86d8', trim: '#e8e4dc' } : k === 'bisonte' ? { ...LOOKS.bisonte, h: 1.5 } : k === 'scopa' ? { kind: 'scopa', coat: HEROES[h]?.c || '#5affc8' } : k === 'drago' ? { ...FOES.boss_drago_acciaio.m, h: 1.6, sella: 1, luce: '#5affa0' } : { kind: 'barca', coat: '#3a6a8a', trim: '#e8dcc0' };
+  k === 'cavallo' ? manto(h) : k === 'bici' || k === 'moto' ? { kind: k, coat: HEROES[h]?.c || '#3a86d8', trim: '#e8e4dc' } : k === 'bisonte' ? { ...LOOKS.bisonte, h: 1.5 } : k === 'scopa' ? { kind: 'scopa', coat: HEROES[h]?.c || '#5affc8' } : k === 'drago' ? { ...FOES.boss_drago_acciaio.m, mod: 'b_drago_sella', h: 1.6, sella: 1, luce: '#5affa0' } : { kind: 'barca', coat: '#3a6a8a', trim: '#e8dcc0' };
 
 /* ---------- Modelli ---------- */
 const reg = (id, make, anim) => ((MODELS[id] = make), (ANIM[id] = anim));

@@ -425,7 +425,7 @@ async function sagrato(t) {
       attore(LOOKS.piera, -2.6, -4.4, 2.6, { st: 'cheer' });
       attore(LOOKS.sergio, 2.5, -4.2, -2.6);
       // l'auto degli sposi: il Bisonte, coi nastri bianchi sulla gru
-      attore({ ...LOOKS.bisonte, nozze: 1 }, 9.5, -3.5, -0.7);
+      attore({ ...LOOKS.bisonte, mod: 'b_bisonte_nozze', nozze: 1 }, 9.5, -3.5, -0.7);
       et = attore(LOOKS.eterna, -13.5, 3, 2.4);
       G.wide = null;
     },

@@ -536,6 +536,8 @@ export function modella(k, x, y, z, w, h, f, o) {
 }
 
 /* ---------- Ossatura ---------- */
+// chi ha una scultura in modelli/ (o.mod) la indossa appena arriva: la mette qui js/bestie.js
+export const BESTIE = { archivio: {}, veste: null, sgombera() {} };
 export class Rig {
   constructor(kit, bones, kind, o = {}) {
     this.kind = kind;
@@ -570,6 +572,7 @@ export class Rig {
     this.T = bones.map(() => [0, 0, 0]);
     this.lift = 0;
     this.group.scale.setScalar(o.scale || 1);
+    if (o.mod && o.mod !== true) BESTIE.veste?.(this, o.mod);
   }
   set(i, x = 0, y = 0, z = 0) {
     const t = this.T[i];
@@ -595,7 +598,9 @@ export class Rig {
     this.ink.visible = v < 0.02;
   }
   dispose() {
-    this.mesh.geometry.dispose();
+    this.via = 1;
+    if (this.scu) this.scu.uso--;
+    else this.mesh.geometry.dispose();
     this.mat.dispose();
     this.mesh.skeleton.dispose();
   }
@@ -1767,7 +1772,7 @@ export const PERSONE = { crea: null, bassa: 0 };
 export const build = o => {
   Kit.vivo = true;
   try {
-    return o.mod && PERSONE.crea ? PERSONE.crea(o) : (MODELS[o.kind] || humanoid)(o);
+    return o.mod && !o.kind && !o.golem && !o.ghost && PERSONE.crea ? PERSONE.crea(o) : (MODELS[o.kind] || humanoid)(o);
   } finally {
     Kit.vivo = false;
   }

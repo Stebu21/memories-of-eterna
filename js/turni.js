@@ -462,7 +462,7 @@ function inRospo(e) {
   if (e.rigV) return;
   e.rigV = e.rig;
   G.scene.remove(e.rig.group);
-  e.rig = build({ kind: 'rospo', h: clamp(0.85 * (e.D?.m.h || 1), 0.85, 1.5) * (e.elite ? 1.25 : 1) });
+  e.rig = build({ kind: 'rospo', mod: 'b_rospo', h: clamp(0.85 * (e.D?.m.h || 1), 0.85, 1.5) * (e.elite ? 1.25 : 1) });
   G.scene.add(e.rig.group);
   e.carica = null;
 }

@@ -64,11 +64,11 @@ export const LOOKS = {
   zia: { coat: '#a8483a', trim: '#f0e0c0', hair: '#4a2c1c', fem: 1, hs: 'raccolti', apron: '#efe2c4', skirt: 0.76, h: 0.92, bulk: 1.08 },
   garzone: { coat: '#4a5f8a', trim: '#e07a2a', hair: '#8a4a22', hat: 'berretto', skirt: 0, bare: 1, h: 0.96, weapon: 'chiave' },
   // il papà di Vero: smoking, papillon e chiave inglese sempre in mano
-  giuseppe: { skin: '#dcaa88', coat: '#16171c', trim: '#0c0d11', hair: '#8e8a86', eyes: '#4a3a2a', eyeE: 0, hs: 'chierica', beard: 0, skirt: 0, pants: '#15161b', h: 0.96, bulk: 1.1, weapon: 'chiave', wc: '#d4dbe2', inMano: 1 },
+  giuseppe: { skin: '#dcaa88', coat: '#16171c', trim: '#0c0d11', hair: '#8e8a86', eyes: '#4a3a2a', eyeE: 0, hs: 'corti', beard: 0, skirt: 0, pants: '#15161b', h: 0.96, bulk: 1.1, weapon: 'chiave', wc: '#d4dbe2', inMano: 1 },
   sarto: { coat: '#3a3a52', trim: '#e8d8a8', hair: '#2a2420', hs: 'stempiato', beard: 3, hat: 'occhialini', apron: '#d8d0e4', skirt: 0 },
   commessa: { coat: '#8a5a9a', trim: '#f4e4f8', hair: '#6a3a1e', fem: 1, hs: 'chignon', skirt: 0.78, h: 0.96 },
   autista: { coat: '#5a4a34', trim: '#d0a860', hair: '#3a2a1e', beard: 1, beardL: 0.3, hat: 'berretto', skirt: 0, bulk: 1.15 },
-  bisonte: { kind: 'truck', coat: '#e0a020', trim: '#23262c', eyes: '#fff0c0', h: 1.15 },
+  bisonte: { kind: 'truck', mod: 'b_bisonte_amico', coat: '#e0a020', trim: '#23262c', eyes: '#fff0c0', h: 1.15 },
 };
 // Nome nei dialoghi -> [aspetto, qualifica, ritratto]
 const pg = (l, t, img) => ({ l, t, img });
