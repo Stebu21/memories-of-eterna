@@ -4,7 +4,15 @@ Dedicated to Riki, Fabri and Mirk. The game is how Ste asks them to be his best 
 
 Play online: https://stebu21.github.io/memories-of-eterna/
 
-A 3D role-playing game that runs in the browser, in Italian: free third-person exploration of open towns and countryside, turn-based battles, a cel-shaded look with ink outlines. The previous version is on the branch `versione-3-a-turni`.
+A 3D role-playing game that runs in the browser, in Italian: free third-person exploration of open towns and countryside, turn-based battles, a cel-shaded look with ink outlines. The older version 3.1 is at commit `192956d`, in the history of the branch `web`.
+
+## Branches
+
+| Branch | What it holds |
+|---|---|
+| [`web`](https://github.com/Stebu21/memories-of-eterna/tree/web) | The browser game, the source of every new version. `gh-pages` is the copy published online |
+| [`android`](https://github.com/Stebu21/memories-of-eterna/tree/android) | The Android app: the web game packed with Capacitor. [Download the APK](https://github.com/Stebu21/memories-of-eterna/releases/download/apk/memories-of-eterna.apk) |
+| [`gba`](https://github.com/Stebu21/memories-of-eterna/tree/gba) | The Game Boy Advance version, written in C, with the ROM ready to play. It follows version 3.1 of the web game |
 
 ## Plot
 
