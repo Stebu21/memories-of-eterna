@@ -1,9 +1,9 @@
-# Builds the Android APK on every push to the apk branch and attaches it to the "apk" release,
+# Builds the Android APK on every push to the android branch and attaches it to the "apk" release,
 # so the latest build is always at .../releases/download/apk/memories-of-eterna.apk
 name: Android APK
 on:
   push:
-    branches: [apk]
+    branches: [android]
   workflow_dispatch:
 permissions:
   contents: write
@@ -86,7 +86,7 @@ jobs:
           tag_name: apk
           name: Memories of Eterna — Android
           body: |
-            APK per Android del gioco (build automatica dal branch `apk`, commit ${{ github.sha }}).
+            APK per Android del gioco (build automatica dal branch `android`, commit ${{ github.sha }}).
             Scarica `memories-of-eterna.apk` sul telefono, aprilo e consenti l'installazione da questa fonte.
           files: memories-of-eterna.apk
           make_latest: true

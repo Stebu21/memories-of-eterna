@@ -4,13 +4,13 @@ Dedicated to Riki, Fabri and Mirk. The game is how Ste asks them to be his best 
 
 Play online: https://stebu21.github.io/memories-of-eterna/
 
-A 3D role-playing game that runs in the browser, in Italian: free third-person exploration of open towns and countryside, turn-based battles, a cel-shaded look with ink outlines. The previous version is on the branch `versione-3-a-turni`.
+A 3D role-playing game that runs in the browser, in Italian: free third-person exploration of open towns and countryside, turn-based battles, a cel-shaded look with ink outlines. The older version 3.1 is at commit `192956d`, in the history of the branch `web`.
 
-## Android app (branch `apk`)
+## Android app (branch `android`)
 
-This branch holds the same game as `main`, packed with [Capacitor](https://capacitorjs.com/) into a native Android app: full-screen WebView on WebGL 2, both orientations, screen kept on, the system Back gesture works as Esc, playable offline, saves kept on the device. It needs Android 7 or later with an up-to-date Android System WebView.
+This branch holds the same game as the branch `web`, packed with [Capacitor](https://capacitorjs.com/) into a native Android app: full-screen WebView on WebGL 2, both orientations, screen kept on, the system Back gesture works as Esc, playable offline, saves kept on the device. It needs Android 7 or later with an up-to-date Android System WebView.
 
-**Download:** https://github.com/Stebu21/memories-of-eterna/releases/download/apk/memories-of-eterna.apk. Open it on the phone and allow installing from that source. Every push to `apk` builds the APK on GitHub Actions, starts it on an Android emulator, plays a battle turn with real touches, and only then replaces the download. It is signed with a fixed public key kept in `android/app/debug.keystore`, so a new build installs over the old one and keeps the saves.
+**Download:** https://github.com/Stebu21/memories-of-eterna/releases/download/apk/memories-of-eterna.apk. Open it on the phone and allow installing from that source. Every push to `android` builds the APK on GitHub Actions, starts it on an Android emulator, plays a battle turn with real touches, and only then replaces the download. It is signed with a fixed public key kept in `android/app/debug.keystore`, so a new build installs over the old one and keeps the saves.
 
 **Build locally** (Node 22, JDK 21, Android SDK 36):
 
@@ -19,7 +19,7 @@ npm ci
 npm run apk          # copies the game into www/ and builds the debug APK
 ```
 
-To bring in a new version, merge `main` and raise `versionCode` and `versionName` in `android/app/build.gradle`.
+To bring in a new version, merge `web` and raise `versionCode` and `versionName` in `android/app/build.gradle`.
 
 ## Plot
 
