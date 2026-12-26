@@ -602,7 +602,7 @@ export const STORY = {
     const [ax, az] = W.S.arena;
     palina(ax + 5, az - 3);
     // il carro attrezzi, tornato a casa
-    G.npc('bisonte', 21.6, -17.6, -0.9, { ...LOOKS.bisonte, nozze: f.eterna_vinta ? 1 : 0 }, 'Bisonte', null, { fisso: 1, libero: 1 });
+    G.npc('bisonte', 21.6, -17.6, -0.9, { ...LOOKS.bisonte, ...(f.eterna_vinta && { mod: 'b_bisonte_nozze', nozze: 1 }) }, 'Bisonte', null, { fisso: 1, libero: 1 });
     W.prop(21.6, -17.6, 2.6);
     G.thing(null, 21.6, -17.6, { m: new THREE.Object3D(), r: 5.2, label: 'Parti col Bisonte', glow: '#ffe0a0', gs: 0.1, gy: 3, show: () => !!f.mappa_ok, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : UI.travel(true)) });
   },
