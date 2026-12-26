@@ -60,6 +60,7 @@ export function titolo() {
   this.scr.innerHTML = `<h1>Memories<br>of Eterna</h1><h2>I Sigilli delle Ore</h2><nav class="menu">${s ? `<button data-a="cont">Continua: Ste e ${HEROES[s.pro].n}, livello ${+s.lvl}</button>` : ''}<button data-a="new">Nuova avventura</button><button data-a="code">Carica da codice</button><button data-a="opt">Opzioni</button></nav><small>Per Riki, Fabri e Mirk. Compagni di tante avventure.</small><small class="ver">Versione ${VERSIONE}</small><small class="ori">In orizzontale si gioca meglio: gira il telefono.</small>`;
   R.append(this.scr);
   snd.music('titolo');
+  snd.posto('titolo');
   this.on(this.scr, 'a', async a => {
     snd.start();
     if (a === 'opt') return this.panel('opzioni');
@@ -130,6 +131,7 @@ export async function parti() {
 /* ---------- Apertura ---------- */
 export async function apertura(pro = 'riki') {
   snd.music('sacromonte');
+  snd.posto('sacromonte');
   UI.scr?.remove();
   G.mode = 'cine';
   const W = G.world,
@@ -357,6 +359,7 @@ export async function matrimonio() {
       G.fx.emit(0, 2.2, -13.5, '#ffe9a0', { n: 90, sp: 2, up: 1.6, g: -0.3, life: 2.6 });
     } else if (t === 'PETALI!') {
       snd.music('festa');
+      snd.sfx('applauso');
       petali = 1;
       for (const h of ['riki', 'mirko']) {
         const x = h === 'riki' ? 2.7 : 5.1;

@@ -1,49 +1,27 @@
-// Musica generativa ed effetti sintetizzati: nessun file esterno.
+// Il suono del gioco: musica, effetti, passi e rumori dei luoghi.
+// Strumenti ed effetti sono registrazioni vere (suoni/*.bin); i temi stanno in js/spartiti.js e li suona js/orchestra.js.
+import { SUONI } from './suoni-dati.js';
+import * as O from './orchestra.js';
+
 let A,
   M,
   SF,
   MU,
-  rev,
-  on = true,
+  AM,
+  RM,
+  RS,
   cur = null,
+  combat = 0,
+  esec = null,
+  dopo = 0,
   timer,
-  step = 0,
-  combat = 0;
-const Z = {
-  varese: [57, [0, 2, 3, 5, 7, 9, 10], 84, 'pluck'],
-  accademia: [60, [0, 2, 4, 6, 7, 9, 11], 66, 'bell'],
-  vedano: [52, [0, 2, 3, 5, 7, 8, 10], 76, 'flute'],
-  castiglione: [50, [0, 2, 3, 5, 7, 9, 10], 88, 'pluck'],
-  jerago: [55, [0, 2, 3, 5, 7, 8, 10], 80, 'flute'],
-  gallarate: [53, [0, 2, 4, 5, 7, 9, 10], 92, 'pluck'],
-  officina: [58, [0, 2, 3, 5, 7, 9, 10], 96, 'liuto'],
-  casa_ste: [60, [0, 2, 4, 5, 7, 9, 11], 64, 'liuto'],
-  casa_sofy: [62, [0, 2, 3, 5, 7, 9, 10], 66, 'liuto'],
-  casa_pasq: [55, [0, 2, 4, 7, 9], 70, 'liuto'],
-  caffe: [57, [0, 2, 4, 5, 7, 9, 10], 88, 'liuto'],
-  samarate: [50, [0, 1, 3, 5, 7, 8, 10], 84, 'low'],
-  sacromonte: [48, [0, 2, 3, 5, 7, 8, 11], 60, 'clock'],
-  finale: [45, [0, 1, 3, 6, 7, 8, 11], 72, 'low'],
-  daverio: [60, [0, 2, 4, 5, 7, 9, 11], 80, 'pluck'],
-  provincia: [55, [0, 2, 4, 7, 9, 11, 12], 96, 'flute'],
-  titolo: [57, [0, 2, 3, 5, 7, 8, 10], 58, 'bell'],
-  falo: [55, [0, 2, 4, 5, 7, 9, 10], 62, 'liuto'],
-  nozze: [62, [0, 2, 4, 5, 7, 9, 11], 76, 'nozze'],
-  festa: [60, [0, 2, 4, 5, 7, 9, 11], 104, 'liuto'],
-};
-const CH = [
-  [0, 2, 4],
-  [5, 7, 9],
-  [3, 5, 7],
-  [4, 6, 8],
-  [0, 2, 4],
-  [2, 4, 6],
-  [3, 5, 7],
-  [4, 6, 8],
-];
+  luogo = null,
+  amb = [];
+const NOTI = new Set(O.NOMI);
+
 export function start() {
   if (A) {
-    A.resume?.();
+    if (A.state !== 'running' && !document.hidden) A.resume?.();
     return;
   }
   try {
@@ -51,314 +29,461 @@ export function start() {
   } catch {
     return;
   }
+  const nodo = (v, out) => {
+    const g = A.createGain();
+    g.gain.value = v;
+    g.connect(out);
+    return g;
+  };
+  // un freno solo sui picchi: il resto respira
   M = A.createDynamicsCompressor();
+  M.threshold.value = -9;
+  M.knee.value = 8;
+  M.ratio.value = 9;
+  M.attack.value = 0.004;
+  M.release.value = 0.18;
   M.connect(A.destination);
-  SF = A.createGain();
-  MU = A.createGain();
-  SF.connect(M);
-  MU.connect(M);
+  SF = nodo(1, M);
+  MU = nodo(1, M);
+  AM = nodo(0, SF);
+  RM = A.createConvolver();
+  RM.buffer = O.sala(A, 2.8, 0.6);
+  RM.connect(nodo(0.9, MU));
+  RS = A.createConvolver();
+  RS.buffer = O.sala(A, 1.5, 0.5);
+  RS.connect(nodo(0.8, SF));
   setVol(vol.m, vol.s);
-  rev = A.createConvolver();
-  const n = A.sampleRate * 2.4,
-    b = A.createBuffer(2, n, A.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = b.getChannelData(c);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
-  }
-  rev.buffer = b;
-  const g = A.createGain();
-  g.gain.value = 0.5;
-  rev.connect(g);
-  g.connect(MU);
-  if (cur) loop();
+  // in tasca o in un'altra scheda: silenzio, e la batteria ringrazia
+  document.addEventListener('visibilitychange', () => (document.hidden ? A.suspend?.() : A.resume?.()));
+  // sul telefono il suono riparte solo con un tocco vero
+  for (const k of ['touchend', 'click', 'keydown']) document.addEventListener(k, () => A.state !== 'running' && !document.hidden && A.resume?.(), true);
+  A.resume?.();
+  O.carica(A, 'effetti').catch(() => {});
+  parti();
+  posto(luogo);
 }
+// mentre si guarda il titolo si scaricano gia' i primi strumenti
+addEventListener('load', () => {
+  if (!navigator.connection?.saveData) for (const k of ['effetti', 'ambienti', ...O.compila('titolo').usa]) O.scarica(k).catch(() => {});
+});
 export const vol = { m: 0.5, s: 0.7 };
 export function setVol(m, s) {
   vol.m = m;
   vol.s = s;
   if (MU) {
-    MU.gain.value = m * 0.8;
-    SF.gain.value = s;
+    const t = A.currentTime;
+    MU.gain.setTargetAtTime(m * 2.4, t, 0.03);
+    SF.gain.setTargetAtTime(s * 1.15, t, 0.03);
   }
 }
-const f = n => 440 * 2 ** ((n - 69) / 12);
-function tone(t, n, d, v, type = 'triangle', wet = 1, at = 0.01, cut = 2400) {
-  const o = A.createOscillator(),
-    g = A.createGain(),
-    l = A.createBiquadFilter();
-  l.type = 'lowpass';
-  l.frequency.value = cut;
-  o.type = type;
-  o.frequency.value = f(n);
-  o.connect(l);
-  l.connect(g);
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(v, t + at);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  g.connect(MU);
-  if (wet) g.connect(rev);
-  o.start(t);
-  o.stop(t + d + 0.05);
-}
-let nb;
-function nz(t, d, v, fr, q = 1, type = 'bandpass', out = SF, to) {
-  if (!nb) {
-    nb = A.createBuffer(1, A.sampleRate, A.sampleRate);
-    const x = nb.getChannelData(0);
-    for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
-  }
-  const s = A.createBufferSource();
-  s.buffer = nb;
-  s.loop = true;
-  const l = A.createBiquadFilter();
-  l.type = type;
-  l.frequency.setValueAtTime(fr, t);
-  if (to) l.frequency.exponentialRampToValueAtTime(to, t + d);
-  l.Q.value = q;
-  const g = A.createGain();
-  g.gain.setValueAtTime(v, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  s.connect(l);
-  l.connect(g);
-  g.connect(out);
-  s.start(t, Math.random());
-  s.stop(t + d);
-}
+
+/* ---------- Musica ---------- */
+// quale brano: la battaglia copre quello del luogo, che poi riprende da dov'era
+const brano = () => (combat ? (cur === 'finale' ? 'eterna' : combat > 1 ? 'capo' : 'battaglia') : cur);
+const segno = {};
 export function music(z) {
+  if (!NOTI.has(z)) z = 'provincia';
   if (cur === z) return;
   cur = z;
-  step = 0;
-  if (A) loop();
+  if (A && !combat) parti();
 }
 export function setCombat(v) {
+  if (combat === v) return;
+  const prima = combat;
   combat = v;
+  dopo = prima && !v ? 2.6 : 0;
+  if (A) parti();
 }
-function loop() {
+async function parti() {
+  const n = brano();
+  if (!n || esec?.nome === n) return;
+  if (esec) {
+    segno[esec.nome] = Math.max(0, esec.b - 1);
+    esec.ferma(combat ? 0.35 : 1.4);
+    esec = null;
+  }
+  const attesa = dopo;
+  dopo = 0;
+  try {
+    // la prima volta gli strumenti arrivano dalla rete
+    await Promise.all([O.prepara(A, n), attesa && new Promise(r => setTimeout(r, attesa * 1000))]);
+  } catch {
+    clearTimeout(timer);
+    timer = setTimeout(parti, 8000);
+    return;
+  }
+  if (brano() !== n || esec) return esec || parti();
+  const lotta = ['battaglia', 'capo', 'eterna'].includes(n);
+  esec = new O.Esecuzione(A, n, MU, RM, { battuta: lotta ? 0 : segno[n] || 0, entra: lotta ? 0.02 : 1.2 });
+  gira();
+  O.sgombra(O.compila(n).usa);
+  // pronti per la prossima battaglia, per le fanfare e per il falo'
+  if (!lotta)
+    setTimeout(async () => {
+      for (const k of ['arpa', 'glock', 'celesta', 'campane', 'corno', 'tromba', 'timpani', 'percussioni', 'coro']) await O.carica(A, k).catch(() => {});
+      await O.prepara(A, 'battaglia').catch(() => {});
+    }, 2500);
+}
+function gira() {
   clearTimeout(timer);
-  let next = A.currentTime + 0.1;
-  const tick = () => {
-    if (!cur) return;
-    const [root, sc, bpm, ins] = Z[cur],
-      q = 60 / (bpm * (combat ? 1.35 : 1)) / 2;
-    const deg = d => root + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
-    while (next < A.currentTime + 0.4) {
-      const s = step % 16,
-        bar = (step / 16) | 0,
-        c = CH[(bar >> 0) % 8];
-      const t = next;
-      if (s === 0) {
-        for (const d of c) {
-          tone(t, deg(d) - 12, q * 17, 0.045, 'sawtooth', 1, 1.1, 520);
-          tone(t, deg(d), q * 17, 0.03, 'triangle', 1, 1.4, 900);
-        }
-        tone(t, deg(c[0]) - 24, q * 14, 0.13, 'sine', 0, 0.05);
-      }
-      const mel = [0, , 2, , 4, 3, , 1, 2, , , 0, , 1, , ,][(s + ((bar * 5) & 7)) % 16];
-      if (mel !== undefined && (bar % 4 !== 3 || s < 8) && Math.random() < 0.82) {
-        const n = deg(c[mel % 3] + (mel > 2 ? 7 : 0) + (bar % 8 > 3 ? 2 : 0)) + 12;
-        if (ins === 'bell') {
-          tone(t, n, 2.4, 0.05, 'sine');
-          tone(t, n + 19, 1.2, 0.014, 'sine');
-        } else if (ins === 'flute') tone(t, n, q * 3, 0.05, 'sine', 1, 0.09);
-        else if (ins === 'liuto') {
-          tone(t, n - 12, 0.7, 0.07, 'triangle', 1, 0.003, 2000);
-          tone(t, n, 0.35, 0.02, 'sawtooth', 1, 0.003, 1800);
-        } else if (ins === 'nozze') {
-          tone(t, n, 1.6, 0.05, 'sine');
-          tone(t, n + 7, 1.6, 0.02, 'triangle', 1, 0.02, 1500);
-        } else if (ins === 'low') tone(t, n - 12, 1.3, 0.055, 'triangle', 1, 0.02, 1100);
-        else tone(t, n, 0.9, 0.06, 'triangle', 1, 0.004, 2600);
-      }
-      if ((ins === 'liuto' || ins === 'nozze') && s % 2 === 0) tone(t, deg(c[[0, 1, 2, 1][(s / 2) % 4]]) - (ins === 'liuto' ? 12 : 0), 0.8, 0.035, 'triangle', 1, 0.004, 1700);
-      if (ins === 'clock' && s % 2 === 0) nz(t, 0.03, 0.06, s % 4 ? 3800 : 2600, 9, 'bandpass', MU);
-      if (ins === 'low' && s % 8 === 0) nz(t, 0.35, 0.12, 130, 2, 'lowpass', MU);
-      if (combat) {
-        if (s % 4 === 0) {
-          nz(t, 0.22, 0.5, 150, 1, 'lowpass', MU, 50);
-          tone(t, deg(c[0]) - 24, 0.25, 0.16, 'sawtooth', 0, 0.005, 420);
-        }
-        if (s % 4 === 2) nz(t, 0.09, 0.1, 2600, 1, 'bandpass', MU);
-        if (s % 2) tone(t, deg(c[0]) - 12, 0.14, 0.05, 'square', 0, 0.005, 700);
-        if (combat > 1 && s % 8 === 6) for (const d of c) tone(t, deg(d), 0.4, 0.045, 'sawtooth', 1, 0.01, 1500);
-      }
-      next += q;
-      step++;
-    }
-    timer = setTimeout(tick, 120);
-  };
-  tick();
+  if (!esec) return;
+  if (A.state === 'running') esec.avanti(A.currentTime + 1.1);
+  timer = setTimeout(gira, 220);
 }
-const sw = (a, b, d, v, type = 'sine') => {
-  const t = A.currentTime,
+// la musica fa posto a un colpo importante
+function largo(v = 0.55, s = 0.7) {
+  if (!esec) return;
+  const g = esec.out.gain,
+    t = A.currentTime;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(v, t, 0.03);
+  g.setTargetAtTime(1, t + s * 0.4, s * 0.5);
+}
+
+/* ---------- Rumori dei luoghi ---------- */
+const POSTI = {
+  varese: { vento: 0.18, gente: 0.12 },
+  vedano: { vento: 0.3 },
+  castiglione: { vento: 0.2, gente: 0.08 },
+  jerago: { vento: 0.36 },
+  gallarate: { vento: 0.16, gente: 0.12 },
+  samarate: { vento: 0.4 },
+  sacromonte: { vento: 0.5 },
+  daverio: { vento: 0.14 },
+  provincia: { vento: 0.3 },
+  titolo: { vento: 0.22, acqua: 0.14 },
+  falo: { fuoco: 0.6, grilli: 0.12 },
+  caffe: { gente: 0.4 },
+  casa_ste: { fuoco: 0.3 },
+  casa_pasq: { fuoco: 0.3 },
+  festa: { gente: 0.3 },
+  chiesa: { gente: 0.05 },
+};
+// giorno: il tempo e' ripartito, e tornano gli uccelli
+export function posto(z, giorno) {
+  luogo = z && typeof z === 'object' ? z : z ? { ...POSTI[z], ...(giorno && ['varese', 'vedano', 'castiglione', 'jerago', 'gallarate', 'samarate', 'sacromonte', 'daverio', 'provincia'].includes(z) ? { uccelli: 0.3 } : 0) } : null;
+  if (!A) return;
+  const t = A.currentTime;
+  for (const a of amb) {
+    a.g.gain.setTargetAtTime(0, t, 0.35);
+    a.s.stop(t + 2);
+  }
+  amb = [];
+  if (!luogo) return;
+  const mio = luogo;
+  AM.gain.setTargetAtTime(1, t, 0.4);
+  O.carica(A, 'ambienti')
+    .then(B => {
+      if (mio !== luogo) return;
+      for (const [k, v] of Object.entries(mio)) {
+        const s = A.createBufferSource(),
+          g = A.createGain(),
+          L = SUONI.ambienti[k][0];
+        s.buffer = B[k][0];
+        s.loop = true;
+        s.loopStart = L[4];
+        s.loopEnd = L[5];
+        g.gain.setValueAtTime(0, A.currentTime);
+        g.gain.setTargetAtTime(v, A.currentTime, 0.9);
+        s.connect(g);
+        g.connect(AM);
+        s.start(0, L[4] + Math.random() * (L[5] - L[4]));
+        amb.push({ s, g });
+      }
+    })
+    .catch(() => {});
+}
+
+/* ---------- Effetti ---------- */
+const giro = {};
+// un campione: v forza, r velocita' (altezza), w riverbero, d ritardo, p lato, lp toglie gli acuti, j quanto varia, da/per un pezzo solo
+function c(n, v = 0.5, o = {}) {
+  const L = O.pronto('effetti')?.[n];
+  if (!L) return;
+  const t = A.currentTime + (o.d || 0),
+    s = A.createBufferSource(),
+    g = A.createGain(),
+    // mai due volte di fila la stessa registrazione
+    i = o.i ?? (giro[n] = ((giro[n] ?? Math.floor(Math.random() * L.length)) + 1) % L.length);
+  s.buffer = L[i];
+  s.playbackRate.value = (o.r || 1) * (1 + (Math.random() - 0.5) * (o.j ?? 0.09));
+  g.gain.setValueAtTime(v * (0.92 + Math.random() * 0.16), t);
+  let u = s;
+  if (o.lp) {
+    const f = A.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = o.lp;
+    u.connect(f);
+    u = f;
+  }
+  u.connect(g);
+  let e = g;
+  if (A.createStereoPanner) {
+    e = A.createStereoPanner();
+    e.pan.value = o.p ?? (Math.random() - 0.5) * 0.3;
+    g.connect(e);
+  }
+  e.connect(SF);
+  if (o.w !== 0) {
+    const w = A.createGain();
+    w.gain.value = o.w ?? 0.18;
+    e.connect(w);
+    w.connect(RS);
+  }
+  s.start(t, o.da || 0);
+  if (o.per) {
+    g.gain.setTargetAtTime(0, t + o.per, 0.05);
+    s.stop(t + o.per + 0.3);
+  }
+}
+// un colpo di pancia sotto agli urti grossi
+function basso(da = 90, a = 34, d = 0.5, v = 0.5, rit = 0) {
+  const t = A.currentTime + rit,
     o = A.createOscillator(),
     g = A.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(a, t);
-  o.frequency.exponentialRampToValueAtTime(b, t + d);
-  g.gain.setValueAtTime(v, t);
+  o.frequency.setValueAtTime(da, t);
+  o.frequency.exponentialRampToValueAtTime(a, t + d * 0.7);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.006);
   g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g);
   g.connect(SF);
-  o.start();
-  o.stop(t + d);
-};
-const arp = (n, v, g = 0.09, type = 'triangle') => n.forEach((x, i) => setTimeout(() => sw(f(x), f(x), 0.5, v, type), i * g * 1000));
+  o.start(t);
+  o.stop(t + d + 0.02);
+}
+// note vere, dall'orchestra: [strumento, nota, quando, durata, forza]
+const canali = {};
+function note(L, v = 1) {
+  for (const [i, m, t, d, f] of L) {
+    if (!O.pronto(SUONI.percussioni[i] ? 'percussioni' : i)) continue;
+    O.suona(A, (canali[i] ||= O.canale(A, i, SF, RS)), i, m, A.currentTime + 0.01 + t, d, f * v * 1.7);
+  }
+}
+const scala = (i, N, passo, d, f) => N.map((m, k) => [i, m, k * passo, d, f * (0.8 + (0.2 * k) / N.length)]);
+// un fischio con un po' di fiato
+function fischia(N, v = 0.07) {
+  const t0 = A.currentTime,
+    o = A.createOscillator(),
+    g = A.createGain(),
+    w = A.createGain();
+  g.gain.setValueAtTime(0, t0);
+  let t = t0;
+  for (const [a, b, d, pausa = 0] of N) {
+    o.frequency.setValueAtTime(a, t);
+    o.frequency.exponentialRampToValueAtTime(b, t + d);
+    g.gain.linearRampToValueAtTime(v, t + 0.025);
+    g.gain.setValueAtTime(v, t + d - 0.03);
+    g.gain.linearRampToValueAtTime(0, t + d);
+    t += d + pausa;
+  }
+  w.gain.value = 0.7;
+  o.connect(g);
+  g.connect(SF);
+  g.connect(w);
+  w.connect(RS);
+  o.start(t0);
+  o.stop(t + 0.05);
+}
 const FX = {
-  swing: t => nz(t, 0.16, 0.3, 900, 1.2, 'bandpass', SF, 2600),
-  hit: t => {
-    nz(t, 0.12, 0.6, 1500, 0.8, 'bandpass', SF, 300);
-    sw(180, 60, 0.14, 0.4, 'triangle');
+  swing: () => c('fruscio', 0.55, { j: 0.16 }),
+  hit: () => {
+    c('pugno', 0.6);
+    c('taglio', 0.3, { r: 1.1 });
+    basso(120, 50, 0.16, 0.3);
   },
-  crit: t => {
-    nz(t, 0.2, 0.7, 2600, 0.7, 'bandpass', SF, 300);
-    sw(320, 60, 0.22, 0.45, 'square');
+  crit: () => {
+    c('pugno', 0.7, { r: 0.9 });
+    c('metallo', 0.4, { w: 0.4 });
+    c('tonfo', 0.7);
+    basso(130, 36, 0.4, 0.5);
+    largo(0.6, 0.5);
   },
-  hurt: t => {
-    sw(200, 80, 0.2, 0.35, 'sawtooth');
-    nz(t, 0.12, 0.3, 500);
+  hurt: () => {
+    c('botta', 0.6);
+    c('pugno', 0.35, { r: 0.8 });
   },
-  block: t => {
-    sw(1900, 1500, 0.25, 0.16, 'square');
-    nz(t, 0.08, 0.5, 4000);
+  block: () => {
+    c('scudo', 0.7, { w: 0.35 });
+    c('ferretto', 0.2, { r: 1.2 });
   },
-  roll: t => nz(t, 0.25, 0.25, 400, 1, 'bandpass', SF, 900),
-  cast: t => {
-    sw(300, 900, 0.3, 0.16);
-    nz(t, 0.3, 0.12, 1500, 3, 'bandpass', SF, 5000);
+  roll: () => {
+    c('stoffa', 0.5);
+    c('fruscio', 0.2, { r: 0.75, d: 0.05 });
   },
-  boom: t => {
-    nz(t, 0.7, 0.9, 300, 0.7, 'lowpass', SF, 50);
-    sw(110, 30, 0.6, 0.6);
+  cast: () => {
+    c('magia', 0.4, { w: 0.4 });
+    c('brillio', 0.14, { d: 0.05, w: 0.5 });
   },
-  ice: t => {
-    nz(t, 0.4, 0.3, 5000, 3);
-    arp([84, 91, 96], 0.07, 0.04, 'sine');
+  boom: () => {
+    c('schianto', 0.75, { w: 0.35 });
+    c('scoppio', 0.45);
+    basso(100, 28, 0.8, 0.55);
+    largo(0.45, 0.9);
   },
-  heal: () => arp([72, 76, 79, 84], 0.1, 0.07, 'sine'),
-  pick: () => arp([79, 84], 0.12, 0.06),
-  coin: () => arp([88, 93], 0.08, 0.05, 'square'),
-  lvl: () => arp([60, 64, 67, 72, 76, 79], 0.15, 0.09),
-  quest: () => arp([67, 71, 74], 0.13, 0.12),
-  bad: () => arp([55, 51], 0.16, 0.16, 'sawtooth'),
-  ui: () => sw(700, 760, 0.05, 0.06),
-  dice: t => {
-    for (let i = 0; i < 6; i++) nz(t + i * 0.07 + Math.random() * 0.02, 0.03, 0.4, 1800 + Math.random() * 1500, 6);
+  ice: () => {
+    c('ghiaccio', 0.55, { w: 0.4 });
+    c('vetro', 0.24, { d: 0.12, r: 1.2, w: 0.4 });
   },
-  die: t => {
-    sw(160, 40, 0.5, 0.3, 'sawtooth');
-    nz(t, 0.5, 0.3, 900, 1, 'bandpass', SF, 100);
+  heal: () => {
+    note(scala('arpa', [60, 64, 67, 72, 76, 79, 84], 0.055, 1.2, 0.5));
+    note([['glock', 91, 0.36, 1, 0.22], ['glock', 96, 0.46, 1.4, 0.2]]);
+    c('brillio', 0.16, { d: 0.2, w: 0.6, i: 1 });
   },
-  seal: t => {
-    sw(60, 240, 1.4, 0.3);
-    arp([57, 64, 69, 76, 81], 0.12, 0.16, 'sine');
+  pick: () => {
+    c('stoffa', 0.32, { r: 1.2 });
+    note([['celesta', 79, 0.05, 0.5, 0.5], ['celesta', 86, 0.14, 0.9, 0.55]]);
   },
-  tuono: t => {
-    nz(t, 0.35, 0.8, 3500, 0.6, 'bandpass', SF, 200);
-    sw(90, 40, 0.4, 0.4, 'sawtooth');
+  coin: () => {
+    c('monete', 0.5);
+    c('moneta', 0.2, { d: 0.08 });
   },
-  lama: t => {
-    nz(t, 0.22, 0.4, 5200, 2, 'bandpass', SF, 1800);
-    sw(2400, 1500, 0.3, 0.08, 'triangle');
+  lvl: () => {
+    note([...scala('arpa', [55, 60, 64, 67, 72, 76, 79, 84], 0.05, 1.4, 0.5), ['corno', 60, 0.34, 1.6, 0.8], ['corno', 64, 0.34, 1.6, 0.7], ['tromba', 67, 0.34, 0.3, 0.7], ['tromba', 72, 0.66, 1.4, 0.8], ['glock', 96, 0.7, 1.5, 0.3], ['timpani', 48, 0.34, 1.2, 0.8]]);
+    c('brillio', 0.2, { d: 0.6, w: 0.6 });
+    largo(0.4, 2);
   },
-  incudine: t => {
-    for (const k of [1, 2.76, 5.4]) sw(620 * k, 610 * k, 0.6, 0.16 / k, 'triangle');
-    nz(t, 0.06, 0.4, 3000);
+  quest: () => {
+    c('pagina', 0.45);
+    note([['celesta', 67, 0.08, 0.6, 0.5], ['celesta', 71, 0.2, 0.6, 0.5], ['celesta', 74, 0.32, 1.2, 0.6], ['arpa', 55, 0.08, 1.2, 0.5], ['arpa', 62, 0.2, 1.2, 0.45]]);
   },
-  ferro: t => {
-    for (const k of [1, 2.76]) sw(980 * k, 960 * k, 0.16, 0.06 / k, 'triangle');
-    nz(t, 0.1, 0.22, 3600, 3);
+  bad: () => {
+    c('no', 0.4);
+    c('botta', 0.18);
   },
-  tasto: t => nz(t, 0.025, 0.16, 2600 + Math.random() * 900, 5),
-  motore: t => {
-    sw(46, 88, 0.9, 0.4, 'sawtooth');
-    sw(92, 60, 1.3, 0.18, 'square');
-    nz(t, 1.2, 0.3, 180, 1, 'lowpass', SF, 90);
+  ui: () => c('tocco', 1, { w: 0.05, j: 0.05 }),
+  dice: () => c('dadi', 0.6),
+  die: () => {
+    c('botta', 0.5, { r: 0.75 });
+    c('dissolve', 0.42, { r: 0.8, w: 0.5 });
+    c('discesa', 0.16, { r: 0.7 });
   },
-  arco: t => {
-    nz(t, 0.14, 0.32, 1400, 1.6, 'bandpass', SF, 4200);
-    sw(260, 120, 0.12, 0.16, 'triangle');
+  seal: () => {
+    note([['coro', 57, 0, 2.4, 1], ['coro', 64, 0, 2.4, 0.9], ['coro', 69, 0.1, 2.4, 0.9], ['campane', 57, 0.35, 3, 0.9], ['timpani', 45, 0.35, 2, 0.8], ...scala('arpa', [57, 64, 69, 73, 76, 81, 85], 0.09, 1.6, 0.45).map(x => [x[0], x[1], x[2] + 0.35, x[3], x[4]])]);
+    c('appare', 0.3, { w: 0.6 });
+    c('profondo', 0.4, { d: 0.35 });
+    largo(0.35, 2.6);
   },
-  miao: () => {
-    const b = 0.9 + Math.random() * 0.25;
-    sw(520 * b, 820 * b, 0.14, 0.07, 'triangle');
-    setTimeout(() => sw(820 * b, 430 * b, 0.32, 0.07, 'triangle'), 120);
+  tuono: () => {
+    c('tuono', 0.9, { da: 0.45, w: 0.4 });
+    c('scarica', 0.4);
+    basso(80, 30, 0.7, 0.4);
+    largo(0.5, 0.8);
   },
-  fusa: t => {
-    for (let i = 0; i < 26; i++) nz(t + i * 0.055, 0.045, i % 13 < 11 ? 0.32 : 0.1, 95, 2, 'lowpass', SF, 60);
-    arp([67, 71, 74, 79], 0.07, 0.12, 'sine');
+  lama: () => {
+    c('sguaina', 0.5, { w: 0.35 });
+    c('fruscio', 0.24, { d: 0.12, r: 1.2 });
   },
-  zoccoli: t => {
-    for (const [d, f] of [[0, 620], [0.09, 480], [0.19, 560]]) nz(t + d, 0.045, 0.16, f, 5, 'bandpass', SF, f * 0.7);
+  incudine: () => {
+    c('martello', 0.6, { w: 0.4 });
+    c('metallo', 0.34, { r: 1.15, w: 0.4 });
   },
-  nitrito: () => {
-    for (let i = 0; i < 7; i++) setTimeout(() => sw(1150 - i * 95 + (i % 2) * 130, 900 - i * 90, 0.09, 0.05, 'sawtooth'), i * 75);
+  ferro: () => c('ferretto', 0.42, { w: 0.25 }),
+  tasto: () => c('tasto', 0.8, { w: 0.06, j: 0.14 }),
+  arco: () => {
+    c('corda', 0.3, { r: 0.6 });
+    c('freccia', 0.55, { r: 0.9 });
+    c('fruscio', 0.28, { r: 1.35, d: 0.03 });
   },
-  campanello: () => {
-    for (const d of [0, 130]) setTimeout(() => (sw(2350, 2340, 0.35, 0.06), sw(3510, 3500, 0.2, 0.03)), d);
+  miao: () => c('gatto', 0.4, { j: 0.16 }),
+  // le fusa: un ronzio che entra ed esce col respiro
+  fusa: () => {
+    const t = A.currentTime,
+      n = (A.sampleRate * 2.6) | 0,
+      b = A.createBuffer(1, n, A.sampleRate),
+      d = b.getChannelData(0),
+      s = A.createBufferSource(),
+      g = A.createGain();
+    let y = 0,
+      z = 0;
+    for (let i = 0; i < n; i++) {
+      const q = i / A.sampleRate,
+        f = 24 + Math.sin(q * 2.4) * 1.5;
+      z += f / A.sampleRate;
+      y += (Math.random() * 2 - 1 - y) * 0.035;
+      d[i] = y * Math.exp(-(z % 1) * 5) * (0.45 + 0.55 * Math.sin((q / 1.3) * Math.PI) ** 2) * 9 * Math.min(1, q * 6, (2.6 - q) * 4);
+    }
+    s.buffer = b;
+    g.gain.value = 0.24;
+    s.connect(g);
+    g.connect(SF);
+    s.start(t);
+    note(scala('celesta', [67, 71, 74, 79], 0.14, 1.4, 0.35));
   },
-  motore: () => {
-    for (let i = 0; i < 9; i++) setTimeout(() => sw(70 + i * 9, 52 + i * 7, 0.07, 0.09, 'square'), i * 58);
+  zoccoli: () => {
+    for (const [d, r, v] of [[0, 0.8, 0.2], [0.09, 0.68, 0.15], [0.19, 0.74, 0.19]]) c('zoccolo', v, { d, r, w: 0.08 });
   },
-  ronzio: () => sw(118, 96, 0.3, 0.03, 'sawtooth'),
-  rombo: t => {
-    nz(t, 0.3, 0.12, 120, 1.4, 'lowpass', SF, 70);
-    sw(62, 48, 0.3, 0.05, 'square');
+  nitrito: () => c('cavallo', 0.5, { w: 0.3 }),
+  campanello: () => c('campanello', 0.3, { w: 0.2 }),
+  motore: () => c('avvio', 0.42, { r: 1.25, per: 1.7 }),
+  ronzio: () => c('motore', 0.12, { r: 1.15, w: 0.03, j: 0.03 }),
+  rombo: () => {
+    c('diesel', 0.32, { r: 0.8, w: 0.05, j: 0.04 });
+    basso(62, 48, 0.3, 0.12);
   },
-  clacson: () => {
-    sw(233, 233, 0.42, 0.09, 'square');
-    sw(294, 294, 0.42, 0.07, 'square');
+  clacson: () => c('clacson', 0.5, { r: 0.62, w: 0.35, j: 0 }),
+  ruggito: () => {
+    c('ruggito', 0.7, { r: 0.72, w: 0.5 });
+    c('metallo', 0.2, { r: 0.5, w: 0.5 });
+    largo(0.5, 1);
   },
-  ruggito: t => {
-    sw(150, 62, 1.1, 0.2, 'sawtooth');
-    sw(96, 44, 1.3, 0.16, 'square');
-    nz(t, 1.2, 0.35, 420, 1.2, 'lowpass', SF, 160);
+  ali: () => c('ali', 0.3, { r: 0.6, w: 0.12 }),
+  remo: () => c('acqua', 0.4, { r: 0.85, i: 0 }),
+  fischio: () => fischia([[1500, 2350, 0.14, 0.03], [2350, 1850, 0.22]]),
+  risucchio: () => {
+    c('indietro', 0.5, { w: 0.4 });
+    c('portale', 0.34, { r: 0.6, w: 0.5 });
+    basso(200, 40, 0.8, 0.22);
   },
-  ali: t => nz(t, 0.34, 0.16, 260, 0.9, 'lowpass', SF, 90),
-  remo: t => nz(t, 0.5, 0.1, 900, 0.8, 'bandpass', SF, 300),
-  fischio: () => {
-    sw(1500, 2300, 0.13, 0.07);
-    setTimeout(() => sw(2300, 1900, 0.2, 0.07), 140);
-  },
-  risucchio: t => {
-    sw(420, 70, 0.7, 0.3);
-    nz(t, 0.7, 0.3, 2600, 1.5, 'bandpass', SF, 220);
-  },
+  // il tempo che si ferma: un ticchettio, poi piu' niente
   fermo: () => {
-    sw(1200, 60, 0.5, 0.2, 'triangle');
-    arp([84, 79, 72], 0.08, 0.11, 'sine');
+    c('orologio', 0.6, { w: 0.5 });
+    c('orologio', 0.45, { d: 0.22, r: 0.85, w: 0.6 });
+    c('orologio', 0.32, { d: 0.5, r: 0.68, w: 0.7 });
+    c('discesa', 0.35, { r: 0.6, w: 0.5 });
+    note([['celesta', 84, 0, 0.8, 0.35], ['celesta', 79, 0.22, 0.8, 0.35], ['celesta', 72, 0.5, 1.6, 0.35]]);
+    largo(0.25, 1.6);
   },
-  gracida: () => {
-    for (const [i, f] of [150, 118].entries()) setTimeout(() => sw(f, f * 0.72, 0.17, 0.13, 'sawtooth'), i * 190);
+  gracida: () => c('rana', 0.45),
+  bolle: () => c('bolle', 0.45, { r: 1.2 }),
+  fata: () => {
+    c('scintille', 0.24, { w: 0.6 });
+    note(scala('glock', [81, 86, 90, 93, 98], 0.05, 0.9, 0.42));
   },
-  bolle: () => {
-    for (let i = 0; i < 7; i++) setTimeout(() => sw(260 + ((i * 97) % 240), 620 + ((i * 53) % 260), 0.08, 0.06, 'sine'), i * 85);
+  raggio: () => {
+    c('stella', 0.45, { w: 0.4 });
+    c('scarica', 0.3, { r: 1.2, per: 0.5 });
+    c('salita', 0.2, { r: 1.8 });
   },
-  fata: () => arp([81, 86, 90, 93, 98], 0.06, 0.05, 'sine'),
-  raggio: t => {
-    sw(500, 1600, 0.4, 0.16, 'triangle');
-    nz(t, 0.4, 0.3, 2500, 2, 'bandpass', SF, 6000);
+  onda: () => c('mare', 0.6, { r: 1.2, per: 1.4 }),
+  cambio: () => {
+    c('stoffa', 0.28, { r: 1.3 });
+    note([['celesta', 72, 0, 0.3, 0.35], ['celesta', 79, 0.08, 0.6, 0.4]]);
   },
-  onda: t => nz(t, 0.7, 0.5, 500, 0.8, 'lowpass', SF, 1600),
-  cambio: () => arp([72, 79], 0.09, 0.05, 'sine'),
-  limite: t => {
-    sw(120, 900, 0.7, 0.25, 'sawtooth');
-    nz(t, 0.8, 0.35, 400, 1, 'bandpass', SF, 5000);
-    arp([60, 67, 72, 79], 0.12, 0.08);
+  limite: () => {
+    c('salita', 0.5, { w: 0.4 });
+    c('schianto', 0.6, { d: 0.95, w: 0.5 });
+    note([['coro', 57, 0, 1.9, 1], ['coro', 60, 0, 1.9, 0.9], ['coro', 64, 0.3, 1.8, 1], ['piatti', 0, 0.95, 2, 0.6], ['timpani', 45, 0.95, 2, 1]]);
+    largo(0.4, 1.8);
   },
   // piccola fanfara di casa: sale, si ferma, e saluta
-  vittoria: () =>
-    [[67, 0, 0.2], [71, 0.13, 0.2], [74, 0.26, 0.45], [72, 0.6, 0.2], [76, 0.73, 0.2], [79, 0.86, 1.1]].forEach(([n, t, d]) =>
-      setTimeout(() => {
-        for (const [q, v] of [[0, 0.17], [-5, 0.08], [-12, 0.12]]) sw(f(n + q), f(n + q), d, v, q ? 'triangle' : 'sawtooth');
-      }, t * 1000),
-    ),
-  bell: () => {
-    for (const k of [1, 2.4, 3.1]) sw(150 * k, 148 * k, 2.4, 0.16 / k);
+  vittoria: () => {
+    const L = [];
+    for (const [n, t, d] of [[67, 0, 0.13], [71, 0.13, 0.13], [74, 0.26, 0.4], [72, 0.6, 0.13], [76, 0.73, 0.13], [79, 0.86, 1.5]]) L.push(['tromba', n, t, d, 1], ['corno', n - 5, t, d, 0.8], ['corno', n - 12, t, d, 0.8]);
+    for (const [m, t] of [[43, 0], [43, 0.26], [48, 0.6], [43, 0.86]]) L.push(['timpani', m, t, 0.8, 0.8]);
+    L.push(['piatti', 0, 0.86, 2, 0.5], ...scala('arpa', [67, 71, 74, 79, 83, 86], 0.05, 1.5, 0.45).map(x => [x[0], x[1], x[2] + 0.9, x[3], x[4]]), ['glock', 91, 1.2, 1.5, 0.3]);
+    note(L);
   },
+  bell: () => {
+    note([['campane', 50, 0, 3.5, 1.1], ['campane', 62, 0.005, 3, 0.4]]);
+    c('campanaccio', 0.2, { r: 0.5, w: 0.8 });
+  },
+  applauso: () => c('applauso', 0.6, { w: 0.25, j: 0.02 }),
 };
 export const sfx = n => {
   if (A && FX[n])
     try {
-      FX[n](A.currentTime);
+      FX[n]();
     } catch {}
 };
+// i passi: erba, pietra o legno; forza da 0 a 1
+export const passo = (suolo, v = 1) => A && c(suolo, 0.24 * v, { w: suolo === 'erba' ? 0.02 : 0.12, j: 0.2 });

@@ -96,7 +96,8 @@ Bosses prepare their heaviest blow one turn ahead: defend, or slow them down.
 - **A map to trace**: a route puzzle on real streets. Once solved, the party can travel from the Map panel, wherever it is.
 - **A puzzle before each Seal**, quests, bounties, chests, shops, equipment and levels.
 - **Saves**: automatic, manual, and a code to move a game to another device. Saves of versions 4.0 to 4.5 still work; those of version 3 do not carry over.
-- **Generated in code**: models, animations, music and effects. The only images are portraits and place pictures, taken from the game itself.
+- **Generated in code**: models and animations. The only images are portraits and place pictures, taken from the game itself.
+- **Sound**: original themes for every place, three battle themes, a waltz for the homes and one main theme that comes back in major on the wedding day. A small orchestra of recorded instruments plays them live, so the music changes with the scene and picks up where it left off after a battle. Effects are real recordings in several takes, with room reverb, footsteps on grass, stone and wood, and the background sounds of each place.
 
 ## Structure
 
@@ -121,7 +122,9 @@ js/strega.js    Sofia's own chapter in Samarate
 js/gatti.js     Gin and Whiskey
 js/scene.js     title, opening, wedding, credits; js/festa.js the party
 js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets
-js/ui.js, js/audio.js, js/data.js
+js/audio.js     music, effects, footsteps and background sounds; js/orchestra.js plays the scores in js/spartiti.js
+suoni/          recorded instruments and effects, packed by tools/suoni/prepara.py
+js/ui.js, js/data.js
 tools/          serve.mjs, playtest.mjs and its bot.js, mappa/ (the map of the story, PHP and QGIS)
 ```
 
@@ -152,4 +155,6 @@ PIEDI=1 npm test         # goes from town to town by road, on foot and on horseb
 
 - [Three.js](https://github.com/mrdoob/three.js): MIT licence, see `vendor/three/LICENSE`.
 - Street data in `tools/mappa/` and `js/mappa-dati.js`: © OpenStreetMap contributors, [Open Database License](https://www.openstreetmap.org/copyright), taken from the [Overture Maps](https://overturemaps.org) transportation theme.
+- Recorded instruments: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, CC0, and the FluidR3 GM soundfont by Frank Wen, MIT licence.
+- Recorded effects: [Kenney](https://kenney.nl), [OpenGameArt](https://opengameart.org) and [Freesound](https://freesound.org) contributors, and the SFX Kit by Wyzowl, all CC0. Details in `suoni/LICENSES.txt`.
 - Fonts [Alegreya](https://github.com/huertatipografica/Alegreya) and [Cinzel](https://github.com/NDISCOVER/Cinzel): SIL Open Font License 1.1, see `fonts/`.
