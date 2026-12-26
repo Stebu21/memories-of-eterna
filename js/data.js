@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '4.9.1';
+export const VERSIONE = '4.9.2';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -36,7 +36,7 @@ export const HEROES = {
   pasq: {
     n: 'Pasq', t: 'Fabbro', el: 'fuoco', arti: 'Forgia', pm: 0.85, c: '#ff9a4a', hp: 1.3, dm: 1.15, spd: 0.94, reach: 2.9, slash: '#ffd0a0', slow: 1.16,
     d: 'Fabbro di Castiglione e cavaliere templare: cotta di maglia, sopravveste con la croce rossa e un’ascia che si è forgiato da solo. Parla poco, batte molto.',
-    look: { skin: '#d8a282', hair: '#33241c', beard: 1, hs: 'calvo', eyes: '#3b7dd8', eyeE: 0, coat: '#efe9dc', trim: '#9a1c1c', croce: 1, sleeve: '#8d949c', metal: '#9aa4b0', pauldron: 1, skirt: 0.62, weapon: 'ascia', wc: '#c8d0d8', bulk: 1.26, h: 1.01 },
+    look: { skin: '#d8a282', hair: '#291c15', beard: 1, viso: 'fiero', folta: 4.5, hs: 'calvo', eyes: '#3b7dd8', iride: ['#173a68', '#8cc0f2'], eyeE: 0, coat: '#efe9dc', trim: '#9a1c1c', croce: 1, sleeve: '#8d949c', metal: '#9aa4b0', pauldron: 1, skirt: 0.62, weapon: 'ascia', wc: '#c8d0d8', bulk: 1.26, h: 1.01 },
     ab: [
       ['scintille', 'Pioggia di Scintille', 16, 'L’ascia batte a terra: scintille su tutti i nemici, che continuano a bruciare.', 1],
       ['scudo', 'Scudo Forgiato', 20, 'Piastre battute a mano assorbono i danni per tutti. E i nemici guardano lui.', 1],

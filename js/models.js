@@ -680,7 +680,7 @@ export function humanoid(o) {
     else if (!o.ghost) {
       k.sph(0.138 * dw, 0, 1.69, 0, { c: sk, ky: 1.1, kz: 1.02, s: 18 })
         .sph(0.107 * dw, 0, 1.605, 0.028, { c: sk, ky: 0.85 })
-        .cyl(0.008, o.fem || o.bimbo ? 0.016 : 0.023, o.fem || o.bimbo ? 0.045 : 0.06, 0, 1.637, o.fem || o.bimbo ? 0.137 : 0.145, { c: sk, rx: 0.3, s: 6 });
+        .cyl(0.008, o.fem || o.bimbo ? 0.016 : 0.023, o.fem || o.bimbo ? 0.045 : 0.06, 0, 1.637, o.fem || o.bimbo ? 0.137 : 0.145, { c: sk, rx: 0.3, s: 8, ni: 1 });
       for (const s of [-1, 1]) {
         const F = o.fem || o.bimbo;
         k.sph(F ? 0.03 : 0.026, s * 0.052, 1.685, 0.119, { c: '#f4eee2', ky: F ? 0.78 : 0.62, kz: 0.6, s: 12, ni: 1 })
@@ -1151,6 +1151,11 @@ export const ANIM = {
     r.set(6, -sw * (two ? 0.4 : 0.85) - (r.o.weapon ? 0.22 : 0), 0, -0.13);
     r.set(7, -0.3 - run * 0.5);
     r.set(12, r.o.weapon ? (two ? -1.2 : -0.5) : 0);
+    // l'ascia ha due lame larghe: pende verso l'esterno, lontana dal viso
+    if (r.o.weapon === 'ascia') {
+      r.set(6, -sw * 0.4 - 0.16, 0, -0.2);
+      r.set(12, -1.25, -0.42);
+    }
     r.set(13, r.o.off === 'scudo' ? 0 : -0.5);
     r.set(14, 0.06 + run * 0.75 + S(t * 3 + p) * (0.03 + 0.09 * run));
     y = Math.abs(S(p)) * 0.055 * mv * (0.4 + run);
@@ -1396,6 +1401,8 @@ export const ANIM = {
       r.set(5, -0.3);
       r.set(7, -0.3);
       r.set(3, -0.2);
+      // l'arma alzata al cielo, non a testa in giu'
+      if (r.o.weapon) r.set(12, 1.35);
       y = Math.abs(S(t * 6)) * 0.12;
     } else if (st === 'brinda') {
       r.set(6, -1.75 + S(t * 1.6) * 0.06, 0, -0.6);
