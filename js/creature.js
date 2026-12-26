@@ -446,14 +446,15 @@ VISO.fiero = function (k, o, sk) {
     // naso dritto, bocca, mento
     Z += av * (0.0205 * G(X, 0.0135) * G(Y + 0.0335, 0.0145) + 0.0135 * G(X, 0.0105) * G(Y + 0.004, 0.028) + 0.006 * G(Math.abs(X) - 0.0135, 0.007) * G(Y + 0.038, 0.009));
     Z += av * (0.005 * G(X, 0.026) * G(Y + 0.081, 0.013) + 0.0125 * G(X, 0.031) * G(Y + 0.131, 0.022));
-    const b = barba(X, Y + 1.672, Z) * 0.0032;
+    const b = barba(X, Y + 1.672, Z) * 0.0032 * (o.folta || 1);
     v.set(X * (1 + b * 8), Y - b * 0.6, Z + (Z > 0 ? b : 0));
   }, { c: sk });
   // barba, rasatura sfumata ai lati e un po' di sole sulle guance
   const H = o.barba || o.hair;
   sfuma(k, da, (x, y, z) => {
-    const b = barba(x, y, z);
+    const b = Math.min(1, barba(x, y, z) * (o.folta ? 2 : 1));
     if (b > 0.02) return [H, b * 0.95];
+    if (o.hs === 'calvo') return z > 0.05 && ['#c8674e', 0.26 * G(Math.abs(x) - 0.078, 0.024) * G(y - 1.642, 0.016) + 0.16 * G(x, 0.013) * G(y - 1.638, 0.012)];
     // la sfumatura: bassa sulla nuca, davanti alle orecchie, alta sulla fronte
     const linea = 1.55 + liscio(-0.09, 0, z) * 0.092 + liscio(0.04, 0.082, z) * 0.13 - 0.012 * G(Math.abs(x) - 0.075, 0.02) * (z > 0.05 ? 1 : 0),
       t = liscio(linea - 0.012, linea + (z > 0.06 ? 0.006 : 0.05), y);
