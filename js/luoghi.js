@@ -1,6 +1,6 @@
 // I luoghi della provincia: atmosfera, piante, architetture.
 import { THREE, TAU, fbm, lerp } from './core.js';
-import { U, glow, makeLiquid } from './gfx.js';
+import { U, crinali, glow, makeLiquid, vasca } from './gfx.js';
 import { Kit } from './models.js';
 import { mazzo, parco } from './villa.js';
 
@@ -427,13 +427,19 @@ export function casa(w, k, W, D, h, H, dietro = 0) {
   k.box(W, h, D, 0, 0, 0, { c: cotto ? '#b06a4a' : wall, p: cotto ? 1 : 0, ao: 0.22 });
   if (sasso) k.box(W + 0.1, fh, D + 0.1, 0, 0, 0, { c: '#9a9084', p: 1 });
   k.box(W + 0.16, 0.14, D + 0.16, 0, fh, 0, { c: '#efe6d2' });
+  if (!dietro) {
+    // cantonali di pietra, cornicione su mensole
+    if (!sasso && r() < 0.55) for (const s of [-1, 1]) for (let i = 0; i * 0.62 < h - 0.5; i++) k.box(i % 2 ? 0.62 : 0.42, 0.54, i % 2 ? 0.42 : 0.62, s * (W / 2 - (i % 2 ? 0.27 : 0.17)), i * 0.62, D / 2 - (i % 2 ? 0.17 : 0.27), { c: '#d6c8ac', p: 7 });
+    k.box(W + 0.3, 0.16, D + 0.3, 0, h - 0.34, 0, { c: '#efe6d2' }).box(W + 0.62, 0.12, D + 0.62, 0, h - 0.13, 0, { c: '#e2d6bc' });
+    for (let i = 0, q = Math.round(W / 0.8); i <= q; i++) k.box(0.13, 0.17, 0.3, (i / q - 0.5) * (W - 0.1), h - 0.3, D / 2 + 0.2, { c: '#8a6a4c', p: 2 });
+  }
   const win = (x, y, z, ry, big) =>
     k.at(x, y, z, ry, () => {
       const g = lit(),
         a = 0.86,
         b = big ? 1.75 : 1.4;
       if (dietro) return k.box(a, b, 0.12, 0, 0, 0.01, g).box(a + 1, b, 0.06, 0, 0, 0.01, { c: sh });
-      k.box(a + 0.22, b + 0.22, 0.08, 0, -0.11, 0, { c: '#efe6d2' }).box(a, b, 0.12, 0, 0, 0.01, g);
+      k.box(a + 0.22, b + 0.22, 0.08, 0, -0.11, 0, { c: '#efe6d2' }).box(a, b, 0.12, 0, 0, 0.01, g).box(a + 0.4, 0.1, 0.24, 0, -0.16, 0.06, { c: '#e2d6bc' }).box(a + 0.36, 0.12, 0.2, 0, b + 0.08, 0.05, { c: '#e2d6bc' });
       k.box(0.05, b, 0.15, 0, 0, 0.01, { c: '#efe6d2' });
       for (const s of [-1, 1]) k.box(0.44, b + 0.06, 0.07, s * (a / 2 + 0.3), -0.03, 0.07, { c: sh, ry: s * -0.16 });
       if (H.fiori || r() < 0.3) {
@@ -477,22 +483,16 @@ export function casa(w, k, W, D, h, H, dietro = 0) {
 }
 
 /* ---------- Pezzi ricorrenti ---------- */
-export const mount = (w, k, n, R0, R1, h, c, snow, cz = -70) => {
-  const r = w.r;
-  for (let i = 0; i < n; i++) {
-    const a = (i * TAU) / n + r() * 0.3,
-      R = r.r(R0, R1),
-      H = h * (0.6 + r() * 0.8);
-    k.at(Math.sin(a) * R, -14, Math.cos(a) * R + cz, r() * 6, () => {
-      k.peak(H * 0.8, H, 0, 0, 0, { c });
-      k.peak(H * 0.5, H * 0.62, H * 0.5, 0, H * 0.2, { c });
-      if (snow) k.peak(H * 0.3, H * 0.36, 0, H * 0.66, 0, { c: snow, ao: 0 });
-    });
-  }
+export const monti = (w, R0, R1, h, c, neve, cz, seme) => {
+  const m = crinali(R0, R1, h, c, seme, neve);
+  m.position.set(0, 0, cz);
+  w.g.add(m);
 };
-export const alpi = (w, k, cz) => {
-  mount(w, k, 20, 210, 260, 38, w.Z.day ? '#6f9458' : '#5a5468', 0, cz);
-  mount(w, k, 22, 330, 430, 120, w.Z.day ? '#8aa0b8' : '#6a5a88', w.Z.day ? '#ffffff' : '#f0b8a8', cz);
+export const alpi = (w, k, cz = -70) => {
+  const g = w.Z.day,
+    s = (w.id?.length || 3) * 1.7;
+  monti(w, 185, 310, 46, g ? ['#5f8a4a', '#8a8a78', '#8a8a78'] : ['#4c4a5e', '#6a5f78', '#6a5f78'], 900, cz, s);
+  monti(w, 300, 560, 165, g ? ['#7d9a92', '#8fa0b4', '#ffffff'] : ['#5c5078', '#75648e', '#f2bdae'], 74, cz, s + 4);
 };
 const bandiera = (k, x, y, z, c, h = 5, c2 = '#e6c15a') =>
   k
@@ -585,24 +585,50 @@ export const siepe = (w, k, x, z, l, ry = 0, h = 1) => k.at(x, w.height(x, z) - 
 const cono = (w, k, x, z) => k.at(x, w.height(x, z), z, 0, () => k.cyl(0.4, 0.3, 0.5, 0, 0, 0, { c: '#b0603f' }).cyl(0.05, 0.62, 2, 0, 0.45, 0, { c: '#3f6a34', p: 5, s: 9 }));
 export const panca = (w, k, x, z, ry) => {
   k.at(x, w.height(x, z), z, ry, () => {
-    for (const s of [-1, 1]) k.box(0.1, 0.45, 0.5, s * 0.8, 0, 0, { c: '#2b2628' });
-    k.box(2, 0.08, 0.55, 0, 0.45, 0, { c: '#7a5638', p: 2 }).box(2, 0.5, 0.07, 0, 0.62, -0.26, { c: '#7a5638', p: 2, rx: -0.15 });
+    // fianchi di ghisa con la voluta, seduta e schienale a listelli
+    for (const s of [-1, 1]) {
+      k.box(0.07, 0.42, 0.07, s * 0.86, 0, 0.22, { c: '#24282c', p: 4, rx: 0.12 }).box(0.07, 0.95, 0.07, s * 0.86, 0, -0.24, { c: '#24282c', p: 4, rx: -0.16 });
+      k.box(0.06, 0.06, 0.6, s * 0.86, 0.4, 0, { c: '#24282c', p: 4 }).box(0.06, 0.05, 0.5, s * 0.86, 0.68, 0.0, { c: '#24282c', p: 4 }).tor(0.075, 0.018, s * 0.86, 0.62, 0.26, { c: '#24282c', ry: 1.57, s: 12 }).tor(0.13, 0.016, s * 0.86, 0.2, 0, { c: '#24282c', ry: 1.57, s: 14 });
+    }
+    for (let i = 0; i < 5; i++) k.box(1.9, 0.045, 0.09, 0, 0.45, 0.22 - i * 0.107, { c: i % 2 ? '#8a5e3a' : '#7c5232', p: 2 });
+    for (let i = 0; i < 4; i++) k.box(1.9, 0.09, 0.04, 0, 0.56 + i * 0.115, -0.285 - i * 0.02, { c: i % 2 ? '#7c5232' : '#8a5e3a', p: 2, rx: -0.16 });
   });
   w.prop(x, z, 0.8);
 };
+// fontana di pietra: due gradini, vasca ottagonale bombata, balaustro tornito, piatto e pigna da cui sgorga l'acqua
+const PIETRA = '#dcd0b8',
+  PIETRA2 = '#c4b698';
 export const fontana = (w, k, x, z, s = 1) => {
-  k.at(x, w.height(x, z), z, 0, () =>
-    k
-      .cyl(4 * s, 4.2 * s, 0.75, 0, 0, 0, { c: '#d9ccb4', s: 20 })
-      .cyl(3.5 * s, 3.5 * s, 0.1, 0, 0.7, 0, { c: '#58a8c0', s: 20, e: 0.25 })
-      .cyl(0.4 * s, 0.7 * s, 1.9, 0, 0.5, 0, { c: '#d9ccb4', s: 10 })
-      .cyl(1.7 * s, 0.5 * s, 0.4, 0, 2.3, 0, { c: '#d9ccb4', s: 14 })
-      .cyl(1.5 * s, 1.5 * s, 0.05, 0, 2.68, 0, { c: '#58a8c0', s: 14, e: 0.25 })
-      .cyl(0.14 * s, 0.24 * s, 1, 0, 2.6, 0, { c: '#d9ccb4', s: 8 })
-      .sph(0.3 * s, 0, 3.8, 0, { c: '#d9ccb4' }),
-  );
-  w.prop(x, z, 4.5 * s);
-  w.fonti.push([x, w.height(x, z) + 3.9, z]);
+  const y = w.height(x, z),
+    g = w.Z.day,
+    L = P => P.map(p => [p[0] * s, p[1] * s]);
+  k.at(x, y, z, 0, () => {
+    k.cyl(5.0 * s, 5.05 * s, 0.16, 0, 0, 0, { c: PIETRA2, s: 32, p: 1 });
+    k.giro(L([[4.5, 0.14], [4.5, 0.3], [4.2, 0.3], [4.12, 0.42], [4.2, 0.62], [4.3, 0.74], [4.42, 0.8], [4.42, 0.96], [4.36, 1.0], [3.86, 1.0], [3.8, 0.94], [3.8, 0.5]]), 0, 0, 0, { c: PIETRA, s: 32, p: 7 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i * TAU) / 8;
+      k.at(Math.sin(a) * 4.18 * s, 0.3 * s, Math.cos(a) * 4.18 * s, a, () => k.box(0.62 * s, 0.7 * s, 0.4 * s, 0, 0, 0.06 * s, { c: PIETRA2, p: 7 }).sph(0.17 * s, 0, 0.36 * s, 0.26 * s, { c: PIETRA, kz: 0.5, s: 12 }));
+    }
+    // il fusto
+    k.giro(L([[1.15, 0.4], [1.15, 0.86], [0.95, 0.94], [0.62, 1.02], [0.5, 1.16], [0.58, 1.34], [0.66, 1.52], [0.56, 1.76], [0.36, 2.02], [0.34, 2.16], [0.52, 2.24], [0.46, 2.34]]), 0, 0, 0, { c: PIETRA, s: 20, p: 7 });
+    // il piatto, bombato sotto e baccellato
+    k.giro(L([[0.4, 2.3], [0.9, 2.36], [1.42, 2.5], [1.76, 2.7], [1.84, 2.82], [1.9, 2.86], [1.88, 2.94], [1.74, 2.96], [1.66, 2.88], [1.4, 2.8]]), 0, 0, 0, { c: PIETRA, s: 28, p: 7 });
+    for (let i = 0; i < 14; i++) k.at(0, 0, 0, (i * TAU) / 14, () => k.sph(0.17 * s, 0, 2.52 * s, 1.36 * s, { c: PIETRA2, kx: 0.8, ky: 0.55, kz: 2, rx: -0.42, s: 8 }));
+    // la pigna
+    k.giro(L([[0.3, 2.78], [0.24, 2.98], [0.16, 3.12], [0.2, 3.24], [0.32, 3.36], [0.36, 3.5], [0.3, 3.68], [0.17, 3.86], [0.0, 3.96]]), 0, 0, 0, { c: PIETRA, s: 16, p: 7 });
+  });
+  const acqua = (R, h, vela) => {
+    const q = vela ? new THREE.CylinderGeometry(1.86 * s, 2.35 * s, 1.95 * s, 40, 1, true) : new THREE.CircleGeometry(R, 40).rotateX(-Math.PI / 2),
+      m = new THREE.Mesh(q, vasca(R, g, vela));
+    m.position.set(x, y + h, z);
+    m.renderOrder = vela ? 2 : 0;
+    w.g.add(m);
+  };
+  acqua(3.84 * s, 0.88 * s);
+  acqua(1.72 * s, 2.9 * s);
+  acqua(1, 1.86 * s, 1);
+  w.prop(x, z, 4.8 * s);
+  w.fonti.push([x, y + 3.95 * s, z]);
 };
 export const banco = (w, k, x, z, ry, c) => {
   const r = w.r;
@@ -1101,7 +1127,7 @@ export const LAND = {
       }
     candele(w, k, 8, '#e0a0ff');
     lumi(w, 420, -420, -60, -420, 200, -8);
-    mount(w, k, 18, 280, 420, 110, w.Z.day ? '#8aa0b8' : '#4a3a72', w.Z.day ? '#fff' : '#c890c0');
+    monti(w, 270, 520, 160, w.Z.day ? ['#7d9a92', '#8fa0b4', '#ffffff'] : ['#40345f', '#54447a', '#c890c0'], 74, -70, 9);
   },
   daverio(w, k) {
     const open = w.Z.day;
@@ -1258,7 +1284,6 @@ export const LAND = {
       if (r() > 0.6) k.cyl(0.05, 0.05, 0.32, x, h - 1.2, z, { c: '#6a4228', s: 6 });
     }
     sacroMonte(w, k, 60, -420, 1.5);
-    mount(w, k, 9, 0, 0.1, 0, '#000', 0, -9999);
     for (let i = 0; i < 13; i++) {
       const x = -420 + i * 70;
       k.at(x, -16, -430 - Math.abs(x) * 0.1, i, () => k.peak(70, 34 + ((i * 17) % 22), 0, 0, 0, { c: '#4a3a60' }));

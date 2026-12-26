@@ -1,5 +1,13 @@
 // Resa grafica: materiali a tratto, cielo, liquidi, particelle e finitura a inchiostro.
-import { THREE, TAU, clamp } from './core.js';
+import { THREE, TAU, clamp, noise } from './core.js';
+
+// Ombre senza puntini: cinque letture sempre negli stessi posti (gia' sfumate dalla scheda video) al posto di quelle girate a caso
+{
+  const C = THREE.ShaderChunk,
+    a = 'vec3( shadowCoord.xy + vogelDiskSample( ',
+    k = C.shadowmap_pars_fragment;
+  C.shadowmap_pars_fragment = [[0, 0], [0.75, 0.45], [-0.45, 0.75], [-0.75, -0.45], [0.45, -0.75]].reduce((q, [x, y], n) => q.replace(`${a}${n}, 5, phi )`, `vec3( shadowCoord.xy + vec2( ${x.toFixed(2)}, ${y.toFixed(2)} )`), k).replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', '');
+}
 
 export const U = {
   h: { value: 700 },
@@ -227,6 +235,87 @@ export function makeLiquid(kind, size = 900) {
   m.uniforms.t = U.time;
   const g = new THREE.PlaneGeometry(size, size, k === 1 ? 1 : 110, k === 1 ? 1 : 110);
   g.rotateX(-Math.PI / 2);
+  return new THREE.Mesh(g, m);
+}
+
+// acqua di vasche e fontane: anelli che si allargano dal centro, cielo riflesso di taglio, un filo di schiuma al bordo.
+// vela = 1 e' il velo che cade dal piatto alla vasca
+export function vasca(R, giorno, vela = 0) {
+  const m = new THREE.ShaderMaterial({
+    fog: true,
+    transparent: true,
+    depthWrite: !vela,
+    side: vela ? THREE.DoubleSide : THREE.FrontSide,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { a: { value: new THREE.Color(giorno ? '#1f7f9c' : '#1c3a5c') }, b: { value: new THREE.Color(giorno ? '#bfeaf6' : '#d8a4b0') }, R: { value: R } }]),
+    vertexShader: 'varying vec3 w,n;varying vec2 q,u;varying float vFogDepth;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;n=normal;q=position.xz;u=uv;vec4 e=viewMatrix*p;vFogDepth=-e.z;gl_Position=projectionMatrix*e;}',
+    fragmentShader: `varying vec3 w,n;varying vec2 q,u;varying float vFogDepth;uniform float t,R,fogDensity;uniform vec3 a,b,fogColor;${NOISE}
+    void main(){vec3 v=normalize(cameraPosition-w);vec3 c;float al=.93;
+    ${
+      vela
+        ? 'float s=vn(vec2(u.x*60.,u.y*2.2+t*3.4))*.6+vn(vec2(u.x*130.,u.y*5.+t*6.))*.4;c=mix(a*1.6,b*1.25,smoothstep(.35,.75,s));al=smoothstep(.36,.74,s)*.62+.10;al*=smoothstep(0.,.06,u.y)*.6+.4;'
+        : `float r=length(q);vec2 d=q/max(r,.01);float f=sin(r*9.-t*5.)*.35/(1.+r*.8)+sin(r*17.-t*8.)*.12;vec2 h=d*f+vec2(vn(q*4.+t*.9)-.5,vn(q*4.-t*.8+9.)-.5)*.55;
+      vec3 N=normalize(vec3(h.x*.30,1.,h.y*.30));float fr=pow(1.-clamp(dot(N,v),0.,1.),2.4);c=mix(a,b,clamp(.12+fr*1.15,0.,1.));
+      float ca=pow(1.-abs(vn(q*3.1+t*.5)*2.-1.),6.)+pow(1.-abs(vn(q*3.7-t*.4+4.)*2.-1.),6.);c+=b*ca*.20;c+=b*smoothstep(.72,.95,fr+f*.5)*.35;
+      c=mix(c,vec3(1.)*(.35+.65*b),smoothstep(R-.16,R-.02,r+vn(q*7.+t*.6)*.10)*.65);`
+    }
+    float fg=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor=vec4(mix(c,fogColor,fg),al);}`,
+  });
+  m.uniforms.t = U.time;
+  return m;
+}
+/* ---------- Montagne ---------- */
+// un anello di crinali veri attorno alla valle: boschi in basso, roccia a strati, neve dove la parete non e' troppo ripida
+export function crinali(R0, R1, H, C, seme, neve) {
+  const na = 260,
+    nr = 24,
+    P = [],
+    I = [],
+    r2 = (x, z) => {
+      let s = 0,
+        a = 0.56,
+        p = 1;
+      for (let i = 0; i < 4; i++) {
+        const n = 1 - Math.abs(noise(x + seme * 7.3 + i * 19, z - seme * 3.1) * 2 - 1);
+        s += n * n * a * p;
+        p = 0.35 + 0.65 * n;
+        x *= 2.07;
+        z *= 2.07;
+        a *= 0.5;
+      }
+      return s;
+    };
+  for (let j = 0; j <= nr; j++)
+    for (let i = 0; i <= na; i++) {
+      const g = ((i % na) / na) * TAU,
+        u = j / nr,
+        R = R0 + (R1 - R0) * u,
+        x = Math.sin(g) * R,
+        z = Math.cos(g) * R,
+        inv = Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.5) ** 1.3 * (u > 0.8 ? 1 - (u - 0.8) * 1.6 : 1),
+        mole = 0.45 + 0.75 * noise(Math.sin(g) * 2.3 + seme, Math.cos(g) * 2.3 + 5);
+      P.push(x, -16 + inv * H * mole * (0.25 + 1.0 * r2(x * 0.0062, z * 0.0062)), z);
+      if (i < na && j < nr) {
+        const q = j * (na + 1) + i;
+        I.push(q, q + 1, q + na + 1, q + 1, q + na + 2, q + na + 1);
+      }
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { cB: { value: new THREE.Color(C[0]) }, cR: { value: new THREE.Color(C[1]) }, cN: { value: new THREE.Color(C[2]) }, uH: { value: neve } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vQ=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO,vQ;uniform vec3 cB,cR,cN;uniform float uH;${NOISE}`).replace(
+      '#include <color_fragment>',
+      `{vec3 n=normalize(vQ);float s=abs(n.y);float f=fb(vO.xz*.07+vO.y*.02),h=fb(vec2(vO.x+vO.z,vO.y*3.)*.05);vec3 c=mix(cR*(.72+.5*h),cB*(.70+.6*f),smoothstep(.50,.78,s+f*.22-vO.y/uH*.25));
+      float k=smoothstep(-.10,.12,(vO.y-uH)/uH+(f-.5)*.7+(s-.62)*.8);c=mix(c,cN*(.86+.2*h),k);diffuseColor.rgb=c;}`,
+    )
+      // la foschia le sfuma verso il basso, senza cancellarle
+      .replace('#include <fog_fragment>', 'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp((1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth*.16))*.9+.45*smoothstep(uH*.55,-10.,vO.y),0.,.93));');
+  };
+  m.customProgramCacheKey = () => 'crinali';
   return new THREE.Mesh(g, m);
 }
 

@@ -168,6 +168,54 @@ export class Kit {
       true,
     );
   }
+  // un pezzo tornito: P e' il profilo [raggio, altezza] dal basso in su, visto da fuori. Gli spigoli sopra i 40 gradi restano vivi
+  giro(P, x = 0, y = 0, z = 0, o = {}) {
+    const s = o.s || 24,
+      R = Math.max(...P.map(p => p[0]));
+    return this.add(
+      geo('g' + s + JSON.stringify(P), () => {
+        const g = new THREE.BufferGeometry(),
+          A = [],
+          N = [],
+          U = [],
+          I = [],
+          n = P.slice(1).map((q, i) => {
+            const a = q[0] - P[i][0],
+              b = q[1] - P[i][1],
+              l = Math.hypot(a, b) || 1;
+            return [b / l, -a / l];
+          });
+        let v = 0;
+        n.forEach((m, i) => {
+          for (const e of [0, 1]) {
+            const p = P[i + e],
+              q = n[i + (e ? 1 : -1)],
+              t = q && q[0] * m[0] + q[1] * m[1] > 0.76 ? [m[0] + q[0], m[1] + q[1]] : m,
+              l = Math.hypot(t[0], t[1]);
+            for (let j = 0; j <= s; j++) {
+              const c = (j / s) * TAU;
+              A.push((Math.sin(c) * p[0]) / R, p[1] / R, (Math.cos(c) * p[0]) / R);
+              N.push((Math.sin(c) * t[0]) / l, t[1] / l, (Math.cos(c) * t[0]) / l);
+              U.push(j / s, p[1]);
+            }
+          }
+          for (let j = 0; j < s; j++) I.push(v + j, v + j + 1, v + s + 1 + j, v + j + 1, v + s + 2 + j, v + s + 1 + j);
+          v += 2 * s + 2;
+        });
+        g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+        g.setIndex(I);
+        return g.toNonIndexed();
+      }),
+      R,
+      R,
+      R,
+      x,
+      y,
+      z,
+      o,
+      true,
+    );
+  }
   sph(r, x = 0, y = 0, z = 0, o = {}) {
     const s = o.s || 14;
     if (o.p === 5 && !Kit.vivo && s > 6 && r > 0.22) return this.fronda(r, x, y, z, o);
