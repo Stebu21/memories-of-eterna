@@ -455,6 +455,16 @@ export class Persona {
           }, v.toArray().map(x => x * 0.7));
         a.nodo.quaternion.setFromUnitVectors(v0.set(0, 1, 0), v.normalize());
       }
+    // Eterna: il quadrante che le gira dietro la schiena, e gli anelli del tempo quando si scatena
+    if (o.orologio)
+      appendi('spine_03', k => {
+        const c = o.trim || '#ffd86a';
+        k.tor(0.44, 0.018, 0, 0, 0, { c, s: 48, e: 0.7 }).tor(0.36, 0.006, 0, 0, 0, { c, s: 44, e: 1.2 });
+        for (let i = 0; i < 12; i++) k.at(0, 0, 0, 0, () => k.box(0.02, i % 3 ? 0.05 : 0.09, 0.012, 0, 0.36, 0, { c: i % 3 ? c : '#fff4d0', e: 1.3 }), 0, (i * TAU) / 12);
+        for (let i = 0; i < 24; i++) k.at(0, 0, 0, 0, () => k.box(0.05, 0.045, 0.02, 0, 0.455, 0, { c, p: 4 }), 0, (i * TAU) / 24);
+      }, [0, 0.12, -0.3], { gira: [0, 0, 0.35] });
+    if (o.rings) for (let i = 0; i < 3; i++) appendi('spine_02', k => k.tor(0.7 + i * 0.12, 0.012, 0, 0, 0, { c: o.trim || '#d9a83c', e: 1.1, s: 60 }).tor(0.7 + i * 0.12, 0.02, 0, 0, 0, { c: '#fff0c0', e: 1.6, s: 10, arc: 0.5 }), [0, 0.05, 0], { gira: [0.5 + i * 0.35, 0.8 - i * 0.5, 0.3 * i], giro: i * 1.1 });
+    for (const a of this.acc) if (a.giro) a.nodo.rotation.set(a.giro, a.giro * 0.7, 0);
     if (o.ali && !o.golem) this.mettiAli(o.ali);
     if (o.bimboInBraccio) {
       this.figlio = new Persona({ mod: 'edo', drago: 1, bimbo: 1, umore: 0.6 });
@@ -524,6 +534,12 @@ export class Persona {
       st = s.st || 'idle',
       calma = !this.sciolto && ['idle', 'hold', 'walk', 'passo'].includes(st);
     for (const a of this.acc || []) {
+      if (a.gira) {
+        a.nodo.rotation.x += a.gira[0] * dt;
+        a.nodo.rotation.y += a.gira[1] * dt;
+        a.nodo.rotation.z += a.gira[2] * dt;
+        continue;
+      }
       if (!a.su) continue;
       if (a.punto && calma) {
         const p = v3.fromArray(a.punto).applyQuaternion(W[I.spine_03]).add(X[I.spine_03]);
