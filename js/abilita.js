@@ -234,6 +234,20 @@ export const A = {
       for (const e of amici(G)) colonna(G, e.p, '#5affc8');
     });
   },
+  // Spugna carica a testa bassa, travolge, e poi torna trotterellando da Sofia
+  spugna({ G, P, t, C }) {
+    C('#f1f0f2');
+    snd.sfx('fischio');
+    snd.sfx('bau');
+    for (let i = 1; i < 5; i++) G.later(i * 0.09, () => G.cani?.[0] && G.fx.emit(G.cani[0].p.x, G.cani[0].p.y + 0.1, G.cani[0].p.z, '#d8ccb4', { n: 9, sp: 1.4, up: 1, g: 2, life: 0.6, size: 0.3 }));
+    balza(G, 's', t, c => {
+      G.fx.emit(c.p.x, c.p.y + 0.6, c.p.z, '#ffffff', { n: 34, sp: 6, up: 2.4, life: 0.6 });
+      G.zone({ x: t.p.x, z: t.p.z, f: t, r: 2.4, delay: 0.01, c: '#5affc8', sfx: 'boom', burst: 1 });
+      G.shake = 0.35;
+      snd.sfx('grunf');
+      UI.num(c, 'Spugna!', '#d8fff0');
+    }, 0.06);
+  },
   fatuo({ G, P, l, m, C }) {
     C('#5affc8');
     snd.sfx('fata');

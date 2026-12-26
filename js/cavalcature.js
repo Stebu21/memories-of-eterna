@@ -17,37 +17,37 @@ export const MEZZI = {
   cavallo: {
     n: 'Cavalli', uno: 'cavallo', d: 'Vanno bene dappertutto: strade, prati e boschi. Spazio per saltare.', come: 'Aspettano nel chiostro del Lazzaretto, a Vedano. Oppure li presta Agnese, alla Cascina dei Cavalli',
     si: f => f.cav_cavallo, v: 12, su: 1, fuori: 1, gira: 4.6, acc: 2.2, r: 0.7, sella: [0, 1.56, -0.08], st: 'sella', testa: 2.75, dist: 1.6, salto: 4.6,
-    gatti: [[0.02, 1.53, -0.52], [0.0, 1.56, 0.4]], colpo: 0.7,
+    gatti: [[0.02, 1.53, -0.52], [0.0, 1.56, 0.4]], cane: [0, 1.55, 0.36], colpo: 0.7,
   },
   bici: {
     n: 'Biciclette', uno: 'bicicletta', d: 'Leggere e agili. Volano sulle strade, faticano nei campi. Spazio per un saltello.', come: 'Le hanno rimesse a nuovo Pasq e Laura, a Castiglione. Oppure le presta il postino, a posta consegnata',
     si: f => f.cav_bici, v: 11.5, su: 1.12, fuori: 0.72, gira: 5.4, acc: 2.6, r: 0.5, sella: [0, 0.98, -0.3], st: 'bici', testa: 1.95, dist: 1, salto: 3.2,
-    gatti: [[0, 0.86, 0.66], [0, 0.82, -0.66]], colpo: 0,
+    gatti: [[0, 0.86, 0.66], [0, 0.82, -0.66]], cane: [0, 0.86, 0.66], colpo: 0,
   },
   scopa: {
     n: 'Scope volanti', uno: 'scopa', d: 'Una a testa, dalla rastrelliera di Sofia. Filano a un metro da terra, e l’erba non le rallenta. Spazio per un volteggio.', come: 'Le porta Sofia, quando arriva da Samarate',
     si: f => f.cav_scopa && !f.strega, v: 13.5, su: 1, fuori: 1, gira: 5.2, acc: 2.4, r: 0.5, sella: [0, 1.36, -0.1], st: 'sella', testa: 2.6, dist: 1.5, salto: 6.2,
-    gatti: [[0, 1.4, -0.62], [0, 1.4, 0.52]], colpo: 0.4,
+    gatti: [[0, 1.4, -0.62], [0, 1.4, 0.52]], cane: [0, 1.4, 0.5], colpo: 0.4,
   },
   moto: {
     n: 'Motorini', uno: 'motorino', d: 'I motorini delle Officine Scavello: i più svelti su strada, meno contenti sull’erba.', come: 'Li prepara Vero, quando il Bisonte torna in sé',
     si: f => f.bisonte_ok, v: 14.5, su: 1.1, fuori: 0.7, gira: 3.8, acc: 2, r: 0.55, sella: [0, 0.8, -0.3], st: 'moto', testa: 1.85, dist: 1.3, salto: 3,
-    gatti: [[0, 0.42, 0.2], [0, 0.86, -0.72]], colpo: 0.5,
+    gatti: [[0, 0.42, 0.2], [0, 0.86, -0.72]], cane: [0, 0.42, 0.2], colpo: 0.5,
   },
   bisonte: {
     n: 'Il Bisonte', uno: 'Bisonte', d: 'Il carro attrezzi di Vero, con tutta la squadra a bordo. Chi si mette in mezzo vola via. Spazio per il clacson.', come: 'Vero vi dà le chiavi quando la mappa di Ste e Mirk funziona',
     si: f => f.mappa_ok, v: 18, su: 1.05, fuori: 0.82, gira: 2.6, acc: 1.3, r: 1.45, dentro: 1, testa: 3.1, dist: 4,
-    gatti: [[0.5, 1.17, -1.15], [-0.42, 1.33, -0.6]], colpo: 2.2,
+    gatti: [[0.5, 1.17, -1.15], [-0.42, 1.33, -0.6]], cane: [0.1, 0.93, -0.72], colpo: 2.2,
   },
   drago: {
     n: 'Il Drago d’Acciaio', uno: 'Drago', d: 'Vola a mezz’altezza con tutta la squadra in groppa. Nessuno corre di più, e chi si mette in mezzo se ne pente. Spazio per il ruggito.', come: 'Lo rimettono in sesto Vero e Sofia, alle officine di Samarate',
     si: f => f.cav_drago && !f.strega, v: 20, su: 1, fuori: 1, gira: 2.8, acc: 1.4, r: 1.45, sella: [0, 1.42, 0.34], st: 'sella', testa: 3.9, dist: 5.2, vola: 1.7,
-    posti: [[0, 1.42, -0.04, 0], [0, 1.42, -0.42, 0], [0, 1.42, -0.8, 0]], gatti: [[0.17, 1.66, 0.62], [-0.02, 1.1, -1.12]], colpo: 2.4,
+    posti: [[0, 1.42, -0.04, 0], [0, 1.42, -0.42, 0], [0, 1.42, -0.8, 0]], gatti: [[0.17, 1.66, 0.62], [-0.02, 1.1, -1.12]], cane: [-0.2, 1.6, 0.66], colpo: 2.4,
   },
   barca: {
     n: 'Barche', uno: 'barca', d: 'Per il Lago di Varese e l’Isolino. Si prendono e si lasciano ai moli.', come: 'Ormeggiate ai tre moli del lago',
     si: () => true, v: 6.4, su: 1, fuori: 1, gira: 1.5, acc: 0.9, r: 0.9, sella: [0, 0.5, -0.05], st: 'remi', testa: 1.7, dist: 2.4, acqua: 1,
-    gatti: [[0.12, 0.5, 1.55], [-0.12, 0.62, -1.75]], colpo: 0,
+    gatti: [[0.12, 0.5, 1.55], [-0.12, 0.62, -1.75]], cane: [0.05, 0.3, 0.95], colpo: 0,
   },
 };
 const MANTI = {
@@ -464,7 +464,7 @@ export function scendi(G) {
     }
     W.barca = 0;
     P.p.set(m.capo[0], 0, m.capo[1]);
-    G.gatti?.forEach(c => c.p.set(m.a[0], 0, m.a[1]));
+    for (const c of [...(G.gatti || []), ...(G.cani || [])]) c.p.set(m.a[0], 0, m.a[1]);
   }
   for (const e of [P, ...G.compagni()]) {
     if (!e.cav) continue;
@@ -679,11 +679,11 @@ export function posa(G, e, dt, vis) {
   r.flash(e.fl * 0.75);
   r.anim({ dt, st: c.pass && !M.posti ? 'panca' : M.st, k: 0, sp: 0, ph: c.rig?.pedali || 0, voga: cap.rig.ph, forza: cap.rig.voga || 0, galoppo: clamp((e.sp - 5) / 5), passo: cap.rig.ph });
 }
-// dove si accoccola il gatto i quando Fabri viaggia
+// dove si accoccola il gatto i quando Fabri viaggia; 's' e' Spugna, che viaggia con Sofia
 export function postoGatto(G, F, i) {
   const c = F?.cav && (F.cav.pass || !F.cav.rig ? G.P.cav : F.cav);
   if (!c?.rig) return null;
-  const s = MEZZI[c.k].gatti[i],
+  const s = i === 's' ? MEZZI[c.k].cane : MEZZI[c.k].gatti[i],
     sg = c.rig.group.scale.y;
   V.set(s[0], s[1] + (c.rig.bob || 0) / sg, s[2]);
   return { p: c.rig.group.localToWorld(V), q: c.rig.group.quaternion };

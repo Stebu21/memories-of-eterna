@@ -668,10 +668,12 @@ async function attacco(B, a, t) {
     snd.sfx(H.freccia ? 'arco' : 'swing');
     await att(d / 24);
     colpisci(B, a, t, { m: 1.25 });
-    if (a.h === 'fabri' && t.st !== 'die' && Math.random() < 0.55) {
-      const i = B.T % 2;
-      balza(G, i, t);
-      await att(0.42);
+    // Gin o Whiskey per Fabri, Spugna per Sofia: spesso danno una mano
+    if ((a.h === 'fabri' || a.h === 'sofy') && t.st !== 'die' && Math.random() < 0.55) {
+      const s = a.h === 'sofy';
+      balza(G, s ? 's' : B.T % 2, t);
+      if (s) snd.sfx('bau');
+      await att(s ? 0.5 : 0.42);
       if (t.st !== 'die') colpisci(B, a, t, { m: 0.4 });
     }
     await att(0.35);

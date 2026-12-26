@@ -64,6 +64,7 @@ export const ARTI = {
   onda: { b: 'tutti', m: 2.2, t: [0.75], fine: 0.7 },
   rospo: { b: 'uno', m: 1, t: [0.5], st: [['rospo', 2, 1]], fine: 0.6 },
   calderone: { b: 'amici', cura: 0.24, t: [0.7], amici: [['forza', 3]] },
+  spugna: { b: 'uno', m: 1.35, t: [0.56], st: [['fermo', 1, 0.55], ['rotto', 2, 1]], crit: 10, fine: 0.6 },
   fatuo: { b: 'tutti', m: 1.1, t: [0.75], st: [['brucia', 3, 0.8]] },
   lunarossa: { b: 'tutti', m: 2.35, t: [1.15], fine: 0.7 },
 

@@ -221,6 +221,8 @@ export class World {
     v.y = Math.max(v.y, 0.62);
     if (v.z < 0) v.z *= -0.35;
     this.sunDir = v.normalize();
+    // col sole basso il terreno si farebbe ombra da solo: piu' la luce e' radente, piu' l'ombra si stacca
+    this.sunL.shadow.normalBias = 0.05 + 0.16 * (1 - this.sunDir.y) ** 2;
   }
   terrain() {
     let x0 = 1e9,

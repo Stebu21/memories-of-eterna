@@ -238,6 +238,47 @@ function c(n, v = 0.5, o = {}) {
     s.stop(t + o.per + 0.3);
   }
 }
+// la voce di Spugna: una sega che scende, il fiato, e il petto che risuona
+function verso(rit, d, da, a, v, fiato) {
+  const t = A.currentTime + rit,
+    o = A.createOscillator(),
+    n = A.createBufferSource(),
+    b = A.createBuffer(1, (A.sampleRate * d) | 0, A.sampleRate),
+    x = b.getChannelData(0),
+    g = A.createGain(),
+    m = A.createGain();
+  for (let i = 0, y = 0; i < x.length; i++) x[i] = (y += (Math.random() * 2 - 1 - y) * 0.3) * (0.6 + 0.4 * Math.sin((i / A.sampleRate) * 2 * Math.PI * 31));
+  n.buffer = b;
+  m.gain.value = fiato * 1.6;
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(da * 0.8, t);
+  o.frequency.linearRampToValueAtTime(da, t + d * 0.2);
+  o.frequency.exponentialRampToValueAtTime(a, t + d);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + d * 0.12);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  for (const [f, q, w] of [[da * 2.1, 2.2, 0.8], [da * 4.4, 3, 0.5], [da * 1.05, 1, 0.4]]) {
+    const p = A.createBiquadFilter(),
+      k = A.createGain();
+    p.type = 'bandpass';
+    p.frequency.value = f;
+    p.Q.value = q;
+    k.gain.value = w;
+    o.connect(p);
+    m.connect(p);
+    p.connect(k);
+    k.connect(g);
+  }
+  n.connect(m);
+  g.connect(SF);
+  const w = A.createGain();
+  w.gain.value = 0.15;
+  g.connect(w);
+  w.connect(RS);
+  o.start(t);
+  n.start(t);
+  o.stop(t + d);
+}
 // un colpo di pancia sotto agli urti grossi
 function basso(da = 90, a = 34, d = 0.5, v = 0.5, rit = 0) {
   const t = A.currentTime + rit,
@@ -421,6 +462,15 @@ const FX = {
     c('fruscio', 0.28, { r: 1.35, d: 0.03 });
   },
   miao: () => c('gatto', 0.4, { j: 0.16 }),
+  // Spugna: un abbaio corto e rauco, e il brontolio col naso schiacciato
+  bau: () => {
+    verso(0, 0.13, 330, 170, 0.55, 0.35);
+    verso(0.2, 0.15, 350, 150, 0.6, 0.35);
+  },
+  grunf: () => {
+    verso(0, 0.2, 105, 78, 0.34, 0.8);
+    verso(0.26, 0.28, 92, 64, 0.38, 0.9);
+  },
   // le fusa: un ronzio che entra ed esce col respiro
   fusa: () => {
     const t = A.currentTime,

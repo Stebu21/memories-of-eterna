@@ -90,11 +90,12 @@ export const HEROES = {
   },
   sofy: {
     n: 'Sofia', t: 'Strega', el: 'incanto', arti: 'Incanti', pm: 1.15, c: '#36e2b4', hp: 0.97, dm: 1.1, spd: 1.06, ranged: '#5affc8', reach: 16,
-    d: 'Lunghi capelli rossi e mossi, occhi verdi, un bastone antico che fa luce da solo e una scopa per volare. Strega di Samarate, di quelle buone: guarisce con un calderone, trasforma i prepotenti in rospi e tra un incantesimo e l’altro sposa Ste.',
+    d: 'Lunghi capelli rossi e mossi, occhi verdi, un bastone antico che fa luce da solo e una scopa per volare. Strega di Samarate, di quelle buone: guarisce con un calderone, trasforma i prepotenti in rospi e tra un incantesimo e l’altro sposa Ste. La segue Spugna, il suo bulldog francese, che pesa più di quanto sembra.',
     look: { mod: 'sofia', skin: '#f4cdb2', hair: '#b8371a', ciocche: '#dc5a28', ombra: '#8e2412', eyes: '#2fae5e', fem: 1, bella: 1, hs: 'mossi', strega: 1, coat: '#1d4a44', corpetto: '#14262c', trim: '#e09a60', pants: '#1a2024', boots: '#2a1c1c', belt: '#5a3424', skirt: 0.78, gonna: 1.35, hat: 'luna', weapon: 'antico', wg: '#5affc8', h: 0.94, bulk: 0.84 },
     ab: [
       ['rospo', 'Rospo!', 16, 'Un nemico diventa un rospo per due turni: colpisce pianissimo e subisce più danni. I capi resistono, ma si indeboliscono.', 1],
       ['calderone', 'Calderone', 24, 'Un mestolo a testa: cura tutta la squadra, e per tre turni si colpisce più forte.', 1],
+      ['spugna', 'Vai, Spugna!', 14, 'Il bulldog di Sofia parte a testa bassa e travolge un nemico: gli rompe la guardia, e spesso lo lascia seduto per terra un turno.', 1],
       ['fatuo', 'Fuoco Fatuo', 26, 'Fiamme verdi escono da terra sotto tutti i nemici, e continuano a bruciare.', 3],
       ['lunarossa', 'Luna Rossa', 40, 'Sofia tira giù la luna. Su tutti i nemici, tutta intera.', 5],
     ],

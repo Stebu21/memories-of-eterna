@@ -258,7 +258,7 @@ export const NPCS = {
   // --- Samarate: i genitori di Sofia ---
   sofy_cinzia: [
     { if:{ has:['strega'] }, name:'Cinzia', lines:['Vai, tesoro. Il vestito lo sorveglio io. E mettiti il cappello, che di sera rinfresca.'] },
-    { if:{ has:['game_done'] }, name:'Cinzia', lines:['Che cerimonia! Ho pianto dalla prima candela all’ultima. E si erano accese tutte da sole: quella è mia figlia.', 'Qui la porta è sempre aperta. Anche per i gatti.'] },
+    { if:{ has:['game_done'] }, name:'Cinzia', lines:['Che cerimonia! Ho pianto dalla prima candela all’ultima. E si erano accese tutte da sole: quella è mia figlia.', 'Qui la porta è sempre aperta. Anche per i gatti: con Spugna ormai dividono il divano.'] },
     { if:{ has:['eterna_vinta'] }, name:'Cinzia', lines:['È SABATO! Il vestito, le scarpe, il velo... Mario, le chiavi! Ste, tu non hai visto niente. Ci vediamo in chiesa!'] },
     { if:{ has:['sigillo_notte'] }, name:'Cinzia', lines:['Dalle officine non viene più un rumore. Adesso manca solo la strega, quella cattiva. Quella buona ce l’abbiamo già in famiglia.'] },
     { name:'Cinzia', lines:['Sofia! Ste! Entrate, entrate tutti! È venerdì da tre giorni e il vestito è pronto da tre giorni.', 'Ste, là in fondo non si guarda. C’è un lenzuolo apposta. Riposatevi davanti al camino, piuttosto: nel forziere c’è qualcosa per il viaggio.'] },
@@ -1255,6 +1255,9 @@ export const STREGA = {
     ['Mario','Le tue lanterne. Erano quelle a tenere addormentato il drago alle officine, no?'],
     ['Sofia','Finché bruciano verdi, dorme. Al buio si rigira nel sonno, e i suoi automi escono in strada.'],
     ['Cinzia','Prendi la scopa, quella buona. E il bastone antico: con questo buio, fa luce.'],
+    ['','Spugna, il bulldog francese di Sofia, è già seduto davanti alla porta. Fa tutt’uno con lo zerbino.'],
+    ['Sofia','Vieni anche tu, Spugna? D’accordo. Se vedi un automa, testa bassa e via.'],
+    ['Mario','Quel cane non si sposta neanche per la pappa. Se è già alla porta, la faccenda è seria.'],
     ['Sofia','Torno subito. E il vestito resta sotto il lenzuolo: se passa Ste, non l’avete mai visto.'],
   ],
   partenza:[
@@ -1263,7 +1266,7 @@ export const STREGA = {
     ['Vecchio Pilota','Alle lanterne ci badiamo noi, a turno. Tu vai da quello sposo.'],
     ['Sofia','La strada si è arrotolata: da qui, per terra, non esce più nessuno. Per terra.'],
     ['Vecchio Pilota','Hai il piano di volo?'],
-    ['Sofia','Sempre dritto. Finché non trovo uno stregone con l’anello in tasca.'],
+    ['Sofia','Sempre dritto. Finché non trovo uno stregone con l’anello in tasca. Spugna, sali: tu fai la prua.'],
   ],
   cielo:[
     ['','Nel cielo passa una scia verde. Fa un giro largo, poi punta dritta verso di voi.'],
@@ -1277,6 +1280,8 @@ export const STREGA = {
     ['Sofia','Ho portato una scopa a testa, dalla rastrelliera di casa. Volano basso: niente tetti, niente campanili.'],
     ['Mirk','Decollo verticale, zero carburante, nessun certificato. Voglio i disegni.','+mirko'],
     ['Fabri','Whiskey è già salito sulla mia. Gin vuole stare davanti.','+fabri'],
+    ['Sofia','E lui è Spugna, il mio bulldog. Russa, brontola, e non ha paura di niente: neanche del drago. Credo non l’abbia notato.','+sofy'],
+    ['Fabri','Gin lo guarda. Whiskey lo guarda. Lui si è addormentato. Benissimo: comandano i gatti.','+fabri'],
     ['Ste','E il drago delle officine?'],
     ['Sofia','Dorme. Ho riacceso le lanterne, e i miei le tengono d’occhio. Ma il Sigillo della Notte ce l’ha lui, nel petto: laggiù ci andiamo alla fine, tutti insieme.'],
     ['Sofia','Eterna ha fermato il mio sabato. Glielo dico da strega a strega: ha sbagliato strega.'],

@@ -88,7 +88,7 @@ function pelle(fitto) {
       )
       .replace(
         '#include <normal_fragment_maps>',
-        `if(gB>0.){float viva=clamp(1.5-length(vViewPosition)*.035,0.,1.);if(viva>0.){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);vec2 dh=vec2(dFdx(gH),dFdy(gH))*gB*viva;vec3 sp=(dh.x*r1+dh.y*r2)/det;sp*=min(1.,.55/max(length(sp),1e-4));normal=normalize(normal-sp);}}`,
+        `if(gB>0.){float viva=clamp(1.5-length(vViewPosition)*.035,0.,1.);if(viva>0.){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);vec2 dh=vec2(dFdx(gH),dFdy(gH))*gB*viva;vec3 sp=(dh.x*r1+dh.y*r2)/det;sp*=min(1.,(mt>10.5&&mt<11.5?.13:.55)/max(length(sp),1e-4));normal=normalize(normal-sp);}}`,
       )
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vK*vL*(.92+.08*sin(uTime*3.))+orlo+vK*gTr*.16;')
       .replace(
