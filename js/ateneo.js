@@ -17,6 +17,7 @@ const F = () => G.S.flags,
 /* ---------- Pezzi ---------- */
 // muri con zoccolo e fascia colorata, controsoffitto a pannelli
 function aula(w, k, { X, Z, H, muro, fascia, pav, soff = '#e8e4da', luce }) {
+  w.stanza = [X, Z, H];
   k.box(X * 2, 0.1, Z * 2, 0, -0.09, 0, { c: pav, ao: 0 });
   for (const s of [-1, 1]) {
     k.box(X * 2, H, 0.5, 0, 0, s * (Z + 0.25), { c: muro, ao: 0.12 }).box(0.5, H, Z * 2, s * (X + 0.25), 0, 0, { c: muro, ao: 0.12 });

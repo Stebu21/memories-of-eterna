@@ -1145,7 +1145,7 @@ export const STORY = {
         G.ents = G.ents.filter(e => !via.includes(e));
       }
       G.yaw = ga;
-      G.pitch = 0.22;
+      G.pitch = G.alza(G.set.dist);
       G.camSnap = 1;
       G.mode = 'play';
       await UI.nero(0);
