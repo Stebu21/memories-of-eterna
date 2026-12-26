@@ -47,8 +47,8 @@ export const ARMERIA = {
   },
   riki: {
     g: ['Katana Shura', 'Katana di Biumo', 'Katana dell’Olona', 'Katana del Castello', 'Katana dei Telai'], mat: ['zanna', 'ferro', 'filo'], v: ['crit', 2],
-    fin: ['Notte Senza Fodero', 'Nera come l’ultima notte prima di sabato. Il fodero non c’è: Riki dice che non serve.'],
-    arte: ['mille_tagli', 'Mille Tagli in un Respiro', 'Riki inspira. Quando espira, il nemico è già stato tagliato: venti colpi, quasi tutti critici.'],
+    fin: ['Raggio Shura', 'Pasq ha forgiato l’elsa, Mirk ci ha messo un cristallo, e la lama è fatta solo di luce. Riki con la spada luminosa si allena da anni: stavolta non è uno sport.'],
+    arte: ['mille_tagli', 'Mille Tagli in un Respiro', 'Riki inspira e accende la lama. Quando espira, il nemico è già stato tagliato: venti colpi di luce, quasi tutti critici.'],
   },
   pasq: {
     g: ['Ascia del Fabbro', 'Ascia Rinforzata', 'Ascia del Templare', 'Ascia a Doppia Tempra', 'Ascia d’Officina'], mat: ['ferro', 'pietra', 'ingranaggio'], v: ['hp', 14],
@@ -101,7 +101,7 @@ export function dote(S, h) {
 }
 // come si vede addosso
 const FINALI3D = {
-  ste: { bracciali: '#d8c8ff', lancette: 1 }, riki: { fin: 'notte', wg: '#ff3a4a' }, pasq: { fin: 'fiamma', wg: '#ff8a2a' }, fabri: { fin: 'nona', wg: '#8affb4' },
+  ste: { bracciali: '#d8c8ff', lancette: 1 }, riki: { fin: 'luce', wg: '#4ab8ff' }, pasq: { fin: 'fiamma', wg: '#ff8a2a' }, fabri: { fin: 'nona', wg: '#8affb4' },
   elly: { fin: 'mattino', wg: '#ffd86a' }, mirko: { fin: 'totale', wg: '#5ae0ff' }, vero: { fin: 'volta', wg: '#e6a0ff' }, sofy: { fin: 'radice', wg: '#bfe4ff' },
 };
 export function aspetto(h, g) {

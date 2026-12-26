@@ -684,7 +684,7 @@ async function attacco(B, a, t) {
       G.act(a, 'atk', n > 1 ? 0.34 : 0.5, n > 1 ? i : 2);
       await att(n > 1 ? 0.15 : 0.23);
       G.slash(a, 2.6 + t.r, [0.4, 0][i], H.slash || '#ffe0c0', i === 1);
-      snd.sfx('swing');
+      snd.sfx(a.rig.o.fin === 'luce' ? 'raggio' : 'swing');
       colpisci(B, a, t, { m: 1.36 / n });
       await att(0.16);
     }
@@ -771,7 +771,7 @@ async function arte(B, a, id, R, nome, t, gr, combo) {
         lama.yaw = q + Math.PI;
         G.act(lama, 'atk', 0.3, i % 2);
         G.slash(lama, 2.4 + e.r, caso(-0.7, 0.7), combo ? '#c8b0ff' : '#ffc0b0', i % 2);
-        snd.sfx('lama');
+        snd.sfx(lama.rig.o.fin === 'luce' ? 'raggio' : 'lama');
       }
       for (const e of l) if (e) for (const w of combo && i === tm.length - 1 ? insieme : [a]) mena(B, w, e, R, { gr, pm0, ultimo: i === tm.length - 1, combo, n: insieme.length, solo: !(combo && i === tm.length - 1) });
       if (!vivi(B.ne).length) break;

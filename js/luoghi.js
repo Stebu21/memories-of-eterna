@@ -578,10 +578,10 @@ export const atGate = (w, k, d, f) => {
 };
 export const aiuola = (w, k, x, z, a, b, c, ry = 0) =>
   k.at(x, w.height(x, z), z, ry, () => {
-    k.box(a, 0.34, b, 0, 0, 0, { c: '#4f7a3a', p: 5 }).box(a - 0.5, 0.36, b - 0.5, 0, 0, 0, { c: '#5a4632' });
-    for (let i = 0; i < a * b * 1.5; i++) k.sph(0.12 + w.r() * 0.07, (w.r() - 0.5) * (a - 0.8), 0.45 + w.r() * 0.12, (w.r() - 0.5) * (b - 0.8), { c: Array.isArray(c) ? w.r.pick(c) : c, s: 5 });
+    k.box(a, 0.34, b, 0, 0, 0, { c: '#3a5a2c', p: 5 }).fogliame(a, 0.36, b, '#5a8a42').box(a - 0.5, 0.36, b - 0.5, 0, 0, 0, { c: '#5a4632' });
+    for (let i = 0; i < a * b * 1.5; i++) k.fiore((w.r() - 0.5) * (a - 0.4), 0.46 + w.r() * 0.14, (w.r() - 0.5) * (b - 0.4), 0.13 + w.r() * 0.07, Array.isArray(c) ? w.r.pick(c) : c);
   });
-export const siepe = (w, k, x, z, l, ry = 0, h = 1) => k.at(x, w.height(x, z) - 0.05, z, ry, () => k.box(l, h, 0.8, 0, 0, 0, { c: '#3f6a34', p: 5 }));
+export const siepe = (w, k, x, z, l, ry = 0, h = 1) => k.at(x, w.height(x, z) - 0.05, z, ry, () => k.box(l, h, 0.8, 0, 0, 0, { c: '#2c4c26', p: 5 }).fogliame(l, h, 0.8, '#4a7a3c'));
 const cono = (w, k, x, z) => k.at(x, w.height(x, z), z, 0, () => k.cyl(0.4, 0.3, 0.5, 0, 0, 0, { c: '#b0603f' }).cyl(0.05, 0.62, 2, 0, 0.45, 0, { c: '#3f6a34', p: 5, s: 9 }));
 export const panca = (w, k, x, z, ry) => {
   k.at(x, w.height(x, z), z, ry, () => {
@@ -1374,7 +1374,7 @@ export const latif = (a, b, t = '#6a4a34') => (k, r) => {
 };
 export const pino = (a, b) => (k, r) => {
   k.cyl(0.12, 0.22, 1.6, 0, 0, 0, { c: '#4a3426', s: 6 });
-  for (let i = 0; i < 4; i++) k.cyl(0.02, 1.65 - i * 0.34, 1.7, (r() - 0.5) * 0.15, 1.1 + i * 1.05, 0, { c: i % 2 ? a : b, p: 5, s: 7 });
+  for (let i = 0; i < 4; i++) k.palco(1.65 - i * 0.34, 1.7, 1.1 + i * 1.05, i % 2 ? a : b);
 };
 export const cipresso = k => k.cyl(0.1, 0.16, 0.8, 0, 0, 0, { c: '#5a4030', s: 6 }).sph(0.85, 0, 3.4, 0, { c: '#3a5a3a', p: 5, ky: 3.4, s: 9 });
 export const pioppo = (k, r) => k.cyl(0.13, 0.2, 1.6, 0, 0, 0, { c: '#8a7a68', s: 6 }).sph(0.95, 0, 4.4, 0, { c: r() > 0.5 ? '#7a9a48' : '#6a8a40', p: 5, ky: 3.6, s: 9 });

@@ -503,28 +503,29 @@ export const A = {
   },
   // una gabbia di tagli che resta appesa nell'aria, e si chiude tutta insieme
   mille_tagli({ G, P, t, C }) {
-    C('#ff8a9a');
+    C('#9adcff');
+    snd.sfx('accendi');
     snd.sfx('risucchio');
-    G.zone({ x: t.p.x, z: t.p.z, r: 4.2, delay: 0.85, c: '#ff3a4a', star: 1 });
+    G.zone({ x: t.p.x, z: t.p.z, r: 4.2, delay: 0.85, c: '#4ab8ff', star: 1 });
     G.act(P, 'dash', 0.4);
     for (let i = 0; i < 7; i++) {
       const da = 0.95 + i * 0.22,
         L = Array.from({ length: 4 }, () => [Math.random() * TAU, Math.random() * 1.4 - 0.7, 0.4 + Math.random() * 2.2]);
       G.later(da, () =>
-        provvisorio(G, t.p.x, t.p.z, 3.15 - da, k => L.forEach(([a, r, y], j) => k.at(0, y, 0, a, () => k.box(6, 0.035, 0.035, 0, 0, r, { c: j % 2 ? '#ff3a4a' : '#ffffff', e: 2.4, rz: r * 0.7, mid: 1 }))), (o, s) => {
+        provvisorio(G, t.p.x, t.p.z, 3.15 - da, k => L.forEach(([a, r, y], j) => k.at(0, y, 0, a, () => k.box(6, 0.035, 0.035, 0, 0, r, { c: j % 2 ? '#4ab8ff' : '#ffffff', e: 2.4, rz: r * 0.7, mid: 1 }))), (o, s) => {
           const u = clamp((3.15 - da - s) * 5);
           o.scale.set(clamp(s * 9), Math.max(0.01, u), Math.max(0.01, u));
         }),
       );
     }
     G.later(2.9, () => {
-      snd.sfx('lama');
+      snd.sfx('raggio');
       snd.sfx('boom');
       G.shake = 1.2;
       if (!G.fast) G.stop = 0.2;
-      G.slash({ p: t.p, yaw: P.yaw, rig: P.rig }, 7, 0.5, '#ff3a4a');
+      G.slash({ p: t.p, yaw: P.yaw, rig: P.rig }, 7, 0.5, '#4ab8ff');
       G.slash({ p: t.p, yaw: P.yaw, rig: P.rig }, 6.6, -0.5, '#fff', 1);
-      G.fx.emit(t.p.x, t.p.y + 1.3, t.p.z, '#ff3a4a', { n: 180, sp: 13, up: 4, life: 1.1, size: 0.2 });
+      G.fx.emit(t.p.x, t.p.y + 1.3, t.p.z, '#4ab8ff', { n: 180, sp: 13, up: 4, life: 1.1, size: 0.2 });
     });
   },
   // il sole si raccoglie sopra Pasq, sale, e cala dove cala l'ascia

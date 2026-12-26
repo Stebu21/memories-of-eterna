@@ -467,7 +467,7 @@ export class World {
     const fi = { gallarate: ['#c87ab0', '#e0a8cc', '#f4ecd8'], samarate: ['#c87ab0', '#d89ac0'], sacromonte: ['#c8a0e8', '#f0e0f8'], daverio: ['#ffffff', '#f0a8c0', '#ffe070', '#e0463a'] }[id] || ['#ffffff', '#ffe070', '#e88aa0', '#d8504a'],
       g1 = col(pal.ground),
       g2 = col(pal.ground2);
-    for (let i = 0; i < 2600; i++) {
+    for (let i = 0; i < 5200; i++) {
       const x = r.r(x0 + 14, x1 - 14),
         z = r.r(z0 + 14, z1 - 14),
         d = this.sdf(x, z);
@@ -478,8 +478,9 @@ export class World {
       const c = '#' + g1.clone().lerp(g2, r()).multiplyScalar(1.12).getHexString();
       if (r() < 0.24) {
         const f = r.pick(fi);
-        for (let j = 0; j < 3; j++) k.sph(0.075, x + (r() - 0.5) * 0.9, y + 0.24 + r() * 0.16, z + (r() - 0.5) * 0.9, { c: f, s: 5 });
-      } else for (let j = 0; j < 3; j++) k.cyl(0, 0.045, 0.34 + r() * 0.3, x + (r() - 0.5) * 0.34, y - 0.03, z + (r() - 0.5) * 0.34, { c, s: 3, rx: (r() - 0.5) * 0.7, rz: (r() - 0.5) * 0.7 });
+        k.erba(x, y - 0.03, z, 0.34 + r() * 0.16, c, 2, 1);
+        for (let j = 0; j < 4; j++) k.fiore(x + (r() - 0.5) * 0.9, y + 0.24 + r() * 0.18, z + (r() - 0.5) * 0.9, 0.075 + r() * 0.04, f);
+      } else k.erba(x, y - 0.04, z, 0.42 + r() * 0.4, c, (r() * 3) | 0);
     }
   }
   spotFree(x, z, R) {

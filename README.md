@@ -103,7 +103,7 @@ Each hero has a weapon of their own, improved step by step at the armourers: fiv
 | Hero | Ultimate weapon | Art |
 |---|---|---|
 | Ste | Le Due Lancette | *Mezzanotte Esatta*: enormous damage to every enemy, who then lose their turn |
-| Riki | Notte Senza Fodero | *Mille Tagli in un Respiro*: twenty cuts, moving on to the next enemy when one falls |
+| Riki | Raggio Shura, a sword whose blade is pure light | *Mille Tagli in un Respiro*: twenty cuts, moving on to the next enemy when one falls |
 | Pasq | Prima Fiamma | *Calata del Sole*: the heaviest single blow in the game |
 | Fabri | Nona Vita | *La Notte dei Cento Gatti*: six charges of ghost cats on every enemy |
 | Elly | Primo Mattino | *Alba su Tutti*: raises and heals the whole party, and burns the enemies |
