@@ -116,7 +116,8 @@ vec3 paint(vec3 c, vec2 u, vec4 fx, vec3 wp, inout vec3 glow){
   else if(id<3.5){ t=T(3.,u*vec2(.44,.40)+vec2(floor(o.x*8.)/8.,0.));c*=t.rgb*2.15;gH=t.a;gB=.10; }
   else if(id<4.5){ t=T(4.,u*.5+o);c*=t.rgb*2.1;gH=t.a;gB=.02; }
   else if(id<5.5){ t=T(uVivo>.5?11.:5.,u*(uVivo>.5?1.7:.62)+o);c*=t.rgb*2.;gH=t.a;gB=uVivo>.5?.004:.05; }
-  else if(id<6.5){ t=T(6.,u*.19+o);vec4 t2=T(6.,u.yx*.61+o.yx);c*=t.rgb*2.*(.55+.9*t2.g);gH=t.a*.7+t2.a*.3;gB=.22; }
+  else if(id<6.5){ t=T(6.,u*.19+o);vec4 t2=T(6.,u.yx*.61+o.yx);// da lontano la piastra si ripeterebbe: restano solo macchie larghe
+    float lo=smoothstep(70.,240.,distance(wp,cameraPosition));c*=mix(t.rgb*2.*(.55+.9*t2.g),vec3(.80+.36*fb(wp.xz*.021+wp.y*.035)),lo);gH=t.a*.7+t2.a*.3;gB=.22; }
   else if(id<8.5){ t=T(7.,u*.34+o);c*=t.rgb*2.04;gH=t.a;gB=.004; }
   else if(id<9.5){ t=T(8.,u*.26+o);c*=t.rgb*2.1;gH=t.a;gB=.05; }
   else { // terreno: fx.z = quanto e' strada, fx.w = quanto e' ripido
