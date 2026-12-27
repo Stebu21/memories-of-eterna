@@ -184,7 +184,7 @@ export const G = (window.ETERNA = {
     PERSONE.cam = this.cam;
     PERSONE.suona = (n, r) => (r.o.muto || this.fast ? 0 : snd.sfx(n));
     if (this.post) {
-      this.post.samples = q > 1 ? 4 : 0;
+      this.post.qualita(q);
       this.world.q = q;
       this.world.sunL.shadow.mapSize.setScalar(q > 1 ? 2048 : 1024);
       this.world.sunL.shadow.map?.dispose();
@@ -765,6 +765,7 @@ export const G = (window.ETERNA = {
     F.hi.value.set(Z.hi);
     F.fade.value = 1;
     F.hurt.value = 0;
+    F.aria.value.set(...this.world.aria, -1.6);
   },
   clearEnts() {
     if (this.B) abbandona(this);
