@@ -8,5 +8,5 @@
     "start": "node tools/serve.mjs 8080",
     "test": "node tools/playtest.mjs"
   },
-  "license": "UNLICENSED"
+  "license": "SEE LICENSE IN LICENSE"
 }

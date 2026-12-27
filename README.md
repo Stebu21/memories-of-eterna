@@ -190,6 +190,8 @@ PIEDI=1 npm test         # goes from town to town by road, on foot and on horseb
 
 ## Credits and licences
 
+© 2026 Stebu21, all rights reserved. The game can be played and its source can be read, but not reused, modified or redistributed without permission: see [`LICENSE`](LICENSE). The third-party material below remains under its own licences.
+
 - [Three.js](https://github.com/mrdoob/three.js): MIT licence, see `vendor/three/LICENSE`.
 - Street data in `tools/mappa/` and `js/mappa-dati.js`: © OpenStreetMap contributors, [Open Database License](https://www.openstreetmap.org/copyright), taken from the [Overture Maps](https://overturemaps.org) transportation theme.
 - Human base mesh, morph targets and skin weights: [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. Faces, hair, clothes and creatures are made by the scripts in `tools/atelier/`.
