@@ -412,7 +412,7 @@ reg(
       // piastra di corazza: bronzo scuro con l'orlo d'oro
       piastra = (L, x, y, z, ry = 0, rx = 0, rz = 0, c = b) => k.at(x, y, z, ry, () => k.lama(L, 0, 0, 0, { c, f: oro, p: 4 }), rx, rz),
       // cristallo d'ambra: due punte unite alla base
-      gemma = (r, h, x, y, z, rx = 0, rz = 0, e = 0.85) => k.at(x, y, z, 0, () => k.cyl(r * 0.72, r, h * 0.62, 0, 0, 0, { c: am, e: e * 0.7, s: 6 }).cyl(0, r * 0.72, h * 0.38, 0, h * 0.62, 0, { c: '#ffd890', e: e * 0.7, s: 6 }), rx, rz);
+      gemma = (r, h, x, y, z, rx = 0, rz = 0, e = 0.85) => k.at(x, y, z, 0, () => k.cyl(r * 0.72, r, h * 0.62, 0, 0, 0, { c: am, e: e * 0.7, s: 6 }).cyl(0, r * 0.72, h * 0.38, 0, h * 0.62, 0, { c: '#ff9a34', e: e * 0.95, s: 6 }), rx, rz);
 
     // gambe: coscia, ginocchio di cristallo, stinco e artigli
     for (const [g, s] of [[11, 1], [13, -1]]) {
@@ -495,7 +495,7 @@ reg(
           k.box(0.035, 0.1, 0.05, 0, 0.74, 0, { c: '#ffe9a8', e: 1 });
           // raggi di cristallo, piu' lunghi in alto
           const h = 0.24 + 0.3 * Math.max(0, C((i * TAU) / 13));
-          k.cyl(0.05, 0.065, h * 0.6, 0, 0.88, 0, { c: am, e: 0.8, s: 6 }).cyl(0, 0.05, h * 0.55, 0, 0.88 + h * 0.6, 0, { c: '#ffd890', e: 1.1, s: 6 });
+          k.cyl(0.05, 0.065, h * 0.6, 0, 0.88, 0, { c: am, e: 0.8, s: 6 }).cyl(0, 0.05, h * 0.55, 0, 0.88 + h * 0.6, 0, { c: '#ff9a34', e: 1, s: 6 });
         }, 0, (i * TAU) / 13);
       for (const a of [0.8, 2.3, 3.98, 5.48]) k.at(0, 1.62, -0.44, 0, () => k.box(0.05, 0.62, 0.035, 0, 0.12, 0, { c: b, ...P }), 0, a);
     });

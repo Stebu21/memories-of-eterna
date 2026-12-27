@@ -1516,7 +1516,7 @@ export const ORE = {
   },
 };
 // la crepa da chiudere adesso, quella consigliata: il paese, oppure niente
-export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte', ...(f.drago_via ? ['castiglione'] : [])].find(k => !f[ORE[k].flag]) || null : null);
+export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte', ...(f.drago_via ? ['castiglione'] : []), ...(f.faccende_via ? ['varese', 'samarate', 'daverio'] : [])].find(k => !f[ORE[k].flag]) || null : null);
 // L'ultima battaglia: la Ambra Weapon, nel Lago di Varese
 export const AMBRA = {
   riva:[

@@ -186,10 +186,10 @@ export const ZONES = {
     ground2: '#8b9350',
   }),
   ambra: Z('Il lago d’ambra', 'Tutti i minuti che non sono mai passati', {
-    sky: sera('#140c26', '#e08a2c', '#5a2f1a', '#ffc04a', '#7a4430', 0.62, [-0.3, 0.07, -1], 0.85),
-    fog: ['#7a4a2a', 0.0062],
-    sun: ['#ffc070', 2.6],
-    hemi: ['#8a78c0', '#a8602a', 1.5],
+    sky: sera('#120b30', '#d8742c', '#3a2030', '#ffc04a', '#5a3458', 0.6, [-0.3, 0.07, -1], 0.85),
+    fog: ['#5a3640', 0.0062],
+    sun: ['#ffd0a0', 2.4],
+    hemi: ['#9088e0', '#a8602a', 1.6],
     ground: '#4a3020',
     ground2: '#6a4424',
     rock: '#5a3c28',
@@ -473,7 +473,7 @@ export const LAY = {
     block: (x, z) => (Math.abs(x) < 15 && z < -20) || (x < -36 && z > -40 && z < 50),
     rise: colline(0.4, 4),
   },
-  ambra: { shapes: [[0, 0, 17.5, 2]], paved: [], S: { spawn: [0, 10], hub: [0, 0], arena: [0, 0, 17], gateA: 0 }, rise: () => -7, water: [0, 0, 900, 900, -0.55], mare: ['#7a3a0e', '#ffb648'] },
+  ambra: { shapes: [[0, 0, 17.5, 2]], paved: [], S: { spawn: [0, 10], hub: [0, 0], arena: [0, 0, 17], gateA: 0 }, rise: () => -7, water: [0, 0, 900, 900, -0.55], mare: ['#4a1f10', '#ff9a34'] },
   falo: { shapes: [[0, 0, 17, 4]], paved: [], S: { spawn: [0, 8], hub: [0, 0] }, rise: colline(0, 3.4) },
   chiesa: { shapes: [[0, 13, 0, -17, 7.6]], paved: [], S: { spawn: [0, 16], hub: [0, 0], altare: [0, -17] }, passo: (x, z) => (z < -17.2 ? 0.52 : z < -16.2 ? 0.35 : z < -15.2 ? 0.18 : 0), inner: 1, rise: () => 0 },
   lago: { shapes: [[0, 0, 12, 2]], paved: [], S: { spawn: [0, 0], hub: [0, 0] }, rise: (w, x, z, d) => (z < -4 ? -7 : 0.5 + fbm(x * 0.05, z * 0.05, 3) * 5), water: [0, -300, 900, 588, -0.9] },
@@ -1292,7 +1292,7 @@ export const LAND = {
   ambra(w, k) {
     const am = '#ff8a1c',
       r = w.r;
-    k.cyl(17.2, 16.2, 1.3, 0, -1.26, 0, { c: '#c4701c', e: 0.12, s: 52, ao: 0 }).cyl(16.4, 16.4, 0.05, 0, 0.02, 0, { c: '#e09a3c', e: 0.1, s: 52, ao: 0 });
+    k.cyl(17.2, 16.2, 1.3, 0, -1.26, 0, { c: '#a8561a', e: 0.1, s: 52, ao: 0 }).cyl(16.4, 16.4, 0.05, 0, 0.02, 0, { c: '#8a4a1e', p: 7, s: 52, ao: 0 });
     for (const [R, t] of [[15.6, 0.16], [10.4, 0.09], [4.2, 0.12]]) k.tor(R, t, 0, 0.07, 0, { c: '#5a3416', rx: 1.57, s: 64, kz: 0.3, p: 4 });
     for (let i = 0; i < 13; i++)
       k.at(0, 0, 0, (i * TAU) / 13, () => {
@@ -1307,14 +1307,14 @@ export const LAND = {
       const a = r() * TAU,
         d = 20.5 + r() * 16,
         h = (2 + r() * 7) * (Math.cos(a) > 0.55 ? 0.35 : 1);
-      k.at(S(a) * d, -1.6, Math.cos(a) * d, r() * 6, () => k.cyl(h * 0.12, h * 0.17, h * 0.7, 0, 0, 0, { c: am, e: 0.3, s: 6 }).cyl(0, h * 0.12, h * 0.34, 0, h * 0.7, 0, { c: '#ffc870', e: 0.6, s: 6 }), (r() - 0.5) * 0.7, (r() - 0.5) * 0.7);
+      k.at(S(a) * d, -1.6, Math.cos(a) * d, r() * 6, () => k.cyl(h * 0.12, h * 0.17, h * 0.7, 0, 0, 0, { c: am, e: 0.3, s: 6 }).cyl(0, h * 0.12, h * 0.34, 0, h * 0.7, 0, { c: '#ff9c30', e: 0.42, s: 6 }), (r() - 0.5) * 0.7, (r() - 0.5) * 0.7);
     }
     // guglie lontane
     for (let i = 0; i < 26; i++) {
       const a = (i * TAU) / 26 + r() * 0.2,
         d = 95 + r() * 120,
         h = 16 + r() * 46;
-      k.at(S(a) * d, -3, Math.cos(a) * d, r() * 6, () => k.cyl(h * 0.09, h * 0.14, h * 0.72, 0, 0, 0, { c: '#a8561a', e: 0.12, s: 6 }).cyl(0, h * 0.09, h * 0.3, 0, h * 0.72, 0, { c: '#ffb04a', e: 0.35, s: 6 }), (r() - 0.5) * 0.3, (r() - 0.5) * 0.3);
+      k.at(S(a) * d, -3, Math.cos(a) * d, r() * 6, () => k.cyl(h * 0.09, h * 0.14, h * 0.72, 0, 0, 0, { c: '#a8561a', e: 0.12, s: 6 }).cyl(0, h * 0.09, h * 0.3, 0, h * 0.72, 0, { c: '#b8621e', e: 0.2, s: 6 }), (r() - 0.5) * 0.3, (r() - 0.5) * 0.3);
     }
     // sospesi: ingranaggi, quadranti, tazzine e un pallone
     for (let i = 0; i < 24; i++) {
