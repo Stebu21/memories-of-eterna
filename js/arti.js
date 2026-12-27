@@ -30,7 +30,7 @@ export const DEBOLE = {
   tarma: ['fuoco', 'luce'], spoletta: ['lama', 'fuoco'], volpe_latta: ['scoppio', 'ore', 'incanto'], automa: ['scoppio', 'sogno'], falco_acciaio: ['freccia', 'scoppio'], vespa: ['fuoco', 'freccia', 'incanto'],
   guardiano: ['scoppio', 'lama'], anima: ['luce', 'ore'], chimera: ['luce', 'sogno', 'incanto'],
   mez_fungo: ['fuoco', 'lama', 'incanto'], mez_campanaro: ['luce', 'ore', 'freccia'], mez_arpia: ['freccia', 'sogno', 'scoppio'], mez_falena: ['fuoco', 'luce', 'lama'], mez_pressa: ['scoppio', 'incanto', 'lama'], mez_ombra: ['luce', 'sogno', 'incanto'],
-  ora_buca: ['scoppio', 'sogno'], ora_punta: ['ore', 'incanto', 'freccia'], ora_legale: ['luce', 'scoppio'], lunedi: ['fuoco', 'sogno', 'luce'],
+  ora_buca: ['scoppio', 'sogno'], ora_punta: ['ore', 'incanto', 'freccia'], ora_legale: ['luce', 'scoppio'], lunedi: ['fuoco', 'sogno', 'luce'], drago_antico: ['freccia', 'incanto'],
   conto: ['lama', 'incanto', 'scoppio'], trasloco: ['fuoco', 'lama'], bouquet: ['fuoco', 'freccia', 'ore'], scheggia: ['scoppio', 'luce', 'lama'], amb_lupo: ['freccia', 'scoppio'], amb_serpe: ['lama', 'fuoco'], amb_viverna: ['luce', 'freccia'],
   // la Ambra Weapon cambia pelle: questi valgono solo finche' non l'ha fatto la prima volta
   ambra: ['scoppio', 'luce'],
@@ -235,6 +235,8 @@ export const CAPI = {
   ritardo: ['Un’ora in meno', { b: 'tutti', m: 0.55, ritardo: 45, fx: 'clock' }],
   posta: ['Posta non letta', { b: 'caso', m: 0.42, n: 7, fx: 'volley' }],
   riunione: ['Riunione delle nove', { b: 'tutti', m: 0.4, st: [['sonno', 1, 0.45]], fx: 'spiral' }],
+  ruggito: ['Ruggito', { b: 'tutti', m: 0.5, st: [['debole', 2, 0.6]], fx: 'slam', suono: 'ruggito' }],
+  gelo: ['Respiro del ghiacciaio', { b: 'tutti', m: 0.75, st: [['lento', 2, 0.55]], fx: 'spiral' }],
   sveglia: ['La Sveglia', { b: 'tutti', m: 1.9, st: [['lento', 2, 0.6]], carica: 1, fx: 'clock' }],
   // le faccende di casa; cresce: ogni volta fa piu' male, imballa: barriera su di se', beve: si cura di una parte della sua vita
   mora: ['Interessi di mora', { b: 'tutti', m: 0.42, cresce: 0.16, fx: 'lines' }],

@@ -27,7 +27,7 @@ export const resto = e => {
   return k ? [k, e.elite ? 5 : RARI.includes(k) || Math.random() < 0.45 ? 2 : 1] : null;
 };
 // i Cuori d'Ora non si contano, si ricavano: uno per ogni capo battuto. Cosi' valgono anche per le partite gia' cominciate
-const CAPI_BATTUTI = ['sigillo_alba', 'sigillo_meriggio', 'arte_ok', 'sigillo_vespro', 'bisonte_ok', 'sigillo_notte', 'eterna_vinta', 'ora_buca_ok', 'ora_punta_ok', 'ora_legale_ok', 'lunedi_ok', 'conto_ok', 'trasloco_ok', 'bouquet_ok', 'ambra_ok'];
+const CAPI_BATTUTI = ['sigillo_alba', 'sigillo_meriggio', 'arte_ok', 'sigillo_vespro', 'bisonte_ok', 'sigillo_notte', 'eterna_vinta', 'ora_buca_ok', 'ora_punta_ok', 'ora_legale_ok', 'lunedi_ok', 'drago_antico_ok', 'conto_ok', 'trasloco_ok', 'bouquet_ok', 'ambra_ok'];
 export const cuori = S => CAPI_BATTUTI.filter(k => S.flags[k]).length + Object.keys(S.mez || {}).length - Object.values(S.armi || {}).filter(g => g > 4).length;
 
 /* ---------- Le armi ---------- */

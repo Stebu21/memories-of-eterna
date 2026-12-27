@@ -56,7 +56,7 @@ export function sulLago(ST) {
 export const obiettivoAmbra = ST => {
   const f = F();
   if (!sveglia(f) || f.ambra_ok) return null;
-  if (G.zoneId === 'provincia') return { t: 'La Ambra Weapon', d: 'Aspetta nel lago: raggiungete la riva, vicino al traghettatore', p: RIVA, y: 5 };
+  if (G.zoneId === 'provincia') return { t: 'L’Ambra Weapon', d: 'Aspetta nel lago: raggiungete la riva, vicino al traghettatore', p: RIVA, y: 5 };
   const u = G.world.S?.uscita;
   return { t: 'Qualcosa brilla sul lago', d: 'Uscite a piedi verso il Lago di Varese, a ovest di Daverio', p: u || ST.carro, y: 5 };
 };

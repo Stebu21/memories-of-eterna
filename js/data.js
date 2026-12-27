@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '5.6.0';
+export const VERSIONE = '5.7.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -176,6 +176,7 @@ export const RICORDI = {
   chiavi: ['Chiavi di Casa', 'Due mazzi uguali. Uno dei due si è già perso in uno scatolone.'],
   fiore: ['L’Ultimo Fiore', 'Quello che il Bouquet ha lasciato cadere. Nessuno sa chi l’abbia preso: tutti guardano altrove.'],
   goccia: ['Goccia d’Ambra', 'Dentro c’è un minuto fermo: otto amici su un prato, un attimo prima di mettersi a ridere.'],
+  scaglia: ['Scaglia del Drago Antico', 'Caduta da sola. È calda, pesa come un portone, e sul bordo ci cresce il muschio.'],
   calendario: ['Foglio del Lunedì', 'Strappato dal calendario del Lunedì in persona. Dietro c’è scritto, a matita: «Dopo il caffè».'],
   mappa: ['Mappa di Ste e Mirk', 'Scritta in PHP, disegnata in QGIS, su mappe open source. Dalla mappa si viaggia col Bisonte.'],
 };
@@ -223,6 +224,7 @@ export const FOES = {
   ora_punta: { n: 'L’Ora di Punta', ph: 'Tutti i semafori diventano rossi', boss: 1, m: { mod: 'b_bisonte', vernice: '#c03a30', kind: 'truck', coat: '#5a1a1a', trim: '#141216', eyes: '#ff2a1a', h: 1.6 }, hp: 860, d: 25, sp: 4.2, rg: 5.4, w: 0.8, cd: 1.3, xp: 380, r: 2.4, c: '#ff5a3a', pat: ['charge', 'volley', 'breath', 'summon', 'charge', 'lines'], sum: 'automa', mosse: { charge: 'Sorpasso a destra', volley: 'Clacson', breath: 'Gas di scarico', summon: 'Tamponamento a catena', lines: 'Tre corsie' } },
   ora_legale: { n: 'L’Ora Legale', ph: 'Alle due sono le tre', boss: 1, m: { mod: 'b_cardinale', vernice: '#48d0ae', ghost: 1, coat: '#1f7a68', trim: '#e8f4e0', hat: 'cardinale', eyes: '#d8fff0', weapon: 'pastorale', wg: '#5fe0c0', cape: '#145044', h: 2 }, hp: 900, d: 25, sp: 4.6, rg: 15, w: 0.8, cd: 1.2, xp: 420, r: 1, c: '#5fe0c0', fl: 1, pat: ['ritardo', 'volley', 'blink', 'spiral', 'ritardo', 'clock'], mosse: { volley: 'Marche da bollo', blink: 'Avanti di un’ora', spiral: 'Fuso orario', clock: 'Le due sono le tre' } },
   lunedi: { n: 'Il Lunedì', ph: 'Altri cinque minuti', recupera: 0.15, boss: 1, m: { mod: 'cavaliere_nero', vernice: '#8fa0c4', scala: 2.3, coat: '#5a6480', hair: '#2a2e3a', trim: '#cfe0ff', metal: '#8a94a8', plate: 1, pauldron: 1, hat: 'cimiero', cape: '#3a4258', weapon: 'spadone', wc: '#dfe8ff', wg: '#9fc0ff', eyes: '#ffffff', orologio: 1, rings: 1, bulk: 1.25, h: 2.4 }, hp: 1500, d: 28, sp: 4.4, rg: 5, w: 0.75, cd: 1, xp: 900, r: 1.4, c: '#9fb4d8', pat: ['posta', 'riunione', 'sveglia', 'charge', 'ritardo', 'spin', 'rain', 'clock'], mosse: { charge: 'Scadenza immediata', ritardo: 'Il treno è in ritardo', spin: 'Giro di telefonate', rain: 'Pioggia, naturalmente', clock: 'Timbrare il cartellino', furia: 'Settimana intera' } },
+  drago_antico: { n: 'Il Drago Antico', ph: 'Adesso è sveglio davvero', boss: 1, m: { kind: 'dragon', mod: 'b_drago_antico', coat: '#5d6b45', trim: '#33402c', luce: '#ffb63a', h: 3.1 }, hp: 1750, d: 29, sp: 3.6, rg: 6, w: 0.8, cd: 1.1, xp: 1200, r: 2.9, c: '#ffb63a', pat: ['ruggito', 'breath', 'spin', 'gelo', 'rain', 'charge', 'clock', 'slam'], mosse: { ruggito: 'Ruggito antico', breath: 'Fuoco di prima del fuoco', spin: 'Colpo di coda', rain: 'Pioggia di massi', charge: 'La collina che salta', clock: 'Prima delle ore', slam: 'Zampata', furia: 'Risveglio completo' } },
   /* dopo il Lunedi': le faccende di chi si e' appena sposato */
   conto: { n: 'Il Conto', ph: 'Servizio e coperto non inclusi', boss: 1, m: { kind: 'cassa', coat: '#7a1f34', trim: '#c9973a', eyes: '#7affa0', h: 1.45 }, hp: 1040, d: 26, sp: 4, rg: 5, w: 0.8, cd: 1.2, xp: 620, r: 1.5, c: '#ffd45a', pat: ['mora', 'volley', 'coperto', 'mora', 'charge', 'clock'], mosse: { volley: 'Pioggia di monetine', charge: 'Firmi qui, qui e qui', clock: 'Chiusura di cassa', furia: 'IVA inclusa' } },
   trasloco: { n: 'Il Trasloco', ph: 'Mancava ancora la cantina', boss: 1, m: { kind: 'trasloco', coat: '#c39a62', trim: '#d9c08a', eyes: '#ff8a3a', h: 1.5 }, hp: 1120, d: 27, sp: 3.2, rg: 5, w: 0.9, cd: 1.3, xp: 660, r: 1.6, c: '#e0b070', pat: ['imballa', 'slam', 'rain', 'charge', 'imballa', 'scale', 'spin'], mosse: { slam: 'Piano, che è fragile', rain: 'Cadono gli scatoloni', charge: 'Di qui non passa', spin: 'Giratelo di lato', furia: 'Quinto piano senza ascensore' } },

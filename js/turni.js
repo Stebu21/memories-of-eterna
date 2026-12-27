@@ -1168,6 +1168,7 @@ async function turnoCapo(B, a) {
     B.costo = 75;
     return att(1);
   }
+  if (R.suono) snd.sfx(R.suono);
   await mossa(B, a, nome, R, R.b === 'uno' ? copre(B, bersaglio(B)) : null, R.fx || k);
   // un'ora rubata: la squadra slitta indietro nel giro
   if (R.ritardo)

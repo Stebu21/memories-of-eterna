@@ -154,7 +154,7 @@ modelli/        the models, made by tools/atelier/
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world
 js/strega.js    Sofia's own chapter in Samarate
-js/dopo.js      after the credits: the Leftover Hours, four optional bosses that grow with the party
+js/dopo.js      after the credits: the Leftover Hours, optional bosses that grow with the party, up to the Ancient Dragon
 js/gatti.js     Gin, Whiskey and Spugna
 js/scene.js     title, opening, wedding, credits; js/festa.js the party
 js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets
@@ -184,7 +184,7 @@ php tools/mappa/mappa.php        # strade.geojson → percorsi.geojson and js/ma
 npm install --no-save playwright
 npm test                 # sets out with Riki
 EROE=fabri npm test      # or mirko
-DOPO=1 npm test         # goes on after the credits, up to the last of the Leftover Hours
+DOPO=1 npm test         # goes on after the credits, up to the Ancient Dragon
 PIEDI=1 npm test         # goes from town to town by road, on foot and on horseback
 ```
 
