@@ -1595,12 +1595,12 @@ export const STORY = {
   },
   luoghi: {
     sacromonte: [...POSTI.sacromonte, 'Sacro Monte', f => (nextGoal(f) === 'sacromonte' && f.ore_via ? 'La quarta crepa' : f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
-    varese: [...POSTI.varese, 'Varese', f => (aperta('varese') && !f.conto_ok ? 'Il Conto da saldare' : 'La città giardino')],
+    varese: [...POSTI.varese, 'Varese', f => (aperta('varese') && !f.conto_ok ? 'Il Conto da saldare' : aperta('casa') && !f.trasloco_ok ? 'Il Trasloco da finire' : 'La città giardino')],
     vedano: [...POSTI.vedano, 'Vedano Olona', f => (aperta('vedano') && !f.ora_buca_ok ? 'Una crepa nel tempo' : f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
     castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (aperta('castiglione') && !f.drago_antico_ok ? 'Qualcuno si è svegliato' : f.sigillo_meriggio && !f.arte_ok ? 'Arte e degustazione' : f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
     jerago: [...POSTI.jerago, 'Jerago', f => (aperta('jerago') && !f.ora_legale_ok ? 'Una crepa nel tempo' : f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
     gallarate: [...POSTI.gallarate, 'Gallarate', f => (aperta('gallarate') && !f.ora_punta_ok ? 'Una crepa nel tempo' : f.mappa_ok ? 'Le Officine Scavello' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
-    samarate: [...POSTI.samarate, 'Samarate', f => (aperta('samarate') && !f.trasloco_ok ? 'Il Trasloco da finire' : f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
+    samarate: [...POSTI.samarate, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
     daverio: [...POSTI.daverio, 'Daverio', f => (aperta('daverio') && !f.bouquet_ok ? 'Il Bouquet che nessuno ha preso' : f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
   },
   // perche' non si puo' ancora andare in un luogo; vuoto se si puo'
