@@ -1202,7 +1202,9 @@ function mapMission(f){
 export function missionText(flags){
   const sig = ['sigillo_alba','sigillo_meriggio','sigillo_vespro','sigillo_notte'].filter(s=>flags[s]).length;
   if (prossimaOra(flags) === 'sacromonte') return 'Le tre crepe sono chiuse, ma al Santuario del Sacro Monte se n’è aperta una quarta. Non è un’ora: è un giorno intero.';
+  if (prossimaOra(flags) === 'castiglione') return 'Il rumore delle crepe ha svegliato qualcuno che dormiva sotto la Collegiata di Castiglione Olona da prima che esistessero le ore: il Drago Antico.';
   if (prossimaOra(flags)) return 'Qualche ora è rimasta fuori dal calendario e ha aperto tre crepe: al Lazzaretto di Vedano, al cotonificio di Gallarate e al castello di Jerago. Chiudetele, nell’ordine che volete.';
+  if (flags.drago_antico_ok) return 'Il Drago Antico dorme di nuovo, il Lunedì è battuto e la provincia è vostra. Tutte le sfide si possono ripetere, se cercate la rivincita.';
   if (flags.lunedi_ok) return 'È martedì, e avete battuto anche il Lunedì. Le crepe si possono riaprire, se cercate la rivincita.';
   if (flags.game_done) return 'Ste e Sofia sono sposi! Il tempo scorre di nuovo: esplorate liberamente la provincia.';
   if (flags.eterna_vinta) return 'Il tempo scorre di nuovo! Entrate nella chiesa di Daverio, vicino a Villa Morotti: gli invitati aspettano.';
@@ -1298,7 +1300,7 @@ export const STREGA = {
 };
 
 /* ---------- Dopo i titoli di coda: le Ore Avanzate (js/dopo.js) ---------- */
-// flag: crepa chiusa; su: livelli sopra la squadra; dr: quanto lontano sta il capo; dopo3: si apre quando le altre sono chiuse
+// flag: crepa chiusa; su: livelli sopra la squadra; dr: quanto lontano sta il capo; vuole: che cosa deve essere gia' successo (e allora ci va tutta la compagnia)
 export const ORE = {
   scena:[
     ['','La storia è finita, i titoli sono passati. Il campanile, però, continua: undici rintocchi, dodici. Poi un altro.'],
@@ -1362,7 +1364,7 @@ export const ORE = {
     ancora:'L’Ora Legale rende l’ora, controvoglia. Vi lascia la ricevuta.',
   },
   sacromonte: {
-    n:'Il Lunedì', capo:'lunedi', flag:'lunedi_ok', c:'#9fb4d8', su:2.5, dr:7.5, dopo3:1,
+    n:'Il Lunedì', capo:'lunedi', flag:'lunedi_ok', c:'#9fb4d8', su:2.5, dr:7.5, vuole:['ora_buca_ok', 'ora_punta_ok', 'ora_legale_ok'],
     annuncio:[
       ['Rettore Cid','Ottimo lavoro. Tre su tre. Adesso, della quarta.'],
       ['Ste','Lo sapevo. C’è sempre una quarta.'],
@@ -1393,6 +1395,43 @@ export const ORE = {
     ],
     ancora:'Il Lunedì se ne va. Tornerà fra sette giorni, come sempre.',
   },
+  risveglio:[
+    ['','Il martedì è tranquillo per undici minuti. Poi il terreno trema, una volta sola, molto lentamente.'],
+    ['Fabri','I gatti guardano tutti e due verso Castiglione. E hanno il pelo dritto.','+fabri'],
+    ['Rettore Cid','Ste, sono ancora io. Quattro crepe chiuse una dopo l’altra: avete fatto un baccano tremendo.'],
+    ['Rettore Cid','Sotto la Collegiata dormiva qualcuno. Da prima dei campanili, da prima dell’Olona. Da prima che qualcuno inventasse le ore.'],
+    ['Ste','Un drago.'],
+    ['Rettore Cid','Il drago. Gli altri li hanno chiamati così per somiglianza.'],
+    ['Sofia','E il viaggio di nozze?','+sofy'],
+    ['Rettore Cid','È sulla strada. Più o meno.'],
+  ],
+  castiglione: {
+    n:'Il Drago Antico', capo:'drago_antico', flag:'drago_antico_ok', c:'#ffb63a', su:3, dr:10, vuole:['lunedi_ok', 'drago_via'], dorme:1,
+    soglia:'In mezzo alla Collegiata c’è una collina che ieri non c’era. Ha l’erba, qualche masso e un alberello. Poi la collina respira.',
+    prima:[
+      ['','La collina si alza in piedi. Dall’alberello cade una foglia sola.'],
+      ['Il Drago Antico','Chi. Ha fatto. Tutto. Questo. Rumore.'],
+      ['Riki','È stato Ste.','+riki'],
+      ['Ste','Grazie, Riki.'],
+      ['Il Drago Antico','Quando mi sono addormentato, qui c’era il ghiaccio. Era una valle così silenziosa.'],
+      ['Mirk','Il ghiacciaio se n’è andato migliaia di anni fa. Ha dormito un po’.','+mirko'],
+      ['Elly','Edo, al suo posto, si sarebbe svegliato quattordici volte.','+elly'],
+      ['Pasq','Ha una meridiana sul petto. Bella fattura. Va un po’ indietro.','+pasq'],
+      ['Il Drago Antico','Altri cinque minuti. E poi vi mangio.'],
+      ['Ste','Quanto durano, per lui, cinque minuti?'],
+      ['Sofia','Sono finiti. In guardia!','+sofy'],
+    ],
+    dopo:[
+      ['','Il Drago Antico si siede. Trema mezza valle, e le campane di Castiglione suonano da sole. Poi ride, e ride anche l’alberello.'],
+      ['Il Drago Antico','Bene. Adesso ho di nuovo sonno. Erano millenni che nessuno mi stancava così.'],
+      ['Ste','La svegliamo noi, se vuole. Diciamo fra mille anni?'],
+      ['Il Drago Antico','Facciamo duemila. E tenete questa: alla mia età le scaglie cadono da sole.'],
+      ['Vero','Ci facciamo il tetto dell’officina, con una scaglia così.','+vero'],
+      ['','Il Drago gira tre volte su sé stesso, come un gatto molto grande, e torna a essere una collina.'],
+      ['Riki','Adesso usciamo in punta di piedi.','+riki'],
+    ],
+    ancora:'Il Drago Antico sbadiglia e si accuccia. Dice che vi aspetta ancora, ma senza fretta.',
+  },
 };
 // la crepa da chiudere adesso, quella consigliata: il paese, oppure niente
-export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte'].find(k => !f[ORE[k].flag]) || null : null);
+export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte', ...(f.drago_via ? ['castiglione'] : [])].find(k => !f[ORE[k].flag]) || null : null);

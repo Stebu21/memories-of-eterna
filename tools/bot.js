@@ -214,10 +214,10 @@ G.enter = (id, o) => {
   return entra(id, o);
 };
 
-// gioca per un po' di secondi veri, fermandosi alla fine della storia; con bot.dopo, quando anche le Ore Avanzate sono chiuse
+// gioca per un po' di secondi veri, fermandosi alla fine della storia; con bot.dopo, quando anche il Drago Antico e' tornato a dormire
 export async function gioca(secondi) {
   const fine = performance.now() + secondi * 1000,
-    finita = () => G.S.flags[bot.dopo ? 'lunedi_ok' : 'game_done'] && !G.festa && !G.STORY.occupato && G.mode === 'play';
+    finita = () => G.S.flags[bot.dopo ? 'drago_antico_ok' : 'game_done'] && !G.festa && !G.STORY.occupato && G.mode === 'play';
   for (let n = 0; performance.now() < fine && !finita(); n++) {
     turno();
     G.frame(DT);

@@ -383,7 +383,7 @@ export const STORY = {
   actor(w) {
     if (!w) return null;
     if (G.talkE?.n === w) return G.talkE;
-    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte', 'L’Ora Buca', 'L’Ora di Punta', 'L’Ora Legale', 'Il Lunedì'].includes(w) && this.boss) return this.boss;
+    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte', 'L’Ora Buca', 'L’Ora di Punta', 'L’Ora Legale', 'Il Lunedì', 'Il Drago Antico'].includes(w) && this.boss) return this.boss;
     const h = chiE(w);
     if (h && G.P?.h === h) return G.P;
     return G.ents.find(e => (h ? e.h === h || e.id === h : e.n === w) && e.team === 0) || null;
@@ -1554,7 +1554,7 @@ export const STORY = {
     sacromonte: [...POSTI.sacromonte, 'Sacro Monte', f => (nextGoal(f) === 'sacromonte' && f.ore_via ? 'La quarta crepa' : f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
     varese: [...POSTI.varese, 'Varese', () => 'La città giardino'],
     vedano: [...POSTI.vedano, 'Vedano Olona', f => (aperta('vedano') && !f.ora_buca_ok ? 'Una crepa nel tempo' : f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
-    castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (f.sigillo_meriggio && !f.arte_ok ? 'Arte e degustazione' : f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
+    castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (aperta('castiglione') && !f.drago_antico_ok ? 'Qualcuno si è svegliato' : f.sigillo_meriggio && !f.arte_ok ? 'Arte e degustazione' : f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
     jerago: [...POSTI.jerago, 'Jerago', f => (aperta('jerago') && !f.ora_legale_ok ? 'Una crepa nel tempo' : f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
     gallarate: [...POSTI.gallarate, 'Gallarate', f => (aperta('gallarate') && !f.ora_punta_ok ? 'Una crepa nel tempo' : f.mappa_ok ? 'Le Officine Scavello' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
     samarate: [...POSTI.samarate, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
