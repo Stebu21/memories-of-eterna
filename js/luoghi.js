@@ -185,6 +185,19 @@ export const ZONES = {
     ground: '#6c7f42',
     ground2: '#8b9350',
   }),
+  ambra: Z('Il lago d’ambra', 'Tutti i minuti che non sono mai passati', {
+    sky: sera('#120b30', '#d8742c', '#3a2030', '#ffc04a', '#5a3458', 0.6, [-0.3, 0.07, -1], 0.85),
+    fog: ['#5a3640', 0.0062],
+    sun: ['#ffd0a0', 2.4],
+    hemi: ['#9088e0', '#a8602a', 1.6],
+    ground: '#4a3020',
+    ground2: '#6a4424',
+    rock: '#5a3c28',
+    road: '#c88a3a',
+    sh: '#d8c4e8',
+    hi: '#fff0d0',
+    amb: 'ember',
+  }),
   falo: Z('I prati di Samarate', 'Quella sera, la stessa sera, per la quarta volta', {
     sky: sera('#0c0c2c', '#5a3a68', '#2a2038', '#c08ab0', '#2f2850', 0.44, [-0.7, 0.05, -0.7], 0.95),
     fog: ['#2c2444', 0.0088],
@@ -254,7 +267,7 @@ const FESTA = {
   win: '#ffc860',
   festa: 1,
 };
-export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'ambra', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -460,6 +473,7 @@ export const LAY = {
     block: (x, z) => (Math.abs(x) < 15 && z < -20) || (x < -36 && z > -40 && z < 50),
     rise: colline(0.4, 4),
   },
+  ambra: { shapes: [[0, 0, 17.5, 2]], paved: [], S: { spawn: [0, 10], hub: [0, 0], arena: [0, 0, 17], gateA: 0 }, rise: () => -7, water: [0, 0, 900, 900, -0.55], mare: ['#4a1f10', '#ff9a34'] },
   falo: { shapes: [[0, 0, 17, 4]], paved: [], S: { spawn: [0, 8], hub: [0, 0] }, rise: colline(0, 3.4) },
   chiesa: { shapes: [[0, 13, 0, -17, 7.6]], paved: [], S: { spawn: [0, 16], hub: [0, 0], altare: [0, -17] }, passo: (x, z) => (z < -17.2 ? 0.52 : z < -16.2 ? 0.35 : z < -15.2 ? 0.18 : 0), inner: 1, rise: () => 0 },
   lago: { shapes: [[0, 0, 12, 2]], paved: [], S: { spawn: [0, 0], hub: [0, 0] }, rise: (w, x, z, d) => (z < -4 ? -7 : 0.5 + fbm(x * 0.05, z * 0.05, 3) * 5), water: [0, -300, 900, 588, -0.9] },
@@ -1273,6 +1287,63 @@ export const LAND = {
       if (w.sdf(x, z) > 0.2) siepe(w, k, x, z, 6.4, a, 1.6);
     }
     alpi(w, k, -20);
+  },
+  // la lastra: un quadrante di tredici ore, e intorno quello che era rimasto a mezz'aria
+  ambra(w, k) {
+    const am = '#ff8a1c',
+      r = w.r;
+    k.cyl(17.2, 16.2, 1.3, 0, -1.26, 0, { c: '#a8561a', e: 0.1, s: 52, ao: 0 }).cyl(16.4, 16.4, 0.05, 0, 0.02, 0, { c: '#8a4a1e', p: 7, s: 52, ao: 0 });
+    for (const [R, t] of [[15.6, 0.16], [10.4, 0.09], [4.2, 0.12]]) k.tor(R, t, 0, 0.07, 0, { c: '#5a3416', rx: 1.57, s: 64, kz: 0.3, p: 4 });
+    for (let i = 0; i < 13; i++)
+      k.at(0, 0, 0, (i * TAU) / 13, () => {
+        k.box(i ? 0.5 : 0.9, 0.05, 2.6, 0, 0.06, 13.2, { c: '#5a3416', p: 4 }).box(i ? 0.14 : 0.3, 0.06, 2, 0, 0.075, 13.2, { c: '#ffd890', e: 0.9 });
+        for (const q of [-0.16, 0, 0.16]) k.at(0, 0, 0, q, () => k.box(0.1, 0.05, 0.7, 0, 0.06, 14.6, { c: '#5a3416' }));
+      });
+    // le lancette, ferme
+    k.at(0, 0.1, 0, 0.48, () => k.lama([[0, -0.6, 0.4, 0.4, 0.05], [0, 6, 0.3, 0.3, 0.05], [0, 8, 0.9, 0.9, 0.05], [0, 11.6, 0.02, 0.02, 0.03]], 0, 0, 0, { c: '#6a4018', p: 4 }), Math.PI / 2);
+    k.at(0, 0.1, 0, -1.9, () => k.lama([[0, -0.6, 0.5, 0.5, 0.05], [0, 3.6, 0.4, 0.4, 0.05], [0, 5, 1.1, 1.1, 0.05], [0, 7.4, 0.02, 0.02, 0.03]], 0, 0, 0, { c: '#6a4018', p: 4 }), Math.PI / 2);
+    // corona di cristalli attorno alla lastra, aperta verso chi guarda
+    for (let i = 0; i < 46; i++) {
+      const a = r() * TAU,
+        d = 20.5 + r() * 16,
+        h = (2 + r() * 7) * (Math.cos(a) > 0.55 ? 0.35 : 1);
+      k.at(S(a) * d, -1.6, Math.cos(a) * d, r() * 6, () => k.cyl(h * 0.12, h * 0.17, h * 0.7, 0, 0, 0, { c: am, e: 0.3, s: 6 }).cyl(0, h * 0.12, h * 0.34, 0, h * 0.7, 0, { c: '#ff9c30', e: 0.42, s: 6 }), (r() - 0.5) * 0.7, (r() - 0.5) * 0.7);
+    }
+    // guglie lontane
+    for (let i = 0; i < 26; i++) {
+      const a = (i * TAU) / 26 + r() * 0.2,
+        d = 95 + r() * 120,
+        h = 16 + r() * 46;
+      k.at(S(a) * d, -3, Math.cos(a) * d, r() * 6, () => k.cyl(h * 0.09, h * 0.14, h * 0.72, 0, 0, 0, { c: '#a8561a', e: 0.12, s: 6 }).cyl(0, h * 0.09, h * 0.3, 0, h * 0.72, 0, { c: '#b8621e', e: 0.2, s: 6 }), (r() - 0.5) * 0.3, (r() - 0.5) * 0.3);
+    }
+    // sospesi: ingranaggi, quadranti, tazzine e un pallone
+    for (let i = 0; i < 24; i++) {
+      const q = new Kit(),
+        a = r() * TAU,
+        d = 21 + r() * 26,
+        y = 3 + r() * 15,
+        t = i % 4,
+        R = 0.7 + r() * 1.5;
+      if (t === 0) {
+        q.tor(R, R * 0.16, 0, 0, 0, { c: '#b8863a', s: 26, p: 4 });
+        for (let j = 0; j < 12; j++) q.at(0, 0, 0, 0, () => q.box(R * 0.2, R * 0.28, R * 0.24, 0, R * 1.02, 0, { c: '#b8863a', p: 4 }), 0, (j * TAU) / 12);
+      } else if (t === 1) {
+        q.cyl(R, R, 0.16, 0, 0, 0, { c: '#8a5a24', rx: 1.57, mid: 1, s: 28, p: 4 }).cyl(R * 0.86, R * 0.86, 0.2, 0, 0, 0, { c: '#ffd890', rx: 1.57, mid: 1, s: 28, e: 0.5 });
+        q.box(R * 0.07, R * 0.6, 0.24, 0, 0, 0, { c: '#2a1c14' }).box(R * 0.09, R * 0.42, 0.24, 0, -R * 0.42, 0, { c: '#2a1c14' });
+      } else if (t === 2) q.cyl(0.3, 0.2, 0.34, 0, 0, 0, { c: '#fff4e4', s: 18 }).cyl(0.44, 0.34, 0.05, 0, -0.06, 0, { c: '#fff4e4', s: 20 }).tor(0.12, 0.03, 0.34, 0.18, 0, { c: '#fff4e4', s: 14 }).cyl(0.26, 0.26, 0.02, 0, 0.3, 0, { c: '#4a2a16', s: 18 });
+      else q.sph(0.42, 0, 0, 0, { c: i % 8 === 3 ? '#e8e4da' : am, e: i % 8 === 3 ? 0 : 0.5, s: 16 });
+      const m = q.mesh(false),
+        v = 0.1 + r() * 0.25;
+      m.position.set(S(a) * d, y, Math.cos(a) * d);
+      m.rotation.set(r() * 3, r() * 6, r());
+      w.g.add(m);
+      w.anims.push((dt, T) => {
+        m.position.y = y + S(T * v * 2 + i) * 0.5;
+        m.rotation.y += dt * v;
+      });
+    }
+    for (const a of [0.6, 2.2, 3.9, 5.4]) w.lamps.push([S(a) * 15, 2.4, Math.cos(a) * 15, '#ff9a2a']);
+    alpi(w, k, -30);
   },
   falo(w, k) {
     for (let i = 0; i < 6; i++) k.at(0, 0, 0, (i * TAU) / 6, () => k.cyl(0.12, 0.15, 1.7, 0, 0.25, 0.42, { c: '#4a2f20', rx: -0.75, s: 7 }));

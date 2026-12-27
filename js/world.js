@@ -202,8 +202,8 @@ export class World {
       const [x, z, w, d, y] = L.water,
         l = makeLiquid('sea', 1);
       l.geometry.scale(w, 1, d);
-      l.material.uniforms.a.value.set(day ? '#3f8fc0' : '#3a2f62');
-      l.material.uniforms.b.value.set(day ? '#b0e0f0' : '#d8867a');
+      l.material.uniforms.a.value.set(L.mare?.[0] || (day ? '#3f8fc0' : '#3a2f62'));
+      l.material.uniforms.b.value.set(L.mare?.[1] || (day ? '#b0e0f0' : '#d8867a'));
       l.position.set(x, y, z);
       this.g.add(l);
     }
@@ -232,13 +232,22 @@ export class World {
     u.disc.value = s.disc ?? 0.004;
     this.scene.fog = new THREE.FogExp2(Z.fog[0], Z.fog[1]);
     this.sunL.color.set(Z.sun[0]);
-    this.sunL.intensity = Z.sun[1];
+    this.sunL.intensity = Z.sun[1] * (Z.day && !Z.inner ? 1.1 : 1);
     this.hemi.color.set(Z.hemi[0]);
     this.hemi.groundColor.set(Z.hemi[1]);
     this.hemi.intensity = Z.hemi[2];
     U.win.value.set(Z.win);
     U.road.value.set(Z.road);
     U.rim.value.set(s.sunC);
+    U.sole.value.set(...s.sun);
+    U.soleC.value.set(s.sunC);
+    U.alto.value.set(s.top);
+    U.orlo.value.set(s.hor);
+    const L = this.L,
+      fuori = !Z.inner;
+    U.acqua.value = L.mare ? -999 : L.water ? L.water[4] : L.river ? -1.75 : L.campo ? -1.6 : -999;
+    U.nubi.value.set(fuori && Z.day ? 0.4 : 0, clamp(s.cloud, 0.25, 0.6) * 0.6);
+    this.aria = fuori ? [Z.day ? 0.5 : 0.75, Z.day ? 0.26 : 0.34, Z.day ? 0.1 : 0.16] : [0, 0, 0];
     const v = new THREE.Vector3(...s.sun);
     v.y = Math.max(v.y, 0.62);
     if (v.z < 0) v.z *= -0.35;

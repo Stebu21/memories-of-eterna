@@ -735,6 +735,7 @@ export class Persona {
     this.bordo.dispose();
     this.sk?.dispose();
     for (const a of this.armi || []) (a.m.geometry.dispose(), a.lama?.butta());
+    for (const a of this.acc || []) a.m.geometry.dispose();
   }
   hand(out) {
     if (this.armi?.[0]) return this.armi[0].nodo.getWorldPosition(out);

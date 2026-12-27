@@ -2,7 +2,7 @@
 //   node tools/playtest.mjs [indirizzo] [cartella delle foto]
 // ABILITA=0.2 (da 0 a 1) rende il giocatore piu' o meno attento in battaglia, SECONDI e' il tempo massimo,
 // EROE=fabri (riki, fabri o mirko) chi parte con Ste,
-// DOPO=1 continua dopo i titoli di coda, fino all'ultima delle Ore Avanzate,
+// DOPO=1 continua dopo i titoli di coda, fino alla Ambra Weapon,
 // PIEDI=1 va da un paese all'altro per strada e a cavallo invece che col carro. Serve Playwright.
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';

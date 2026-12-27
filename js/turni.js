@@ -1,7 +1,7 @@
 // Combattimento a turni: chi tocca a chi, comandi, danni, stati, modalità "tutto per tutto", combo, nemici e telecamera di battaglia.
 import { THREE, TAU, clamp, damp, dampAng, dist2, lerp, altezza } from './core.js';
 import { HEROES, OGG, genItem, pregio } from './data.js';
-import { ARTI, CAPI, COMBO, CONCENTRA, DEBOLE, DURATA, INTESA, MODI, MOSSE, SOGLIA, STATI } from './arti.js';
+import { ARTI, CAPI, COMBO, CONCENTRA, DEBOLE, DURATA, INTESA, MODI, MOSSE, SOGLIA, STATI, TIPI } from './arti.js';
 import { A as FX, colonna, togliMina } from './abilita.js';
 import { finale, resto } from './armi.js';
 import { build } from './models.js';
@@ -325,7 +325,10 @@ async function finita(B) {
 }
 
 /* ---------- Danni, cure, stati ---------- */
-export const debole = (e, el) => !!DEBOLE[e.id]?.includes(el);
+// chi cambia pelle ha i suoi punti deboli del momento
+export const debole = (e, el) => !!(e.deb || DEBOLE[e.id])?.includes(el);
+// quelli che la squadra conosce gia'
+export const noti = e => e.deb || G?.S.deb?.[e.id] || [];
 // forza di un colpo di a su t; o: m moltiplicatore, crit in piu', el tipo, arte usa la potenza delle arti
 function forza(B, a, t, o) {
   const s = a.stati,
@@ -366,7 +369,8 @@ function colpisci(B, a, t, o) {
     intesa(o.combo ? 0 : deb ? 6 : crit ? 5 : 3.5);
     if (deb) {
       t.att += 6;
-      if (!(G.S.deb ||= {})[t.id]?.includes(HEROES[a.h].el)) (G.S.deb[t.id] ||= []).push(HEROES[a.h].el);
+      const el = o.el ?? HEROES[a.h].el;
+      if (!t.deb && !(G.S.deb ||= {})[t.id]?.includes(el)) (G.S.deb[t.id] ||= []).push(el);
     }
   }
   const n = ferisci(B, t, d, { crit, deb, da: a, c: crit ? '#ffd23a' : deb ? '#ffb04a' : 0 });
@@ -798,6 +802,8 @@ function mena(B, w, e, R, { gr, pm0, ultimo, combo, n, solo }) {
   if (R.aUno) {
     // qualunque cosa sia, gli resta un punto solo
     if (e.hp <= 1) return UI.num(e, 'Già allo stremo', '#c8c0b0');
+    // i piu' grandi non cadono per un taglio solo, per quanto bello
+    if (e.D?.tenace) return UI.num(e, 'Resiste!', '#ffe07a'), ferisci(B, e, Math.min(e.max * e.D.tenace, Math.ceil(e.hp) - 1), { crit: 1, da: w, c: '#ff3a4a' });
     G.fx.emit(e.p.x, e.p.y + 1, e.p.z, '#ff3a4a', { n: 60, sp: 8, up: 3, life: 0.9 });
     return ferisci(B, e, Math.ceil(e.hp) - 1, { crit: 1, da: w, c: '#ff3a4a' });
   }
@@ -1009,7 +1015,7 @@ async function mossa(B, a, nome, R, t, fx) {
   const q = centro(vivi(B.ar));
   if (fx) fx === 1 || scena(B, a, fx, q, c);
   else G.zone({ x: q.x, z: q.z, r: 4.4, delay: 0.4, c, burst: 1, sfx: D.shot ? 'cast' : 'boom' });
-  await att(fx === 'clock' ? 1.25 : fx ? 0.75 : 0.42);
+  await att(fx === 'tredici' ? 2.1 : fx === 'clock' || fx === 'meridiana' ? 1.25 : fx ? 0.75 : 0.42);
   G.shake = Math.max(G.shake, 0.4);
   if (vivi(B.ar).some(e => e.stati.zona)) colpi(vivi(B.ar)[0], R.m * 1.5);
   else for (const e of vivi(B.ar)) colpi(e, R.m);
@@ -1034,16 +1040,40 @@ function scena(B, a, k, q, c) {
       snd.sfx('bell');
       for (let i = 0; i < 12; i++) z({ x: q.x + Math.sin((i * TAU) / 12) * 3.4, z: q.z + Math.cos((i * TAU) / 12) * 3.4, r: 3.4, w: 0.5, ry: (i * TAU) / 12, shape: 1, delay: 0.35 + i * 0.075, sfx: i % 4 ? 0 : 'boom' });
     },
+    // una lama di sole che gira come l'ombra di un orologio
+    meridiana: () => {
+      G.act(a, 'cast', 1.5);
+      snd.sfx('risucchio');
+      for (let i = 0; i < 7; i++) {
+        const g = ang + (i - 3) * 0.2;
+        z({ x: a.p.x + Math.sin(g) * (d * 0.62), z: a.p.z + Math.cos(g) * (d * 0.62), r: d * 0.62, w: 0.8, ry: g, shape: 1, delay: 0.55 + i * 0.09, c: i % 2 ? '#fff0b0' : c, sfx: i % 3 ? 0 : 'raggio' });
+      }
+    },
+    // tredici rintocchi, e l'ultimo cade addosso a tutti
+    tredici: () => {
+      G.act(a, 'cast', 2.4);
+      for (let i = 0; i < 13; i++) {
+        const g = (i * TAU) / 13;
+        G.later(i * 0.11, () => snd.sfx(i % 4 ? 'pick' : 'bell'));
+        z({ x: q.x + Math.sin(g) * 4.6, z: q.z + Math.cos(g) * 4.6, r: 4.6, w: 0.45, ry: g, shape: 1, delay: 0.3 + i * 0.11, c: '#ffd76a' });
+      }
+      z({ x: q.x, z: q.z, r: 7, delay: 2, star: 1, sfx: 'boom' });
+      G.later(2, () => ((G.shake = 1.5), (UI.hurt = 1)));
+    },
     breath: () => {
       for (let i = 1; i < 6; i++) z({ x: a.p.x + Math.sin(ang) * (a.r + (d * i) / 5), z: a.p.z + Math.cos(ang) * (a.r + (d * i) / 5), r: 1.4 + i * 0.6, delay: 0.3 + i * 0.09, live: 0.9, fuoco: 1, c: '#ff7a2a', sfx: i > 1 ? 0 : 'boom' });
     },
   })[k]?.();
 }
 async function turnoCapo(B, a) {
-  const D = a.D;
-  if (a.hp < a.max * 0.5 && !a.ph) {
-    a.ph = 1;
-    L.scritta(D.ph || 'La sua furia cresce', D.n);
+  const D = a.D,
+    fase = a.ph || 0;
+  // di solito le fasi sono due; i piu' grandi ne hanno una per ogni soglia
+  if (a.hp < a.max * ((D.soglie || [0.5])[fase] ?? 0)) {
+    a.ph = fase + 1;
+    a.carica = null;
+    if (D.pats) a.pj = -1;
+    L.scritta((Array.isArray(D.ph) ? D.ph[fase] : D.ph) || 'La sua furia cresce', D.n);
     snd.sfx('boom');
     G.shake = 0.6;
     B.vista = { k: 'capo', a };
@@ -1054,10 +1084,24 @@ async function turnoCapo(B, a) {
       cura(B, a, a.max * D.recupera);
       await att(0.5);
     }
+    if (D.guscio) {
+      barriera(a, a.max * D.guscio);
+      await att(0.5);
+    }
   }
   // il colpo preparato al turno prima
   if (a.carica) {
     const k = a.carica;
+    // i colpi piu' grossi contano i rintocchi
+    if (a.rintocchi > 0) {
+      a.rintocchi--;
+      B.vista = { k: 'capo', a };
+      L.scritta(`${D.mosse?.[k] || CAPI[k][0]}: adesso`, 'Al prossimo turno colpisce. In difesa, tutti');
+      snd.sfx('bell');
+      G.shake = 0.4;
+      B.costo = 75;
+      return att(1);
+    }
     a.carica = null;
     await mossa(B, a, D.mosse?.[k] || CAPI[k][0], CAPI[k][1], null, CAPI[k][1].fx || k);
     await torna(a);
@@ -1068,11 +1112,27 @@ async function turnoCapo(B, a) {
     await mossa(B, a, '', { b: 'uno', m: 1.05 }, copre(B, bersaglio(B)));
     return risposte(B, a);
   }
-  let k = D.pat[(a.pj = (a.pj ?? -1) + 1) % D.pat.length];
-  if (a.ph && a.pj % 4 === 3 && !CAPI[k][1].carica) k = 'furia';
-  if (k === 'summon' && (vivi(B.ne).length > 2 || (a.sm = (a.sm || 0) + 1) > (a.ph ? 3 : 2))) k = D.pat[++a.pj % D.pat.length];
-  const R = CAPI[k][1],
-    nome = D.mosse?.[k] || CAPI[k][0];
+  const pat = D.pats?.[a.ph || 0] || D.pat;
+  let k = pat[(a.pj = (a.pj ?? -1) + 1) % pat.length];
+  if (a.ph && a.pj % 4 === 3 && !CAPI[k][1].carica && !CAPI[k][1].muta) k = 'furia';
+  if (k === 'summon' && (vivi(B.ne).length > 2 || (a.sm = (a.sm || 0) + 1) > (a.ph ? 3 : 2))) k = pat[++a.pj % pat.length];
+  let R = CAPI[k][1];
+  const nome = D.mosse?.[k] || CAPI[k][0];
+  if (R.cresce) {
+    const n = ((a.uso ||= {})[k] = (a.uso[k] || 0) + 1);
+    R = { ...R, m: R.m + R.cresce * Math.min(5, n - 1) };
+  }
+  if (R.muta) return muta(B, a, nome, R.muta);
+  if (R.imballa) {
+    L.mossa(nome, a.n, '#ff9a8a');
+    B.vista = { k: 'capo', a };
+    G.act(a, 'cast', 0.9);
+    snd.sfx('ferro');
+    await att(0.45);
+    barriera(a, a.max * R.imballa);
+    B.costo = 80;
+    return att(0.6);
+  }
   if (R.passo) {
     G.fx.emit(a.p.x, a.p.y + 1.5, a.p.z, D.c, { n: 60, sp: 5, g: 0 });
     snd.sfx('ice');
@@ -1101,12 +1161,14 @@ async function turnoCapo(B, a) {
   }
   if (R.carica) {
     a.carica = k;
+    a.rintocchi = R.carica - 1;
     B.vista = { k: 'capo', a };
-    L.scritta(`${nome} in arrivo`, 'Difendetevi, o fatelo rallentare');
+    L.scritta(`${nome} in arrivo`, a.rintocchi ? 'Un rintocco ancora. Curatevi, poi in difesa' : 'Difendetevi, o fatelo rallentare');
     snd.sfx('risucchio');
     B.costo = 75;
     return att(1);
   }
+  if (R.suono) snd.sfx(R.suono);
   await mossa(B, a, nome, R, R.b === 'uno' ? copre(B, bersaglio(B)) : null, R.fx || k);
   // un'ora rubata: la squadra slitta indietro nel giro
   if (R.ritardo)
@@ -1114,8 +1176,34 @@ async function turnoCapo(B, a) {
       e.att += (R.ritardo / vel(e)) * 10;
       UI.num(e, 'In ritardo', STATI.lento[1]);
     }
+  if (R.beve && a.st !== 'die') cura(B, a, a.max * R.beve);
   await torna(a);
   await risposte(B, a);
+}
+function barriera(a, n) {
+  a.scudo = Math.max(a.scudo, Math.round(n));
+  UI.num(a, 'Barriera', '#9fd0ff');
+  G.fx.emit(a.p.x, a.p.y + alta(a), a.p.z, a.D.c, { n: 70, sp: 4, g: 0, life: 1, size: 0.2, spread: a.r + 0.6 });
+  snd.sfx('block');
+  L.dati(G.B);
+}
+// cambia pelle: i punti deboli sono altri, e uno e' sempre di qualcuno che sta combattendo
+async function muta(B, a, nome, n) {
+  const tutti = [...new Set(Object.values(HEROES).map(h => h.el))],
+    miei = [...new Set(vivi(B.ar).map(e => HEROES[e.h].el))].filter(k => !a.deb?.includes(k)),
+    primo = uno(miei.length ? miei : tutti),
+    altri = tutti.filter(k => k !== primo && !a.deb?.includes(k)).sort(() => Math.random() - 0.5);
+  a.deb = [primo, ...altri.slice(0, n - 1)];
+  L.mossa(nome, a.n, '#ff9a8a');
+  B.vista = { k: 'capo', a };
+  G.act(a, 'cast', 1.1);
+  snd.sfx('ice');
+  for (let i = 0; i < 3; i++) G.later(i * 0.18, () => G.fx.emit(a.p.x, a.p.y + 1 + i * 2, a.p.z, a.D.c, { n: 50, sp: 5, g: 0, life: 1.1, size: 0.22, spread: a.r }));
+  await att(0.7);
+  L.scritta(`Adesso teme ${a.deb.map(k => TIPI[k].toLowerCase()).join(' e ')}`, 'La pelle d’ambra è cambiata');
+  L.aggiorna(B);
+  B.costo = 70;
+  return att(1);
 }
 // le Nove Vite: chi tocca Fabri se la vede coi gatti
 async function risposte(B, a) {
@@ -1267,7 +1355,7 @@ export function camera(g, dt, c) {
     // chi si muove si segue solo dove serve: gli altri contano al loro posto, e la vista resta ferma
     metti = (e, vivo) => {
       const p = vivo ? e.p : e.casa || e.p,
-        h = e.D ? 1.9 * (e.D.m.h || 1) * (e.elite ? 1.35 : 1) : 1.95;
+        h = e.D ? 1.9 * (e.D.m.h || 1) * (e.elite ? 1.35 : 1) * (e.D.quadro || 1) : 1.95;
       pt.push([p.x, W.height(p.x, p.z), p.z, h, Math.max(0.6, e.D ? e.r * 1.1 : 0)]);
     },
     ar = vivi(B.ar).length ? vivi(B.ar) : B.ar;
@@ -1438,7 +1526,9 @@ export function consiglia(B, a) {
     if (S.pot > 0) return { k: 'oggetto', o: 'pozione', t: basso };
   }
   if (giu.length + (media < 0.35) > 1 && S.items.granpozione > 0) return { k: 'oggetto', o: 'granpozione' };
-  if (ne.some(e => e.carica) && q(a) < 0.75) return { k: 'difesa' };
+  // un colpo da niente si incassa; quelli grossi no, nemmeno da sani
+  const botta = ne.find(e => e.carica && !e.rintocchi);
+  if (botta && (q(a) < 0.75 || CAPI[botta.carica][1].m > 2)) return { k: 'difesa' };
   // contro un capo, con la squadra in salute, vale la pena di perdere un turno
   if (B.boss && !a.modo && !a.conc && media > 0.7 && MODI[a.h].arti.some(([k]) => !a.usate[k]) && !B.ar.some(e => e.conc) && Math.random() < 0.4) return { k: 'concentra' };
   const c = comboDi(B, a).filter(([, no]) => !no).map(([c]) => c);

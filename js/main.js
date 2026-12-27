@@ -1,4 +1,5 @@
 import './creature.js';
+import './colossi.js';
 import './persona.js';
 import { G } from './game.js';
 import { UI } from './ui.js';

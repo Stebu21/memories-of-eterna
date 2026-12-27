@@ -1880,6 +1880,20 @@ reg(
       r.set(6, 0, 0, -0.5);
       r.set(8, 0, 0, 0.5);
     }
+    if (st === 'dorme') {
+      // accucciato, il collo a terra girato verso la coda
+      K = 3;
+      const q = S(t * 0.8) * 0.03;
+      r.set(1, q);
+      r.set(2, 0.95 + q, 0.35);
+      r.set(3, 0.35, 0.4);
+      r.set(4, -0.75, 0.25);
+      r.set(5, 0);
+      for (const i of [10, 11, 12, 13]) r.set(i, i < 12 ? -1.3 : 1.3);
+      r.set(6, 0, 0.5, -0.45 + q);
+      r.set(8, 0, -0.5, 0.45 - q);
+      for (let i = 0; i < 3; i++) r.set(14 + i, 0.02, 0.5);
+    }
     r.inner.rotation.y = st === 'spin' ? -k * TAU * 2 : 0;
     if (st === 'die') {
       r.set(2, 0.9);
@@ -1889,7 +1903,7 @@ reg(
       r.set(8, 0, 0, 0.6);
     }
     r.apply(K, dt);
-    r.inner.position.y = damp(r.inner.position.y, st === 'die' ? -0.62 * clamp(k * 2) : 0, 8, dt);
+    r.inner.position.y = damp(r.inner.position.y, st === 'dorme' ? -0.6 : st === 'die' ? -0.62 * clamp(k * 2) : 0, 8, dt);
   },
 );
 

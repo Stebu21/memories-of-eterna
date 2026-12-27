@@ -118,6 +118,8 @@ Each hero has a weapon of their own, improved step by step at the armourers: fiv
 
 - **Eight playable heroes**, each with a class, four arts and an all-or-nothing state. One leads and three follow. Sofia is a witch, with long wavy red hair, green eyes, an ancient gnarled staff with a glowing crystal and a broom for flying (she turns enemies into toads, heals from a cauldron, calls green fire and pulls down the moon). Ste is a sorcerer who fights bare-handed with the hours (attraction, repulsion, a stopped instant). Fabri is a ranger with a bow and two grey cats, Gin and Whiskey, who follow him everywhere and pounce on enemies when he asks. Mirk is an engineer in a lab coat, with a visor and a surveying laser (grenades, mines, charges and a falling bridge).
 - **Seven boss fights and six mid-bosses** with patterns of their own, and 21 other enemies, each with a special move. A mid-boss waits at the gate that opens after the puzzle of each town. Older saves find theirs on going back.
+- **After the wedding**: nine optional bosses that keep their level with the party. The four Leftover Hours and the Ancient Dragon come first, then three left behind by the day itself (*Il Conto*, *Il Trasloco*, *Il Bouquet*). When they are all beaten, the **Ambra Weapon** rises from the Lake of Varese: three phases, an amber shell to break, a countdown to stop and a thirteenth hour. Six new quests open too, and three great amber beasts roam the province.
+- **Light and air**: water that mirrors the sky and glitters under the sun, wet shores with foam, cloud shadows drifting over the fields, sun shafts, contact shadows, low haze in the valleys. All of it scales down with the graphics quality.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
 - **Mounts and vehicles**: horses, bicycles, flying brooms, Vero's scooters, the Bisonte tow truck, the Steel Dragon and rowing boats, all found along the main story (boats are free for everyone). Companions ride alongside, or all together on the dragon, and the cats find a seat everywhere.
@@ -154,7 +156,7 @@ modelli/        the models, made by tools/atelier/
 js/trama.js, js/personaggi.js, js/missioni.js   dialogues, characters and quests
 js/storia.js    how the plot unfolds in the world
 js/strega.js    Sofia's own chapter in Samarate
-js/dopo.js      after the credits: the Leftover Hours, four optional bosses that grow with the party
+js/dopo.js      after the credits: the Leftover Hours, optional bosses that grow with the party; js/ambra.js the Amber Weapon and its epilogue; js/colossi.js the models of the last four bosses
 js/gatti.js     Gin, Whiskey and Spugna
 js/scene.js     title, opening, wedding, credits; js/festa.js the party
 js/pc.js        the map traced on the PC; js/mappa-dati.js holds its streets
@@ -184,7 +186,7 @@ php tools/mappa/mappa.php        # strade.geojson → percorsi.geojson and js/ma
 npm install --no-save playwright
 npm test                 # sets out with Riki
 EROE=fabri npm test      # or mirko
-DOPO=1 npm test         # goes on after the credits, up to the last of the Leftover Hours
+DOPO=1 npm test         # goes on after the credits, up to the Amber Weapon
 PIEDI=1 npm test         # goes from town to town by road, on foot and on horseback
 ```
 

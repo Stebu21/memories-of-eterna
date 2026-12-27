@@ -3,7 +3,7 @@ import { THREE, clamp, esc, altezza } from './core.js';
 import { G } from './game.js';
 import { HEROES, OGG, RAR, money, statLine, pregio } from './data.js';
 import { ARTI, CONCENTRA, DURATA, INTESA, MODI, SOGLIA, STATI, TIPI } from './arti.js';
-import { affronta, allo, coda, comboDi, consiglia, debole, nienteEstrema, nienteFinale, riserva, vivi } from './turni.js';
+import { affronta, allo, coda, comboDi, consiglia, debole, nienteEstrema, nienteFinale, noti, riserva, vivi } from './turni.js';
 import { MATERIALI, finale, nomeArma } from './armi.js';
 import { UI, svg, tocca } from './ui.js';
 import * as snd from './audio.js';
@@ -315,7 +315,7 @@ export const L = {
     if (l.length === 1) return this.fatto(f(l[0]));
     // si parte da chi ha piu' bisogno, o dal nemico piu' malconcio
     const el = HEROES[a.h].el,
-      noto = e => (G.S.deb?.[e.id] || []).map(k => TIPI[k].toLowerCase());
+      noto = e => noti(e).map(k => TIPI[k].toLowerCase());
     l.sort((x, y) => x.hp / x.max - y.hp / y.max);
     E.pila.push(() => this.mira(b, f, t));
     E.r.classList.add('mira');
@@ -323,7 +323,7 @@ export const L = {
       l.map(e => ({
         n: nome(e), mira: e, foto: e.team ? 0 : [e.h], i: e.team ? 'mira' : 0, c: `${Math.ceil(e.hp)}/${e.max}`,
         d: e.team ? (noto(e).length ? `Punto debole: ${noto(e).join(', ')}` : '') : '',
-        luce: e.team && G.S.deb?.[e.id]?.includes(el) && debole(e, el),
+        luce: e.team && noti(e).includes(el) && debole(e, el),
         f: () => this.fatto(f(e)),
       })),
       `${t}: su chi?`,

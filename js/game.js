@@ -184,7 +184,7 @@ export const G = (window.ETERNA = {
     PERSONE.cam = this.cam;
     PERSONE.suona = (n, r) => (r.o.muto || this.fast ? 0 : snd.sfx(n));
     if (this.post) {
-      this.post.samples = q > 1 ? 4 : 0;
+      this.post.qualita(q);
       this.world.q = q;
       this.world.sunL.shadow.mapSize.setScalar(q > 1 ? 2048 : 1024);
       this.world.sunL.shadow.map?.dispose();
@@ -765,6 +765,7 @@ export const G = (window.ETERNA = {
     F.hi.value.set(Z.hi);
     F.fade.value = 1;
     F.hurt.value = 0;
+    F.aria.value.set(...this.world.aria, -1.6);
   },
   clearEnts() {
     if (this.B) abbandona(this);
@@ -1273,11 +1274,15 @@ export const G = (window.ETERNA = {
       return;
     }
     this.S.t += dt;
-    for (let i = this.timers.length; i--; )
-      if (this.timers[i][0] <= this.time) {
-        const f = this.timers.splice(i, 1)[0][1];
+    // quelli scaduti, nell'ordine in cui dovevano scattare; uno di loro puo' anche cambiare luogo
+    const scaduti = this.timers.filter(t => t[0] <= this.time).sort((a, b) => a[0] - b[0]);
+    if (scaduti.length) {
+      this.timers = this.timers.filter(t => t[0] > this.time);
+      for (const [, f] of scaduti) {
         f();
+        if (this.P !== P) return;
       }
+    }
     const B = this.mode === 'turni' ? this.B : null;
     for (const e of [...this.ents]) {
       if (B && e.casa) {

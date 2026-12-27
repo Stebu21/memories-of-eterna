@@ -114,9 +114,9 @@ class Scultura:
             if (f*N[I[:,0]]).sum()<0: I=I[:,::-1]
             d=.004*s.sc; W=W.reshape(-1,len(s.B)); K=K.reshape(-1,3); s.X.append((np.vstack([V+N*d,V-N*d]),np.vstack([N,-N]),np.vstack([K,K*.8]),np.vstack([I,I[:,::-1]+len(V)]),np.vstack([W,W]),p,e))
         return s
-    def canna(s,P,r,b,col,p=5,e=0,lati=8,n=10,punta=None):
+    def canna(s,P,r,b,col,p=5,e=0,lati=8,n=10,punta=None,ref=None):
         """tubo sottile cucito sopra, raggio per punto; b osso o lista d'ossa lungo il tubo"""
-        P=np.asarray(P,float); C=curva(P,n) if len(P)>2 else P[0]+(P[-1]-P[0])*np.linspace(0,1,n)[:,None]; u=np.linspace(0,1,n); T=nrm(np.gradient(C,axis=0)); X=nrm(np.cross(T,A(.13,.97,.2) if abs(T[0][1])<.9 else A(1,.1,0))); Y=np.cross(T,X); a=np.linspace(0,2*np.pi,lati,endpoint=False); R=np.interp(u,np.linspace(0,1,len(r)),r)
+        P=np.asarray(P,float); C=curva(P,n) if len(P)>2 else P[0]+(P[-1]-P[0])*np.linspace(0,1,n)[:,None]; u=np.linspace(0,1,n); T=nrm(np.gradient(C,axis=0)); X=nrm(np.cross(T,A(*ref) if ref else A(.13,.97,.2) if abs(T[0][1])<.9 else A(1,.1,0))); Y=np.cross(T,X); a=np.linspace(0,2*np.pi,lati,endpoint=False); R=np.interp(u,np.linspace(0,1,len(r)),r)
         D=X[:,None]*np.cos(a)[None,:,None]+Y[:,None]*np.sin(a)[None,:,None]; V=(C[:,None]+D*R[:,None,None]).reshape(-1,3); c0=esa(col);c1=esa(punta) if punta is not None else c0; K=np.repeat(c0+(c1-c0)*u[:,None],lati,0); I=[]
         for i in range(n-1):
             for j in range(lati): q=i*lati+j;w=i*lati+(j+1)%lati; I+=[(q,w,q+lati),(w,w+lati,q+lati)]
@@ -148,9 +148,9 @@ class Scultura:
             for j in range(lati): k=(j+1)%lati; I+=[(o+j,o+lati+j,o+k),(o+k,o+lati+j,o+lati+k)]
         V=np.vstack(V)@(np.eye(3) if R is None else R).T+np.asarray(c,float);N=np.vstack(N)@(np.eye(3) if R is None else R).T; I=np.array(I); f=np.cross(V[I[:,1]]-V[I[:,0]],V[I[:,2]]-V[I[:,0]]); 
         q=np.linalg.norm(f,axis=1)>1e-10; I=I[q];f=f[q]; g=(f*N[I[:,0]]).sum(1)<0; I[g]=I[g][:,::-1]; return s.pieno(V,N,col,I,b,p,e)
-    def corno(s,P,r,b,col,p=0,e=0,lati=8,n=7,punta=None,anelli=0):
+    def corno(s,P,r,b,col,p=0,e=0,lati=8,n=7,punta=None,anelli=0,ref=None):
         """corno, artiglio, dente: tubo che finisce a punta"""
-        C=curva(P,n); u=np.linspace(0,1,n); T=nrm(np.gradient(C,axis=0)); ref=A(0,1,0) if abs(T[0][1])<.9 else A(1,0,0); X=nrm(np.cross(T,ref)); Y=np.cross(T,X); a=np.linspace(0,2*np.pi,lati,endpoint=False); R=r*(1-u**1.6)**.8*(1+anelli*np.sin(u*28)*(1-u)); R[-1]=r*.02
+        C=curva(P,n); u=np.linspace(0,1,n); T=nrm(np.gradient(C,axis=0)); ref=A(*ref) if ref else A(0,1,0) if abs(T[0][1])<.9 else A(1,0,0); X=nrm(np.cross(T,ref)); Y=np.cross(T,X); a=np.linspace(0,2*np.pi,lati,endpoint=False); R=r*(1-u**1.6)**.8*(1+anelli*np.sin(u*28)*(1-u)); R[-1]=r*.02
         D=X[:,None]*np.cos(a)[None,:,None]+Y[:,None]*np.sin(a)[None,:,None]; V=C[:,None]+D*R[:,None,None]; c0,c1=esa(col),esa(punta) if punta is not None else esa(col); K=np.broadcast_to((c0+(c1-c0)*u[:,None])[:,None],V.shape).reshape(-1,3); I=[]
         for i in range(n-1):
             for j in range(lati): q=i*lati+j;w=i*lati+(j+1)%lati; I+=[(q,w,q+lati),(w,w+lati,q+lati)]

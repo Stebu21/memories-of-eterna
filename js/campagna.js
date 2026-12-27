@@ -7,6 +7,7 @@ import { LUOGHI, MOLI, NOMI, PORTE, paeseVicino, percorso, portaVerso, portaVici
 import { MEZZI, disponibili, imbarca, manto, moloVicino, monta, scendi } from './cavalcature.js';
 import { LAY } from './luoghi.js';
 import { Kit, build } from './models.js';
+import { obiettivoAmbra } from './ambra.js';
 import * as snd from './audio.js';
 import { UI } from './ui.js';
 
@@ -243,10 +244,10 @@ function branchiTick(dt) {
         for (const e of b.e) if (!e.gone) e.gone = 1;
         b.su = 0;
       }
-    } else if (d < 92 && d > (G.time < (b.dopo || 0) + 1 ? 60 : 18) && G.time > (b.dopo || 0) && !(b.re && F().re_castagni)) {
+    } else if (d < 92 && d > (G.time < (b.dopo || 0) + 1 ? 60 : 18) && G.time > (b.dopo || 0) && !b.re?.no()) {
       b.su = 1;
       b.e = [];
-      const L = b.re ? ['cinghiale', 'cinghiale'] : GROUPS[b.k][b.t];
+      const L = b.re ? b.re.con : GROUPS[b.k][b.t];
       b.attesi = L.length + (b.re ? 1 : 0);
       const l = livello(b.x, b.z);
       L.forEach((id, i) => {
@@ -255,12 +256,23 @@ function branchiTick(dt) {
           p = G.world.solve(new THREE.Vector3(b.x + Math.sin(a) * R, 0, b.z + Math.cos(a) * R), 1);
         st.coda.push([b, id, p.x, p.z, { lvl: l }]);
       });
-      if (b.re) st.coda.push([b, 'cinghiale', b.x, b.z, { lvl: Math.max(l, S().lvl), elite: 1, n: 'Il Re dei Castagni', tag: 'castagni' }]);
+      if (b.re) st.coda.push([b, b.re.id, b.x, b.z, { lvl: Math.max(l, S().lvl), elite: 1, n: b.re.n, tag: b.re.tag }]);
     }
   }
 }
+// quelle che il Rettore ha visto passare: la missione conta solo le tre piu' grosse
+const BESTIE = [['amb_lupo', 196, -110, 'La Lupa d’Ambra'], ['amb_serpe', 48, 176, 'La Serpe d’Ambra'], ['amb_viverna', -286, 132, 'La Viverna d’Ambra']];
+const cerca = () => {
+  const q = S().quests?.nozze_bestie;
+  return !!q && !q.done;
+};
 // il Re dei Castagni lascia la corona
 export function abbattuto(e) {
+  if (e.tag === 'ambra') {
+    F()['presa_' + e.id] = 1;
+    UI.banner(e.n, 'Si scioglie in luce, senza far rumore');
+    return G.gainItem(genItem(['arma', 'armatura', 'amuleto'][(Math.random() * 3) | 0], S().lvl + 1, 2, 'provincia'));
+  }
   if (e.tag !== 'castagni') return;
   F().re_castagni = 1;
   UI.banner('Il Re dei Castagni', 'La corona era d’ottone, il bottino no');
@@ -277,7 +289,9 @@ export function campagna(ST) {
   const W = G.world,
     f = F();
   st = { branchi: BRANCHI.map(([x, z, k, t]) => ({ x, z, k, t })), visti: 0 };
-  st.branchi.push({ x: -90, z: 92, re: 1, t: 'A' });
+  st.branchi.push({ x: -90, z: 92, re: { id: 'cinghiale', n: 'Il Re dei Castagni', tag: 'castagni', con: ['cinghiale', 'cinghiale'], no: () => f.re_castagni }, t: 'A' });
+  // le bestie d'ambra compaiono a chi ha dato retta al Rettore
+  for (const [id, x, z, n] of BESTIE) st.branchi.push({ x, z, t: 'A', re: { id, n, tag: 'ambra', con: [id], no: () => !cerca() || f['presa_' + id] } });
   // porte dei paesi: aperte o ancora velate, secondo la storia
   for (const id in PORTE)
     for (const [a, x, z] of PORTE[id]) {
@@ -439,7 +453,11 @@ export function obiettivoCampagna(ST) {
     P = G.P.p,
     g = st.gara;
   if (g) return { t: 'La corsa delle ore', d: `Cerchio ${g.i + 1} di ${GIRO.length}, ${g.t.toFixed(0)} s`, p: GIRO[g.i], y: 5.4 };
-  if (f.game_done && !ST.meta()) return { t: 'La provincia', d: `Luoghi scoperti: ${scoperti()} su ${Object.keys(LUOGHI).length}` };
+  if (cerca() && !ST.meta()) {
+    const b = BESTIE.filter(([id]) => !f['presa_' + id]).sort((a, c) => Math.hypot(a[1] - P.x, a[2] - P.z) - Math.hypot(c[1] - P.x, c[2] - P.z))[0];
+    if (b) return { t: b[3], d: 'Seguite la luce dorata', p: [b[1], b[2]], y: 5 };
+  }
+  if (f.game_done && !ST.meta()) return obiettivoAmbra(ST) || { t: 'La provincia', d: `Luoghi scoperti: ${scoperti()} su ${Object.keys(LUOGHI).length}` };
   const m = f.prologo ? 'varese' : ST.meta(),
     [, x, z] = portaVicina(m, P.x, P.z);
   return { t: `Verso ${NOMI[m]}`, d: disponibili(G).length || f.prologo ? 'Seguite la strada fino alla porta' : 'Seguite la strada, o chiedete un cavallo ad Agnese', p: [x, z], y: 7 };
@@ -448,7 +466,7 @@ export function diarioCampagna() {
   const f = F();
   if (!f.v_provincia) return '';
   const mezzi = disponibili(G).map(k => MEZZI[k].n.toLowerCase().replace('il bisonte', 'il Bisonte').replace('il drago d’acciaio', 'il Drago d’Acciaio'));
-  return `<h3>Per le strade della provincia</h3><p>${mezzi.length ? `Avete ${mezzi.join(', ')}. ` : ''}${S().gara ? `Corsa delle ore: ${S().gara.toFixed(1)} secondi. ` : ''}${f.lettere && !f.cav_bici ? `La posta di venerdì: ${consegnate()} lettere su 4. ` : ''}Luoghi scoperti: ${scoperti()} su ${Object.keys(LUOGHI).length}.</p>${Object.entries(LUOGHI)
+  return `<h3>Per le strade della provincia</h3><p>${mezzi.length ? `Avete ${mezzi.join(', ')}. ` : ''}${S().gara ? `Corsa delle ore: ${S().gara.toFixed(1)} secondi. ` : ''}${f.lettere && !f.posta_ok ? `La posta di venerdì: ${consegnate()} lettere su 4. ` : ''}Luoghi scoperti: ${scoperti()} su ${Object.keys(LUOGHI).length}.</p>${Object.entries(LUOGHI)
     .map(([k, l]) => `<div class="it"><i style="background:${f['luogo_' + k] ? '#7fc27a' : 'transparent'}"></i><div><b>${f['luogo_' + k] ? l.n : 'Da scoprire'}</b>${f['luogo_' + k] ? `<small>${l.d}</small>` : ''}</div></div>`)
     .join('')}`;
 }
@@ -456,4 +474,5 @@ export function diarioCampagna() {
 export const segni = () =>
   Object.entries({ agnese: 'cascina', mugnaio: 'mulino', pilota: 'volo', pittore: 'belvedere' })
     .filter(([k]) => F().lettere && !F()['lett_' + k])
-    .map(([, l]) => LUOGHI[l].p);
+    .map(([, l]) => LUOGHI[l].p)
+    .concat(cerca() ? BESTIE.filter(([id]) => !F()['presa_' + id]).map(([, x, z]) => [x, z]) : []);

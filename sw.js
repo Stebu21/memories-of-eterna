@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v31';
+const CACHE = 'memories-of-eterna-3d-v33';
 // Models are large and rarely change: they live in their own cache, which survives a new release
 const MODELS = 'memories-of-eterna-modelli';
 const FILES = [
@@ -7,7 +7,8 @@ const FILES = [
   'index.html',
   'manifest.webmanifest',
   'css/gioco.css',
-  'js/abilita.js', 'js/arti.js', 'js/armi.js', 'js/turni.js', 'js/lotta.js',
+  'js/abilita.js',
+  'js/ambra.js', 'js/arti.js', 'js/armi.js', 'js/turni.js', 'js/lotta.js',
   'js/aggiorna.js',
   'js/ateneo.js',
   'js/audio.js',
@@ -19,6 +20,7 @@ const FILES = [
   'js/campagna.js',
   'js/cavalcature.js',
   'js/core.js',
+  'js/colossi.js',
   'js/creature.js',
   'js/data.js',
   'js/dopo.js',
@@ -46,6 +48,7 @@ const FILES = [
   'js/villa.js',
   'js/world.js',
   'img/accademia.jpg',
+  'img/ambra.jpg',
   'img/ateneo.jpg',
   'img/borgo.jpg',
   'img/lab_rosso.jpg',
