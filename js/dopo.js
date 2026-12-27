@@ -1,4 +1,5 @@
 // Dopo i titoli di coda: le Ore Avanzate. Tre crepe nei luoghi dei vecchi capi, e una quarta quando le prime tre sono chiuse.
+// Battuto il Lunedi' restano le faccende di dopo il si' (poi: 1): altre tre crepe, e poi la Ambra Weapon (js/ambra.js).
 // Ogni crepa si puo' riaprire: i capi crescono con la squadra.
 import { THREE } from './core.js';
 import { G } from './game.js';
@@ -7,6 +8,7 @@ import { HEROES, genItem } from './data.js';
 import { ULTIMO, grado } from './armi.js';
 import { ORE, prossimaOra } from './trama.js';
 import { libera } from './strega.js';
+import { obiettivoAmbra, sveglia } from './ambra.js';
 import * as snd from './audio.js';
 
 const S = () => G.S,
@@ -14,11 +16,13 @@ const S = () => G.S,
   FUORI = ['varese', 'vedano', 'castiglione', 'jerago', 'gallarate', 'samarate', 'sacromonte', 'daverio'];
 // quanto stanno sopra la squadra, e sotto quale livello non scendono mai. Le armi finali in campo li rendono piu' duri
 const livello = o => Math.max(9, S().lvl) + o.su + [S().who, ...S().team].filter(h => grado(S(), h) >= ULTIMO).length * 0.6;
-const chiuse = () => Object.values(ORE).filter(o => o.capo && !o.dopo3 && F()[o.flag]).length;
+const chiuse = poi => Object.values(ORE).filter(o => o.capo && !o.dopo3 && !o.poi === !poi && F()[o.flag]).length;
 export const aperta = id => {
   const o = ORE[id];
-  return !!(o && F().ore_via && (!o.dopo3 || chiuse() === 3));
+  return !!(o && F().ore_via && (o.poi ? F().lunedi_ok : !o.dopo3 || chiuse() === 3));
 };
+// dove sta la crepa: nell'arena del paese, o dove dice la trama
+const posto = o => o.posto || [...G.world.S.arena.slice(0, 2), G.world.S.gateA];
 
 /* ---------- La crepa ---------- */
 // un orologio spaccato in due, sospeso a un palmo da terra
@@ -41,8 +45,8 @@ export function crepa(ST, id) {
   if (!aperta(id)) return false;
   const o = ORE[id],
     W = G.world,
-    A = W.S.arena,
-    a = W.S.gateA,
+    A = posto(o),
+    a = A[2],
     m = W.obj(A[0], A[1], quadrante(o.c), a),
     pezzi = [m];
   // le lancette girano al contrario, ognuna per conto suo
@@ -79,8 +83,7 @@ async function scontroOra(ST, id, via) {
   const o = ORE[id],
     s = S(),
     f = F(),
-    [x, z] = G.world.S.arena,
-    a = G.world.S.gateA,
+    [x, z, a] = posto(o),
     ux = Math.sin(a),
     uz = Math.cos(a),
     prima = !f[o.flag],
@@ -95,7 +98,7 @@ async function scontroOra(ST, id, via) {
     const b = (ST.boss = G.foe(o.capo, x - ux * o.dr, z - uz * o.dr, { ry: a, lvl: livello(o) }));
     b.yaw = a;
     b.aggro = 0;
-    s.check = { z: id, p: [G.gateV.x + ux * 7, G.gateV.z + uz * 7] };
+    s.check = { z: id, p: o.posto ? [x + ux * 11, z + uz * 11] : [G.gateV.x + ux * 7, G.gateV.z + uz * 7] };
     ST.raduna(x + ux * 3.5, z + uz * 3.5, a + Math.PI, amici);
     snd.music(o.dopo3 ? 'finale' : id);
     G.fuoco = b;
@@ -126,7 +129,8 @@ async function scontroOra(ST, id, via) {
     if (prima) {
       await ST.dì(o.dopo);
       premia(ST, o);
-      if (!o.dopo3 && chiuse() === 3) await ST.dì(ORE.sacromonte.annuncio);
+      if (o.dopo3) await ST.dì(ORE.poi);
+      if (o.poi ? chiuse(1) === 3 : !o.dopo3 && chiuse() === 3) await ST.dì(o.poi ? ORE.daverio.annuncio : ORE.sacromonte.annuncio);
     } else await D.say('', o.ancora);
   } finally {
     ST.occupato = 0;
@@ -143,11 +147,13 @@ async function scontroOra(ST, id, via) {
   if (!prima) return;
   const m = prossimaOra(F());
   if (o.dopo3) UI.banner('È martedì', 'Il calendario è di nuovo al completo');
+  else if (o.poi) UI.banner(`${o.n}: sistemato`, chiuse(1) < 3 ? `Faccende sbrigate: ${chiuse(1)} su 3` : 'Qualcosa brilla sul Lago di Varese');
   else if (m === 'sacromonte') UI.banner('La quarta crepa', 'Al Santuario del Sacro Monte');
   else UI.banner(`${o.n}: chiusa`, `Crepe chiuse: ${chiuse()} su 3`);
 }
 function premia(ST, o) {
   const l = S().lvl + 2;
+  if (o.ricordo) ST.dai(o.ricordo);
   if (!o.dopo3) return G.gainItem(genItem(o.premio, l, 3, G.zoneId));
   G.gainItem({ id: 'sveglia', slot: 'amuleto', rar: 3, lvl: l, name: 'Sveglia del Lunedì', crit: 12, hp: 130, abil: 18, vig: 24, val: 990 });
   ST.dai('calendario');
@@ -193,16 +199,16 @@ export async function dopoTitoli(ST) {
 export function obiettivoDopo(ST) {
   const m = prossimaOra(F()),
     id = G.zoneId;
-  if (!m) return null;
+  if (!m) return obiettivoAmbra(ST);
   // una crepa ancora da chiudere proprio qui viene prima di quella consigliata
   const qui = aperta(id) && !F()[ORE[id].flag] ? id : 0;
-  if (qui) return { t: ORE[qui].dopo3 ? 'La quarta crepa' : 'Una crepa nel tempo', d: 'Toccatela quando siete pronti', p: G.world.S.arena, y: 5 };
+  if (qui) return { t: ORE[qui].dopo3 ? 'La quarta crepa' : 'Una crepa nel tempo', d: 'Toccatela quando siete pronti', p: posto(ORE[qui]), y: 5 };
   return { t: `Verso ${ST.luoghi[m][2]}`, d: 'C’è una crepa da chiudere: aprite la mappa, o prendete la strada', p: ST.carro, y: 4.6 };
 }
 export const diarioDopo = () =>
   F().ore_via
     ? `<h3>Le Ore Avanzate</h3>${Object.entries(ORE)
-        .filter(([k, o]) => o.capo && (!o.dopo3 || aperta(k)))
+        .filter(([k, o]) => o.capo && ((!o.dopo3 && !o.poi) || aperta(k)))
         .map(([k, o]) => `<div class="it"><i style="background:${F()[o.flag] ? o.c : 'transparent'}"></i><div><b>${F()[o.flag] || F()['vista_' + o.flag] ? o.n : 'Una crepa'}</b><small>${F()[o.flag] ? 'Chiusa. Si può riaprire per la rivincita' : `${G.STORY.luoghi[k][2]}, da chiudere`}</small></div></div>`)
-        .join('')}`
+        .join('')}${sveglia(F()) ? `<div class="it"><i style="background:${F().ambra_ok ? '#ffa52e' : 'transparent'}"></i><div><b>Ambra Weapon</b><small>${F().ambra_ok ? 'Sconfitta. Dalla riva del lago si può tornare sull’ambra per la rivincita' : 'Aspetta nel Lago di Varese. Si parte dalla riva, vicino al traghettatore'}</small></div></div>` : ''}`
     : '';

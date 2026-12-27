@@ -23,6 +23,7 @@ import { glow } from './gfx.js';
 import { atrio, entraLab, laboratorio } from './ateneo.js';
 import { borgo, borgoTick, entraBorgo, festaFinita, obiettivoBorgo, discesa } from './borgo.js';
 import { aperta, crepa, daRaccontare, diarioDopo, dopoTitoli, obiettivoDopo } from './dopo.js';
+import { duello, sulLago } from './ambra.js';
 import * as snd from './audio.js';
 
 const S = () => G.S,
@@ -74,7 +75,7 @@ const PAESI = {
     ['varese_casa2', 'passante1', 'Cittadina', -10, 13, 2.4],
     ['abitante', 'passante2', 'Abitante', 5, -9, 2.8],
     ['varese_giardiniere', 'giardiniere', 'Giardiniere', -66, 16, 1.4, 'varese_lumache'],
-    ['varese_studentessa', 'studentessa', 'Studentessa', 15, 54, -1.2],
+    ['varese_studentessa', 'studentessa', 'Studentessa', 15, 54, -1.2, 'varese_appunti'],
   ],
   accademia: [
     ['rettore_cid', 'cid', 'Rettore Cid', 0, -23.4, 0],
@@ -110,7 +111,7 @@ const PAESI = {
   ],
   jerago: [
     ['jerago_castellano', 'castellano', 'Castellano', 8, -15, -0.2],
-    ['jerago_bambino', 'bambino', 'Bambino', 4, 8, 2.6],
+    ['jerago_bambino', 'bambino', 'Bambino', 4, 8, 2.6, 'jerago_aquilone'],
     ['jerago_contadina', 'contadina', 'Contadina', -18, 3, 1.4, 'jerago_cinghiali'],
     ['abitante2', 'passante1', 'Abitante', -12, -13, 0.8],
     ['armaiolo', 'armaiolo', 'Armaiolo', 14, 20, -1.98, 0, 'armi'],
@@ -123,7 +124,7 @@ const PAESI = {
     ['gallarate_autista', 'autista', 'Autista', 9, -15, -0.2],
     ['gallarate_sarto', 'sarto', 'Sarto', 16.6, 14.6, -2.3, 'gallarate_tarme'],
     ['gallarate_sarta', 'commessa', 'Commessa', 19.2, 9.6, -1.9, 0, 'bottega'],
-    ['gallarate_sacrestano', 'sagrestano', 'Sagrestano', -19, 4, 1.3],
+    ['gallarate_sacrestano', 'sagrestano', 'Sagrestano', -19, 4, 1.3, 'gallarate_campane'],
     ['gallarate_bimbo', 'bambino', 'Bimbo', 4, 8.6, 2.6],
   ],
   officina: [['gallarate_garzone', 'garzone', 'Garzone', -3.6, 2.4, 0.9], ['officina_giuseppe', 'giuseppe', 'Giuseppe', 3.4, 1.7, -0.7]],
@@ -373,6 +374,7 @@ const fiuta = o => {
   }
 };
 export const STORY = {
+  LOOKS,
   trig: [],
   st: {},
   boss: null,
@@ -383,7 +385,7 @@ export const STORY = {
   actor(w) {
     if (!w) return null;
     if (G.talkE?.n === w) return G.talkE;
-    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte', 'L’Ora Buca', 'L’Ora di Punta', 'L’Ora Legale', 'Il Lunedì'].includes(w) && this.boss) return this.boss;
+    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte', 'L’Ora Buca', 'L’Ora di Punta', 'L’Ora Legale', 'Il Lunedì', 'Il Conto', 'Il Trasloco', 'Il Bouquet'].includes(w) && this.boss) return this.boss;
     const h = chiE(w);
     if (h && G.P?.h === h) return G.P;
     return G.ents.find(e => (h ? e.h === h || e.id === h : e.n === w) && e.team === 0) || null;
@@ -403,8 +405,11 @@ export const STORY = {
     if (s.flags.sofia_arriva) for (const e of G.compagni()) if (e.h === 'sofy') e.nascosto = 1;
     if (id === 'provincia') {
       this.carro = null;
-      return campagna(this);
+      campagna(this);
+      return sulLago(this);
     }
+    // sull'ambra non c'e' niente e nessuno: solo lei
+    if (id === 'ambra') return;
     if (id === 'borgo') return borgo(this);
     // la sera delle lanterne Mario è in casa, non in giardino
     const gente = (PAESI[id] || []).filter(r => !(s.flags.strega && ['sofy_mario', 'armaiolo'].includes(r[0])));
@@ -497,6 +502,7 @@ export const STORY = {
       sacromonte: [[off(n1, 2, -2), 2, 'elisir'], [off(n2, -2, -2), 3, 'granpozione'], [off(B, 6, 12), 2, 'etere']],
     }[id];
     Q.forEach(([p, r, it], i) => this.forziere(id + i, p[0], p[1], r, it));
+    this.nascosti(id);
     if (!ARENA[id]) return;
     // velo, prova e arena
     const gt = W.S.gate,
@@ -733,6 +739,7 @@ export const STORY = {
     delete s.via;
   },
   abitante([id, l, n, x, z, ry, q, r]) {
+    q ||= DOPO_NOZZE[id]?.[0] && F()[DOPO_NOZZE[id][1]] && DOPO_NOZZE[id][0];
     // nel prologo si va di fretta: le missioni del paese aspettano il ritorno
     if (F().prologo && PROLOGO[G.pro].zona === G.zoneId) q = 0;
     if (F().strega) q = r = 0;
@@ -747,6 +754,14 @@ export const STORY = {
       gl.position.set(p.x, p.y + 2.35 * (LOOKS[l].h || 1) + 0.25, p.z);
       G.scene.add(gl);
       this.segna(e, q);
+    }
+    else if (Object.keys(QUESTS).some(k => daVisitare(k, id))) {
+      // qui qualcuno aspetta una consegna
+      const i = G.inter[G.inter.length - 1];
+      i.gl = marca();
+      i.gl.material.color.set('#8ad0ff');
+      i.gl.position.set(p.x, p.y + 2.35 * (LOOKS[l].h || 1) + 0.25, p.z);
+      G.scene.add(i.gl);
     }
     // dietro il bancone: le si parla da davanti
     if (['caffe_gianna', 'ateneo_portinaio'].includes(id)) G.inter[G.inter.length - 1].r = 3.7;
@@ -771,6 +786,21 @@ export const STORY = {
     const s = S();
     await UI.talk(e, async d => {
       if (q) return this.missione(d, e, id, q);
+      for (const k in QUESTS) {
+        if (!daVisitare(k, id)) continue;
+        const Q = QUESTS[k],
+          st = questState(s, k),
+          i = G.inter.find(i => i.gl && Math.hypot(i.x - e.p.x, i.z - e.p.z) < 0.6);
+        for (const [n, t, c] of Q.da[id]) if (G.vale(c)) await d.say(n, t);
+        (st.visti ||= []).push(id);
+        st.count = st.visti.length;
+        if (i) i.gl.material.color.set('#000000');
+        snd.sfx('quest');
+        UI.toast(`${Q.name}: ${st.count} su ${Q.need}`, '#ffd24a');
+        if (st.count >= Q.need) UI.toast('Tornate da ' + Q.giver, '#8aff9a');
+        G.save(true);
+        return;
+      }
       for (const t of this.righe(id)) await d.say(e.n, t);
       if (s.flags.prologo) return;
       s.flags['v_' + id] = 1;
@@ -813,6 +843,7 @@ export const STORY = {
         return;
       }
       questAccept(s, q);
+      this.nascosti(G.zoneId);
       snd.sfx('quest');
       await dì(Q.accepted);
       UI.toast('Nuova missione: ' + Q.name, '#ffd24a');
@@ -868,9 +899,19 @@ export const STORY = {
         G.gainItem(genItem(['arma', 'armatura', 'amuleto'][(Math.random() * 3) | 0], s.lvl + 1, rar, G.zoneId));
         G.gainMoney(20 + s.lvl * 12);
         this.dai(it);
-        for (const e of G.ents) if (e.segno) this.segna(e, PAESI[G.zoneId].find(r => r[0] === e.id)[6]);
+        for (const e of G.ents) if (e.segno) this.segna(e, e.segno.mark);
       },
     });
+  },
+  // i forzieri che contano solo per chi ha accettato la missione
+  nascosti(id) {
+    const { A, B, n1, n2 } = G.world.S || {};
+    for (const [q, it, L] of { varese: [['varese_appunti', 'appunti', () => [[n1[0] - 4, n1[1] + 2], [A[0] - 8, A[1] + 7], [B[0] - 9, B[1] + 5]]]], samarate: [['nozze_piatti', 'piatto', () => [[n1[0] + 3, n1[1] - 3], [n2[0] - 3, n2[1] + 3], [B[0] - 12, B[1] + 6]]]] }[id] || []) {
+      const st = questState(S(), q);
+      if (!st || st.done || this.st['forz_' + q]) continue;
+      this.st['forz_' + q] = 1;
+      L().forEach(([x, z], i) => this.forziere(q + i, x, z, 1, it));
+    }
   },
   edicola(x, z) {
     const p = G.world.solve(new THREE.Vector3(x, 0, z), 1);
@@ -1006,6 +1047,7 @@ export const STORY = {
   daverio(W, f) {
     const { chiesa: c, villa: v } = W.S;
     this.forziere('dav0', -88, 22, 2, 'granpozione');
+    if (!G.festa) crepa(this, 'daverio');
     G.thing(null, v[0], v[1], { m: new THREE.Object3D(), r: 5, label: f.game_done ? 'Tornate alla festa in villa' : 'Villa Morotti', glow: '#ffe0b0', gs: 1.4, gy: 2.4, fn: async () => {
       let r = 1;
       await UI.talk(null, async d => {
@@ -1401,6 +1443,7 @@ export const STORY = {
     if (id === 'accademia' && !f.intro_done) return this.intro();
     if (daRaccontare(id)) return dopoTitoli(this);
     if (id === 'borgo') return entraBorgo(this);
+    if (id === 'ambra') return duello(this);
     if (id === 'lab_rosso') return entraLab(this);
     if (id === 'varese' && !f.t_lotta) {
       f.t_lotta = 1;
@@ -1413,7 +1456,7 @@ export const STORY = {
   kill(e) {
     const s = S(),
       id = G.zoneId;
-    for (const k of registerKill(s, e.id)) {
+    for (const k of registerKill(s, e.id, e.elite)) {
       UI.toast(`${k.name}: ${k.count} su ${k.need}`, '#ffd24a');
       if (k.count >= k.need) UI.toast('Tornate da ' + QUESTS[k.id].giver, '#8aff9a');
       for (const x of G.ents) if (x.segno) this.segna(x, k.id === x.segno.mark ? k.id : x.segno.mark);
@@ -1554,11 +1597,11 @@ export const STORY = {
     sacromonte: [...POSTI.sacromonte, 'Sacro Monte', f => (nextGoal(f) === 'sacromonte' && f.ore_via ? 'La quarta crepa' : f.eterna_vinta ? 'In pace' : 'Eterna vi aspetta')],
     varese: [...POSTI.varese, 'Varese', () => 'La città giardino'],
     vedano: [...POSTI.vedano, 'Vedano Olona', f => (aperta('vedano') && !f.ora_buca_ok ? 'Una crepa nel tempo' : f.sigillo_alba ? 'Sigillo recuperato' : 'Sigillo dell’Alba')],
-    castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (f.sigillo_meriggio && !f.arte_ok ? 'Arte e degustazione' : f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
+    castiglione: [...POSTI.castiglione, 'Castiglione Olona', f => (aperta('castiglione') && !f.conto_ok ? 'Il Conto da saldare' : f.sigillo_meriggio && !f.arte_ok ? 'Arte e degustazione' : f.sigillo_meriggio ? 'Sigillo recuperato' : 'Sigillo del Meriggio')],
     jerago: [...POSTI.jerago, 'Jerago', f => (aperta('jerago') && !f.ora_legale_ok ? 'Una crepa nel tempo' : f.sigillo_vespro ? 'Sigillo recuperato' : 'Sigillo del Vespro')],
     gallarate: [...POSTI.gallarate, 'Gallarate', f => (aperta('gallarate') && !f.ora_punta_ok ? 'Una crepa nel tempo' : f.mappa_ok ? 'Le Officine Scavello' : f.mappa_inizio ? 'Le tre paline' : 'La strada si arrotola')],
-    samarate: [...POSTI.samarate, 'Samarate', f => (f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
-    daverio: [...POSTI.daverio, 'Daverio', f => (f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
+    samarate: [...POSTI.samarate, 'Samarate', f => (aperta('samarate') && !f.trasloco_ok ? 'Il Trasloco da finire' : f.sigillo_notte ? 'Sigillo recuperato' : 'Sigillo della Notte')],
+    daverio: [...POSTI.daverio, 'Daverio', f => (aperta('daverio') && !f.bouquet_ok ? 'Il Bouquet che nessuno ha preso' : f.game_done ? 'Ste e Sofia, sposi' : f.eterna_vinta ? 'Il giorno del Sì' : 'La chiesa e Villa Morotti')],
   },
   // perche' non si puo' ancora andare in un luogo; vuoto se si puo'
   puoi(k) {
@@ -1591,5 +1634,18 @@ export const STORY = {
     }
     return `<svg viewBox="0 0 1000 620" role="img" aria-label="Mappa della provincia di Varese"><defs><radialGradient id="pg" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#f1e0b2"/><stop offset=".7" stop-color="#dcc48c"/><stop offset="1" stop-color="#b8965a"/></radialGradient></defs><rect width="1000" height="620" fill="url(#pg)"/><g fill="#8fb0b8" stroke="#3f5a68" stroke-width="2.4"><path d="M0,120 C60,170 40,250 78,310 S60,430 40,520 L0,560z"/><path d="M140,264 C142,236 178,223 214,224 S284,238 284,262 S250,301 212,300 S138,292 140,264z"/><path d="M214,364 q2,-13 25,-13 t25,13 t-25,13 t-25,-13z"/></g><path d="M607,0 C606,60 574,170 574,210 S598,290 603,330 S612,420 628,470 S650,560 664,620" fill="none" stroke="#5a8494" stroke-width="7" stroke-linecap="round"/><g fill="#d3b980" stroke="#6a4a2c" stroke-width="2.4" stroke-linejoin="round">${monti}</g><g fill="#a3a062" stroke="#5a5030" stroke-width="1.8">${alberi}</g><g fill="none" stroke="#7a3a20" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round">${via('sacromonte', 'varese', 20)}${via('varese', 'vedano', 20)}${via('vedano', 'castiglione', -14)}${via('castiglione', 'jerago', 20)}${via('jerago', 'gallarate', 12)}${via('gallarate', 'samarate', 10)}${via('varese', 'daverio', -22)}${via('daverio', 'samarate', -20)}${via('varese', 'jerago', -30)}</g><g font-family="Cinzel,serif" font-size="17" fill="#3f5a68" font-style="italic"><text x="150" y="268" font-size="15">Lago di Varese</text><text x="10" y="420" transform="rotate(-78 22 420)">Lago Maggiore</text><text x="642" y="470" transform="rotate(74 642 470)">Olona</text></g><g transform="translate(905 545)" stroke="#5a1c12" stroke-width="2.4" fill="#ecd9a4"><circle r="38"/><path d="M0,-32 L7,0 L0,32 L-7,0z" fill="#8e2f1e"/><path d="M-32,0 L0,-6 L32,0 L0,6z"/><text y="-42" text-anchor="middle" font-family="Cinzel,serif" font-size="17" fill="#5a1c12" stroke="none">N</text></g></svg>`;
   },
+};
+// chi ha qualcosa da chiedere dopo il matrimonio: [missione, da quando]
+const DOPO_NOZZE = {
+  ste_piera: ['nozze_bomboniere', 'game_done'],
+  vedano_cittadino: ['nozze_riso', 'game_done'],
+  samarate_nonna: ['nozze_piatti', 'game_done'],
+  gallarate_autista: ['nozze_volpi', 'game_done'],
+  castiglione_palazzo: ['nozze_cantina', 'game_done'],
+  daverio_cid: ['nozze_bestie', 'lunedi_ok'],
+};
+const daVisitare = (k, id) => {
+  const st = QUESTS[k].kind === 'giro' && questState(S(), k);
+  return !!(st && !st.done && QUESTS[k].da[id] && !st.visti?.includes(id));
 };
 const marca = () => glow('#ffd24a', 0.62, 1);

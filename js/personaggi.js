@@ -85,6 +85,7 @@ export const VOCI = {
   Studentessa: pg('studentessa', 'Università dell’Insubria'), Garzone: pg('garzone', 'Officine Scavello'), Sarto: pg('sarto', 'sartoria di Gallarate'), Bisonte: pg('', ''),
   'Apprendista di Pasq': pg('armaiolo', 'forgia di Pasq'), Capoturno: pg('', ''), 'Ste di Domani': pg('', 'quello che è rimasto ad aspettare'),
   'L’Ora Buca': pg('', 'non c’è niente da fare'), 'L’Ora di Punta': pg('', 'in ritardo'), 'L’Ora Legale': pg('', 'a norma di legge'), 'Il Lunedì': pg('', 'puntuale'),
+  'Il Conto': pg('', 'servizio non incluso'), 'Il Trasloco': pg('', 'quinto piano'), 'Il Bouquet': pg('', 'offeso'), Traghettatore: pg('anziano', 'Lago di Varese'),
   '???': pg('', ''), 'Cavaliere Senza Tempo': pg('', ''), 'Drago d’Acciaio': pg('', ''),
 };
 

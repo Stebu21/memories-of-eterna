@@ -1,5 +1,6 @@
 // Missioni secondarie dei paesi.
-// kind: 'kill' (sconfiggi N mostri di un tipo) oppure 'item' (porta N oggetti).
+// kind: 'kill' (sconfiggi N mostri di un tipo), 'item' (porta N oggetti) oppure 'giro' (parla con N persone, in da).
+// Con capi: 1 contano soltanto i mostri solitari, non la loro scorta.
 // Lo stato vive in G.s.quests[id] = { count:n, done:true|false }.
 
 export const QUESTS = {
@@ -191,6 +192,179 @@ export const QUESTS = {
     ],
     after:[ ['Meccanico','Il magazzino è di nuovo pieno. Il tostapane gigante funziona. Colazione per tutto il paese!'] ],
   },
+
+  varese_appunti: {
+    name:'Gli appunti al vento', town:'Varese', giver:'Studentessa',
+    kind:'item', item:'appunti', itemName:'Fogli di Appunti', need:3,
+    desc:'Alla studentessa dell’Insubria sono volati via tre fogli di appunti, nei prati attorno a Varese. Qualcuno li ha chiusi in tre forzieri.',
+    reward:{ gold:90, item:'etere', qty:1 },
+    offer:[
+      ['Studentessa','Avevo tre fogli di appunti. Poi è venerdì, si alza il vento, resta alzato, e addio appunti.'],
+      ['Studentessa','Li ho visti finire oltre la porta della città. Me li riportate? Senza, l’esame lo passo solo per simpatia.'],
+    ],
+    accepted:[ ['Studentessa','Tre fogli. Sul secondo c’è una macchia di caffè: è la parte più importante.'] ],
+    progress:[ ['Studentessa','Ancora niente? Intanto ripasso a memoria. La memoria dice «boh».'] ],
+    complete:[
+      ['Studentessa','Tutti e tre! E la macchia è ancora a forma di Lago di Varese. Questo è un segno.'],
+      ['Studentessa','Tenete: un etere. Lo usavo per restare sveglia. A quanto pare, a voi fa fare le magie.'],
+    ],
+    after:[ ['Studentessa','Appunti rilegati. Con lo spago. E un sasso sopra.'] ],
+  },
+
+  jerago_aquilone: {
+    name:'L’aquilone sul castello', town:'Jerago con Orago', giver:'Bambino',
+    kind:'kill', target:'arpia', targetName:'Arpie delle Colline', need:3,
+    desc:'Le Arpie delle colline di Jerago hanno rubato l’aquilone al bambino della fontana. Sconfiggine 3 e lo lasceranno andare.',
+    reward:{ gold:140, item:'granpozione', qty:1 },
+    offer:[
+      ['Bambino','Il mio aquilone era il più alto di tutti. Poi sono arrivate le arpie e adesso ci si fanno vento.'],
+      ['Bambino','Ne ho contate tre. So contare fino a tre benissimo. Me lo riprendete?'],
+    ],
+    accepted:[ ['Bambino','Stanno sulle colline, dietro. Quella grossa fa «CRAA». Le altre anche, ma meno.'] ],
+    progress:[ ['Bambino','Lo vedo ancora lassù. Guardate! No, quella è una nuvola.'] ],
+    complete:[
+      ['Bambino','È TORNATO! È sceso da solo, piano piano, proprio sulla fontana!'],
+      ['Bambino','Questa è della mamma, per voi. Dice che è per le ginocchia sbucciate, ma ne ha tante.'],
+    ],
+    after:[ ['Bambino','L’ho chiamato Drago. Così il desiderio della fontana vale lo stesso.'] ],
+  },
+
+  gallarate_campane: {
+    name:'Il filo delle campane', town:'Gallarate', giver:'Sagrestano',
+    kind:'kill', target:'spoletta', targetName:'Spolette Impazzite', need:2,
+    desc:'Le Spolette Impazzite hanno avvolto nel filo le campane della basilica di Gallarate. Il sagrestano ne vuole 2 fuori uso: girano vicino al vecchio cotonificio.',
+    reward:{ gold:240, item:'etere', qty:2 },
+    offer:[
+      ['Sagrestano','Sente come batte le sei? «Tof». Doveva fare «dong». Hanno avvolto la campana grande in due chilometri di filo rosso.'],
+      ['Sagrestano','Sono le spolette del cotonificio: girano, girano, e tutto quello che sta fermo lo incartano. E qui, da venerdì, sta fermo tutto. Me ne togliete due?'],
+    ],
+    accepted:[ ['Sagrestano','Le trovate verso il cotonificio. Non restate fermi, mi raccomando.'] ],
+    progress:[ ['Sagrestano','«Tof». Ancora «tof». I fedeli pensano che sia il termosifone.'] ],
+    complete:[
+      ['Sagrestano','DONG! L’avete sentita? Hanno alzato la testa perfino i piccioni.'],
+      ['Sagrestano','Col filo ci faccio le sciarpe per la pesca di beneficenza. Questo, invece, è per voi.'],
+    ],
+    after:[ ['Sagrestano','Dong. Che bella parola.'] ],
+  },
+
+  /* dopo il matrimonio */
+  nozze_bomboniere: {
+    name:'Le bomboniere', town:'Vedano Olona', giver:'Piera',
+    kind:'giro', need:5, itemName:'bomboniere consegnate',
+    desc:'Piera ha cinque bomboniere da consegnare: a Laura, nella casa di Pasq; a Gianna, al Caffè Lucioni; a Cinzia, nella casa dei genitori di Sofia; a Giuseppe, alle Officine Scavello; alla Bibliotecaria dell’Accademia.',
+    reward:{ gold:420, item:'elisir', qty:2 },
+    offer:[
+      ['Piera','Tesoro, meno male che siete qui. Al ricevimento ho contato le bomboniere. Poi le ho ricontate. Ne sono avanzate cinque.'],
+      ['Piera','Laura, Gianna, Cinzia, Giuseppe e la signora della biblioteca. Le avevano appoggiate per ballare, e poi hanno ballato fino a tardi.'],
+      ['Piera','Se le spedisco, arrivano rotte. Se le portate voi, arrivano con un saluto.'],
+    ],
+    accepted:[ ['Piera','Sono confetti e una piccola clessidra. Non capovolgetele: Eterna ha detto che per una settimana funzionano ancora.'] ],
+    progress:[ ['Piera','Ne mancano. Io non dico niente. Ho solo rimesso su il caffè.'] ],
+    complete:[
+      ['Piera','Tutte e cinque! E mi hanno già telefonato in quattro. Cinzia due volte.'],
+      ['Piera','Questo è per il viaggio. E queste sono lasagne. Non si discute.'],
+    ],
+    after:[ ['Piera','La sesta bomboniera l’ho tenuta io. Ogni tanto la capovolgo, e mi rivedo tutta la festa.'] ],
+    da:{
+      castiglione_laura:[ ['Laura','La bomboniera! L’avevo appoggiata vicino alla torta. Poi c’era la torta.'], ['Laura','La clessidra è in noce. Questo taglio lo conosco. Pasq, l’hai fatta tu?','+pasq'], ['Pasq','Tutte e ottantadue.','+pasq'] ],
+      caffe_gianna:[ ['Gianna','Per me? La metto accanto alla macchina del caffè. Così capisco quando è pronto.'] ],
+      sofy_cinzia:[ ['Cinzia','Piera è un tesoro. Le telefono subito. Anzi: le ho già telefonato, ma la richiamo.'] ],
+      officina_giuseppe:[ ['Giuseppe','Una clessidra senza ingranaggi. E funziona. Vero, vieni a vedere questa cosa.'], ['Vero','Papà, è sabbia. Lo so. È bellissima.','+vero'] ],
+      accademia_bibliotecaria:[ ['Bibliotecaria','Oh. In quarant’anni di Accademia è il primo invito a cui ho detto sì. E mi arriva perfino il ricordo.'], ['Bibliotecaria','La catalogo sotto «Tempo, felice».'] ],
+    },
+  },
+
+  nozze_riso: {
+    name:'Riso dappertutto', town:'Vedano Olona', giver:'Cittadino',
+    kind:'kill', target:'corvo', targetName:'Corvi di Biumo', need:5,
+    desc:'Dopo il lancio del riso, i Corvi di Biumo hanno perso la testa e seguono chiunque sia stato al matrimonio. Scacciane 5: volano nei prati di Varese.',
+    reward:{ gold:360, item:'granpozione', qty:2 },
+    offer:[
+      ['Cittadino','Bella cerimonia, davvero. Ma quanto riso avete tirato? Ne ho trovato perfino nelle tasche del pigiama.'],
+      ['Cittadino','I corvi di Varese lo hanno saputo. Adesso, chi è venuto alle nozze, lo seguono fino a casa. Io ne ho cinque sul davanzale. Mi fissano.'],
+    ],
+    accepted:[ ['Cittadino','Vengono dai prati attorno a Varese. Cinque in meno, e torno a stendere i panni.'] ],
+    progress:[ ['Cittadino','Sono ancora lì. Uno ha imparato a bussare.'] ],
+    complete:[
+      ['Cittadino','Davanzale libero! Ne è rimasto uno, piccolo. Quello lo tengo, è educato.'],
+      ['Cittadino','Prendete. E al prossimo matrimonio, petali. Date retta.'],
+    ],
+    after:[ ['Cittadino','L’ho chiamato Basmati.'] ],
+  },
+
+  nozze_piatti: {
+    name:'Il servizio buono', town:'Samarate', giver:'Nonna del parco',
+    kind:'item', item:'piatto', itemName:'Piatti del Servizio Buono', need:3,
+    desc:'La nonna di Samarate vuole regalare agli sposi il suo servizio buono, ma mancano tre piatti: durante il venerdì fermo gli automi li hanno chiusi nei forzieri attorno al paese.',
+    reward:{ gold:480, item:'elisir', qty:1 },
+    offer:[
+      ['Nonna del parco','Sposi! Ho un regalo per voi: il servizio buono. Lo usiamo da sessant’anni, cioè mai: era troppo buono.'],
+      ['Nonna del parco','Erano dodici piatti. Adesso sono nove. Gli automi credevano che fossero ingranaggi, e li hanno chiusi nei loro forzieri.'],
+      ['Nonna del parco','Se li trovate, usateli tutti i giorni. È il consiglio di nozze più importante che vi do.'],
+    ],
+    accepted:[ ['Nonna del parco','Hanno il bordo dorato. E uno ha una sbeccatura: quella è mia, ci sono affezionata.'] ],
+    progress:[ ['Nonna del parco','Nove piatti. In otto amici ci state, ma il gatto dove mangia?'] ],
+    complete:[
+      ['Nonna del parco','Dodici! E questa è la sbeccatura del ’71. Mio marito rideva così forte che ha urtato il tavolo.'],
+      ['Nonna del parco','Il servizio è vostro. E questo elisir pure: era nella zuppiera, non chiedetemi da quando.'],
+    ],
+    after:[ ['Nonna del parco','Li state usando? Anche per i panini? Bravi.'] ],
+  },
+
+  nozze_volpi: {
+    name:'Quattro gomme a terra', town:'Gallarate', giver:'Autista',
+    kind:'kill', target:'volpe_latta', targetName:'Volpi di Latta', need:4,
+    desc:'Le Volpi di Latta hanno scoperto il sapore dei pneumatici e la corriera di Gallarate non parte. Sconfiggine 4: girano fuori dal paese.',
+    reward:{ gold:440, item:'etere', qty:3 },
+    offer:[
+      ['Autista','La strada per Samarate adesso c’è, è dritta, è asfaltata. E io sono fermo. Guardi le gomme.'],
+      ['Autista','Volpi di latta. Una per ruota, precise. Il mio meccanico dice che è la prima volta che vede un’impronta di denti con le viti.'],
+    ],
+    accepted:[ ['Autista','Quattro ruote, quattro volpi. Se ne trovate una quinta, mi ha mangiato la scorta.'] ],
+    progress:[ ['Autista','Stanotte ho sentito un sibilo. Era il fanale. Non so come si sgonfia un fanale.'] ],
+    complete:[
+      ['Autista','Si parte! Gallarate, Samarate, Gallarate. Che emozione, un ritorno.'],
+      ['Autista','Per voi il biglietto è gratis per sempre. E questi li ha dimenticati un mago in fondo, sull’ultimo sedile.'],
+    ],
+    after:[ ['Autista','In orario. Ha capito? In ORARIO. L’ho detto a tutti i passeggeri, due volte.'] ],
+  },
+
+  nozze_cantina: {
+    name:'La cantina del Cardinale', town:'Castiglione Olona', giver:'Custode del Palazzo',
+    kind:'kill', target:'serpe', targetName:'Serpi dell’Olona', need:4,
+    desc:'Finita la festa, le Serpi dell’Olona sono salite a cercare gli avanzi nella cantina di Palazzo Branda. Il custode ne vuole 4 in meno nei prati del borgo.',
+    reward:{ gold:400, item:'coda_fenice', qty:1 },
+    offer:[
+      ['Custode del Palazzo','Per il ricevimento avevo aperto la cantina del Cardinale. Non l’apriva nessuno dal 1443. Ho capito perché.'],
+      ['Custode del Palazzo','Il profumo è sceso fino al fiume, e sono salite le serpi. Bevono dalla spina. Una canta.'],
+    ],
+    accepted:[ ['Custode del Palazzo','Tornano ai prati quando sono sazie: lì le trovate. Quattro bastano, le altre sono astemie.'] ],
+    progress:[ ['Custode del Palazzo','Hanno finito il bianco. Adesso sono passate al passito.'] ],
+    complete:[
+      ['Custode del Palazzo','Silenzio in cantina. Il Cardinale può di nuovo riposare, e io pure.'],
+      ['Custode del Palazzo','Dietro l’ultima botte c’era questa. Il cartellino dice: «per chi si rialza». Mi sembrate le persone giuste.'],
+    ],
+    after:[ ['Custode del Palazzo','Ho messo da parte una bottiglia per il vostro primo anniversario. Il Cardinale non se ne accorge.'] ],
+  },
+
+  nozze_bestie: {
+    name:'Le bestie d’ambra', town:'Daverio', giver:'Rettore Cid',
+    kind:'kill', target:'amb_lupo', targets:['amb_lupo','amb_serpe','amb_viverna'], capi:1, targetName:'grandi bestie d’ambra', need:3,
+    desc:'Tre grandi bestie d’ambra si aggirano per la provincia: la Lupa a est di Vedano, la Serpe fra Jerago e Gallarate, la Viverna a sud del lago. Sono segnate sulla mappa tonda.',
+    reward:{ gold:900, item:'elisir', qty:2 },
+    offer:[
+      ['Rettore Cid','Venite, parliamo piano. Da quando avete chiuso le crepe, in provincia gira gente strana. Gialla. Trasparente. Con le zanne.'],
+      ['Rettore Cid','Sono bestie d’ambra. Dentro hanno minuti di venerdì, e nemmeno un’idea di che cosa farsene.'],
+      ['Rettore Cid','Le più grosse sono tre: una lupa, una serpe e una viverna. Andateci a piedi, o a cavallo. E andateci riposati.'],
+    ],
+    accepted:[ ['Rettore Cid','La lupa è a est di Vedano, la serpe fra Jerago e Gallarate, la viverna a sud del lago. Le ho segnate sulla mappa. A matita.'] ],
+    progress:[ ['Rettore Cid','Ne sento ancora ticchettare qualcuna. È un suono che non mi lascia dormire. Come il rubinetto, ma con le zanne.'] ],
+    complete:[
+      ['Rettore Cid','Tutte e tre. E i minuti che avevano dentro sono tornati a posto: oggi il sole è rimasto su un po’ di più, l’avete notato?'],
+      ['Rettore Cid','C’è una cosa, però. L’ambra non nasce da sola. Da qualche parte ce n’è un cuore. Tenete gli occhi sul lago.'],
+    ],
+    after:[ ['Rettore Cid','Ho cancellato la matita dalla mappa. Mi è dispiaciuto quasi. Quasi.'] ],
+  },
 };
 
 // stato missioni: helper
@@ -203,17 +377,18 @@ export function questProgressText(s, id){
   if (!st) return null;
   if (st.done) return 'completata ✓';
   if (q.kind === 'kill') return `${Math.min(st.count, q.need)}/${q.need} ${q.targetName}`;
+  if (q.kind === 'giro') return `${st.count}/${q.need} ${q.itemName}`;
   const have = Math.min(s.items[q.item] || 0, q.need);
   return `${have}/${q.need} ${q.itemName}`;
 }
 
 // missioni kill: da chiamare a ogni mostro sconfitto
-export function registerKill(s, monsterId){
+export function registerKill(s, monsterId, capo){
   const done = [];
   for (const id of Object.keys(s.quests || {})){
     const st = s.quests[id];
     const q = QUESTS[id];
-    if (!q || st.done || q.kind !== 'kill' || q.target !== monsterId) continue;
+    if (!q || st.done || q.kind !== 'kill' || !(q.targets || [q.target]).includes(monsterId) || (q.capi && !capo)) continue;
     if (st.count < q.need){
       st.count++;
       done.push({ id, count: st.count, need: q.need, name: q.name });
@@ -227,6 +402,6 @@ export function questReadyToComplete(s, id){
   const q = QUESTS[id];
   const st = questState(s, id);
   if (!st || st.done) return false;
-  if (q.kind === 'kill') return st.count >= q.need;
+  if (q.kind !== 'item') return st.count >= q.need;
   return (s.items[q.item] || 0) >= q.need;
 }

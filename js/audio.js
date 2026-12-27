@@ -79,7 +79,7 @@ export function setVol(m, s) {
 
 /* ---------- Musica ---------- */
 // quale brano: la battaglia copre quello del luogo, che poi riprende da dov'era
-const brano = () => (combat ? (cur === 'finale' ? 'eterna' : combat > 1 ? 'capo' : 'battaglia') : cur);
+const brano = () => (combat ? (cur === 'finale' ? 'eterna' : cur === 'ambra' ? 'arma' : combat > 1 ? 'capo' : 'battaglia') : cur);
 const segno = {};
 export function music(z) {
   if (!NOTI.has(z)) z = 'provincia';
@@ -113,7 +113,7 @@ async function parti() {
     return;
   }
   if (brano() !== n || esec) return esec || parti();
-  const lotta = ['battaglia', 'capo', 'eterna'].includes(n);
+  const lotta = ['battaglia', 'capo', 'eterna', 'arma'].includes(n);
   esec = new O.Esecuzione(A, n, MU, RM, { battuta: lotta ? 0 : segno[n] || 0, entra: lotta ? 0.02 : 1.2 });
   gira();
   O.sgombra(O.compila(n).usa);
@@ -151,6 +151,7 @@ const POSTI = {
   sacromonte: { vento: 0.5 },
   daverio: { vento: 0.14 },
   provincia: { vento: 0.3 },
+  ambra: { vento: 0.34, acqua: 0.1 },
   titolo: { vento: 0.22, acqua: 0.14 },
   falo: { fuoco: 0.6, grilli: 0.12 },
   caffe: { gente: 0.4 },

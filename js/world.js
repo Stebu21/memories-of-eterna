@@ -202,8 +202,8 @@ export class World {
       const [x, z, w, d, y] = L.water,
         l = makeLiquid('sea', 1);
       l.geometry.scale(w, 1, d);
-      l.material.uniforms.a.value.set(day ? '#3f8fc0' : '#3a2f62');
-      l.material.uniforms.b.value.set(day ? '#b0e0f0' : '#d8867a');
+      l.material.uniforms.a.value.set(L.mare?.[0] || (day ? '#3f8fc0' : '#3a2f62'));
+      l.material.uniforms.b.value.set(L.mare?.[1] || (day ? '#b0e0f0' : '#d8867a'));
       l.position.set(x, y, z);
       this.g.add(l);
     }

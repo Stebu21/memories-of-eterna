@@ -1202,8 +1202,10 @@ function mapMission(f){
 export function missionText(flags){
   const sig = ['sigillo_alba','sigillo_meriggio','sigillo_vespro','sigillo_notte'].filter(s=>flags[s]).length;
   if (prossimaOra(flags) === 'sacromonte') return 'Le tre crepe sono chiuse, ma al Santuario del Sacro Monte se n’è aperta una quarta. Non è un’ora: è un giorno intero.';
+  if (flags.lunedi_ok && prossimaOra(flags)) return 'Il viaggio di nozze può cominciare, ma restano tre faccende: il Conto alla Collegiata di Castiglione, il Trasloco alla pista di Samarate e il Bouquet nel parco di Villa Morotti, a Daverio.';
+  if (flags.lunedi_ok && !flags.ambra_ok) return 'Dal Lago di Varese è emersa la Ambra Weapon, cresciuta attorno a tutti i minuti che non sono mai passati. È la battaglia più dura di tutte: riposatevi, forgiate le armi finali e poi scendete alla riva, vicino al traghettatore.';
   if (prossimaOra(flags)) return 'Qualche ora è rimasta fuori dal calendario e ha aperto tre crepe: al Lazzaretto di Vedano, al cotonificio di Gallarate e al castello di Jerago. Chiudetele, nell’ordine che volete.';
-  if (flags.lunedi_ok) return 'È martedì, e avete battuto anche il Lunedì. Le crepe si possono riaprire, se cercate la rivincita.';
+  if (flags.ambra_ok) return 'Il lago è di nuovo acqua, e ogni minuto è tornato al suo posto. Ste e Sofia possono partire. Le crepe si possono riaprire, e la Weapon aspetta la rivincita.';
   if (flags.game_done) return 'Ste e Sofia sono sposi! Il tempo scorre di nuovo: esplorate liberamente la provincia.';
   if (flags.eterna_vinta) return 'Il tempo scorre di nuovo! Entrate nella chiesa di Daverio, vicino a Villa Morotti: gli invitati aspettano.';
   if (flags.testimoni_ok) return 'I testimoni hanno detto sì! Salite al Sacro Monte, a nord-ovest di Varese, e affrontate Eterna.';
@@ -1393,6 +1395,126 @@ export const ORE = {
     ],
     ancora:'Il Lunedì se ne va. Tornerà fra sette giorni, come sempre.',
   },
+  // dopo il Lunedì: le faccende di chi si è appena sposato
+  poi:[
+    ['Sofia','Allora, è martedì. Le valigie sono pronte. Possiamo partire?','+sofy'],
+    ['Ste','Direi di sì. Il viaggio di nozze comincia ad…'],
+    ['Rettore Cid','Un momento. Tre faccende, prima. Il conto del ristorante, a Castiglione. Gli scatoloni di casa, a Samarate. E il bouquet, a Daverio.'],
+    ['Sofia','Il bouquet? L’ho lanciato io. Chi l’ha preso?','+sofy'],
+    ['Rettore Cid','Nessuno. È questo il problema.'],
+  ],
+  castiglione: {
+    n:'Il Conto', capo:'conto', flag:'conto_ok', c:'#ffd45a', su:2, dr:7, premio:'arma', poi:1, ricordo:'scontrino',
+    soglia:'Dalla crepa esce uno scontrino. Continua a uscire. In fondo alla navata qualcuno batte sui tasti, molto in fretta.',
+    prima:[
+      ['','Un registratore di cassa grande come un altare rotola fuori dalla crepa. Il totale, sul visore, cambia mentre lo guardate. Solo verso l’alto.'],
+      ['Il Conto','Ottantadue coperti. Quattro torte. Un drago nel parcheggio, tariffa oraria.'],
+      ['Ste','Il drago era con noi. E la torta era una.'],
+      ['Il Conto','Il coperto è a persona. Il tempo fermo si paga a parte.'],
+      ['Pasq','Ho le mani grosse e non so usare la calcolatrice. Però so usare l’ascia.','+pasq'],
+      ['Mirk','Ho rifatto la somma tre volte. C’è scritto «varie ed eventuali» per metà del totale.','+mirko'],
+      ['Il Conto','Interessi di mora. Più ci pensate, più crescono.'],
+    ],
+    dopo:[
+      ['','Il cassetto si apre con un «ding» educato. Dentro ci sono tutte le monete, e un biglietto: «Offre la casa. Auguri.»'],
+      ['Elly','Bastava chiedere con gentilezza.','+elly'],
+      ['Riki','Io ho chiesto. Con due katane.','+riki'],
+      ['Ste','Tengo lo scontrino. Non si sa mai.'],
+    ],
+    ancora:'Il Conto ristampa lo scontrino: zero. Con qualche brontolio nel cassetto.',
+  },
+  samarate: {
+    n:'Il Trasloco', capo:'trasloco', flag:'trasloco_ok', c:'#e0b070', su:2.2, dr:7.5, premio:'armatura', poi:1, ricordo:'chiavi',
+    soglia:'La crepa è chiusa col nastro da pacchi. Sopra, a pennarello: «CUCINA (forse)». Qualcosa, dentro, si muove.',
+    prima:[
+      ['','Gli scatoloni si impilano da soli, uno sull’altro. Due tappeti arrotolati fanno da braccia. Un abat-jour si accende, e vi guarda.'],
+      ['Il Trasloco','Dove lo metto?'],
+      ['Sofia','Quello è il MIO abat-jour.','+sofy'],
+      ['Ste','Avevamo detto: poche cose. L’essenziale.'],
+      ['Il Trasloco','Centoquarantasei scatole. Quinto piano. L’ascensore è rotto da venerdì.'],
+      ['Vero','L’ascensore lo sistemo io. Dopo. Prima sistemiamo lui.','+vero'],
+      ['Fabri','Gin è già dentro una scatola. Whiskey pure. State attenti a dove colpite.','+fabri'],
+    ],
+    dopo:[
+      ['','Gli scatoloni si aprono tutti insieme. Ognuno è già nella stanza giusta. Non era mai successo, in nessun trasloco.'],
+      ['Sofia','C’è tutto. Anche i libri che cercavo dal liceo.','+sofy'],
+      ['Mirk','Manca una vite. Ne manca sempre una.','+mirko'],
+      ['Ste','Due mazzi di chiavi. Questo è tuo, questo è mio. Benvenuta a casa.'],
+    ],
+    ancora:'Il Trasloco si ripiega con cura. Sul nastro c’è scritto: «Da tenere, può servire».',
+  },
+  daverio: {
+    n:'Il Bouquet', capo:'bouquet', flag:'bouquet_ok', c:'#ff7a9a', su:2.4, dr:7, premio:'amuleto', poi:1, ricordo:'fiore', posto:[-74,27,3.14159],
+    soglia:'Il profumo è fortissimo: rose, gelsomino e un filo di rancore. La crepa è piena di petali.',
+    prima:[
+      ['','Al lancio, sabato, si erano spostati tutti di un passo. Il bouquet era caduto sull’erba, da solo. E lì aveva messo radici.'],
+      ['Il Bouquet','Ho volato nove metri. Con la rotazione. E voi vi siete SPOSTATI.'],
+      ['Riki','Io avevo il sole negli occhi.','+riki'],
+      ['Fabri','Io avevo i gatti.','+fabri'],
+      ['Vero','Io ero proprio lì sotto. Ho fatto finta di allacciarmi una scarpa.','+vero'],
+      ['Il Bouquet','La prossima sei tu. O tu. Oppure TUTTI.'],
+      ['Sofia','Mi dispiace. Era il lancio più bello della mia vita.','+sofy'],
+    ],
+    dopo:[
+      ['','Il Bouquet si richiude, petalo dopo petalo, finché torna un mazzo di fiori come gli altri. Ne scivola fuori uno solo.'],
+      ['Elly','È bellissimo. Qualcuno dovrebbe raccoglierlo.','+elly'],
+      ['','Silenzio. Tutti guardano le scarpe.'],
+      ['Ste','Lo raccolgo io. Io ho già dato.'],
+    ],
+    ancora:'Il Bouquet si ricompone da solo. Questa volta, al lancio, qualcuno allunga una mano. Quasi.',
+    annuncio:[
+      ['','La terra trema appena. A ovest, oltre i tetti di Daverio, il cielo sopra il lago si è fatto del colore del miele.'],
+      ['Rettore Cid','Temevo questo momento. Tre faccende chiuse, e lei si è svegliata.'],
+      ['Ste','Lei chi?'],
+      ['Rettore Cid','Per tre giorni il tempo è rimasto fermo. Ma i minuti, da qualche parte, dovevano pur cadere. Sono scivolati nel lago, uno sull’altro, e sono diventati ambra.'],
+      ['Mirk','Tre giorni fanno quattromilatrecentoventi minuti.','+mirko'],
+      ['Rettore Cid','E attorno a tutta quell’ambra è cresciuto qualcosa che la difende. I vecchi libri la chiamano Weapon: Ambra Weapon. È la cosa più forte che ci sia rimasta in provincia.'],
+      ['Sofia','E naturalmente sta fra noi e l’aeroporto.','+sofy'],
+      ['Rettore Cid','Non c’è fretta. Passate dall’armaiolo, riposatevi. Lei aspetta. È l’unica cosa che sa fare.'],
+    ],
+  },
+};
+// L'ultima battaglia: la Ambra Weapon, nel Lago di Varese
+export const AMBRA = {
+  riva:[
+    ['','L’acqua vicino alla riva non bagna. È liscia, tiepida e dorata, e regge il peso di una persona. Di otto, anche.'],
+    ['','In mezzo al lago, immobile, qualcosa vi guarda. Il quadrante che ha sulla schiena segna un’ora che non esiste.'],
+    ['Traghettatore','Io lì non ci remo. Se volete andare, si va a piedi.'],
+  ],
+  ritorno:[
+    ['','Sul lago resta una lastra d’ambra, sottile come una moneta. Se si ascolta bene, sotto, qualcosa ticchetta ancora.'],
+  ],
+  prima:[
+    ['','L’ambra scricchiola a ogni passo. Sotto i vostri piedi, chiusi come insetti, ci sono i minuti di venerdì: una tazzina a mezz’aria, una rondine, un pallone che non è mai caduto.'],
+    ['Pasq','Questa tazzina è mia. Me la ricordo.','+pasq'],
+    ['Riki','C’è un silenzio che non mi piace.','+riki'],
+    ['Vero','Non è silenzio. È un meccanismo grande che trattiene il fiato.','+vero'],
+    ['Ste','State vicini. Tutti e otto.'],
+  ],
+  sorge:[
+    ['','Il lago si apre. Bronzo, cristallo, artigli. Nel petto, dentro una goccia grande come una porta, un orologio con tredici ore.'],
+    ['Elly','È lei. L’Ambra Weapon.','+elly'],
+    ['','Non parla. Le lancette sulla sua schiena si mettono a girare, e il sole si ferma a guardare.'],
+    ['Sofia','Ste. Ce ne sono di viaggi di nozze più tranquilli.','+sofy'],
+    ['Ste','Sì. Ma vuoi mettere le fotografie.'],
+  ],
+  dopo:[
+    ['','La tredicesima lancetta si ferma. Una crepa sottile attraversa la goccia, e da lì esce luce, soltanto luce: quattromilatrecentoventi minuti, tutti insieme.'],
+    ['','La tazzina arriva sul tavolo. La rondine arriva al nido. Il pallone, finalmente, rimbalza.'],
+    ['Eterna','Era il mio. Tutto quel tempo. L’avevo messo via, e poi mi ero vergognata di venirlo a riprendere.'],
+    ['Ste','Pensavamo fossi partita.'],
+    ['Eterna','Ero partita. Poi ho visto il lago accendersi, e ho corso. È la prima volta che arrivo tardi a qualcosa. È bellissimo.'],
+    ['Sofia','Adesso che cosa ne facciamo, di tre giorni in più?','+sofy'],
+    ['Eterna','Li ho già restituiti. Un po’ per uno, a tutta la provincia. Troveranno la mattina più lunga, e daranno la colpa all’ora legale.'],
+    ['','Raccoglie da terra una goccia piccola come un’unghia, e la mette in mano a Ste.'],
+    ['Eterna','Questa però è vostra. È un minuto solo. L’ho scelto io.'],
+    ['Riki','Che minuto è?','+riki'],
+    ['Eterna','Guardatelo quando sarete vecchi.'],
+    ['Fabri','L’ho già guardato. Siamo noi. Whiskey dorme, Gin no.','+fabri'],
+    ['Ste','Andiamo a casa. Poi in viaggio. Poi di nuovo a casa.'],
+    ['','E il lago, dopo tanto oro, torna ad avere il colore dell’acqua.'],
+  ],
+  ancora:'L’ambra si richiude piano sopra di lei. Sotto la lastra, il ticchettio riprende: aspetta la prossima volta.',
 };
 // la crepa da chiudere adesso, quella consigliata: il paese, oppure niente
-export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte'].find(k => !f[ORE[k].flag]) || null : null);
+export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte', 'castiglione', 'samarate', 'daverio'].find(k => !f[ORE[k].flag]) || null : null);

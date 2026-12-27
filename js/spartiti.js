@@ -469,4 +469,46 @@ export const SPARTITI = {
       ['B', 'violini m', 'tromba sec *.8', 'corno due', 'coro pad', 'spicc ost', 'trombone bassa', 'bassi galoppo', 'taiko =9..69.66 *.9', 'timpani =8..68.6.', 'rullante =3363336. *.4', 'piattip =5...4... *.35', 'campane =6....... *.5'],
     ],
   },
+  // la lastra d'ambra sul lago: lo stesso tema di sempre, rimasto a meta'
+  ambra: {
+    bpm: 58,
+    t: -2,
+    sez: {
+      A: {
+        c: 'Am Am F F Dm Dm E E',
+        m: 'A4:4 E5:4 | r:8 | A4:4 F5:4 | r:8 | D5:4 A5:4 | r:8 | E5:6 D5:2 | B4:4 r:4',
+      },
+    },
+    giro: [
+      ['A', 'celesta m', 'viole pad *.5', 'celli bassa *.6'],
+      ['A', 'glock m *.6', 'coro pad *.5', 'arpa lento *.7', 'bassi bassa *.7'],
+    ],
+  },
+  // la Ambra Weapon: passo da gigante, ottoni bassi e un orologio che non perdona
+  arma: {
+    bpm: 164,
+    t: -1,
+    sez: {
+      I: {
+        c: 'Am Am Bb Am Am Am F E',
+        m: 'A3:2 A3:1 C4:1 A3:2 E4:2 | A3:2 A3:1 C4:1 D4:2 Eb4:2 | Bb3:2 Bb3:1 D4:1 F4:4 | E4:3 C4:1 A3:4 | A3:2 A3:1 C4:1 A3:2 E4:2 | A4:2 G4:1 E4:1 C4:2 D4:2 | F4:3 E4:1 C4:4 | E4:4 G#4:2 B4:2',
+      },
+      A: {
+        c: 'Am F C G Dm Am Bb E',
+        m: 'A4:3 E5:1 A5:4 | G5:2 F5:2 C5:4 | E5:3 G5:1 C6:4 | B5:2 A5:1 G5:1 D5:4 | F5:3 E5:1 D5:2 A5:2 | C6:3 B5:1 A5:4 | Bb5:2 A5:1 F5:1 D5:4 | E5:2 G#5:2 B5:4',
+      },
+      B: {
+        c: 'F G Em Am F G A A',
+        m: 'C6:4 A5:2 F5:2 | B5:4 G5:2 D5:2 | G5:3 A5:1 B5:4 | C6:2 B5:1 A5:1 E5:4 | A5:3 C6:1 F5:4 | B5:3 D6:1 G5:4 | C#6:4 E6:4 | A5:2 C#6:2 E6:4',
+      },
+    },
+    giro: [
+      ['I', 'trombone m', 'fagotto m', 'spicc ost *.8', 'bassi galoppo', 'taiko =9..9..9. *.9', 'timpani =8.....8.', 'legnetto =6.4.6.4. *.5', 'campane =7....... *.5'],
+      ['A', 'violini m', 'corno m -12', 'coro pad *.9', 'spicc ost', 'trombone bassa', 'bassi galoppo', 'taiko =9..6.6.6 *.9', 'timpani =8..5.5..', 'rullante =..6...63 *.4', 'gran =7....... *.5'],
+      ['I', 'corno m +12', 'trombone m', 'coro pad', 'spicc ost', 'bassi galoppo', 'taiko =9..9..99 *.9', 'timpani =8..8..8.', 'rullante =3363336. *.35', 'piattip =5....... *.3', 'campane =7....... *.5'],
+      ['B', 'violini m', 'tromba m *.8', 'corno due', 'coro pad', 'organo pad *.5', 'spicc ost', 'trombone bassa', 'bassi galoppo', 'taiko =9..69.66 *.9', 'timpani =8..68.6.', 'rullante =3363336. *.4', 'piattip =5...4... *.35'],
+      ['A', 'celesta m', 'coro pad *.7', 'legnetto =5.4.5.4. *.6', 'celli bassa', 'timpani =5.......'],
+      ['B', 'corno m -12', 'violini m', 'coro pad', 'spicc ost', 'trombone bassa', 'bassi galoppo', 'taiko =9..69.6. *.9', 'timpani =8...6...', 'campane =6....... *.5'],
+    ],
+  },
 };
