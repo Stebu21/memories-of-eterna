@@ -101,6 +101,30 @@ function utilitaria(k) {
 
 /* ---------- Fuori ---------- */
 const [Z0, F1, F2] = [-14.3, 3.2, 6.4]; // la facciata, il primo piano, il secondo
+const GRIGIO = '#b2b3b5',
+  GRIGIO2 = '#9fa0a3',
+  FASCIA = '#e6e6e2',
+  ABETE = '#f2dcb4', // le travi chiare dei tetti
+  ORLO = { c: '#3a3634', p: 4 },
+  ACCIAIO = { c: '#6a6e74', p: 4 };
+// tetto a due falde col colmo che va da z0 a z1: tegole sopra, tavolato e travi d'abete sotto, la lattoneria scura sull'orlo
+function falde(k, cx, m, y, su, z0, z1, passo = 1.1) {
+  const L = Math.hypot(m, su),
+    a = Math.atan2(su, m),
+    P = Math.abs(z1 - z0),
+    zc = (z0 + z1) / 2;
+  for (const s of [-1, 1])
+    k.at(cx + (s * m) / 2, y - su / 2, zc, 0, () => {
+      k.box(L + 0.06, 0.12, P, 0, 0.16, 0, { c: '#80685a', p: 3, mid: 1 }).box(L, 0.08, P - 0.06, 0, 0.05, 0, { c: ABETE, p: 2, mid: 1 });
+      k.box(0.1, 0.24, P + 0.08, (s * L) / 2, 0.12, 0, { ...ORLO, mid: 1 });
+      for (const q of [-1, 1]) k.box(L + 0.1, 0.22, 0.07, 0, 0.12, (q * P) / 2, { ...ORLO, mid: 1 }).box(L, 0.24, 0.12, 0, -0.08, q * (P / 2 - 0.14), { c: ABETE, p: 2, mid: 1 });
+      const n = Math.max(1, Math.round(P / passo));
+      for (let i = 1; i < n; i++) k.box(L, 0.16, 0.11, 0, -0.06, -P / 2 + (P * i) / n, { c: ABETE, p: 2, mid: 1 });
+      // gli arcarecci che sporgono
+      for (const u of [-0.36, 0.05, 0.42]) k.box(0.16, 0.22, P - 0.1, u * L, -0.22, 0, { c: '#d4b888', p: 2, mid: 1 });
+    }, 0, -s * a);
+  k.box(0.34, 0.12, P + 0.06, cx, y + 0.2, zc, { c: '#6a564a' });
+}
 const vedano = LAND.vedano;
 LAND.vedano = (w, k) => {
   const [ox, oz, ry] = RIKI.p,
@@ -117,17 +141,23 @@ LAND.vedano = (w, k) => {
     k.box(17, 0.05, 9.4, -1.7, -0.03, -6.5, { c: '#b4a594', p: 8, ao: 0 }).box(5, 0.05, 5, 0, -0.025, 0.6, { c: '#b4a594', p: 8, ao: 0 }).box(4.6, 0.05, 4, 8.6, -0.03, -11.4, { c: '#b4a594', p: 8, ao: 0 }).box(6, 0.05, 4, -10.6, -0.03, -9.6, { c: '#a89a8a', p: 8, ao: 0 });
     // il muretto con la ringhiera
     const ringhiera = (x0, x1, z, y = 0.62, h = 0.95) => {
-      const n = Math.round(Math.abs(x1 - x0) / 0.24);
-      for (let i = 0; i <= n; i++) k.box(0.035, h, 0.035, x0 + ((x1 - x0) * i) / n, y, z, FERRO);
-      for (const q of [0.06, h]) k.box(Math.abs(x1 - x0), 0.05, 0.06, (x0 + x1) / 2, y + q, z, FERRO);
+      const n = Math.round(Math.abs(x1 - x0) / 0.16);
+      for (let i = 0; i <= n; i++) k.box(0.022, h, 0.022, x0 + ((x1 - x0) * i) / n, y, z, ACCIAIO);
+      for (const q of [0.06, h]) k.box(Math.abs(x1 - x0), 0.045, 0.05, (x0 + x1) / 2, y + q, z, ACCIAIO);
     };
-    for (const [a, b] of [[-13.6, -3], [3, 11.2]]) {
-      k.box(b - a, 0.6, 0.32, (a + b) / 2, 0, -0.5, { c: '#c9bba4', p: 1 }).box(b - a, 0.08, 0.42, (a + b) / 2, 0.6, -0.5, { c: '#e4dac6' });
-      ringhiera(a + 0.1, b - 0.1, -0.5);
+    // basso, di cemento, col telo verde teso dietro le sbarre; a destra il cancelletto pedonale, chiuso
+    for (const [a, b] of [[-13.6, -3], [3, 6.9], [8.1, 11.2]]) {
+      k.box(b - a, 0.55, 0.28, (a + b) / 2, 0, -0.5, { c: '#a29c90', p: 1 });
+      k.box(b - a, 1.02, 0.02, (a + b) / 2, 0.62, -0.56, { c: '#3f8c6a', ao: 0 });
+      ringhiera(a, b, -0.5, 0.55, 1.12);
+      for (let x = a; x < b + 0.1; x += (b - a) / Math.round((b - a) / 2.4)) k.box(0.08, 1.3, 0.08, x, 0.5, -0.5, ORLO);
     }
+    k.box(0.1, 2, 0.1, 6.95, 0, -0.5, ACCIAIO).box(0.1, 2, 0.1, 8.05, 0, -0.5, ACCIAIO).box(1.1, 0.08, 0.08, 7.5, 1.94, -0.5, ACCIAIO).box(0.22, 0.34, 0.12, 6.95, 1.2, -0.4, { c: '#d4d6d8', p: 4 });
+    for (let i = 0; i < 9; i++) k.box(0.03, 1.7, 0.03, 7.08 + i * 0.105, 0.1, -0.5, ACCIAIO);
+    for (const y of [0.1, 0.95, 1.78]) k.box(0.98, 0.05, 0.05, 7.5, y, -0.5, ACCIAIO);
     // il cancello: pilastri, ante aperte, citofono con i tre nomi e cassetta delle lettere
     for (const s of [-1, 1]) {
-      k.box(0.62, 2, 0.62, s * 2.72, 0, -0.5, { c: '#c9bba4', p: 1 }).box(0.8, 0.12, 0.8, s * 2.72, 2, -0.5, { c: '#e4dac6' }).box(0.24, 0.34, 0.24, s * 2.72, 2.12, -0.5, { c: '#ffe0a0', e: w.Z.day ? 0.2 : 2 }).box(0.32, 0.06, 0.32, s * 2.72, 2.46, -0.5, FERRO);
+      k.box(0.62, 2, 0.62, s * 2.72, 0, -0.5, { c: GRIGIO }).box(0.8, 0.12, 0.8, s * 2.72, 2, -0.5, { c: FASCIA }).box(0.24, 0.34, 0.24, s * 2.72, 2.12, -0.5, { c: '#ffe0a0', e: w.Z.day ? 0.2 : 2 }).box(0.32, 0.06, 0.32, s * 2.72, 2.46, -0.5, FERRO);
       k.at(s * 2.38, 0, -0.5, s * 1.35, () => {
         for (let i = 0; i < 9; i++) k.box(0.035, 1.55 + Math.sin((i / 8) * 1.57) * 0.22, 0.035, -s * (0.1 + i * 0.25), 0.1, 0, FERRO);
         for (const q of [0.14, 0.85, 1.55]) k.box(2.1, 0.06, 0.05, -s * 1.08, q, 0, FERRO);
@@ -139,18 +169,34 @@ LAND.vedano = (w, k) => {
     insegna(w, k, 2.72, 1.2, -0.1, 0.34, 0.12, 'Bruna e Giovanni', { sfondo: '#fbf6ea', c: '#22242a', bordo: 0, telaio: '#5a5f66' });
     k.box(0.46, 0.32, 0.24, -2.72, 1.05, -0.1, { c: '#a8323a', p: 4 }).box(0.34, 0.03, 0.03, -2.72, 1.26, 0.03, { c: '#1c1418' });
 
-    /* La casa: tre piani, fasce chiare tra uno e l'altro, tetto a padiglione */
+    /* La casa: tre piani grigi, fasce chiare tra uno e l'altro, tetto a due falde con le travi a vista */
     const [cx, W, D, H] = [0.1, 15.4, 9, 9.7],
       cz = Z0 - D / 2;
-    k.box(W + 0.3, 0.5, D + 0.3, cx, -0.12, cz, { c: '#a89c8a', p: 1 }).box(W, H, D, cx, 0, cz, { c: '#ead9b8', ao: 0.2 }).box(W + 0.04, F1 - 0.1, D + 0.04, cx, 0, cz, { c: '#d9c3a0' });
-    for (const y of [F1, F2]) k.box(W + 0.18, 0.18, D + 0.18, cx, y - 0.14, cz, { c: BIANCO });
-    k.box(W + 1.5, 0.2, D + 1.5, cx, H - 0.05, cz, { c: MORO, p: 2 }).at(cx, H + 0.14, cz, 1.57, () => k.roof(D + 1.7, 2.5, W + 1.7, 0, 0, 0, { c: '#9c4a34' }));
-    k.box(0.8, 2.4, 0.8, 4.6, H + 0.6, cz - 1, { c: '#b07a5c', p: 1 }).box(1.1, 0.16, 1.1, 4.6, H + 3, cz - 1, { c: '#7a5a40' });
+    k.box(W + 0.3, 0.5, D + 0.3, cx, -0.12, cz, { c: '#77787a' }).box(W, H, D, cx, 0, cz, { c: GRIGIO, ao: 0.2 }).box(W + 0.04, F1 - 0.1, D + 0.04, cx, 0, cz, { c: GRIGIO2 });
+    for (const y of [F1, F2]) k.box(W + 0.08, 0.2, D + 0.08, cx, y - 0.14, cz, { c: FASCIA });
+    k.roof(W, 2.5, D, cx, H - 0.02, cz, { c: GRIGIO, p: 0 });
+    falde(k, cx, W / 2 + 1.35, H + 2.72, 2.94, Z0 + 0.55, Z0 - D - 1.1, 1.3);
+    // il fianco sulla strada: portafinestra col balcone, la loggia in alto, il secondo balcone in fondo
+    k.at(cx + W / 2, 0, cz, Math.PI / 2, () => {
+      const porta = (u, y, n) => k.box(1.25, 2.35, 0.08, u, y, 0.02, { c: FASCIA }).box(1.05, 2.1, 0.1, u, y + 0.08, 0.03, luce(n)).box(0.05, 2.1, 0.13, u, y + 0.08, 0.03, { c: FASCIA }).box(1.2, 0.28, 0.14, u, y + 2.2, 0.04, { c: '#c8cacc' });
+      const balcone = (u, L, y) => {
+        k.box(L, 0.2, 1.15, u, y - 0.18, 0.57, { c: FASCIA });
+        ringhiera(u - L / 2, u + L / 2, 1.1, y, 1);
+        for (const q of [-1, 1]) k.at(u + (q * L) / 2, 0, 0.55, Math.PI / 2, () => ringhiera(-0.55, 0.55, 0, y, 1));
+      };
+      porta(1.6, F1, 9), balcone(1.6, 3.2, F1);
+      k.box(1.1, 1.15, 0.05, 2.2, F1 - 0.12, 1.15, { c: '#4aa898' }).box(1.1, 0.05, 0.12, 2.2, F1 + 1.02, 1.11, { c: '#4aa898' });
+      porta(-3.2, F1, 12), balcone(-3.2, 2, F1);
+      k.box(2, 1.7, 0.06, 1.9, F2 + 1.05, 0.01, { c: '#3c3e42' }).box(2, 0.08, 0.2, 1.9, F2 + 1, 0.06, { c: FASCIA }).box(0.24, 1.7, 0.12, 1.3, F2 + 1.05, 0.04, { c: GRIGIO });
+      for (const [u, y, n] of [[-0.6, 1.1, 10], [2.6, 1.1, 13], [-2.8, F2 + 1, 11]]) k.box(0.92, 1.4, 0.08, u, y, 0.02, { c: FASCIA }).box(0.74, 1.22, 0.1, u, y + 0.09, 0.03, luce(n));
+      for (const u of [-4.3, 4.3]) k.cyl(0.05, 0.05, H, u, 0, 0.08, { ...ORLO, s: 8 });
+    });
+    k.box(0.8, 2.6, 0.8, 4.6, H + 0.6, cz - 1, { c: GRIGIO2 }).box(1.1, 0.16, 1.1, 4.6, H + 3.2, cz - 1, { c: '#7a5a40' });
     muro(cx, cz, W + 0.4, D + 0.4, H + 3);
-    // finestre con le persiane; x, piano, larghezza
+    // finestre senza persiane, col cassonetto; x, piano, larghezza
     const fin = (x, y, L = 1.2, n = 0, h = 1.4) => {
-      k.box(L + 0.22, h + 0.22, 0.08, x, y - 0.11, Z0 + 0.03, { c: BIANCO }).box(L, h, 0.1, x, y, Z0 + 0.04, luce(n)).box(0.06, h, 0.14, x, y, Z0 + 0.04, { c: BIANCO }).box(L + 0.34, 0.08, 0.24, x, y - 0.18, Z0 + 0.1, { c: '#d8ccb4' });
-      for (const s of [-1, 1]) k.box(L / 2, h + 0.06, 0.06, x + s * (L * 0.75 + 0.12), y - 0.03, Z0 + 0.07, { c: '#5a3c2c', p: 2, ry: s * -0.12 });
+      k.box(L + 0.22, h + 0.22, 0.08, x, y - 0.11, Z0 + 0.03, { c: BIANCO }).box(L, h, 0.1, x, y, Z0 + 0.04, luce(n)).box(0.06, h, 0.14, x, y, Z0 + 0.04, { c: BIANCO }).box(L + 0.34, 0.08, 0.24, x, y - 0.18, Z0 + 0.1, { c: FASCIA });
+      k.box(L + 0.1, 0.2, 0.14, x, y + h, Z0 + 0.06, { c: '#c8cacc' });
     };
     // dietro la prima rampa resta la bocca di lupo della cantina; le finestre stanno dove non passano i gradini
     fin(-0.9, 1.05, 1.3, 1);
@@ -171,19 +217,28 @@ LAND.vedano = (w, k) => {
     /* La scala: pedate di pietra, pianerottolo, balcone */
     const ZS = -13.22,
       rampa = (x0, y0) => {
-        for (let i = 0; i < 19; i++) k.box(0.27, 0.3, 2.06, x0 - 0.12 - i * 0.242, y0 + i * 0.1684 - 0.13, ZS, { c: i % 2 ? '#d8ccb8' : '#cbbfaa', p: 1 });
-        for (const z of [ZS - 1, ZS + 1]) k.box(5.72, 0.24, 0.12, x0 - 2.3, y0 + 1.36, z, { c: '#b8ab96', rz: -0.6085, mid: 1 });
+        for (let i = 0; i < 19; i++) k.box(0.27, 0.3, 2.06, x0 - 0.12 - i * 0.242, y0 + i * 0.1684 - 0.13, ZS, { c: i % 2 ? '#b4b4b2' : '#a6a6a4' });
+        for (const z of [ZS - 1, ZS + 1]) k.box(5.72, 0.24, 0.12, x0 - 2.3, y0 + 1.36, z, { c: GRIGIO, rz: -0.6085, mid: 1 });
         // corrimano sul lato del cortile
-        for (let i = 0; i < 10; i++) k.box(0.035, 1, 0.035, x0 - 0.3 - i * 0.46, y0 + 0.3 + i * 0.32, ZS + 1.03, FERRO);
-        k.box(5.5, 0.07, 0.08, x0 - 2.35, y0 + 2.82, ZS + 1.03, { ...FERRO, rz: -0.6085, mid: 1 });
+        for (let i = 0; i < 28; i++) k.box(0.022, 1, 0.022, x0 - 0.2 - i * 0.165, y0 + 0.23 + i * 0.1148, ZS + 1.03, ACCIAIO);
+        k.box(5.5, 0.07, 0.08, x0 - 2.35, y0 + 2.82, ZS + 1.03, { ...ACCIAIO, rz: -0.6085, mid: 1 });
       };
     rampa(8.2, 0);
     rampa(1.4, F1);
-    k.box(2.3, 0.2, 2.1, 2.5, F1 - 0.18, ZS, { c: '#cbbfaa', p: 1 }).box(4.5, 0.2, 2.1, -5.4, F2 - 0.18, ZS, { c: '#cbbfaa', p: 1 });
+    k.box(2.3, 0.2, 2.1, 2.5, F1 - 0.18, ZS, { c: GRIGIO }).box(4.5, 0.2, 2.1, -5.4, F2 - 0.18, ZS, { c: GRIGIO });
     ringhiera(3.6, 1.4, ZS + 1.03, F1, 1);
-    ringhiera(-7.6, -3.2, ZS + 1.03, F2, 1);
+    ringhiera(-5.4, -3.2, ZS + 1.03, F2, 1);
+    // la loggia: parapetto pieno in cima e, sotto, quella del primo piano coi panni stesi
+    k.box(4, 0.2, 2.1, -5.65, F1 - 0.18, ZS, { c: GRIGIO });
+    for (const y of [F1, F2]) k.box(2.25, 1.05, 0.16, -6.5, y - 0.1, ZS + 1, { c: GRIGIO }).box(2.3, 0.06, 0.24, -6.5, y + 0.95, ZS + 1, { c: FASCIA });
+    ringhiera(-5.4, -3.7, ZS + 1.03, F1, 1);
+    k.at(-3.68, 0, ZS, 1.57, () => ringhiera(-1, 1, 0, F1, 1));
+    k.at(-7.62, 0, ZS, 1.57, () => ringhiera(-1, 1, 0, F1, 1));
+    for (const [i, c] of ['#f2ead8', '#3f6aa8', '#e8b040', '#f4f0ea'].entries()) k.box(0.3, 0.5, 0.03, -5.1 + i * 0.36, F1 + 0.5, ZS + 1.1, { c });
+    // i pilastri salgono fino al tetto, che ha due falde sue
+    for (const x of [-7.45, -6.3, -3.35, 1.55, 3.5]) k.box(0.34, 10.75 - Math.abs(x + 1.95) * 0.32, 0.34, x, 0, ZS + 0.98, { c: GRIGIO });
+    falde(k, -1.95, 6.5, 11, 2.08, Z0 + 0.02, ZS + 2.1, 0.85);
     k.at(-7.62, 0, ZS, 1.57, () => ringhiera(-1, 1, 0, F2, 1));
-    for (const [x, y] of [[3.4, F1], [1.6, F1], [-3.4, F2], [-7.4, F2]]) k.box(0.24, y - 0.1, 0.24, x, 0, ZS + 0.86, { c: '#d9cdb8' });
     // vasi sul balcone, la bici appoggiata sotto la scala, l'aiuola sotto il balcone
     for (const [x, c] of [[-3.7, '#e0463a'], [-7.2, '#f0a0b8']]) {
       k.cyl(0.2, 0.15, 0.3, x, F2, ZS + 0.74, { c: '#b0603f', s: 14 });
@@ -193,20 +248,24 @@ LAND.vedano = (w, k) => {
     // il fianco verso il giardino, e la luce sotto il balcone
     k.box(0.2, 0.2, 0.2, -4.2, 2.75, Z0 + 0.16, { c: '#ffd890', e: w.Z.day ? 0.2 : 1.6 });
 
-    /* Il box, con la serranda alzata e l'auto dentro */
+    /* La tettoia delle auto: pilastri grigi, travi chiare, copertura bassa con l'orlo scuro */
     k.at(-10.7, 0, -11.3, 0, () => {
       const [B, T, A] = [5, 6.4, 3];
       k.box(B, 0.04, T, 0, 0, -T / 2, { c: '#8a8680', p: 9, ao: 0 });
-      for (const s of [-1, 1]) k.box(0.24, A, T, s * (B / 2 - 0.12), 0, -T / 2, { c: '#ddcdae', ao: 0.2 });
-      k.box(B, A, 0.24, 0, 0, -T + 0.12, { c: '#ddcdae' }).box(B, 0.5, 0.3, 0, A - 0.5, -0.12, { c: '#ddcdae' }).box(B + 0.6, 0.22, T + 0.6, 0, A, -T / 2, { c: '#8a5a44' }).box(B + 0.7, 0.1, T + 0.7, 0, A + 0.2, -T / 2, { c: '#6a4434' });
-      for (let i = 0; i < 4; i++) k.box(B - 0.5, 0.13, 0.1, 0, A - 0.62 - i * 0.005 + i * 0.0, -0.3 - i * 0.16, { c: i % 2 ? '#c8ccd0' : '#aeb4ba', p: 4 });
-      k.box(1.6, 0.06, 0.16, 0, A - 0.36, -3, { c: '#fff4dc', e: 2.2 });
+      k.box(B, A - 0.1, 0.24, 0, 0, -T + 0.12, { c: GRIGIO, ao: 0.2 });
+      for (const s of [-1, 1]) {
+        for (const z of [-0.2, -T / 2]) k.box(0.34, A - 0.1, 0.34, s * (B / 2 - 0.17), 0, z, { c: GRIGIO });
+        k.box(0.2, 1, T - 0.4, s * (B / 2 - 0.12), 0, -T / 2, { c: GRIGIO2 }).box(0.2, 0.3, T + 1.6, s * (B / 2 - 0.17), A - 0.12, -T / 2 + 0.6, { c: ABETE, p: 2 });
+      }
+      for (let i = 0; i < 9; i++) k.box(B + 0.9, 0.16, 0.12, 0, A + 0.16, -T + 0.2 + i * 0.96, { c: ABETE, p: 2 });
+      k.box(B + 1, 0.06, T + 1.8, 0, A + 0.32, -T / 2 + 0.7, { c: ABETE, p: 2 }).box(B + 1.2, 0.26, T + 2, 0, A + 0.36, -T / 2 + 0.7, ORLO);
+      k.box(1.6, 0.06, 0.16, 0, A + 0.08, -3, { c: '#fff4dc', e: 2.2 });
       // in fondo: scaffale, attrezzi, gomme da neve
       k.box(3.2, 0.06, 0.5, 0, 1.3, -T + 0.5, { c: LEGNO, p: 2 }).box(3.2, 0.06, 0.5, 0, 1.9, -T + 0.5, { c: LEGNO, p: 2 });
       for (let i = 0; i < 8; i++) k.box(0.28, 0.2 + cas(i) * 0.2, 0.3, -1.4 + i * 0.4, i % 2 ? 1.36 : 1.96, -T + 0.5, { c: ['#3a78b8', '#d8a03a', '#b83a2c', '#6a8a5a'][i % 4] });
       for (let i = 0; i < 4; i++) k.tor(0.28, 0.12, 1.95, 0.14 + i * 0.25, -T + 1, { c: '#1f1e22', rx: 1.57, s: 18 });
       k.at(0, 0.03, -2.5, 0, () => utilitaria(k), 0, 0, 1.08);
-      insegna(w, k, 0, A - 0.22, 0.06, 0.9, 0.26, 'Passo carraio', { sfondo: '#fbf6ea', c: '#a8323a', telaio: '#a8323a' });
+      
     });
     muro(-10.7, -14.5, 5.6, 7, 3.4);
     for (const s of [-1, 1]) for (const z of [-3, -8]) aiuolaVerde(k, s > 0 ? 10.4 : -13.6, z, s);
@@ -216,6 +275,11 @@ LAND.vedano = (w, k) => {
       for (let i = 0; i < 7; i++) k.sph(0.62, Math.sin(i * 2.4) * 0.62, 2.15 + (i % 3) * 0.42, Math.cos(i * 2.4) * 0.62, { c: i % 2 ? '#6f8a3a' : '#8a9440', p: 5, s: 10 });
       for (let i = 0; i < 9; i++) k.sph(0.1, Math.sin(i * 1.9) * 1.1, 1.8 + (i % 4) * 0.36, Math.cos(i * 1.9) * 1.1, { c: '#f08a28', s: 8, e: 0.12 });
     });
+  });
+  // la telecamera resta sotto il tetto della scala
+  w.tetti.push((x, z, y) => {
+    const [a, b] = RIKI.a(x, z);
+    return b < -10.9 && b > Z0 - 0.4 && Math.abs(a + 1.95) < 6.6 && y > 10.4 - Math.abs(a + 1.95) * 0.32 && y < 11.6;
   });
   const pr = (x, z, r) => w.prop(...mondo(x, z), r);
   pr(-12.4, -4.3, 0.6);
