@@ -50,7 +50,7 @@ function auto(k, c, c2 = '#e8e4dc') {
 const gomme = (k, x, z, n = 4) => {
   for (let i = 0; i < n; i++) k.tor(0.36, 0.15, x + (i % 2) * 0.05, 0.15 + i * 0.27, z, { c: i % 2 ? '#26252a' : '#1f1e22', rx: 1.57, s: 18 });
 };
-const fumo = (w, x, y, z) =>
+export const fumo = (w, x, y, z) =>
   w.anims.push(d => {
     if (w.fx && d > 0 && Math.random() < d * 5) w.fx.emit(x, y, z, '#5c5462', { n: 1, sp: 0.15, up: 0.9, life: 3.4, size: 0.55, g: -0.12, spread: 0.12 });
   });

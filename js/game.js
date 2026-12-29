@@ -617,6 +617,11 @@ export const G = (window.ETERNA = {
   indossato(i, o) {
     if (i.slot === 'arma') this.reskin();
     if ([i.id, o?.id].some(k => k === ASCIA || k === GIACCA || k === CAPPELLINO || k === MARSUPIO)) this.rivesti();
+    this.valori();
+    snd.sfx('pick');
+  },
+  // i massimi di tutta la squadra, quando cambia quello che si ha addosso
+  valori() {
     this.P.max = this.stats().hp;
     this.P.hp = Math.min(this.P.hp, this.P.max);
     for (const c of this.compagni()) {
@@ -624,7 +629,6 @@ export const G = (window.ETERNA = {
       c.hp = Math.min(c.hp, c.max);
     }
     UI.dirty = 1;
-    snd.sfx('pick');
   },
   // un'arma appena forgiata: si vede addosso, e i valori cambiano subito
   forgiata(h) {

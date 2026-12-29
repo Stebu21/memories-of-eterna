@@ -154,7 +154,21 @@ export const ASCIA = 'ascia_pasq';
 // il cappellino e il marsupio di Antonello: posti a parte, si portano insieme a tutto il resto
 export const CAPPELLINO = 'cappellino_an',
   MARSUPIO = 'marsupio_an';
-export const POSTO = { arma: 'Tempra delle armi', armatura: 'Armatura', amuleto: 'Amuleto', testa: 'Cappello', vita: 'Alla vita' };
+// le scarpe del calzolaio di Castiglione
+export const SCARPE = 'scarpe_cal';
+// il lavoro del calzolaio: ogni punto rinforza tutte le voci del pezzo, partendo da com'era in origine
+export const finituraMassima = lvl => Math.min(5, 1 + Math.floor(lvl / 3));
+export function rifinisci(i, n) {
+  i.base ||= Object.fromEntries(['name', 'val', 'arm', 'crit', 'hp', 'abil', 'vig'].filter(k => i[k]).map(k => [k, i[k]]));
+  i.cal = n;
+  for (const k in i.base) i[k] = k === 'name' ? `${i.base.name} +${n}` : Math.ceil(i.base[k] * (1 + 0.06 * n));
+}
+// un pezzo rifatto da chi l'ha dato si tiene i punti del calzolaio
+export function rifatto(i, g) {
+  Object.assign(i, g, { base: null });
+  if (i.cal) rifinisci(i, i.cal);
+}
+export const POSTO = { arma: 'Tempra delle armi', armatura: 'Armatura', amuleto: 'Amuleto', testa: 'Cappello', vita: 'Alla vita', piedi: 'Ai piedi' };
 export const money = m => `${Math.max(0, Math.round(m)).toLocaleString('it-IT')} oro`;
 
 /* ---------- Scorte e ricordi ---------- */

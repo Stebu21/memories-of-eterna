@@ -122,6 +122,7 @@ Each hero has a weapon of their own, improved step by step at the armourers: fiv
 - **Someone at the café**: a man in a black leather jacket sits outside Caffè Lucioni, in Castiglione. He says two words and is always a match for the party that talks to him, at any point of the story. Beat him and everyone gets to wear the jacket, visibly.
 - **Pasq's workshop**: in the courtyard of his house, in Castiglione, Pasq paints and carves. On the wall hangs an axe with a carved walnut handle and two brass cats on the blade: with him in the party you can take it, everyone hits harder and he wields it. He sharpens it again as the party grows.
 - **The other table**: Antonello, red cap, bum bag and a cigarette always lit, wants a Coca-Cola and knows everyone's birthday. Gianna, inside, only has Pepsi. Bringing him one starts a fight; his cap and bum bag are then worn, visibly, by the whole party, together with everything else.
+- **The cobbler**: a small shop to the left of the pharmacy, in Castiglione. He hands out a pair of resoled shoes and strengthens whatever the party is wearing, further at higher levels. Ask him for the bill and he says "No, no, no, figurati": it is always free.
 - **Light and air**: water that mirrors the sky and glitters under the sun, wet shores with foam, cloud shadows drifting over the fields, sun shafts, contact shadows, low haze in the valleys. All of it scales down with the graphics quality.
 - **Eight places**: Varese, Vedano Olona, Castiglione Olona, Jerago, Gallarate, Samarate, the Sacro Monte and Daverio, plus the campfire, the church and the lake.
 - **An open province**: the towns are joined by about 600 × 580 m of countryside to cross on foot, with the roads, the Olona and its bridges, the Lake of Varese, fields, heath and chestnut woods. The cart still works for those in a hurry. Eight places to discover, letters to deliver, a race, chests, shrines, travellers, roaming enemies and a boar who crowned himself.
@@ -151,7 +152,7 @@ js/provincia.js the open countryside between the towns; js/campagna.js what happ
 js/cavalcature.js  mounts and vehicles
 js/aggiorna.js  automatic updates that keep the game in progress
 js/villa.js     the park of Villa Morotti and the party decorations
-js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the front of the university, Sofia's home; js/pasq.js the pharmacy, Pasq's semi-detached house, his white Polo, his workshop and the axe; js/riki.js Riki's house, outside and inside
+js/paesi.js     Gallarate, the workshop, Smoke One, the house in Vedano; js/ritrovi.js the café, the front of the university, Sofia's home; js/calzolaio.js the cobbler's shop and his work; js/pasq.js the pharmacy, Pasq's semi-detached house, his white Polo, his workshop and the axe; js/riki.js Riki's house, outside and inside
 js/borgo.js     the old borgo of Castiglione and its festival; js/ateneo.js the university from the inside, with the Laboratorio Rosso
 js/persona.js   people: skinned bodies, recorded moves, faces, springs for hair and cloth
 js/bestie.js    creatures, bosses, mounts and pets; js/models.js, js/creature.js the modelling kit, weapons and props
