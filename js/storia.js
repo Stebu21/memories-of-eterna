@@ -771,6 +771,7 @@ export const STORY = {
     }
     // dietro il bancone: le si parla da davanti
     if (['caffe_gianna', 'ateneo_portinaio'].includes(id)) G.inter[G.inter.length - 1].r = 3.7;
+    if (id === 'caffe_gianna') e.posa = [0, 1.75, 1.5];
     return e;
   },
   segna(e, q) {

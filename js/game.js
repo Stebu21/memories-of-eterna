@@ -1595,6 +1595,8 @@ export const G = (window.ETERNA = {
           a = e.yaw + (e.lato || 0.46),
           Rg = drago ? 11 : camion ? 7 * s : 2.25 * Math.max(1, s * 1.05);
         V.set(e.p.x + Math.sin(a) * Rg, e.p.y + h + 0.1, e.p.z + Math.cos(a) * Rg);
+        // chi sta dietro un bancone ha un'inquadratura sua, sopra a quello che c'è appoggiato
+        if (e.posa) V.set(e.p.x + e.posa[0], e.p.y + e.posa[1], e.p.z + e.posa[2]);
         V.y = Math.max(V.y, this.world.height(V.x, V.z) + 0.5);
         V2.set(e.p.x, e.p.y + h - 0.14, e.p.z);
       } else {
