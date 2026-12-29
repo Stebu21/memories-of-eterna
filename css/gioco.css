@@ -118,6 +118,7 @@ body.touch:has(.hud:not(.off)):not(:has(.scr,.pc,.term,.end,.title,.cine)) #joy{
 .ic.pz{background:#2a1a16;box-shadow:inset 0 0 0 2px var(--c),0 0 12px -2px var(--c)}.ic.pz svg{stroke:var(--c)}
 .tro{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid #8a6a3466}
 .tro>div>b{display:block;font-size:18px;line-height:1.2}.tro small{display:block;color:#5a4630;font-size:15px}.tro em{font-style:normal;font-weight:700;color:#2f5a22;white-space:nowrap}
+.tro small strong{color:#2f5a22;white-space:nowrap;margin-right:6px}
 .tro kbd{font:700 12px var(--t);background:#8e2f1e;color:#fbeccb;padding:1px 7px;border-radius:3px;vertical-align:2px}
 .tro.ora,.tro.fatto{background:#fff3cf8c;box-shadow:inset 4px 0 0 #2f6a22;padding-left:12px;padding-right:10px}
 .vs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:16px}.vs .piu{color:#23631a}.vs .meno{color:#96240f}

@@ -771,7 +771,7 @@ export const UI = {
               L = S.inv.filter(i => i.slot === k).sort((x, y) => pregio(y) - pregio(x));
             // cappello e marsupio: il posto compare quando c'e' che cosa metterci
             if (!e && !L.length && !['arma', 'armatura', 'amuleto'].includes(k)) return '';
-            return `<section class="po"><h3>${POSTO[k]}</h3>${e ? `<article class="tro ora" style="--c:${RAR[e.rar][1]}">${this.pezzo(e)}<div><b>${esc(e.name)}</b><small>${RAR[e.rar][0]}, ${esc(statLine(e))}</small></div><em>✓ Indossato</em></article>` : `<p class="muted">Non indossate niente.</p>`}${L.map(i => {
+            return `<section class="po"><h3>${POSTO[k]}</h3>${e ? `<article class="tro ora" style="--c:${RAR[e.rar][1]}">${this.pezzo(e)}<div><b>${esc(e.name)}</b><small><strong>✓ Indossato</strong> ${RAR[e.rar][0]}, ${esc(statLine(e))}</small></div><button class="btn s" data-tg="${k}" aria-label="Togli ${esc(e.name)}">Togli</button></article>` : `<p class="muted">Non indossate niente.</p>`}${L.map(i => {
               const su = pregio(i) > pregio(e);
               return `<article class="tro" style="--c:${RAR[i.rar][1]}">${this.pezzo(i)}<div><b>${esc(i.name)}${i.nuovo ? ' <kbd>Nuovo</kbd>' : ''}</b>${this.cambi(i)}</div><button class="btn s ${su ? 'on' : ''}" data-eq="${S.inv.indexOf(i)}">Indossa</button></article>`;
             }).join('')}</section>`;
@@ -789,6 +789,10 @@ export const UI = {
         });
         this.on(b, 'og', k => {
           G.oggetto(k);
+          this.panel(id);
+        });
+        this.on(b, 'tg', k => {
+          G.togli(k);
           this.panel(id);
         });
         this.on(b, 'eq', n => {
