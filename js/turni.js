@@ -1109,7 +1109,7 @@ async function turnoCapo(B, a) {
   }
   // un turno si' e uno no il colpo semplice, poi la sua sequenza
   if ((a.pi = (a.pi || 0) + 1) % 2) {
-    await mossa(B, a, '', { b: 'uno', m: 1.05 }, copre(B, bersaglio(B)));
+    await mossa(B, a, D.grida ? uno(D.grida) : '', { b: 'uno', m: 1.05 }, copre(B, bersaglio(B)));
     return risposte(B, a);
   }
   const pat = D.pats?.[a.ph || 0] || D.pat;

@@ -3,7 +3,7 @@ import { THREE, TAU, clamp, damp, dampAng, angDiff, dist2, lerp, altezza, altezz
 import { U, Post, Particles, ringMat, slashMat, glow } from './gfx.js';
 import { World, ZONES, PROPS } from './world.js';
 import { build, Kit, PERSONE } from './models.js';
-import { HEROES, FOES, genItem, money, RAR, POSTO, pregio } from './data.js';
+import { GIACCA, HEROES, FOES, genItem, money, RAR, POSTO, pregio } from './data.js';
 import { aspetto, dote, grado } from './armi.js';
 import { abbandona, camera as camBattaglia, intesa, passo, scontro } from './turni.js';
 import { gattiSu, togli } from './gatti.js';
@@ -369,6 +369,8 @@ export const G = (window.ETERNA = {
     const o = { ...HEROES[h].look },
       w = this.S?.eq?.arma;
     if (w?.rar > 1) o.wg = RAR[w.rar][1];
+    // la giacca di pelle di Hey Mama si vede: chi la porta ha un modello suo
+    if (this.S?.eq?.armatura?.id === GIACCA) o.mod = 'giacca_' + o.mod;
     return Object.assign(o, aspetto(h, this.S ? grado(this.S, h) : 0));
   },
   // l'amico scelto all'inizio, che parte con Ste; gli altri si ritrovano per strada
@@ -596,6 +598,7 @@ export const G = (window.ETERNA = {
     delete i.nuovo;
     S.eq[i.slot] = i;
     if (i.slot === 'arma') this.reskin();
+    if (i.id === GIACCA || o?.id === GIACCA) this.rivesti();
     this.P.max = this.stats().hp;
     this.P.hp = Math.min(this.P.hp, this.P.max);
     for (const c of this.compagni()) {
@@ -620,6 +623,13 @@ export const G = (window.ETERNA = {
     e.rig = build(this.look3d(h));
     this.scene.add(e.rig.group);
     UI.dirty = 1;
+  },
+  // tutta la squadra si cambia: prima si aspettano i modelli, cosi' nessuno sparisce
+  async rivesti() {
+    const S = this.S;
+    await PERSONE.pronti?.(S.party.map(h => this.look3d(h).mod));
+    if (S !== this.S || this.B || this.festa) return;
+    for (const e of [this.P, ...this.compagni()]) if (e?.rig?.o.mod !== this.look3d(e.h).mod) this.forgiata(e.h);
   },
   reskin() {
     const P = this.P;
@@ -738,8 +748,8 @@ export const G = (window.ETERNA = {
     this.frame(0.016);
     if (!o.scena) this.save(true);
     // prima di aprire il sipario devono esserci tutti: chi e' in zona e chi puo' entrare in squadra
-    PERSONE.sgombera?.(S.party.map(h => HEROES[h].look.mod));
-    PERSONE.pronti?.(S.party.map(h => HEROES[h].look.mod));
+    PERSONE.sgombera?.(S.party.flatMap(h => [HEROES[h].look.mod, this.look3d(h).mod]));
+    PERSONE.pronti?.(S.party.map(h => this.look3d(h).mod));
     await PERSONE.attesa?.();
     await UI.loading(Z, false);
     this.mode = 'play';

@@ -19,6 +19,9 @@ NEMICI=dict(
  cavaliere_nero=dict(coat='#2c1b48',trim='#a86ae0',metal='#3a4058',hat='cimiero',cape='#4a2078',visiera='#d08aff',pennacchio='#8a3ad8',corna=1,hair='#201814'),
  eterna_rossa=dict(coat='#8a1a30',trim='#ffd86a',fem=1,hair='#f4ecff',hs='lunghi',skin='#ecd2da',eyes='#7fe0ff',hat='strega',cape='#3a0c1e'))
 K.update(NEMICI); K['ombra']=dict(K.get('ombra',{}),coat='#120e1e',trim='#8a3aff')
+# Hey Mama: seduto fuori dal Caffe' Lucioni
+E.update(hey_mama=.30); P.update(hey_mama=.56); Mu.update(hey_mama=.80); A_.update(hey_mama=-.55)
+TIPI.update(hey_mama=dict(tipo='chiodo',alte=1.45,boots='#1d1c21',pants='#25242a',camicia='#f6f4ee'))
 E.update(bandito=.06); P.update(bandito=.56,cavaliere=.55,cavaliere_nero=.55,eterna_rossa=.36); Mu.update(bandito=.88,cavaliere=.8,cavaliere_nero=.9); A_.update(cavaliere=.2,cavaliere_nero=.4,eterna_rossa=.6)
 TIPI.update(bandito=dict(man=.62,gilet='#3a2a1e',alte=1.0,cinta='#7a2a24',cintura=1),cavaliere=dict(tipo='armatura'),cavaliere_nero=dict(tipo='armatura',capeL=10.5),eterna_rossa=dict(tipo='sera',lung=8.6,gemma='#85e1ff',oro=1,hatc='#5a1024'))
 def ombra_(A,o,C):
@@ -28,9 +31,10 @@ def ombra_(A,o,C):
     ns=dict(vars(costumi)); exec(t,ns); return ns['ste'](A,o,C)
 def hx(h): return '#'+''.join(x*2 for x in h[1:]) if len(h)==4 else h
 def rnd(n): return np.random.default_rng(zlib.crc32(n.encode()))
-HT=dict(bandito=1.84,cavaliere=1.93,cavaliere_nero=1.96,eterna_rossa=1.93,giuseppe=1.76,simo=1.77,sara=1.66,laura=1.58,martina=1.83,alessia=1.66,anziano=1.70,nonna=1.58,gianna=1.63,carluccio=1.75,sagrestano=1.72,cid=1.80,piera=1.66,sergio=1.80,bambino=1.24,bimba=1.16,bimba2=1.20,edo=.80,guardia=1.92,armaiolo=1.88,eterna=1.92,garzone=1.72,allievo=1.74,zia=1.64,cinzia=1.66,mario=1.67)
+HT=dict(bandito=1.84,cavaliere=1.93,cavaliere_nero=1.96,eterna_rossa=1.93,giuseppe=1.76,simo=1.77,sara=1.66,laura=1.58,martina=1.83,alessia=1.66,anziano=1.70,nonna=1.58,gianna=1.63,carluccio=1.75,sagrestano=1.72,cid=1.80,piera=1.66,sergio=1.80,bambino=1.24,bimba=1.16,bimba2=1.20,edo=.80,guardia=1.92,armaiolo=1.88,eterna=1.92,garzone=1.72,allievo=1.74,zia=1.64,cinzia=1.66,mario=1.67,hey_mama=1.67)
 def scheda(n):
     """parametri per monta()"""
+    if n.startswith('giacca_'): d=json.loads(json.dumps(V_[n[7:]])); d['fn']=abiti.giacca(n[7:]); d['fine']=1; return d
     fe=n.startswith('festa_') or n in('sposo','sposa')
     base={'sposo':'ste','sposa':'sofia'}.get(n,n[6:] if fe else n); l={k:(hx(v) if isinstance(v,str) and v[:1]=='#' else v) for k,v in K[n].items()}; g=rnd(base)
     if base in V_:
@@ -62,6 +66,8 @@ def scheda(n):
     hs={'sergio':'indietro','piera':'ricci'}.get(base,hs); o['taglio']=hs if 'taglio' in o else o.get('taglio')
     if f: o['lunghezza']={'lunghi':3.2,'lisci':3.6,'mossi':2.9,'treccia':2.0}.get(hs,2.4); o['riga']=float(g.uniform(-.25,.25))
     if hs=='chierica': o['chierica']=1
+    if hs=='calvo': o.update(taglio=None,nuca=None)
+    if base=='hey_mama': o.update(sopr='#2a1f1a',sopr_s=.085,sopr_arco=.08,barba=.45,barba_c='#4a3a34'); det.update({'head/head-square':.35,'chin/chin-width-incr':.3,'mouth/mouth-angles-up':.35,'neck/neck-scale-horiz-incr':.3})
     if base=='giuseppe': o.update(sopr='#5c5650',sopr_s=.07); det.update({'mouth/mouth-angles-up':.8})
     if base=='sergio': o.update(sopr='#a8a296',sopr_s=.05); gl=dict(col='#c4beb2',tondi=1,g=.018,r=.315)
     robusto={'torso/torso-scale-horiz-incr':.55,'torso/torso-scale-depth-incr':.6,'torso/torso-vshape-decr':.5,'stomach/stomach-tone-decr':.8,'hip/hip-scale-horiz-incr':.5,'hip/hip-scale-depth-incr':.4,'armslegs/*-upperarm-fat-incr':.6,'armslegs/*-upperleg-fat-incr':.4,'neck/neck-scale-horiz-incr':.35,'cheek/*-cheek-volume-incr':.7,'head/head-fat-incr':.7}
@@ -90,7 +96,7 @@ def scheda(n):
     return dict(sesso='female' if f else 'male',eta=eta,ht=HT.get(base,(1.70 if f else 1.81)+no(.025)),alt=A_.get(base,no(.15)),corpo=corpo,stile=st,o=o,fn=abiti.donna if f else abiti.uomo)
 scuro_,chiaro_=abiti.scuro,abiti.chiaro
 def fai(n,out='gioco',mostra_=1):
-    d=scheda(n); fn=d.pop('fn'); fine=d.pop('fine',0) or n.endswith('laura'); ht=d.pop('ht',None); d['rid']=.8 if fine else .5; NT=1024 if fine else 512
+    d=scheda(n); fn=d.pop('fn'); fine=d.pop('fine',0) or n.endswith('laura') or n=='hey_mama'; ht=d.pop('ht',None); d['rid']=.8 if fine else .5; NT=1024 if fine else 512
     pz,C,V,e=monta(n,d,fn,NT=NT,verb=0)
     if mostra_: mostra(n,pz)
     esporta(n,pz,C,V,e,out,tav=(1024,1024) if fine else (512,512),q_webp=84,k_=ht/(max(float(p['P'][:,1].max()) for p in pz if p['gr']=='testa')/10+.05) if ht else 1.,tinta=None if fine else [d['o']['ab']['coat'],d['o']['capelli']]); a=float(V[c.gruppo(V,'body')][:,1].max()/10); return a

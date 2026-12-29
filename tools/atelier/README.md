@@ -30,6 +30,7 @@ Place these downloads next to the scripts (they are ignored by git):
 
 ```sh
 ./people.sh giuseppe laura        # townsfolk, foes, party outfits
+./people.sh giacca_ste            # a hero in Hey Mama's leather jacket
 ./heroes.sh sofia vero            # heroes
 ./creatures.sh                    # lists the creature names
 ./creatures.sh drago spugna       # sculpts them

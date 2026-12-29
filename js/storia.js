@@ -24,6 +24,7 @@ import { atrio, entraLab, laboratorio } from './ateneo.js';
 import { borgo, borgoTick, entraBorgo, festaFinita, obiettivoBorgo, discesa } from './borgo.js';
 import { aperta, crepa, daRaccontare, diarioDopo, dopoTitoli, obiettivoDopo } from './dopo.js';
 import { duello, sulLago } from './ambra.js';
+import { heyMama } from './heymama.js';
 import * as snd from './audio.js';
 
 const S = () => G.S,
@@ -55,7 +56,7 @@ const FUORI = {
   casa_ste: ['vedano', [20, 22.5, -2.4], 'Esci in giardino', 4.9, 2],
   casa_riki: ['vedano', RIKI.fuori, 'Esci sul balcone', [-8.7, 5.8], 1.5],
   casa_sofy: ['samarate', [20, 22.5, -2.4], 'Esci in giardino', 5, 2],
-  caffe: ['castiglione', [-18.4, -19.2, 0.77], 'Esci in piazza', 5, 2],
+  caffe: ['castiglione', [-16.7, -17.4, 0.77], 'Esci in piazza', 5, 2],
   casa_pasq: ['castiglione', [-23.2, -12.6, 1], 'Esci in piazza', 5, 2],
   ateneo: ['varese', [13.4, 61, -1.57], 'Esci in piazzale', 6, 2.2],
   lab_rosso: ['ateneo', [-5.6, -1.6, 0.8], 'Scendi nell’atrio', 5.8, 2],
@@ -102,7 +103,7 @@ const PAESI = {
     ['caffe_elena', 'elena', 'Elena', -3.4, 1.4, 0.9, 0, 'bottega'],
   ],
   castiglione: [
-    ['armaiolo_pasq', 'armaiolo', 'Apprendista di Pasq', -20, -14, 0.96, 0, 'armi'],
+    ['armaiolo_pasq', 'armaiolo', 'Apprendista di Pasq', -25, -6.5, 1.35, 0, 'armi'],
     ['castiglione_palazzo', 'castellano', 'Custode del Palazzo', -14, -13, 0.8],
     ['castiglione_pittore', 'pittore', 'Pittore', -18, 3, 1.4, 'castiglione_spettri'],
     ['castiglione_dama', 'dama', 'Dama', 12, 15, -2.4, 'castiglione_reliquia'],
@@ -385,7 +386,7 @@ export const STORY = {
   actor(w) {
     if (!w) return null;
     if (G.talkE?.n === w) return G.talkE;
-    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte', 'L’Ora Buca', 'L’Ora di Punta', 'L’Ora Legale', 'Il Lunedì', 'Il Drago Antico', 'Il Conto', 'Il Trasloco', 'Il Bouquet'].includes(w) && this.boss) return this.boss;
+    if (['???', 'Eterna', 'Cavaliere Senza Tempo', 'Drago d’Acciaio', 'Bisonte', 'L’Ora Buca', 'L’Ora di Punta', 'L’Ora Legale', 'Il Lunedì', 'Il Drago Antico', 'Il Conto', 'Il Trasloco', 'Il Bouquet', 'Hey Mama'].includes(w) && this.boss) return this.boss;
     const h = chiE(w);
     if (h && G.P?.h === h) return G.P;
     return G.ents.find(e => (h ? e.h === h || e.id === h : e.n === w) && e.team === 0) || null;
@@ -457,6 +458,7 @@ export const STORY = {
     if (id === 'castiglione') G.thing(null, W.S.casa_pasq[0], W.S.casa_pasq[1], { m: new THREE.Object3D(), r: 2.7, label: 'Entra da Pasq e Laura', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('casa_pasq')) });
     if (id === 'varese') G.thing(null, 12.4, 61, { m: new THREE.Object3D(), r: 3.4, label: 'Entra all’Università', glow: '#8ad0a8', gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('ateneo')) });
     if (id === 'castiglione') discesa(W);
+    if (id === 'castiglione') heyMama(this);
     // chi parte per Jerago lascia la festa a dopo
     if (id === 'jerago' && !f.arte_ok) f.arte_dopo = 1;
     if (id === 'castiglione' && !f.pasq_join) this.amico('castiglione_pasq_npc', 'pasq', 7, -14, -0.1);

@@ -34,13 +34,78 @@ def fiocco(A,o,C,col,y=None):
 def ab_(o): return o['ab'].get('plastron')
 def baveri(A,o,C,m,apre=.10,sale=.42,largo=.44,off=.31,da=-.6):
     pe=C.J['spine_03'][1]; A.guscio(lambda q:np.where((q['A']>.35)|(q['z']<.22),-9,mn(q['y']-(pe+da),np.abs(q['x'])-(apre+sale*np.clip((q['y']-pe-da)/2.8,0,1)),(apre+.12+(sale+largo+(.16 if ab_(o) else 0))*np.clip((q['y']-pe-da)/2.6,0,1))-np.abs(q['x'])+.10,girocollo(C,.98)(q))),off,m,lisci=4,sub=1)
+def lacci(A,C):
+    """occhielli e lacci degli anfibi"""
+    import capelli; T_=capelli.BVHTree.FromPolygons(C.V.tolist(),C.TB.tolist()); Ve=capelli.Vector
+    for lt in 'lr':
+        fo,ba,ca=C.J['foot_'+lt],C.J['ball_'+lt],C.J['calf_'+lt]; su=fo+(ca-fo)*.30; x0=lambda t:fo[0]+(ba[0]-fo[0])*np.clip(t,0,1); G=[]
+        for t in np.linspace(.70,-1.,7):
+            if t>0: b=np.array([x0(t),fo[1]*(1-t)+ba[1]*t-.1,fo[2]+(ba[2]-fo[2])*t]); d=np.array([0,.55+.45*t,1.-.75*t])
+            else: b=fo+(su-fo)*-t; d=np.array([(ba-fo)[0]*.25,.45*(1+t),1.])
+            d=d/np.linalg.norm(d); h=T_.ray_cast(Ve(b+d*3),Ve(-d),4)
+            if h[0] is None: continue
+            G.append((np.array(h[0]),d,'ball_'+lt if t>.7 else 'foot_'+lt if t>-.35 else 'calf_'+lt))
+        lc=dict(col='#4a4248',pieghe=0); oc=dict(ORO,col='#d8c8a0')
+        for i,(p,d,o_) in enumerate(G):
+            l_=np.array([.17,0,0])
+            for k in(-1,1): A.solido(0,p+d*.165+l_*k*1.15,(.034,.034,.03),oc,asse=d,n=4,esp=.9,osso=o_)
+            if i<len(G)-1: q_,e_,_=G[i+1]; A.tubo([p+d*.18+l_,(p+q_)/2+(d+e_)*.12,q_+e_*.18-l_],.024,lc,lati=4,W=ossa(o_)); A.tubo([p+d*.18-l_,(p+q_)/2+(d+e_)*.125,q_+e_*.18+l_],.024,lc,lati=4,W=ossa(o_))
+        p,d,o_=G[-1]
+        for k in(-1,1): A.tubo([p+d*.22,p+d*.27+[.15*k,.10,0],p+d*.24+[.25*k,-.02,0],p+d*.22+[.04*k,-.02,0]],.024,lc,lati=4,W=ossa(o_)); A.tubo([p+d*.22,p+d*.25+[.08*k,-.14,0],p+d*.22+[.12*k,-.28,0]],.022,lc,lati=4,W=ossa(o_))
+def giubbotto(A,o,C,v,col,pe,nero='#26262d',tee='#f6f4ee',orlo=-.42,man=1.90,sotto=-.40):
+    # maglietta e chiodo aperto: bavero largo, cerniere, spalline con le borchie
+    g=lambda C,r,giu=1.1: lambda q: np.where(q['y']>C.J['neck_01'][1]-np.where(q['z']<C.J['neck_01'][2]-.25,.62,giu),np.hypot(q['x'],(q['z']-C.J['neck_01'][2]+.25)*np.where(q['z']<C.J['neck_01'][2]-.25,2.1,1.))-r,9)
+    cu=dict(col=nero,tipo='cuoio',s=4,lucido=.5); zip_=dict(col='#c9ced8',tipo='metallo'); arg='#c4c9d2'
+    A.guscio(lambda q:np.minimum(maglia(q,v+sotto,.55,g(C,.98,1.7)),np.where(q['z']>-.2,col-.62-q['y']+1.6*np.clip(np.abs(q['x'])-.55,0,9),9)),.12,dict(tessuto(o,tee,pieghe=.55),urto=1,orlo=dict(col=scuro(tee,.86),a=.06,oro=0)),lisci=5)
+    ap=lambda y:.30+.52*np.clip((y-pe+.9)/2.6,0,1)
+    lin=lambda d,l=.028:np.exp(-(d/l)**4)
+    def tasche(q):   # tre cerniere oblique sul davanti
+        u=np.abs(q['x']); a=(q['y']-(v+.55))-(u-.95)*.75; b=(q['y']-(pe+.55))-(q['x']+.85)*.55
+        return (q['A']<.4)*(q['z']>0)*np.maximum(lin(a)*(np.abs(u-.92)<.30),lin(b)*(np.abs(q['x']+.88)<.30))
+    def polsi(q): return (q['A']>.5)*(q['tb']>man-.55)*lin((q['ang2']-1.2)*.45,.013)
+    def cuci(q): return (q['A']<.4)*np.maximum(lin(q['y']-(pe+1.15),.022)*(q['z']<0),lin(np.abs(q['x'])-1.05,.02)*(q['z']<.1)*(q['y']<pe+1.1))
+    giub=A.guscio(lambda q:np.minimum(maglia(q,v+orlo,man,g(C,.86,1.5),ap),np.where(q['z']>.1,col-.50-q['y']+1.6*np.clip(np.abs(q['x'])-.70,0,9),9)),lambda q:.27+.06*(q['A']>.5),dict(cu,urto=1,orlo=dict(col='#3c3c46',a=.05,oro=0),motivi=[dict(k='tinta',col=arg,f=lambda q:.95*np.maximum(np.maximum(tasche(q),polsi(q)),(q['A']<.4)*(q['z']>0)*lin(np.abs(q['x'])-ap(q['y'])-.10,.03))),dict(k='mul',col='#30303a',f=lambda q:.75*cuci(q))]),lisci=6)
+    # baveri larghi e colletto rovesciato
+    A.guscio(lambda q:np.where((q['A']>.35)|(q['z']<.15),-9,mn(q['y']-(pe-.55),np.abs(q['x'])-ap(q['y'])+.03,ap(q['y'])+.10+.62*np.clip((q['y']-pe+.55)/1.5,0,1)-np.abs(q['x']),g(C,.90,1.7)(q),col-.62-q['y'])),.37,dict(cu,orlo=dict(col='#3a3a44',a=.05,oro=0)),lisci=4,sub=1)
+    colletto(A,C,dict(cu,orlo=dict(col='#3a3a44',a=.05,oro=0)),r=.90,h=.46,y=col-.60,svaso=.26,apri=.50,davanti=.34)
+    sop=BVHTree.FromPolygons(giub['P'].tolist(),giub['F'].tolist())
+    for l in(-1,1):
+        for y,x in((pe+.62,.98),(pe-.42,.42)): p,d=A.punto(y,l*x*.62,.10); A.solido(0,p,(.045,.045,.03),zip_,asse=d,n=3,esp=.9)
+        # spalline con la borchia
+        s='l' if l>0 else 'r'; a_=C.J['clavicle_'+s]*.35+C.J['upperarm_'+s]*.65; b_=C.J['upperarm_'+s]+np.array([.18*l,-.05,0])
+        G=[]
+        for t in(0,.5,1): c_=a_*(1-t)+b_*t; r=sop.ray_cast(Vector(c_+np.array([0,3,0])),Vector((0,-1,0)),4); G.append(np.array(r[0])+[0,.02,0])
+        A.tubo(G,[.13,.15,.13],cu,lati=6,schiaccia=.30,su=[0,1,0]); A.solido(0,G[0]+[0,.05,0],(.055,.04,.055),zip_,n=4,esp=.9)
+# gli eroi con addosso la Giacca di Pelle di Hey Mama: dalla vita in giu' restano vestiti come sempre
+GIACCHE=dict(ste=dict(tee='#3a3f6a',man=1.50),riki=dict(tee='#a01f26'),fabri=dict(tee='#177a54'),pasq=dict(tee='#efe8d8'),mirko=dict(tee='#ff8a2a'),
+ elly=dict(tee='#6a8af0',orlo=.02),sofia=dict(tee='#2f8a7c',orlo=.02),vero=dict(tee='#7a4ab0',orlo=.02))
+def giacca(n):
+    import costumi
+    k=dict(GIACCHE[n]); f='orlo' in k
+    def fn(A,o,C):
+        costumi.TUTTI[n](A,o,C); J=C.J; v=J['spine_01'][1]+(.28 if f else .1); col=J['neck_01'][1]; pe=J['spine_03'][1]
+        def resta(q):
+            W=q['W']; testa_=W[:,IO['head']].mean(); y=q['P'][:,1]
+            if testa_>.5: return True
+            if 'falda' in q: return f and q['falda']['nome']!='m'
+            mano=sum(W[:,IO[f'{b}_{s}']] for b in('hand','lowerarm','index_a','index_b') for s in 'lr').mean()
+            if mano>.6: return y.mean()<9.9 and W[:,[IO['hand_l'],IO['hand_r']]].sum(1).mean()>.4   # guanti e anelli si', bracciali no
+            return A.br(W).mean()<.05 and y.mean()<v+.12
+        A.pz=[q for q in A.pz if resta(q)]; A._n=-1
+        giubbotto(A,o,C,v,col,pe,**k); lim=k.get('man',1.9)-.12
+        A.pelle=lambda q:((q['A']>.5)&(q['tb']>lim))|((q['A']<=.5)&(q['y']>col-1.6))
+    return fn
+def chiodo(A,o,C,v,col,pe): giubbotto(A,o,C,v,col,pe,nero=o['ab']['coat'],tee=o['ab'].get('camicia','#f6f4ee')); lacci(A,C)
 def uomo(A,o,C):
     # il collo degli abiti resta alto sulla nuca
     girocollo=lambda C,r,giu=1.1: lambda q: np.where(q['y']>C.J['neck_01'][1]-giu,np.hypot(q['x'],(q['z']-C.J['neck_01'][2]+.25)*np.where(q['z']<C.J['neck_01'][2]-.25,2.1,1.))-r,9)
     J=C.J; ab=o['ab']; v=J['spine_01'][1]+.1; col=J['neck_01'][1]; pe=J['spine_03'][1]; coat=ab['coat'];trim=ab['trim'];tp=ab.get('tipo','camicia')
     m=tessuto(o,coat,zona=1,orlo=dict(col=trim,a=.08,oro=0)); 
     if tp in('maglione','camicia','frac'): A.guscio(lambda q:np.where(q['tl']>.5,-9,braghe(q,v+.3,1.4)),-.04,dict(col=scuro(ab.get('pants','#3a322e'),.8),pieghe=0),lisci=1)
-    if tp!='tonaca': pantaloni(A,o,C,ab.get('pants','#3a322e'),off=.13)
+    if tp=='chiodo':   # pantaloni di pelle aderenti
+        A.guscio(lambda q:braghe(q,v-.18,1.75),lambda q:.11+.02*sm(1.2,1.7,q['tl']),dict(col=ab['pants'],tipo='cuoio',s=6,lucido=.5,punti=0,motivi=[dict(k='mul',col='#34343e',f=lambda q:.7*np.exp(-((np.abs(q['x'])-1.02+.35*(q['tl']>.2)*np.clip(q['tl'],0,1))/.02)**2)*(np.abs(q['z'])<.6)),dict(k='mul',col='#9a9aa8',f=lambda q:.55*np.clip(np.sin(q['y']*9+2*np.sin(q['x']*5)),0,1)*np.exp(-((q['tl']-1.)/.18)**2))]),lisci=4)
+        cintura(A,v-.32,.22,dict(col='#1b1a1e',tipo='cuoio'),.20); fibbia(A,v-.32,0,(.17,.14,.05),dict(col='#c4c9d2',tipo='metallo'),.21,esp=.4)
+    elif tp!='tonaca': pantaloni(A,o,C,ab.get('pants','#3a322e'),off=.13)
     else: pantaloni(A,o,C,scuro(coat,.7),off=.10)
     scarpe(A,o,C,ab.get('alte'),ab.get('boots','#3a2620'))
     man=ab.get('man',1.90); nuda=man<1.6
@@ -89,6 +154,7 @@ def uomo(A,o,C):
             for i in range(6): a=i*np.pi/3; A.solido(0,p+d*.03+[np.cos(a)*.10,np.sin(a)*.10,0],(.085,.085,.05),dict(col=ab['fiore'],pieghe=0),asse=d,n=3,esp=.9)
             A.solido(0,p+d*.07,(.05,.05,.04),dict(col='#ffd870',pieghe=0),asse=d,n=3,esp=.9); A.solido(0,p+[0,-.20,.02],(.03,.13,.03),dict(col='#3f7a3a',pieghe=0),asse=d,n=3)
             p,d=A.punto(pe+1.15,-.62,.0); A.solido(0,p,(.17,.10,.03),dict(col='#ffffff',pieghe=0),asse=d,n=3,esp=.4)
+    if tp=='chiodo': chiodo(A,o,C,v,col,pe)
     if tp=='tonaca':
         A.guscio(lambda q:maglia(q,v-.5,1.86,girocollo(C,.84)),lambda q:.18+.16*sm(1.1,1.8,q['tb'])*(q['A']>.5),dict(m,urto=1),lisci=6); A.falda(v-.3,0,2*np.pi,ab.get('lung',7.4),m,svaso=.11,na=28,nl=10,pieghe=.11,npieghe=9,stacco=.12); colletto(A,C,tessuto(o,trim),r=.78,h=.42,svaso=.04)
         cintura(A,v,.40,tessuto(o,ab.get('fascia',trim)),.32)
@@ -148,22 +214,7 @@ def donna(A,o,C):
         cu=dict(col=cup,tipo='cuoio',s=2,lucido=.35)
         A.guscio(stivali(C,1.60),lambda q:.13+.06*sm(1.9,2.2,q['tl']),dict(cu,orlo=dict(col=scuro(cup,.7),a=.07,oro=0),motivi=[dict(k='tinta',col='#e8c03a',f=lambda q:.95*np.exp(-((q['y']-.36)/.030)**4)*(np.sin(np.arctan2(q['x']-np.sign(q['x'])*np.abs(C.J['ball_l'][0]),q['z']-C.J['foot_l'][2]-.5)*60)>-.5))]),lisci=3,dopo=piede)
         suola(A,dict(col='#17131a',tipo='cuoio'),off=.235)
-        import capelli; T_=capelli.BVHTree.FromPolygons(C.V.tolist(),C.TB.tolist()); Ve=capelli.Vector
-        for lt in 'lr':
-            fo,ba,ca=C.J['foot_'+lt],C.J['ball_'+lt],C.J['calf_'+lt]; su=fo+(ca-fo)*.30; x0=lambda t:fo[0]+(ba[0]-fo[0])*np.clip(t,0,1); G=[]
-            for t in np.linspace(.70,-1.,7):
-                if t>0: b=np.array([x0(t),fo[1]*(1-t)+ba[1]*t-.1,fo[2]+(ba[2]-fo[2])*t]); d=np.array([0,.55+.45*t,1.-.75*t])
-                else: b=fo+(su-fo)*-t; d=np.array([(ba-fo)[0]*.25,.45*(1+t),1.])
-                d=d/np.linalg.norm(d); h=T_.ray_cast(Ve(b+d*3),Ve(-d),4)
-                if h[0] is None: continue
-                G.append((np.array(h[0]),d,'ball_'+lt if t>.7 else 'foot_'+lt if t>-.35 else 'calf_'+lt))
-            lc=dict(col='#4a4248',pieghe=0); oc=dict(ORO,col='#d8c8a0')
-            for i,(p,d,o_) in enumerate(G):
-                l_=np.array([.17,0,0])
-                for k in(-1,1): A.solido(0,p+d*.165+l_*k*1.15,(.034,.034,.03),oc,asse=d,n=4,esp=.9,osso=o_)
-                if i<len(G)-1: q_,e_,_=G[i+1]; A.tubo([p+d*.18+l_,(p+q_)/2+(d+e_)*.12,q_+e_*.18-l_],.024,lc,lati=4,W=ossa(o_)); A.tubo([p+d*.18-l_,(p+q_)/2+(d+e_)*.125,q_+e_*.18+l_],.024,lc,lati=4,W=ossa(o_))
-            p,d,o_=G[-1]
-            for k in(-1,1): A.tubo([p+d*.22,p+d*.27+[.15*k,.10,0],p+d*.24+[.25*k,-.02,0],p+d*.22+[.04*k,-.02,0]],.024,lc,lati=4,W=ossa(o_)); A.tubo([p+d*.22,p+d*.25+[.08*k,-.14,0],p+d*.22+[.12*k,-.28,0]],.022,lc,lati=4,W=ossa(o_))
+        lacci(A,C)
         A.pelle=lambda q:((q['A']>.5)&(q['tb']>1.0))|((q['A']<=.5)&(q['y']>col-1.45))
     if tp=='golfino':
         girocollo2=lambda C,r,giu=1.6: lambda q: np.where(q['y']>C.J['neck_01'][1]-np.where(q['z']<C.J['neck_01'][2]-.25,.55,giu),np.hypot(q['x'],(q['z']-C.J['neck_01'][2]+.25)*np.where(q['z']<C.J['neck_01'][2]-.25,2.1,1.))-r,9)
