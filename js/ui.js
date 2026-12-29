@@ -67,6 +67,8 @@ const IC = {
   arma: '<path d="M33 4l5 5-20 20-5-5zM9 20l13 13M14 28L5 37"/><path d="M33 4l-3 9 8-4"/>',
   armatura: '<path d="M12 6l5 4h8l5-4 7 6-4 8-3-1v18H12V19l-3 1-4-8z"/><path d="M21 14v18M15 24h12"/>',
   amuleto: '<path d="M8 4c2 10 7 15 13 17 6-2 11-7 13-17"/><circle cx="21" cy="29" r="8"/><path d="M21 25l3 4-3 4-3-4z"/>',
+  testa: '<path d="M6 25C6 12 13 7 21 7s15 5 15 18M6 25c10-4 20-4 30 0M30 23c6 0 9 3 9 6-6-2-13-2-19 0"/><circle cx="21" cy="6" r="1.6"/>',
+  vita: '<path d="M2 15h38M8 15h26l-2 15a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4zM12 21h18M27 21v5"/>',
   sacca: '<path d="M14 12a7 7 0 0 1 14 0M9 14h24l3 24H6zM15 22h12"/>',
   finale: '<path d="M21 2l4 9 10-3-5 9 8 5-9 3 2 10-10-5-10 5 2-10-9-3 8-5-5-9 10 3z"/><circle cx="21" cy="20" r="5"/><path d="M12 40h18"/>',
   lim: '<path d="M9 4h24M9 38h24M11 4c0 9 10 11 10 17S11 29 11 38M31 4c0 9-10 11-10 17s10 8 10 17"/>',
@@ -767,6 +769,8 @@ export const UI = {
           posto = k => {
             const e = S.eq[k],
               L = S.inv.filter(i => i.slot === k).sort((x, y) => pregio(y) - pregio(x));
+            // cappello e marsupio: il posto compare quando c'e' che cosa metterci
+            if (!e && !L.length && !['arma', 'armatura', 'amuleto'].includes(k)) return '';
             return `<section class="po"><h3>${POSTO[k]}</h3>${e ? `<article class="tro ora" style="--c:${RAR[e.rar][1]}">${this.pezzo(e)}<div><b>${esc(e.name)}</b><small>${RAR[e.rar][0]}, ${esc(statLine(e))}</small></div><em>✓ Indossato</em></article>` : `<p class="muted">Non indossate niente.</p>`}${L.map(i => {
               const su = pregio(i) > pregio(e);
               return `<article class="tro" style="--c:${RAR[i.rar][1]}">${this.pezzo(i)}<div><b>${esc(i.name)}${i.nuovo ? ' <kbd>Nuovo</kbd>' : ''}</b>${this.cambi(i)}</div><button class="btn s ${su ? 'on' : ''}" data-eq="${S.inv.indexOf(i)}">Indossa</button></article>`;

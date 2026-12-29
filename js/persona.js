@@ -18,6 +18,124 @@ const testa = (b, o = 0) => {
   const n = new DataView(b).getUint32(o + 4, true);
   return [JSON.parse(new TextDecoder().decode(new Uint8Array(b, o + 8, n))), o + 8 + n];
 };
+/* ---------- Cappellino e marsupio di Antonello ---------- */
+// la calotta: centro e semiassi, presi dagli occhi e dalla nuca di chi lo indossa
+const calotta = h =>
+  (h.calotta ??= (() => {
+    const o = h.pos[h.ix.occhio_l],
+      P = h.geo[0].attributes.position.array,
+      y = o[1] + 0.058,
+      X = [],
+      Z = [];
+    for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - y) < 0.012 && Math.abs(P[i]) < 0.16 && Math.abs(P[i + 2] - o[2] + 0.1) < 0.2) X.push(Math.abs(P[i])), Z.push(P[i + 2]);
+    X.sort((a, b) => a - b);
+    Z.sort((a, b) => a - b);
+    const q = (L, f) => L[Math.floor((L.length - 1) * f)] ?? 0,
+      a = clamp(q(X, 0.9) + 0.006, 0.09, 0.108),
+      z1 = Math.max(o[2] + 0.018, Math.min(q(Z, 0.97), o[2] + 0.034)) + 0.004,
+      z0 = clamp(q(Z, 0.06), z1 - 0.245, z1 - 0.2);
+    return { y, a, b: 0.112, c: (z1 - z0) / 2, z: (z1 + z0) / 2 };
+  })());
+// capelli, diademi e visiere che starebbero sotto il cappellino vengono schiacciati dentro la calotta
+const sottoIlCappello = h =>
+  (h.geoC ??= (() => {
+    const { y, a, b, c, z } = calotta(h),
+      p0 = h.geo[0].attributes.position,
+      p = new THREE.BufferAttribute(p0.array.slice(), 3);
+    for (let i = 0; i < p.count; i++) {
+      const X = p.getX(i),
+        Y = p.getY(i) - y,
+        Z = p.getZ(i) - z;
+      if (Y < 0 || Math.abs(X) > 0.4 || Math.abs(Z) > 0.5) continue;
+      const d = Math.hypot(X / a, Y / b, Z / c);
+      if (d > 0.95) p.setXYZ(i, (X / d) * 0.95, y + (Y / d) * 0.95, z + (Z / d) * 0.95);
+    }
+    return h.geo.map(g => {
+      const n = new THREE.BufferGeometry();
+      for (const k in g.attributes) n.setAttribute(k, k === 'position' ? p : g.attributes[k]);
+      n.setIndex(g.index);
+      n.boundingSphere = g.boundingSphere;
+      return n;
+    });
+  })());
+// una superficie a griglia: f(u, v) -> [x, y, z]
+const griglia = (nu, nv, f) => {
+  const g = new THREE.PlaneGeometry(1, 1, nu, nv),
+    p = g.attributes.position,
+    u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...f(u.getX(i), u.getY(i)));
+  g.computeVertexNormals();
+  return g.toNonIndexed();
+};
+function cappellino(k, h) {
+  const { a, b, c, y, z } = calotta(h),
+    H = h.pos[h.ix.head],
+    rosso = '#d8241f',
+    X = -H[0],
+    Y = y - H[1],
+    Z = z - H[2];
+  k.add(griglia(40, 12, (u, v) => {
+    const t = (u - 0.5) * TAU,
+      q = v * 1.5708;
+    return [S(t) * Math.cos(q) * a, S(q) * b - 0.004, Math.cos(t) * Math.cos(q) * c];
+  }), 1, 1, 1, X, Y, Z, { c: rosso });
+  // le cuciture degli spicchi, il bottoncino e il fregio bianco sul davanti
+  for (let i = 0; i < 6; i++)
+    k.add(griglia(1, 12, (u, v) => {
+      const t = ((i + 0.5) * TAU) / 6 + (u - 0.5) * 0.03,
+        q = v * 1.5;
+      return [S(t) * Math.cos(q) * a * 1.008, S(q) * b * 1.008 - 0.004, Math.cos(t) * Math.cos(q) * c * 1.008];
+    }), 1, 1, 1, X, Y, Z, { c: '#8e1512' });
+  k.sph(0.012, X, Y + b - 0.002, Z, { c: '#8e1512', ky: 0.5, s: 10 });
+  k.add(griglia(14, 10, (u, v) => {
+    const r = v,
+      t = u * TAU,
+      x = S(t) * r * 0.036,
+      w = 0.62 + Math.cos(t) * r * 0.32,
+      l = Math.cos(w);
+    return [x, S(w) * b * 1.015 - 0.004, Math.sqrt(Math.max(0, l * l - (x / a) ** 2)) * c * 1.015];
+  }), 1, 1, 1, X, Y, Z, { c: '#fbf6ea' });
+  // la visiera, sopra e sotto
+  for (const l of [0, 1])
+    k.add(griglia(18, 5, (u, v) => {
+      const t = (l ? 0.5 - u : u - 0.5) * 2.1;
+      return [S(t) * (a + 0.001), -0.002 - 0.018 * v - S(t) ** 2 * 0.026 * (0.35 + 0.65 * v) - l * 0.005, Math.cos(t) * c + v * 0.088 * Math.max(0, Math.cos((t / 1.05) * 1.5708)) ** 0.6];
+    }), 1, 1, 1, X, Y, Z, { c: l ? '#7c1310' : '#b81c18' });
+}
+// il marsupio: la cinghia segue la vita di chi lo porta, vestiti compresi
+function marsupio(k, h) {
+  const P = h.geo[0].attributes.position.array,
+    B = h.pos[h.ix.pelvis],
+    y = h.pos[h.ix.spine_01][1] - 0.035,
+    n = 36,
+    R = new Array(n).fill(0.1);
+  for (let i = 0; i < P.length; i += 3) {
+    if (Math.abs(P[i + 1] - y) > 0.028 || Math.abs(P[i]) > 0.3) continue;
+    const j = Math.floor((Math.atan2(P[i], P[i + 2]) / TAU + 1) * n) % n;
+    R[j] = Math.max(R[j], Math.min(0.32, Math.hypot(P[i], P[i + 2])));
+  }
+  const L = R.map((r, i) => Math.max(r, (R[(i + 1) % n] + R[(i + n - 1) % n]) / 2)),
+    raggio = t => {
+      const x = (((t / TAU) % 1) + 1) * n - 0.5,
+        i = Math.floor(x),
+        f = x - i;
+      return L[(i + n) % n] * (1 - f) + L[(i + 1) % n] * f + 0.008;
+    },
+    X = -B[0],
+    Y = y - B[1],
+    Z = -B[2];
+  k.add(griglia(72, 1, (u, v) => {
+    const t = (u - 0.5) * TAU,
+      r = raggio(t);
+    return [S(t) * r, (v - 0.5) * 0.03, Math.cos(t) * r];
+  }), 1, 1, 1, X, Y, Z, { c: '#1c1c24' });
+  const f = Math.max(raggio(0), raggio(0.25) * 0.98, raggio(-0.25) * 0.98);
+  k.at(X, Y - 0.012, Z + f + 0.018, 0, () => {
+    k.sph(0.1, 0, 0, 0, { c: '#8a3ad0', ky: 0.6, kz: 0.42, s: 20 }).sph(0.07, 0, -0.014, 0.024, { c: '#ffc928', ky: 0.5, kz: 0.36, s: 16 });
+    k.box(0.13, 0.006, 0.008, 0, 0.026, 0.034, { c: '#e4e6ec', p: 4 }).box(0.09, 0.005, 0.008, 0, 0.004, 0.045, { c: '#e4e6ec', p: 4 }).box(0.008, 0.026, 0.006, 0.062, 0.006, 0.036, { c: '#d8241f' });
+  });
+}
+
 // una rete ballerina non deve far sparire nessuno: tre tentativi
 export const scarica = async (f, n = 0) => {
   try {
@@ -142,7 +260,7 @@ PERSONE.attesa = (max = 15000) => Promise.race([Promise.all([...Object.values(ar
 PERSONE.sgombera = tieni => {
   for (const [n, a] of Object.entries(archivio))
     if (a.h && !a.h.uso && !tieni.includes(n)) {
-      for (const g of a.h.geo) g.dispose();
+      for (const g of [...a.h.geo, ...(a.h.geoC || [])]) g.dispose();
       a.h.tex.dispose();
       delete archivio[n];
     }
@@ -298,13 +416,14 @@ export class Persona {
       nate[i] = b;
       return b;
     });
+    this.geo = this.o.cappellino ? sottoIlCappello(h) : h.geo;
     this.sk = new THREE.Skeleton(this.ossa, h.inv);
     this.mat.map = this.bordo.map = h.tex;
     this.tingi(h);
     const lod = this.passoLod();
-    this.mesh = new THREE.SkinnedMesh(h.geo[lod], this.mat);
+    this.mesh = new THREE.SkinnedMesh(this.geo[lod], this.mat);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
-    this.ink = new THREE.SkinnedMesh(h.geo[Math.min(2, lod + 1)], this.bordo);
+    this.ink = new THREE.SkinnedMesh(this.geo[Math.min(2, lod + 1)], this.bordo);
     for (const m of [this.mesh, this.ink]) {
       m.boundingSphere = h.geo[0].boundingSphere;
       m.bind(this.sk, new THREE.Matrix4());
@@ -353,10 +472,10 @@ export class Persona {
     this.tl = 0.4 + Math.random() * 0.2;
     this.dist = PERSONE.cam.position.distanceTo(this.group.getWorldPosition(v0));
     const l = this.passoLod(this.dist),
-      g = this.h.geo[l];
+      g = this.geo[l];
     if (this.mesh.geometry === g) return;
     this.mesh.geometry = g;
-    this.ink.geometry = this.h.geo[Math.min(2, l + 1)];
+    this.ink.geometry = this.geo[Math.min(2, l + 1)];
   }
   // stesso taglio, altri colori: la stoffa principale e i capelli si ritingono al volo
   tingi(h) {
@@ -446,6 +565,10 @@ export class Persona {
         k.tor(0.03, 0.004, 0, -0.03, 0, { c: '#2a2420', s: 14 }).cyl(0.012, 0.07, 0.05, 0, -0.1, 0, { c: '#2a2420', s: 8 }).cyl(0.052, 0.052, 0.13, 0, -0.23, 0, { c: '#ffd07a', e: 2.2, s: 8 }).cyl(0.066, 0.066, 0.02, 0, -0.25, 0, { c: '#2a2420', s: 8 });
         for (let i = 0; i < 4; i++) k.cyl(0.005, 0.005, 0.15, S(i * 1.57) * 0.058, -0.24, Math.cos(i * 1.57) * 0.058, { c: '#2a2420', s: 5 });
       });
+    // la sigaretta di Antonello: sempre accesa, e ogni tanto un tiro
+    if (o.sigaretta) this.cicca = inMano('r', k => k.cyl(0.0055, 0.0055, 0.062, 0, 0.012, 0.045, { c: '#fbf8f0', rx: 1.57, mid: 1, s: 8 }).cyl(0.0058, 0.0058, 0.022, 0, 0.012, 0.006, { c: '#e09a50', rx: 1.57, mid: 1, s: 8 }).sph(0.0062, 0, 0.012, 0.077, { c: '#ff6a2a', e: 2.4, s: 8 }), { tiro: 1 });
+    if (o.cappellino) appendi('head', k => cappellino(k, h), [0, 0, 0]);
+    if (o.marsupio) appendi('pelvis', k => marsupio(k, h), [0, 0, 0]);
     // il drago azzurro all'uncinetto di Edo
     if (o.drago)
       appendi('spine_02', k => {
@@ -621,6 +744,19 @@ export class Persona {
         continue;
       }
       if (!a.su) continue;
+      if (a.tiro) {
+        const seduto = st === 'sit',
+          c = (this.t + this.fase * 9) % 9,
+          w = seduto || calma ? smooth(0, 0.9, c) * (1 - smooth(2.4, 3.3, c)) : 0;
+        this.boccata = c > 3.1 && c < 4.6 && (seduto || calma);
+        // dalla bocca, appena sotto gli occhi, al polso; a riposo il gomito resta piegato
+        const b = v3.fromArray(h.pos[I.occhio_l]).sub(v1.fromArray(h.pos[I.head]));
+        b.set(-0.016, b.y - 0.088, b.z + 0.045).applyQuaternion(W[I.head]).add(X[I.head]);
+        const giu = new THREE.Vector3(-0.2, -0.16, 0.24).applyQuaternion(W[I.spine_03]).add(X[I.spine_03]);
+        // due passate: la prima gira la mano, la seconda porta le dita alle labbra
+        if (seduto || calma)
+          for (let i = 0; i < 2; i++) this.tendi('r', giu.clone().lerp(b.clone().sub(new THREE.Vector3().fromArray(h.presa.r.p).applyQuaternion(W[I.hand_r])), w));
+      }
       if (a.punto && calma) {
         const p = v3.fromArray(a.punto).applyQuaternion(W[I.spine_03]).add(X[I.spine_03]);
         this.tendi(a.s, p.clone());
@@ -724,7 +860,7 @@ export class Persona {
   dissolve(v) {
     this.mat.userData.u.uDis.value = v;
     if (this.ink) this.ink.visible = v < 0.02 && !PERSONE.bassa;
-    for (const a of this.armi || []) a.nodo.visible = v < 0.4;
+    for (const a of [...(this.armi || []), ...(this.acc || [])]) a.nodo.visible = v < 0.4;
   }
   dispose() {
     if (this.h && !this.via) this.h.uso--;
@@ -953,6 +1089,10 @@ export class Persona {
     const r = S(t * 1.6) * 0.012;
     q0.setFromAxisAngle(v0.set(1, 0, 0), r);
     O[I.spine_02].quaternion.multiply(q0);
+    // curvo: la schiena in avanti, il collo che risale per guardare chi ha davanti
+    if (this.o.gobbo) {
+      for (const [n, a] of [['spine_02', 0.16], ['spine_03', 0.24], ['neck_01', 0.14], ['head', -0.46]]) O[I[n]].quaternion.multiply(q0.setFromAxisAngle(v0.set(1, 0, 0), a * this.o.gobbo * (s.st === 'sit' && n !== 'head' ? 0.4 : 1)));
+    }
     if (this.guarda != null) {
       q0.setFromEuler(e0.set(this.guardaX || 0, this.guarda * 0.6, 0));
       O[I.head].quaternion.premultiply(q0);

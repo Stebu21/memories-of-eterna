@@ -25,6 +25,7 @@ import { borgo, borgoTick, entraBorgo, festaFinita, obiettivoBorgo, discesa } fr
 import { aperta, crepa, daRaccontare, diarioDopo, dopoTitoli, obiettivoDopo } from './dopo.js';
 import { duello, sulLago } from './ambra.js';
 import { heyMama } from './heymama.js';
+import { antonello, alBanco, cercaCoca } from './antonello.js';
 import * as snd from './audio.js';
 
 const S = () => G.S,
@@ -458,7 +459,7 @@ export const STORY = {
     if (id === 'castiglione') G.thing(null, W.S.casa_pasq[0], W.S.casa_pasq[1], { m: new THREE.Object3D(), r: 2.7, label: 'Entra da Pasq e Laura', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('casa_pasq')) });
     if (id === 'varese') G.thing(null, 12.4, 61, { m: new THREE.Object3D(), r: 3.4, label: 'Entra all’Università', glow: '#8ad0a8', gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('ateneo')) });
     if (id === 'castiglione') discesa(W);
-    if (id === 'castiglione') heyMama(this);
+    if (id === 'castiglione') heyMama(this), antonello(this);
     // chi parte per Jerago lascia la festa a dopo
     if (id === 'jerago' && !f.arte_ok) f.arte_dopo = 1;
     if (id === 'castiglione' && !f.pasq_join) this.amico('castiglione_pasq_npc', 'pasq', 7, -14, -0.1);
@@ -803,6 +804,8 @@ export const STORY = {
         G.save(true);
         return;
       }
+      // chi e' venuto per la Coca-Cola di Antonello
+      if (id === 'caffe_gianna' && (await alBanco(d))) return void (r = 0);
       for (const t of this.righe(id)) await d.say(e.n, t);
       if (s.flags.prologo) return;
       s.flags['v_' + id] = 1;
@@ -1534,6 +1537,8 @@ export const STORY = {
       m = this.meta();
     if (G.bossE) return { t: G.bossE.n, d: 'Quando prepara un colpo, difendetevi.' };
     if (f.strega) return obiettivoStrega(this.st);
+    const coca = cercaCoca(id);
+    if (coca) return coca;
     if (id === 'provincia') return obiettivoCampagna(this);
     if (id === 'borgo') return obiettivoBorgo();
     if (id === 'ateneo') return { t: 'Università dell’Insubria', d: 'Il Laboratorio Rosso è al secondo piano', p: f.v_lab ? [0, 6] : W.S.scale };

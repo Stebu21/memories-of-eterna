@@ -80,6 +80,8 @@ export const dalCaffe = (x, z) => [CX + Math.cos(CA) * x + Math.sin(CA) * z, CZ 
 const alCaffe = (x, z) => [(x - CX) * Math.cos(CA) - (z - CZ) * Math.sin(CA), (x - CX) * Math.sin(CA) + (z - CZ) * Math.cos(CA)];
 // il posto di Hey Mama: di fianco al varco, girato verso chi entra
 export const POSTO_HM = [...dalCaffe(3.42, 8.85), CA - Math.PI / 2];
+// Antonello: dall'altra parte del varco, girato verso Hey Mama
+export const POSTO_ANTONELLO = [...dalCaffe(-3.42, 8.85), CA + Math.PI / 2];
 export const VERSO_PIAZZA = CA;
 function dehors(w, k, rosso, crema) {
   const ferro = '#26282c';
@@ -91,6 +93,13 @@ function dehors(w, k, rosso, crema) {
       k.cyl(0.46, 0.46, 0.045, x, 0.74, z, { c: '#f4ece0', s: 20 }).tor(0.46, 0.018, x, 0.762, z, { c: '#a8784a', rx: 1.57, s: 24 }).cyl(0.04, 0.04, 0.74, x, 0, z, { c: ferro, s: 8 }).cyl(0.25, 0.29, 0.05, x, 0.04, z, { c: ferro, s: 14 });
       for (const s of [-1, 1]) sedia(k, x + s * 0.77, z, s * -1.57, rosso, '#d8b078');
       if (i === 5) return tazza(k, x + 0.2, 0.785, z + 0.05);
+      if (i === 3) {
+        // il tavolo di Antonello: un posacenere pieno e le lattine rosse, vuote
+        k.cyl(0.085, 0.07, 0.03, x - 0.1, 0.785, z - 0.14, { c: '#c4ccd0', s: 16 }).cyl(0.068, 0.068, 0.006, x - 0.1, 0.812, z - 0.14, { c: '#6a665f', s: 14 });
+        for (let j = 0; j < 9; j++) k.cyl(0.0065, 0.0065, 0.05, x - 0.1 + Math.sin(j * 2.4) * 0.035, 0.825 + (j % 3) * 0.006, z - 0.14 + Math.cos(j * 2.4) * 0.035, { c: j % 3 ? '#f4f0e6' : '#e0a060', rz: 1.2 + (j % 4) * 0.12, ry: j * 1.7, mid: 1, s: 6 });
+        for (const [u, v, a] of [[0.2, 0.16, 0], [0.29, 0.06, 0], [0.16, -0.24, 1.57]]) k.cyl(0.033, 0.033, 0.115, x + u, a ? 0.82 : 0.785, z + v, { c: '#d8222a', rx: a, mid: a ? 1 : 0, s: 14, p: 4 }).cyl(0.0335, 0.0335, 0.018, x + u, a ? 0.82 : 0.83, z + v, { c: '#f8f4f0', rx: a, mid: a ? 1 : 0, s: 14 });
+        return;
+      }
       if (i % 3) tazza(k, x - 0.18, 0.785, z + 0.1);
       if (i % 2) tazza(k, x + 0.18, 0.785, z - 0.08);
       // zuccheriera e fiore

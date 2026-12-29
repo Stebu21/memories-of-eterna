@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v35';
+const CACHE = 'memories-of-eterna-3d-v36';
 // Models are large and rarely change: they live in their own cache, which survives a new release
 const MODELS = 'memories-of-eterna-modelli';
 const FILES = [
@@ -29,6 +29,7 @@ const FILES = [
   'js/gatti.js',
   'js/gfx.js',
   'js/heymama.js',
+  'js/antonello.js',
   'js/luoghi.js',
   'js/main.js',
   'js/mappa-dati.js',
@@ -76,6 +77,7 @@ const FILES = [
   'img/gianna.jpg',
   'img/giuseppe.jpg',
   'img/hey_mama.jpg',
+  'img/antonello.jpg',
   'img/jerago.jpg',
   'img/lago.jpg',
   'img/laura.jpg',

@@ -67,6 +67,8 @@ export const LOOKS = {
   giuseppe: { skin: '#dcaa88', coat: '#16171c', trim: '#0c0d11', hair: '#8e8a86', eyes: '#4a3a2a', eyeE: 0, hs: 'corti', beard: 0, skirt: 0, pants: '#15161b', h: 0.96, bulk: 1.1, weapon: 'chiave', wc: '#d4dbe2', inMano: 1 },
   // sempre allo stesso tavolino, fuori dal Caffè Lucioni
   hey_mama: { skin: '#dba484', coat: '#26262d', trim: '#c4c9d2', hair: '#2a1f1a', eyes: '#4a3222', iride: ['#2a1a10', '#9a6a40'], eyeE: 0, viso: 'fiero', hs: 'calvo', beard: 0, skirt: 0, pants: '#25242a', h: 0.92, bulk: 1.04 },
+  // sulla sessantina, magro e curvo, vestito come un ragazzino; gobbo: quanto piega la schiena (js/persona.js)
+  antonello: { skin: '#d9a88a', coat: '#2a6ae0', trim: '#e0342c', hair: '#a8a298', eyes: '#5a4632', eyeE: 0, hs: 'corti', hat: 'baseball', beard: 0, skirt: 0, pants: '#2c3a6a', h: 0.86, bulk: 0.8, gobbo: 1, sigaretta: 1 },
   sarto: { coat: '#3a3a52', trim: '#e8d8a8', hair: '#2a2420', hs: 'stempiato', beard: 3, hat: 'occhialini', apron: '#d8d0e4', skirt: 0 },
   commessa: { coat: '#8a5a9a', trim: '#f4e4f8', hair: '#6a3a1e', fem: 1, hs: 'chignon', skirt: 0.78, h: 0.96 },
   autista: { coat: '#5a4a34', trim: '#d0a860', hair: '#3a2a1e', beard: 1, beardL: 0.3, hat: 'berretto', skirt: 0, bulk: 1.15 },
@@ -82,6 +84,7 @@ export const VOCI = {
   Cinzia: pg('cinzia', 'mamma di Sofia', 'cinzia'), Mario: pg('mario', 'papà di Sofia', 'mario'),
   Gianna: pg('gianna', 'Caffè Lucioni', 'gianna'), Carluccio: pg('carluccio', 'Caffè Lucioni', 'carluccio'), Elena: pg('elena', 'Caffè Lucioni', 'elena'),
   Giuseppe: pg('giuseppe', 'papà di Vero, Officine Scavello', 'giuseppe'),
+  Antonello: pg('antonello', 'Caffè Lucioni, il tavolino delle sigarette', 'antonello'),
   'Hey Mama': pg('hey_mama', 'Caffè Lucioni, sempre lo stesso tavolino', 'hey_mama'),
   Laura: pg('laura', 'ragazza di Pasq', 'laura'),
   Simo: pg('simo', 'Laboratorio Rosso', 'simo'), Sara: pg('sara', 'Laboratorio Rosso', 'sara'), 'Maestro di cantina': pg('maestro', 'Arte e degustazione'),
