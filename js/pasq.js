@@ -17,7 +17,7 @@ const FERRO = { c: '#2a2c32', p: 4 },
 
 /* ---------- Le mani di Pasq: quadri e sculture ---------- */
 // una tela dipinta: f disegna in un quadrato da 0 a 1, largo r volte l'altezza
-function tela(w, k, x, y, z, W, H, f, cornice = '#8a5a34') {
+export function tela(w, k, x, y, z, W, H, f, cornice = '#8a5a34') {
   const c = document.createElement('canvas');
   c.height = 384;
   c.width = Math.round((384 * W) / H);
@@ -44,6 +44,15 @@ function tela(w, k, x, y, z, W, H, f, cornice = '#8a5a34') {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, color: '#d8ccbc' }));
   m.applyMatrix4(k.m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z + 0.035)));
   w.g.add(m);
+  // al chiuso il quadro sparisce insieme alla parete tolta davanti alla telecamera, e alle stanze che non si vedono
+  if (w.stanza) {
+    const c = m.position.clone();
+    w.anims.push((dt, t, p, cam) => {
+      const s = w.stanzaDi(p),
+        fuori = (q, o, v, h) => Math.abs(q - o) > h + 0.1 || (Math.abs(v - o) > h && (q - o) * Math.sign(v - o) > h - 0.6);
+      m.visible = !!s && !fuori(c.x, s[3] || 0, cam.position.x, s[0]) && !fuori(c.z, s[4] || 0, cam.position.z, s[1]);
+    });
+  }
   if (cornice) {
     for (const s of [-1, 1]) k.box(0.07, H + 0.14, 0.07, x + s * (W / 2 + 0.035), y - H / 2 - 0.07, z + 0.02, { c: cornice, p: 2 }).box(W + 0.14, 0.07, 0.07, x, y + s * (H / 2 + 0.035) - 0.035, z + 0.02, { c: cornice, p: 2 });
   }
@@ -75,7 +84,7 @@ const sfuma = (g, r, ...C) => {
     g.fill();
   };
 // la piazza al tramonto, coi tetti e il campanile
-function PAESE(g, r) {
+export function PAESE(g, r) {
   sfuma(g, r, '#3a4a86', '#c87a8a', '#ffc070', '#f0a058');
   macchia(g, '#fff0b8', r * 0.72, 0.5, 0.09);
   forma(g, '#6a5a88', [0, 0.62], [r * 0.25, 0.46], [r * 0.5, 0.58], [r * 0.8, 0.44], [r, 0.56], [r, 1], [0, 1]);
@@ -92,7 +101,7 @@ function PAESE(g, r) {
   macchia(g, '#fff0c8', r * 0.35, 0.34, 0.035);
 }
 // due gatti seduti, di spalle, davanti alla luna
-function GATTI(g, r) {
+export function GATTI(g, r) {
   sfuma(g, r, '#1c2450', '#3a4a8a', '#6a6aa8');
   macchia(g, '#fff0c0', r * 0.5, 0.4, 0.27);
   macchia(g, '#ffe4a0', r * 0.46, 0.44, 0.2);
@@ -105,7 +114,7 @@ function GATTI(g, r) {
   }
 }
 // le due biciclette verniciate con Laura
-function BICI(g, r) {
+export function BICI(g, r) {
   sfuma(g, r, '#f4e4b8', '#f0d090', '#c8c080');
   for (const [x, y, c] of [[0.33, 0.6, '#c83a30'], [0.67, 0.68, '#3a8a50']]) {
     for (const d of [-0.13, 0.13]) {
@@ -122,7 +131,7 @@ function BICI(g, r) {
   }
 }
 // una mano, una lanterna, il buio intorno
-function LANTERNA(g, r) {
+export function LANTERNA(g, r) {
   sfuma(g, r, '#241a30', '#3a2434', '#1c1420');
   for (const [a, c] of [[0.4, 'rgba(255,180,80,.18)'], [0.28, 'rgba(255,200,100,.28)'], [0.18, 'rgba(255,224,140,.5)']]) macchia(g, c, r * 0.5, 0.58, a);
   forma(g, '#ffe49a', [r * 0.5 - 0.09, 0.46], [r * 0.5 + 0.09, 0.46], [r * 0.5 + 0.07, 0.72], [r * 0.5 - 0.07, 0.72]);
@@ -155,7 +164,7 @@ const SPOSI = finito => (g, r) => {
   if (finito) for (let i = 0; i < 26; i++) macchia(g, ['#e0463a', '#f0a0b8', '#ffffff', '#ffd050'][i % 4], ((i * 0.377) % 1) * r, 0.86 + ((i * 0.61) % 1) * 0.12, 0.014);
   else for (let i = 0; i < 9; i++) tratto(g, 'rgba(90,70,60,.5)', 0.005, [r * (0.08 + i * 0.1), 0.99], [r * (0.1 + i * 0.1), 0.9]);
 };
-function gufo(k, x, y, z, s, c = '#9a6238', c2 = '#d8a868') {
+export function gufo(k, x, y, z, s, c = '#9a6238', c2 = '#d8a868') {
   k.at(x, y, z, 0, () => {
     k.sph(0.16, 0, 0.17, 0, { c, ky: 1.2, s: 16 }).sph(0.115, 0, 0.17, 0.065, { c: c2, ky: 1.25, kz: 0.9, s: 14 }).sph(0.125, 0, 0.4, 0.01, { c, s: 16 });
     for (const e of [-1, 1]) k.sph(0.05, e * 0.05, 0.42, 0.095, { c: c2, kz: 0.5, s: 14 }).sph(0.024, e * 0.05, 0.42, 0.122, { c: '#2a1a14', s: 10 }).cyl(0, 0.03, 0.09, e * 0.08, 0.49, 0, { c, s: 5, rz: e * -0.3 }).sph(0.1, e * 0.13, 0.19, -0.01, { c: '#7a4a2a', kx: 0.45, ky: 1.4, s: 12 });
@@ -163,7 +172,7 @@ function gufo(k, x, y, z, s, c = '#9a6238', c2 = '#d8a868') {
     for (let i = 0; i < 9; i++) k.tor(0.022, 0.004, ((i % 3) - 1) * 0.05, 0.1 + ((i / 3) | 0) * 0.055, 0.165 - Math.abs((i % 3) - 1) * 0.014, { c: '#a87040', arc: 3.14, rz: 3.14, s: 8 });
   }, 0, 0, s);
 }
-function micio(k, x, y, z, s, c = '#8a5630') {
+export function micio(k, x, y, z, s, c = '#8a5630') {
   k.at(x, y, z, 0, () => {
     k.sph(0.2, 0, 0.21, 0, { c, ky: 1.25, kz: 0.95, s: 16 }).sph(0.14, 0, 0.55, 0.05, { c, s: 16 }).tor(0.2, 0.04, 0.05, 0.06, 0.02, { c, rx: 1.57, arc: 3.9, s: 18 });
     for (const e of [-1, 1]) k.cyl(0, 0.055, 0.13, e * 0.08, 0.65, 0.04, { c, s: 5, rz: e * -0.2 }).cyl(0.04, 0.045, 0.3, e * 0.07, 0, 0.17, { c, s: 10 }).sph(0.018, e * 0.05, 0.57, 0.175, { c: '#2a1a14', s: 8 });
@@ -305,12 +314,43 @@ LAND.castiglione = (w, k) => {
     };
     fin(-6, 1.05, 1.3);
     fin(3, 1.05, 1.3);
-    for (const x of [-6.2, -3.4, 0.4, 3.2]) fin(x, 3.95);
+    for (const x of [-6.2, 3.2]) fin(x, 3.95);
+    // il balcone lungo passa davanti a tutte e due le case; quello corto e' sul fianco, verso il laboratorio
+    const pf = (x, z, ry, c) =>
+      k.at(x, PASQ.balconi.alto, z, ry, () => {
+        k.box(1.74, 2.34, 0.08, 0, 0, 0.02, { c: '#f4f0e4' });
+        for (const s of [-1, 1]) k.box(0.7, 2.12, 0.1, s * 0.38, 0.08, 0.03, luce).box(0.05, 2.2, 0.14, s * 0.05, 0.04, 0.03, { c: '#fbf8ee' }).box(0.74, 0.05, 0.14, s * 0.38, 0.95, 0.03, { c: '#fbf8ee' }).box(0.62, 2.2, 0.06, s * 1.2, 0.04, 0.07, { c, ry: s * -0.12 });
+      });
+    pf(-3.9, F, 0, '#4a7050');
+    pf(0.9, F, 0, '#7a4a30');
+    pf(5, -1, Math.PI / 2, '#7a4a30');
+    PASQ.balconi.forEach(([x0, x1, z0, z1], n) => {
+      const y = PASQ.balconi.alto,
+        W = x1 - x0,
+        D = z1 - z0;
+      k.box(W, 0.2, D, (x0 + x1) / 2, y - 0.2, (z0 + z1) / 2, { c: '#cbbfaa', p: 1 }).box(W + 0.12, 0.08, D + 0.1, (x0 + x1) / 2, y - 0.1, (z0 + z1) / 2, { c: '#e4dac6' });
+      // le mensole di legno, sotto
+      if (n) for (const z of [z0 + 0.4, z1 - 0.4]) k.box(D * 0.35, 0.12, 0.12, x0 + 0.4, y - 0.34, z, { c: MORO, p: 2 }).box(0.09, 0.8, 0.09, x0 + 0.3, y - 0.95, z, { c: MORO, p: 2, rz: -0.75 });
+      else for (let i = 0; i < 6; i++) k.box(0.13, 0.14, D * 0.8, x0 + 0.4 + (i * (W - 0.8)) / 5, y - 0.34, z0 + D * 0.4, { c: MORO, p: 2 });
+      const tratto = (ax, az, bx, bz) => {
+        const L = Math.hypot(bx - ax, bz - az),
+          m = Math.round(L / 0.14);
+        k.at((ax + bx) / 2, y, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax), () => {
+          k.box(L + 0.06, 0.06, 0.09, 0, 0.98, 0, { c: MORO, p: 2 }).box(L, 0.035, 0.04, 0, 0.1, 0, FERRO);
+          for (let i = 0; i <= m; i++) k.box(0.018, 0.9, 0.018, -L / 2 + (L * i) / m, 0.1, 0, FERRO);
+          for (let i = 0; i < Math.floor(L / 1.7); i++) {
+            const x = -L / 2 + ((i + 0.5) * L) / Math.floor(L / 1.7);
+            k.box(0.9, 0.17, 0.2, x, 0.74, 0.14, { c: '#a8603c' });
+            for (let j = 0; j < 6; j++) k.sph(0.12, x - 0.38 + j * 0.15, 0.98 + (j % 2) * 0.05, 0.16, { c: ['#e0463a', '#f0a0b8', '#4f7a48', '#e0463a', '#f4f0e0', '#4f7a48'][(j + i) % 6], s: 7 });
+          }
+        });
+      };
+      if (n) tratto(x0, z1, x1, z1), tratto(x1, z1, x1, z0), tratto(x1, z0, x0, z0);
+      else tratto(x0, z1, x1, z1), tratto(x0, z0, x0, z1), tratto(x1, z1, x1, z0);
+    });
     // le due porte, vicine al giunto, ognuna con la sua tettoia
     for (const [x, c, t] of [[-2.8, '#44607a', ''], [-0.2, '#7a3f2a', 'PASQ E LAURA']]) {
       k.box(1.5, 2.5, 0.1, x, 0.06, F + 0.02, { c: '#f4f0e4' }).box(1.16, 2.28, 0.14, x, 0.08, F + 0.05, { c, p: 2 }).box(0.56, 0.56, 0.18, x, 1.5, F + 0.05, luce).sph(0.05, x + 0.42, 1.1, F + 0.17, { c: '#e6c15a', s: 8, p: 4 }).box(1.7, 0.1, 0.8, x, 0, F + 0.4, { c: '#cbbfaa', p: 1 });
-      k.at(x, 2.78, F + 0.45, 0, () => k.box(1.8, 0.09, 1.05, 0, 0, 0, { c: '#a85038', rx: 0.26, p: 3 }));
-      for (const s of [-1, 1]) k.box(0.07, 0.07, 0.8, x + s * 0.78, 2.5, F + 0.38, { c: MORO, rx: -0.6 });
       if (t) insegna(w, k, x + 1.13, 1.82, F + 0.09, 0.66, 0.26, t, { sfondo: '#6a4228', c: '#ffe3ac', bordo: 0, telaio: '#4a2c1a' });
     }
     // la panca di Pasq accanto alla porta, col gatto di legno
@@ -411,84 +451,6 @@ LAND.castiglione = (w, k) => {
 };
 // dove sta la Polo: x, z e verso, nel cortile
 const POLO = [-6.1, 8.6, 0.12];
-
-/* ---------- Dentro casa ---------- */
-LAND.casa_pasq = (w, k) => {
-  const X = 9.8,
-    Zf = 6.4,
-    H = 4.7,
-    legno = '#5a3826',
-    verde = '#4a6a58',
-    ferro = '#34343c';
-  stanza(w, k, { X, Z: Zf, H, muro: '#f0d4ae', zocc: '#b88a5c', legno, pav: '#a87c50', doghe: '#80583a', soff: '#ecd8b4' });
-  // il camino, con gli alari battuti da Pasq
-  k.at(0, 0, -Zf, 0, () => {
-    k.box(3.8, 0.2, 1.7, 0, 0, 0.7, { c: '#9a9088', p: 1 });
-    for (const s of [-1, 1]) k.box(0.8, 2, 1, s * 1.35, 0.2, 0.45, { c: '#a49484', p: 1 }).box(0.06, 0.5, 0.06, s * 0.7, 0.2, 0.95, { c: ferro }).tor(0.09, 0.022, s * 0.7, 0.78, 0.95, { c: ferro, s: 16 });
-    k.box(2, 1.8, 0.2, 0, 0.2, 0.06, { c: '#2a2020', p: 1 }).box(3.9, 0.24, 1.3, 0, 2.1, 0.55, { c: legno, p: 2 }).box(2.6, 2.4, 0.9, 0, 2.3, 0.35, { c: '#f0d4ae' });
-    for (let i = 0; i < 4; i++) k.cyl(0.09, 0.11, 1, (i % 2) * 0.1 - 0.05, 0.3 + (i > 1 ? 0.16 : 0), 0.42 + (i % 2) * 0.2, { c: '#4a2c1a', rz: 1.57, ry: (i - 1.5) * 0.35, mid: 1, s: 8, p: 2 });
-    // sulla mensola: gattini intagliati e una lanterna
-    for (let i = 0; i < 4; i++) k.sph(0.07, -1.35 + i * 0.32, 2.42, 0.8, { c: ['#9a6238', '#7a4a2a', '#b88050', '#8a5630'][i], ky: 1.3, s: 10 }).sph(0.052, -1.35 + i * 0.32, 2.55, 0.82, { c: ['#9a6238', '#7a4a2a', '#b88050', '#8a5630'][i], s: 10 });
-    k.cyl(0.12, 0.1, 0.28, 1.2, 2.36, 0.8, { c: '#ffd890', e: 2, s: 6 }).cyl(0.03, 0.16, 0.12, 1.2, 2.64, 0.8, { c: ferro, s: 6 }).cyl(0.14, 0.14, 0.04, 1.2, 2.33, 0.8, { c: ferro, s: 6 });
-    // lo scudo appeso sopra
-    k.cyl(0.52, 0.52, 0.06, 0, 3.4, 0.84, { c: '#8a949c', rx: 1.57, mid: 1, s: 26, p: 4 }).tor(0.52, 0.04, 0, 3.4, 0.86, { c: '#c99a3a', s: 28 }).sph(0.13, 0, 3.4, 0.88, { c: '#c99a3a', kz: 0.6, s: 14 });
-  });
-  w.prop(0, -Zf + 0.7, 1.6);
-  fiamma(w, 0, 0.34, -Zf + 0.5, 0.55);
-  w.lamps.push([0, 1.6, -Zf + 2.6, '#e8894a']);
-  k.box(4.6, 0.03, 3, 0, 0.01, -2.6, { c: '#8a3a30', ao: 0 }).box(4.2, 0.035, 2.6, 0, 0.012, -2.6, { c: '#ecd0a0', ao: 0 }).box(3.8, 0.04, 2.2, 0, 0.014, -2.6, { c: '#a84a3a', ao: 0 });
-  // il divano, sotto le prove di Pasq: tre quadri e un gufo di legno
-  k.at(-X + 1.3, 0, -1.4, 1.5708, () => {
-    k.box(3.2, 0.42, 1.05, 0, 0.1, 0, { c: '#8a5a3c' }).box(3.2, 0.95, 0.3, 0, 0.1, -0.46, { c: '#9a6a48', rx: -0.08 });
-    for (const s of [-1, 1]) k.box(0.3, 0.72, 1.05, s * 1.6, 0.1, 0, { c: '#9a6a48' }).box(1.42, 0.18, 0.8, s * 0.73, 0.5, 0.08, { c: '#c89468' }).box(0.46, 0.4, 0.16, s * 1.15, 0.66, -0.2, { c: s > 0 ? '#a9cc86' : '#c8604a', rx: -0.3, rz: s * 0.12 });
-    k.box(1.1, 0.03, 1, 0.3, 0.69, 0.1, { c: '#e8dcc0' });
-  });
-  for (const z of [-2.6, -1.4, -0.2]) w.prop(-X + 1.3, z, 0.9);
-  k.at(-X + 0.06, 0, -1.4, 1.5708, () => {
-    tela(w, k, -1.25, 2.6, 0, 1.15, 0.9, BICI);
-    tela(w, k, 0.15, 2.7, 0, 1.3, 1.05, GATTI);
-    tela(w, k, 1.5, 2.6, 0, 0.95, 0.9, LANTERNA);
-  });
-  w.lamps.push([-6, 2.9, -1.4, '#c89a60']);
-  // il tavolino col gufo intagliato
-  k.at(-6.4, 0, 1.6, 0.3, () => {
-    k.cyl(0.42, 0.46, 0.5, 0, 0, 0, { c: '#8a6240', p: 2, s: 16 }).cyl(0.4, 0.4, 0.02, 0, 0.5, 0, { c: '#d8a868', s: 16 });
-    gufo(k, 0, 0.52, 0, 1);
-  });
-  w.prop(-6.4, 1.6, 0.55);
-  // la tavola per due (e per chi capita)
-  k.at(5.7, 0, 1.9, 1.57, () => {
-    k.box(2.6, 0.09, 1.2, 0, 0.76, 0, { c: '#9a6a40', p: 2 }).box(2.62, 0.02, 0.5, 0, 0.845, 0, { c: '#f4e8d0' });
-    for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(0.11, 0.76, 0.11, s * 1.15, 0, q * 0.48, { c: legno });
-    for (const s of [-1, 1]) for (const x of [-0.6, 0.6]) sedia(k, x, s * 1, s > 0 ? Math.PI : 0, legno, '#d8b078');
-    for (const x of [-0.6, 0.6]) tazza(k, x, 0.86, 0.3);
-    k.cyl(0.1, 0.07, 0.22, 0, 0.86, 0, { c: '#5a8aa0', s: 12 });
-    for (let i = 0; i < 7; i++) k.sph(0.055, Math.sin(i * 0.9) * 0.12, 1.2 + (i % 2) * 0.07, Math.cos(i * 0.9) * 0.12, { c: ['#f0a0b8', '#fff2d8', '#e0705a'][i % 3], s: 8 }).cyl(0.007, 0.007, 0.2, Math.sin(i * 0.9) * 0.07, 1.02, Math.cos(i * 0.9) * 0.07, { c: '#5a8a4a', s: 4 });
-  });
-  for (const z of [1, 2.8]) w.prop(5.7, z, 1.25);
-  lampada(w, k, 5.7, 1.9, H, '#a84a3a');
-  // i libri di Laura, con la poltrona e la coperta
-  k.at(X - 0.45, 0, -3, -1.57, () => {
-    k.box(3, 3, 0.5, 0, 0, -0.05, { c: '#7a5236', p: 2 });
-    for (let q = 0; q < 4; q++) {
-      k.box(2.7, 0.6, 0.1, 0, 0.12 + q * 0.72, 0.18, { c: '#3a2418' }).box(2.8, 0.06, 0.4, 0, 0.08 + q * 0.72, 0.12, { c: '#a0703f', p: 2 });
-      for (let b = 0; b < 21; b++) if ((b * 7 + q * 5) % 11 > 1) k.box(0.085 + (b % 3) * 0.012, 0.36 + ((b * 5 + q) % 4) * 0.04, 0.24, -1.22 + b * 0.122, 0.14 + q * 0.72, 0.2, { c: ['#8a2f2a', '#2f5a68', '#6a3f7a', '#c08a3a', '#4a6a48', '#d8c8a8'][(b * 3 + q) % 6] });
-    }
-  });
-  w.prop(X - 0.6, -3, 1.45);
-  k.at(6.6, 0, -3.6, -0.9, () => {
-    k.box(1, 0.4, 0.9, 0, 0.1, 0, { c: verde }).box(1, 0.9, 0.24, 0, 0.3, -0.42, { c: verde, rx: -0.14 }).box(0.8, 0.14, 0.72, 0, 0.48, 0.04, { c: '#e8d0a4' });
-    for (const s of [-1, 1]) k.box(0.2, 0.66, 0.9, s * 0.5, 0.1, 0, { c: verde });
-    k.box(0.56, 0.05, 0.9, 0.2, 0.64, 0.06, { c: '#c8604a', rx: 0.1 });
-  });
-  w.prop(6.6, -3.6, 0.85);
-  finestra(k, -X + 0.06, 3, 1.57, ['#c8604a', '#f0dcb8'], legno);
-  finestra(k, 4.8, Zf - 0.06, Math.PI, ['#c8604a', '#f0dcb8'], legno);
-  finestra(k, -4.8, Zf - 0.06, Math.PI, ['#c8604a', '#f0dcb8'], legno);
-  // i barattoli di vernice delle biciclette
-  for (const [x, c] of [[-5.4, '#d8483a'], [-5.05, '#3a9a5a'], [-4.72, '#3a86d8']]) k.cyl(0.14, 0.14, 0.28, x, 0, 5.5, { c: '#b8c0c6', s: 14, p: 4 }).cyl(0.125, 0.125, 0.02, x, 0.275, 5.5, { c, s: 14 });
-  k.box(1.9, 2.9, 0.1, 0, 0, Zf - 0.05, { c: '#fbf4e2' }).box(1.5, 2.65, 0.16, 0, 0, Zf - 0.07, { c: '#7a3f2a', p: 2 }).box(0.9, 0.7, 0.2, 0, 1.6, Zf - 0.07, { c: '#ffa878', e: 0.8 });
-};
 
 /* ---------- Dentro il laboratorio ---------- */
 const STUFA = [-4.7, -4.35];
@@ -623,15 +585,16 @@ LAND.lab_pasq = (w, k) => {
 };
 
 /* ---------- Che cosa si può fare ---------- */
+export const con = h => G.S.party.includes(h);
 const vuoto = () => new THREE.Object3D(),
   T = (x, z, o) => G.thing(null, x, z, { m: vuoto(), glow: '#ffd08a', gs: 0.1, gy: 1.2, r: 2.2, ...o }),
-  con = h => G.S.party.includes(h),
   F = () => G.S.flags;
 export function fuoriDaPasq() {
+  const aTerra = () => !G.world.piano;
   T(FARMACIA[0] + Math.sin(FARMACIA[2]) * 4.7, FARMACIA[1] + Math.cos(FARMACIA[2]) * 4.7, { r: 1.9, label: 'Guarda la vetrina della farmacia', gs: 0.5, fn: () => UI.toast(F().eterna_vinta ? 'Un cartello sulla porta: «Chiuso per matrimonio»' : 'Un cartello sulla porta: «Di turno venerdì». È di turno da un pezzo') });
   // il doccino: si apre, l'acqua scende per un po'
   T(...PASQ.da(6.7, 4.6), {
-    r: 1.7, label: 'Apri il doccino', gs: 0.3, gy: 1.5,
+    r: 1.7, show: aTerra, label: 'Apri il doccino', gs: 0.3, gy: 1.5,
     fn: async () => {
       if (G.doccia) return;
       const mondo = G.world,
@@ -649,10 +612,10 @@ export function fuoriDaPasq() {
     },
   });
   const S = G.world.S,
-    entra = (p, label, zona) => T(...p, { r: 2.1, label, gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter(zona)) });
+    entra = (p, label, zona) => T(...p, { r: 2.1, show: aTerra, label, gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter(zona)) });
   entra(S.casa_pasq, 'Entra da Pasq e Laura', 'casa_pasq');
   entra(S.lab_pasq, 'Entra nel laboratorio di Pasq', 'lab_pasq');
-  T(...PASQ.da(-3.2, 5.4), { r: 1.2, label: 'Suona dai vicini', gs: 0.5, fn: () => UI.toast('Non risponde nessuno: saranno fuori') });
+  T(...PASQ.da(-3.2, 5.4), { r: 1.2, show: aTerra, label: 'Suona dai vicini', gs: 0.5, fn: () => UI.toast('Non risponde nessuno: saranno fuori') });
   T(...PASQ.da(POLO[0] + 1.9, POLO[1] + 0.4), {
     r: 1.9, label: 'Guarda la Polo di Pasq', gs: 0.3, gy: 1.3,
     fn: () =>
@@ -660,17 +623,6 @@ export function fuoriDaPasq() {
         await d.say('', 'Una Polo bianca, pulita fuori. Dentro: segatura, due pennelli sul cruscotto e un’asse di noce che va dal lunotto al cambio.');
         if (con('pasq')) await d.say('Pasq', 'Ci sta tutto. Basta non portare persone.');
         if (con('riki')) await d.say('Riki', 'La mia ha l’aria condizionata.');
-      }),
-  });
-}
-export function daPasq() {
-  T(-6.8, -1.4, {
-    label: 'Guarda i quadri',
-    fn: () =>
-      UI.talk(null, async d => {
-        await d.say('', 'Due biciclette, due gatti davanti alla luna e una mano che regge una lanterna. In basso a destra, piccola, una P.');
-        if (con('pasq')) await d.say('Pasq', 'Quella con la lanterna è Laura. Non sta mai ferma: ho dipinto la mano.');
-        if (con('fabri')) await d.say('Fabri', 'Quelli sono Gin e Whiskey. Di spalle, come quando gli parlo.');
       }),
   });
 }

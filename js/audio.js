@@ -159,6 +159,7 @@ const POSTI = {
   ateneo: { gente: 0.1 },
   casa_ste: { fuoco: 0.3 },
   casa_pasq: { fuoco: 0.3 },
+  casa_pasq_su: { gente: 0.02 },
   calzolaio: { gente: 0.03 },
   lab_pasq: { fuoco: 0.26 },
   casa_riki: { gente: 0.02 },

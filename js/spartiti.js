@@ -246,6 +246,18 @@ export const SPARTITI = {
       ['A', 'chitarra m', 'fisa sec *.5', 'chitarra um *.6 -12', 'pizzb valzer', 'viole pad *.5'],
     ],
   },
+  casa_pasq_su: {
+    bpm: 88,
+    n: 6,
+    t: -2,
+    sez: VALZER,
+    giro: [
+      ['A', 'chitarra m', 'chitarra um *.6 -12', 'chitarra valzer *.9'],
+      ['A', 'dolce m', 'chitarra pic', 'pizzb valzer'],
+      ['B', 'clarinetto m', 'chitarra pic', 'pizzb valzer', 'viole pad *.6'],
+      ['A', 'chitarra m', 'fisa sec *.5', 'chitarra um *.6 -12', 'pizzb valzer', 'viole pad *.5'],
+    ],
+  },
   calzolaio: {
     bpm: 108,
     n: 6,

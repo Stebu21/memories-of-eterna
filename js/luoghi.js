@@ -180,6 +180,17 @@ export const ZONES = {
     inner: 1,
     amb: 'ember',
   }),
+  casa_pasq_su: Z('Casa di Pasq e Laura', 'Al piano di sopra', {
+    sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
+    fog: ['#40322a', 0.006],
+    sun: ['#ffd0a0', 1.9],
+    hemi: ['#c4b4a8', '#8a5a3c', 1.65],
+    ground: '#b08a60',
+    ground2: '#b08a60',
+    road: '#b08a60',
+    inner: 1,
+    amb: 'ember',
+  }),
   casa_sofy: Z('Casa dei genitori di Sofia', 'Samarate, via Ferrini', {
     sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
     fog: ['#3f3a34', 0.006],
@@ -289,7 +300,7 @@ const FESTA = {
   win: '#ffc860',
   festa: 1,
 };
-export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'ambra', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'lab_pasq', 'calzolaio', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'ambra', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'casa_pasq_su', 'lab_pasq', 'calzolaio', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -329,6 +340,25 @@ export const PASQ = {
   p: [QX, QZ, QY],
   da: (x, z) => [QX + x * QC + z * QS, QZ - x * QS + z * QC],
   a: (x, z) => [(x - QX) * QC - (z - QZ) * QS, (x - QX) * QS + (z - QZ) * QC],
+  // i due balconi del primo piano, nelle misure della casa: x0, x1, z0, z1
+  balconi: Object.assign([[-7.2, 4.2, 3.9, 5.4], [5.1, 6.45, -2.4, 0.4]], {
+    alto: 3.12,
+    sdf(x, z) {
+      const [a, b] = PASQ.a(x, z);
+      return Math.min(...this.map(([x0, x1, z0, z1]) => {
+        const u = Math.abs(a - (x0 + x1) / 2) - (x1 - x0) / 2,
+          v = Math.abs(b - (z0 + z1) / 2) - (z1 - z0) / 2;
+        return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0);
+      }));
+    },
+  }),
+};
+// una stanza rettangolare in cui si cammina: strisce accostate, coi bordi a filo del muro
+const rett = (cx, cz, X, Z, r = 0.8) => {
+  const a = Math.max(X - r, 0.01),
+    b = Math.max(Z - r, 0),
+    n = Math.max(1, Math.ceil(b / 0.25));
+  return Array.from({ length: n + 1 }, (_, i) => [cx - a, cz - b + (2 * b * i) / n, cx + a, cz - b + (2 * b * i) / n, r, 0]);
 };
 const colline = (a, b) => (w, x, z, d) => a + fbm(x * 0.035 + 40, z * 0.035, 4) * b + d * 0.05;
 export const LAY = {
@@ -469,7 +499,10 @@ export const LAY = {
   casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.85], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   calzolaio: { shapes: [[-1.6, 0.2, 1.6, 0.2, 3.7, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0] }, inner: 0.6, alto: 3.4, rise: () => 0 },
   lab_pasq: { shapes: [[-3, 0, 3, 0, 4.6, 0]], paved: [], S: { spawn: [0, 2.2], hub: [0, 0] }, inner: 0.6, alto: 3.9, rise: () => 0 },
-  casa_pasq: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
+  // la taverna, il bagno in fondo, la camera a destra
+  casa_pasq: { shapes: [...rett(0, 0, 5.3, 4.3), ...rett(3.2, -6.4, 1.8, 1.65), ...rett(8.1, -0.4, 2.35, 2.9), [3.2, -3, 3.2, -6, 0.85, 0], [4, -1, 7, -1, 0.85, 0]], paved: [], S: { spawn: [3.2, 3.2, Math.PI], hub: [0, 0], camino: [-4.4, 0.1] }, inner: 0.6, alto: 3.2, rise: () => 0 },
+  // l'open space, il corridoio, il bagno e la camera
+  casa_pasq_su: { shapes: [...rett(0, 0, 5.5, 4.1), [4.1, 3, 4.1, 9.6, 0.85, 0], ...rett(4.1, 10.2, 1.8, 1.65), ...rett(0.55, 6.4, 2.35, 1.9), [4.1, 7, 1.6, 7, 0.85, 0]], paved: [], S: { spawn: [-1.3, 1, Math.PI], hub: [0, 0] }, inner: 0.6, alto: 3.2, rise: () => 0 },
   // l'openspace, l'anticamera e la porta tra le due
   casa_riki: {
     shapes: [[-3.4, -0.6, 3.4, -0.6, 4.35, 0], [-7.1, -3.9, 7.1, -3.9, 1.2], [-7.1, 2.65, 7.1, 2.65, 1.2], [-7.1, -3.9, -7.1, 2.65, 1.2], [7.1, -3.9, 7.1, 2.65, 1.2], [-6.9, 5.7, -6.9, 3, 0.75], [-8, 5.7, -4.6, 5.7, 1.2]],

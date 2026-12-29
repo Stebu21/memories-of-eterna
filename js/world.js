@@ -43,6 +43,8 @@ export class World {
   clear() {
     if (!this.g) return;
     this.stanza = this.stanze = null;
+    // chi guida e' su un balcone: qui sopra si cammina sul balcone, non a terra
+    this.piano = null;
     this.scene.remove(this.g);
     if (this.ora) this.scene.remove(this.ora);
     this.g.traverse(o => {
@@ -55,6 +57,10 @@ export class World {
   }
   sdf(x, z) {
     if (this.L.campo) return this.L.campo.sdf(x, z, this.barca);
+    if (this.piano) {
+      const d = this.piano.sdf(x, z);
+      if (d < 6) return d;
+    }
     let d = 1e9;
     for (const s of this.shapes) {
       const q = sdS(s, x, z);
@@ -77,6 +83,7 @@ export class World {
       const s = L.sali(x, z);
       if (s != null) return s;
     }
+    if (this.piano && !suolo && this.piano.sdf(x, z) < 0.1) return this.piano.alto;
     let h = 0;
     if (L.campo) return L.campo.sopra(x, z, this.HG ? this.quotaG(x, z) : L.campo.altezza(x, z));
     if (L.inner) return L.passo?.(x, z) || 0;
@@ -555,7 +562,7 @@ export class World {
         p.z -= (gz / l) * d;
       }
     }
-    if (!fly)
+    if (!fly && !(this.piano?.sdf(p.x, p.z) < 0.5))
       for (const c of this.vicini(p.x, p.z)) {
         if (c.off) continue;
         const dx = p.x - c.x,
