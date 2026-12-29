@@ -332,6 +332,35 @@ export const RIKI = {
 };
 // dalla porta di casa si esce sul balcone
 RIKI.fuori = [...RIKI.da(-5.2, -13.1), RY];
+// il Parco Fara Forni, a Vedano: x a destra di chi entra, z negativa verso il fondo
+const [FX, FZ] = [42, 18];
+export const PARCO = {
+  p: [FX, FZ, -Math.PI / 2],
+  da: (x, z) => [FX - z, FZ + x],
+  a: (x, z) => [z - FZ, FX - x],
+  X0: -52.6,
+  X1: 54.6,
+  FONDO: -42,
+  // quanto si e' fuori dalla cancellata
+  fuori(x, z) {
+    const [a, b] = this.a(x, z);
+    return Math.hypot(Math.max(this.X0 - a, a - this.X1, 0), Math.max(this.FONDO - b, b, 0));
+  },
+};
+// dove si cammina nel parco: strisce larghe accostate, piu' una per lato; 'prato' le lascia senza selciato
+const PRATO = (() => {
+  const { X0, X1, FONDO, da } = PARCO,
+    r = 3.5,
+    m = r + 0.5,
+    s = (x0, z0, x1, z1) => [...da(x0, z0), ...da(x1, z1), r, 'prato'];
+  return [
+    ...Array.from({ length: 8 }, (_, i) => -m + (i * (FONDO + 2 * m)) / 7).map(z => s(X0 + m, z, X1 - m, z)),
+    ...[X0 + m, X1 - m].map(x => s(x, -m, x, FONDO + m)),
+    // un cerchio, perche' gli alberi arrivino anche dietro al parco
+    [...da(44, -21), 3.5, 0],
+    [25, 9, 36, FZ, 3.4], [36, FZ, FX + 4, FZ, 2.9],
+  ];
+})();
 // la casa di Pasq, a Castiglione: x a destra, z verso il cancello
 const [QX, QZ, QY] = [12.3, -36.1, -1.37],
   QS = Math.sin(QY),
@@ -406,12 +435,13 @@ export const LAY = {
       [21.5, 25, 7.6, 8], [15, 17.4, 21.5, 25, 2.4],
       // il cortile di Riki, il cancello, la scala e il suo primo gradino
       [...RIKI.da(-7.5, -6.3), ...RIKI.da(4.5, -6.3), 5.3], [...RIKI.da(0, 4), ...RIKI.da(0, -4), 2.2], [...RIKI.da(9.8, -13.2), ...RIKI.da(-6.2, -13.2), 0.95], [...RIKI.da(7.5, -8), ...RIKI.da(9.8, -13.2), 1.1],
+      ...PRATO,
     ],
     posti: { casa: [21.5, 25] },
-    // il terreno resta piano sotto la casa
+    // il terreno resta piano sotto la casa e nel parco
     scava(x, z, h) {
       const [a, b] = RIKI.a(x, z);
-      return h * (1 - smooth(19, 14.5, Math.abs(a + 1.5)) * smooth(-29, -24, b) * smooth(4, 1, b));
+      return h * smooth(0, 6, PARCO.fuori(x, z)) * (1 - smooth(19, 14.5, Math.abs(a + 1.5)) * smooth(-29, -24, b) * smooth(4, 1, b));
     },
     sali(x, z) {
       const [a, b] = RIKI.a(x, z);
@@ -829,7 +859,7 @@ const lapide = (w, k, x, z) => {
   w.prop(x, z, 0.8);
 };
 // robot gigante del parco di Vedano: bianco, blu e rosso
-function colosso(w, k, x, z, ry) {
+export function colosso(w, k, x, z, ry) {
   k.at(x, w.height(x, z), z, ry, () => {
     const B = '#eceae4',
       b = '#3f62a8',
@@ -1037,12 +1067,6 @@ export const LAND = {
   },
   vedano(w, k) {
     ponte(w, k, 10, -46.5, -0.24, 17);
-    colosso(w, k, 41, -4, -1.5);
-    w.block2 = [41, -4, 13];
-    for (let i = 0; i < 9; i++) {
-      const a = -0.9 + i * 0.23;
-      siepe(w, k, 41 + Math.sin(a + 1.57) * 12, -4 + Math.cos(a + 1.57) * 12, 2.7, a + 1.57, 1.1);
-    }
     campanile(w, k, -39, 12, 24, 1.05, '#d8c09a', '#b89a74');
     k.at(-33, 0, 2, 1.57, () => facciata(w, k, 13, 11, { c: '#ecdcb8', c2: '#c8a880' }));
     fontana(w, k, 0, 2, 0.7);

@@ -6,6 +6,7 @@ import { ZONES, LAY, HOUSES, LAND, TREES, RUIN, casa, fiume, orologio, zoneLook 
 import './paesi.js';
 import './ritrovi.js';
 import './riki.js';
+import './parco.js';
 import { cartaMini, porta, tinteSuolo } from './provincia.js';
 
 const sdS = (s, x, z) => {
@@ -156,6 +157,7 @@ export class World {
     if (L.inner) return d > L.inner || y > (L.alto || 8.6);
     if (L.campo) return this.height(x, z) + 0.35 > y - 0.5 || (d > 2.2 && L.campo.acquaD(x, z) > 3 && L.campo.bordo(x, z) < 0 && y < this.height(x, z) + 7);
     if (this.muri?.some(c => !via?.includes(c) && this.dentro(c, x, z, y))) return true;
+    if (this.tetti?.some(f => f(x, z, y))) return true;
     if (L.walls && L.walls !== 'pista' && this.arenaIn && this.arenaD(x, z) < -1.4) return true;
     // chi cammina vede sparire le case: a fermare restano gli edifici grandi e le colline
     const muro = via && this.muri?.length ? this.solidi.some(([a, b, r, v]) => r >= 4 && !v && Math.hypot(x - a, z - b) < r) : this.sdm(x, z) < 0;
@@ -179,6 +181,7 @@ export class World {
     this.fonti = [];
     this.solidi = [];
     this.muri = []; // le case, per tenerne fuori la telecamera
+    this.tetti = []; // coperture aperte ai lati: la telecamera resta sotto con chi ci cammina
     this.block2 = null;
     this.HG = this.carta = this.reteC = this.fumo = null;
     this.barca = 0;
@@ -377,6 +380,7 @@ export class World {
   roadW(x, z) {
     let w = 0;
     this.shapes.forEach((s, i) => {
+      if (s[5] === 'prato') return;
       if (s.length >= 5) w = Math.max(w, smooth(0.3, -1.6, sdS(s, x, z) + 1.4));
       else if (this.L.paved.includes(i)) w = Math.max(w, smooth(4, 0, sdS(s, x, z)));
       else if (this.L.dirt?.includes(i)) w = Math.max(w, 0.62 * smooth(1, -2, sdS(s, x, z)));

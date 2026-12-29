@@ -95,7 +95,7 @@ const PAESI = {
     ['armaiolo', 'armaiolo', 'Armaiolo', -9.9, 23.4, 2.4, 0, 'armi'],
     ['vedano_custode', 'sagrestano', 'Vecchio Sagrestano', 8, -15, 0],
     ['vedano_cittadino', 'passante2', 'Cittadino', -9, 6, 1.6],
-    ['vedano_parco', 'custode', 'Custode del parco', 22, -6, -1.2, 'vedano_gundam'],
+    ['vedano_parco', 'custode', 'Custode del parco', 54, 54, -2.7, 'vedano_gundam'],
     ['vedano_anziano', 'anziano', 'Anziano', -14, -13, 0.8, 'vedano_lupi'],
     ['bottegaio', 'bottegaio', 'Bottegaio', 17, 9, -2, 0, 'bottega'],
     ['ste_sergio', 'sergio', 'Sergio', 16.6, 25.6, -2],
@@ -507,7 +507,7 @@ export const STORY = {
     const off = (p, x, z) => [p[0] + x, p[1] + z];
     const Q = {
       varese: [[off(n1, 0, -3), 1, 'etere'], [off(n2, 2, -3), 2, 'coda_fenice'], [off(B, 13, -8), 1, 'granpozione'], [[-86, 24], 0, 'granpozione']],
-      vedano: [[[24, 3], 0, 'vernice'], [off(n1, 4, 2), 1, 'vernice'], [off(n2, -2, -3), 2, 'vernice'], [off(B, 13, -9), 1, 'etere']],
+      vedano: [[[79, 66], 0, 'vernice'], [off(n1, 4, 2), 1, 'vernice'], [off(n2, -2, -3), 2, 'vernice'], [off(B, 13, -9), 1, 'etere']],
       castiglione: [[off(n1, -2, -3), 1, 'granpozione'], [off(n2, 3, -3), 2, 'reliquia'], [off(A, 4, -15), 1, 'etere']],
       jerago: [[off(n1, 3, -3), 1, 'etere'], [off(n2, -3, -2), 2, 'elisir'], [off(B, 3, 15), 1, 'granpozione'], [off(A, 15, 6), 0, 'pacco_smoke']],
       gallarate: [[off(n1, 3, -2), 1, 'granpozione'], [off(n2, -2, -3), 2, 'elisir'], [off(B, -13, -8), 1, 'etere']],
