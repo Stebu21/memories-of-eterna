@@ -1,5 +1,5 @@
 // Il Parco Fara Forni di Vedano: il cancellone, la pista attorno al campo da basket, a destra il prato
-// col Colosso, a sinistra la tensostruttura del tennis. Misure sue: x a destra di chi entra, z negativa verso il fondo.
+// col Colosso, a sinistra i due campi da tennis, come nel parco vero. Misure sue: x a destra di chi entra, z negativa verso il fondo.
 import { THREE, TAU } from './core.js';
 import { LAND, PARCO, colosso, latif, panca, siepe } from './luoghi.js';
 import { insegna } from './paesi.js';
@@ -15,7 +15,7 @@ const { da, X0, X1, FONDO } = PARCO,
 const verso = (x, z) => PARCO.p[2] + Math.atan2(x, z);
 
 // una superficie qualunque, visibile da tutte e due le parti se o.due
-function telo(k, f, nu, nv, o) {
+export function telo(k, f, nu, nv, o) {
   const P = [],
     N = [],
     a = new THREE.Vector3(),
@@ -130,11 +130,11 @@ function pista(w, k) {
 
   // il campo da basket, col lato lungo verso l'ingresso
   const y = 0.062;
-  k.box(30.4, 0.05, 17.4, 0, -0.01, ZC, { c: '#3f6f8f', ao: 0 }).box(28, 0.012, 15, 0, 0.041, ZC, { c: '#c8794a', ao: 0 });
+  k.box(30.4, 0.05, 17.4, 0, -0.01, ZC, { c: '#6cb0e0', ao: 0 }).box(28, 0.012, 15, 0, 0.041, ZC, { c: '#e4684e', ao: 0 });
   for (const s of [-1, 1]) {
     riga(k, -14, ZC + s * 7.5, 14, ZC + s * 7.5, y);
     riga(k, s * 14, ZC - 7.5, s * 14, ZC + 7.5, y);
-    k.box(5.8, 0.012, 4.9, s * 11.1, 0.048, ZC, { c: '#3f6f8f', ao: 0 });
+    k.box(5.8, 0.012, 4.9, s * 11.1, 0.048, ZC, { c: '#6cb0e0', ao: 0 });
     for (const q of [-1, 1]) riga(k, s * 14, ZC + q * 2.45, s * 8.2, ZC + q * 2.45, y), riga(k, s * 14, ZC + q * 6.6, s * 11, ZC + q * 6.6, y);
     riga(k, s * 8.2, ZC - 2.45, s * 8.2, ZC + 2.45, y);
     arco(k, s * 8.2, ZC, 1.8, s > 0 ? Math.PI : 0, s > 0 ? TAU : Math.PI, y + 0.012);
@@ -143,54 +143,84 @@ function pista(w, k) {
     canestro(w, k, s);
   }
   riga(k, 0, ZC - 7.5, 0, ZC + 7.5, y);
+  k.cyl(1.8, 1.8, 0.012, 0, 0.046, ZC, { c: '#6cb0e0', ao: 0, s: 32 });
   arco(k, 0, ZC, 1.8, 0, TAU, y + 0.012);
   k.sph(0.12, 10.6, 0.18, ZC + 3.4, { c: '#d8702a', s: 14 });
 }
 
-/* A destra: il prato con le panchine e il Colosso */
-function prato(w, k) {
-  const [gx, gz] = [45.6, -23],
-    [x, z] = da(gx, gz);
-  colosso(w, k, x, z, verso(-34, 18));
-  for (const [u, v] of [[37.4, -14.5], [35.4, -21.5], [36.6, -29], [44, -11.5]]) panca(w, k, ...da(u, v), verso(gx - u, gz - v));
-  // gli alberi del prato
-  for (const [u, v, s] of [[51.8, -5.5, 1], [35.6, -37.4, 1.1], [51.6, -13.4, 0.85], [44.5, -38.4, 0.95], [36, -6.6, 0.9]]) {
-    const [a, b] = da(u, v);
-    k.at(a, -0.1, b, u, () => latif('#6a8f44', '#86a850')(k, w.r), 0, 0, s);
-    w.prop(...da(u, v), 0.45);
-  }
-  for (let i = 0; i < 6; i++) siepe(w, k, ...da(37.5 + i * 2.6, -1.2), 2.5, PARCO.p[2], 0.8);
+/* Un albero del parco: chioma larga, come i tigli e i cedri di quello vero */
+const VERDI = [['#6a8f44', '#86a850'], ['#557a3e', '#739a4a'], ['#5f8466', '#7da084'], ['#7a9640', '#98b058']];
+function albero(w, k, u, v, s, i = 0) {
+  k.at(...da(u, v).toSpliced(1, 0, -0.1), u * 1.7, () => latif(...VERDI[i % 4])(k, w.r), 0, 0, s);
+  w.prop(...da(u, v), 0.42 * s);
+}
+// il tavolo di legno con le due panche
+function picnic(w, k, u, v, ry) {
+  k.at(...da(u, v).toSpliced(1, 0, 0), PARCO.p[2] + ry, () => {
+    k.box(1.8, 0.07, 0.8, 0, 0.74, 0, { c: '#9a6a40', p: 2 });
+    for (const s of [-1, 1]) k.box(1.8, 0.06, 0.28, 0, 0.44, s * 0.72, { c: '#8a5e3a', p: 2 }).box(0.08, 0.76, 0.1, s * 0.65, 0, 0.28, { c: '#6a4630', rx: 0.35 }).box(0.08, 0.76, 0.1, s * 0.65, 0, -0.28, { c: '#6a4630', rx: -0.35 }).box(0.08, 0.07, 1.6, s * 0.65, 0.38, 0, { c: '#6a4630' });
+  });
+  w.prop(...da(u, v), 0.95);
 }
 
-/* A sinistra: la tensostruttura, coi fianchi aperti, e dentro il campo da tennis */
-function tenso(w, k) {
-  const [cx, M, L] = [-42, 8.4, 32], // centro, mezza luce, lunghezza
-    CAMP = 4,
-    alto = u => 3.5 + 4.8 * Math.pow(Math.max(0, Math.cos(u * Math.PI * 0.5)), 0.75);
-  k.at(cx, 0, ZC, 0, () => {
-    k.box(16, 0.05, 31, 0, -0.01, 0, { c: '#6f8a5c', ao: 0 }).box(10.97, 0.012, 23.77, 0, 0.041, 0, { c: '#b8603c', ao: 0 });
-    const y = 0.055,
-      [d, s, f, b] = [5.485, 4.115, 11.885, 6.4];
-    for (const q of [-1, 1]) {
-      riga(k, q * d, -f, q * d, f, y);
-      riga(k, q * s, -f, q * s, f, y);
-      riga(k, -d, q * f, d, q * f, y);
-      riga(k, -s, q * b, s, q * b, y);
-      riga(k, 0, q * f, 0, q * (f - 0.25), y);
-      k.cyl(0.05, 0.05, 1.1, q * 6.2, 0, 0, { ...FERRO, s: 10 });
-    }
-    riga(k, 0, -b, 0, b, y);
-    // la rete
-    for (let i = 0; i <= 62; i++) k.box(0.012, 0.86, 0.012, -6.2 + i * 0.2, 0.06, 0, { c: '#1c2226' });
-    for (let i = 0; i < 7; i++) k.box(12.4, 0.012, 0.012, 0, 0.08 + i * 0.13, 0, { c: '#1c2226' });
-    k.box(12.4, 0.08, 0.03, 0, 0.91, 0, { c: '#f8f6ee' }).box(0.06, 0.9, 0.03, 0, 0.04, 0, { c: '#f8f6ee' });
-    // la sedia dell'arbitro
-    k.at(7, 0, 0, -Math.PI / 2, () => {
-      for (const q of [-1, 1]) for (const e of [-1, 1]) k.box(0.05, 1.7, 0.05, q * 0.3, 0, e * 0.32, { c: '#e8e4d8', rx: e * -0.08 });
-      for (let i = 1; i < 5; i++) k.box(0.6, 0.04, 0.05, 0, i * 0.33, 0.36, { c: '#e8e4d8' });
-      k.box(0.7, 0.06, 0.6, 0, 1.68, 0, { c: '#3f7a4c' }).box(0.7, 0.6, 0.05, 0, 1.74, -0.28, { c: '#3f7a4c' });
-    });
-    for (const [u, v] of [[1.8, 3], [-3.2, -7.5], [4.6, 9]]) k.sph(0.05, u, 0.1, v, { c: '#d8f04a', s: 8, e: 0.2 });
+/* A destra: il prato con le panchine e il Colosso, lo slargo coi tavoli, gli alberi grandi verso il fondo */
+function prato(w, k) {
+  const [gx, gz] = [45.6, -15],
+    [x, z] = da(gx, gz);
+  colosso(w, k, x, z, verso(-34, 18));
+  for (const [u, v] of [[37, -9.5], [36.6, -16.5], [44, -4.9]]) panca(w, k, ...da(u, v), verso(gx - u, gz - v));
+  for (const [u, v] of [[40.3, -27.4], [37.8, -33]]) panca(w, k, ...da(u, v), verso(39 - u, -30.4 - v));
+  picnic(w, k, 46.2, -29.4, 0.5), picnic(w, k, 44.4, -34.6, -0.3);
+  for (const [i, [u, v, s]] of [[52, -5, 1.15], [52.2, -22.5, 1.3], [51.6, -30, 1.2], [52, -38, 1.25], [42.6, -39.2, 1.05], [37.2, -23, 1.25], [43, -24, 1.1], [36.8, -37.4, 1.15], [30.6, -36.8, 1.1], [29.8, -5.9, 1]].entries()) albero(w, k, u, v, s, i);
+  for (let i = 0; i < 6; i++) siepe(w, k, ...da(37.5 + i * 2.6, -1.2), 2.5, PARCO.p[2], 0.8);
+}
+// fra il tennis e il basket: l'ombra, la panchina, le sbarre per allenarsi
+function boschetto(w, k) {
+  for (const [i, [u, v, s]] of [[-30.8, -6.2, 1.2], [-25.6, -4.9, 0.95], [-31.4, -36.2, 1.1], [-32.8, -40.2, 1.15], [-17, -39.9, 0.9], [2, -40.2, 0.95], [17, -39.9, 0.9]].entries()) albero(w, k, u, v, s, i + 1);
+  panca(w, k, ...da(-28.2, -7), verso(20, -14));
+  k.at(...da(-27, -39.3).toSpliced(1, 0, 0), PARCO.p[2], () => {
+    k.box(5, 0.04, 2.4, 0, -0.01, 0, { c: '#3a4048', ao: 0 });
+    for (const [x, y] of [[-2, 2.4], [-0.4, 2.4], [1.1, 1.3], [2.1, 1.3]]) k.cyl(0.05, 0.05, y, x, 0, 0, { c: '#e8b040', s: 10, p: 4 });
+    k.cyl(0.03, 0.03, 1.6, -1.2, 2.32, 0, { ...FERRO, s: 10, rz: 1.57, mid: 1 }).cyl(0.03, 0.03, 1, 1.6, 1.24, 0, { ...FERRO, s: 10, rz: 1.57, mid: 1 });
+  });
+  for (const x of [-29, -27.4, -25.9, -24.9]) w.prop(...da(x, -39.3), 0.15);
+}
+
+/* A sinistra i due campi da tennis affiancati, blu nel verde: uno all'aperto, l'altro sotto la tensostruttura */
+const TX = -46.7,
+  [TA, TB] = [-11.4, -29.3],
+  [M, L, CAMP] = [8.4, 25.8, 4], // della tensostruttura: mezza luce, lunghezza, campate
+  alto = u => 3.5 + 4.8 * Math.pow(Math.max(0, Math.cos(u * Math.PI * 0.5)), 0.75);
+// un campo, col lato lungo lungo la sua z
+function campo(k, W) {
+  k.box(W, 0.05, L, 0, -0.01, 0, { c: '#7fa874', ao: 0 }).box(10.97, 0.012, 23.77, 0, 0.041, 0, { c: '#4468b4', ao: 0 });
+  const y = 0.055,
+    [d, s, f, b] = [5.485, 4.115, 11.885, 6.4];
+  for (const q of [-1, 1]) {
+    riga(k, q * d, -f, q * d, f, y);
+    riga(k, q * s, -f, q * s, f, y);
+    riga(k, -d, q * f, d, q * f, y);
+    riga(k, -s, q * b, s, q * b, y);
+    riga(k, 0, q * f, 0, q * (f - 0.25), y);
+    k.cyl(0.05, 0.05, 1.1, q * 6.2, 0, 0, { ...FERRO, s: 10 });
+  }
+  riga(k, 0, -b, 0, b, y);
+  // la rete
+  for (let i = 0; i <= 62; i++) k.box(0.012, 0.86, 0.012, -6.2 + i * 0.2, 0.06, 0, { c: '#1c2226' });
+  for (let i = 0; i < 7; i++) k.box(12.4, 0.012, 0.012, 0, 0.08 + i * 0.13, 0, { c: '#1c2226' });
+  k.box(12.4, 0.08, 0.03, 0, 0.91, 0, { c: '#f8f6ee' }).box(0.06, 0.9, 0.03, 0, 0.04, 0, { c: '#f8f6ee' });
+  // la sedia dell'arbitro
+  k.at(7, 0, 0, -Math.PI / 2, () => {
+    for (const q of [-1, 1]) for (const e of [-1, 1]) k.box(0.05, 1.7, 0.05, q * 0.3, 0, e * 0.32, { c: '#e8e4d8', rx: e * -0.08 });
+    for (let i = 1; i < 5; i++) k.box(0.6, 0.04, 0.05, 0, i * 0.33, 0.36, { c: '#e8e4d8' });
+    k.box(0.7, 0.06, 0.6, 0, 1.68, 0, { c: '#3f7a4c' }).box(0.7, 0.6, 0.05, 0, 1.74, -0.28, { c: '#3f7a4c' });
+  });
+  for (const [u, v] of [[1.8, 3], [-3.2, -7.5], [4.6, 9]]) k.sph(0.05, u, 0.1, v, { c: '#d8f04a', s: 8, e: 0.2 });
+}
+function tennis(w, k) {
+  k.at(TX, 0, TA, Math.PI / 2, () => campo(k, 13.6));
+  k.at(TX, 0, TB, Math.PI / 2, () => {
+    campo(k, 16);
     // il telo: fra un'arcata e l'altra si abbassa un poco
     const telaio = (u, v) => [u * M, alto(u) - 0.3 * Math.abs(Math.sin(v * Math.PI * CAMP)) * Math.cos(u * 1.2), (v - 0.5) * L];
     for (let c = 0; c < CAMP; c++) telo(k, (i, j) => telaio(i * 2 - 1, (c + j) / CAMP), 20, 6, { c: '#efeee6', due: 1, e: w.Z.day ? 0.08 : 0.14 });
@@ -214,33 +244,40 @@ function tenso(w, k) {
   });
   w.tetti.push((x, z, y) => {
     const [a, b] = PARCO.a(x, z),
-      u = Math.abs(a - cx) / M,
-      v = Math.abs(b - ZC) - L / 2;
+      u = Math.abs(b - TB) / M,
+      v = Math.abs(a - TX) - L / 2;
     if (u > 1.05 || v > 0.4 || y > alto(u) + 0.8) return false;
     return y > alto(u) - 0.9 || (v > -0.6 && y > 3);
   });
-  for (let c = 0; c <= CAMP; c++) for (const q of [-1, 1]) w.prop(...da(cx + q * M, ZC + (c / CAMP - 0.5) * L), 0.35);
-  for (let i = 0; i <= 14; i++) w.prop(...da(cx - 6.2 + i * 0.886, ZC), 0.3);
-  w.prop(...da(cx + 7, ZC), 0.5);
-  for (const v of [-8, 8]) if (!w.Z.day) w.lamps.push([...da(cx, ZC + v).toSpliced(1, 0, 5), '#fff0d0']);
+  for (let c = 0; c <= CAMP; c++) for (const q of [-1, 1]) w.prop(...da(TX + (c / CAMP - 0.5) * L, TB + q * M), 0.35);
+  for (const z of [TA, TB]) {
+    for (let i = 0; i <= 14; i++) w.prop(...da(TX, z - 6.2 + i * 0.886), 0.3);
+    w.prop(...da(TX, z - 7), 0.5);
+  }
+  for (const x of [-54, -39.4]) panca(w, k, ...da(x, -19.2), verso(0, 1));
+  for (const v of [-7, 7]) if (!w.Z.day) w.lamps.push([...da(TX + v, TB).toSpliced(1, 0, 5), '#fff0d0']);
 }
 
 const vedano = LAND.vedano;
 LAND.vedano = (w, k) => {
   // niente case ne' ciuffi d'erba sulla pista, sul campo e sotto il telo
-  for (const [x, z, r] of [[-20, ZC, 12.5], [-8, ZC, 12.5], [8, ZC, 12.5], [20, ZC, 12.5], [0, -3, 1], [-42, -10, 6], [-42, -21, 6], [-42, -32, 6]]) w.solidi.push([...da(x, z), r, 1]);
+  for (const [x, z, r] of [[-20, ZC, 12.5], [-8, ZC, 12.5], [8, ZC, 12.5], [20, ZC, 12.5], [0, -3, 1], [-54, -11, 7], [-41, -11, 7], [-54, -29, 8], [-40, -29, 8], [34, -21, 1.5], [34, -34, 1.5], [39, -30.4, 3.5]]) w.solidi.push([...da(x, z), r, 1]);
   vedano(w, k);
   const [ox, oz, ry] = PARCO.p;
   k.at(ox, 0, oz, ry, () => {
     // il viale: dal cancellone alla pista, e lungo la cancellata verso il prato e il tennis
     k.box(6, 0.05, 5.6, 0, -0.02, -2.6, { c: '#b4a594', p: 8, ao: 0 });
-    for (const [a, b] of [[-36, -3], [3, 36]]) k.box(b - a, 0.05, 2, (a + b) / 2, -0.025, -3, { c: '#b4a594', p: 8, ao: 0 });
+    const VIA = { c: '#b89a8c', p: 8, ao: 0 };
+    for (const [a, b, z] of [[-36, -3, -3], [3, 50, -3], [-23, 35, -38.1]]) k.box(b - a, 0.05, 1.8, (a + b) / 2, -0.025, z, VIA);
+    k.box(1.8, 0.05, 33.3, 34.1, -0.026, -20.55, VIA).box(3.2, 0.05, 1.8, 36.4, -0.027, -30.4, VIA);
+    k.at(39, -0.028, -30.4, Math.PI / 4, () => k.box(4.6, 0.05, 4.6, 0, 0, 0, VIA));
     cancellata(w, k);
     pista(w, k);
-    tenso(w, k);
+    tennis(w, k);
   });
   prato(w, k);
-  for (const [x, z] of [[-20, -1.4], [20, -1.4], [-33, -39.6], [0, -39.6], [33.4, -33.5], [33.4, -10]]) {
+  boschetto(w, k);
+  for (const [x, z] of [[-20, -1.4], [20, -1.4], [-33, -19.6], [9, -40], [32.7, -33.5], [32.7, -9]]) {
     w.lamp(k, ...da(x, z));
     w.prop(...da(x, z), 0.3);
   }
