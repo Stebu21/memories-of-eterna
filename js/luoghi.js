@@ -376,7 +376,9 @@ export const LAY = {
     rise: colline(0.8, 12),
     river: { w: 6, p: [[190, -20], [120, -44], [60, -52], [10, -46], [-40, -52], [-90, -36], [-170, -50]] },
     walls: 'gotico',
-    posti: { caffe: [-20.2, -21], casa_pasq: [-25.4, -14], borgo: [28.6, -2.2] },
+    // fra i tavolini del Caffè Lucioni si arriva fino alla porta
+    oltre: [[-20.3, -21.1, -16.5, -17.2, 1.5]],
+    posti: { caffe: [-20.4, -21.2], casa_pasq: [-25.4, -14], borgo: [28.6, -2.2] },
     // a est la piazza finisce: la gradinata scende nella conca del borgo antico
     scava(x, z, h) {
       if (x < 31) return h;

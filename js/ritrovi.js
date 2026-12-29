@@ -55,7 +55,6 @@ LAND.castiglione = (w, k) => {
     // in vetrina: brioche e moka
     for (let i = 0; i < 6; i++) brioche(k, 2.2 + i * 0.46, 0.76, 5.12, i * 0.3);
     for (let i = 0; i < 4; i++) k.cyl(0.09, 0.13, 0.17, -4.6 + i * 0.62, 0.76, 5.1, { c: '#c4ccd0', s: 8, p: 4 }).cyl(0.13, 0.09, 0.17, -4.6 + i * 0.62, 0.93, 5.1, { c: '#c4ccd0', s: 8, p: 4 });
-    for (let i = 0; i < 12; i++) k.box(0.95, 0.07, 1.7, -5.2 + i * 0.95, 3.02, 5.55, { c: i % 2 ? crema : rosso, rx: 0.32 });
     k.box(9, 1.5, 0.9, 0, 3.32, 4.98, { c: '#4a1a18', p: 2 });
     insegna(w, k, 0, 4.07, 5.52, 8.7, 1.3, 'CAFFÈ LUCIONI', { sfondo: '#4a1a18', c: '#ffe3ac', sub: 'bar in piazza', luce: w.Z.day ? '#f0ece4' : '#fff4e4' });
     // la tazza fumante appesa in facciata
@@ -63,23 +62,96 @@ LAND.castiglione = (w, k) => {
   });
   const X = -25 + Math.sin(a) * 4.7,
     Z = -26 + Math.cos(a) * 4.7;
-  w.lamps.push([X + 1, 2.7, Z + 1, '#ffcf8c']);
-  // i tavolini sulla piazza
-  for (const s of [-1, 1]) {
-    const x = X + Math.sin(a) * 2.6 + Math.cos(a) * s * 4.2,
-      z = Z + Math.cos(a) * 2.6 - Math.sin(a) * s * 4.2;
-    k.at(x, w.height(x, z), z, a, () => {
-      k.cyl(0.55, 0.55, 0.05, 0, 0.74, 0, { c: '#f4ece0', s: 20 }).cyl(0.04, 0.04, 0.74, 0, 0, 0, { c: '#3a2a24', s: 8 }).cyl(0.28, 0.32, 0.05, 0, 0, 0, { c: '#3a2a24', s: 14 });
-      tazza(k, -0.16, 0.79, 0.1);
-      tazza(k, 0.2, 0.79, -0.08);
-      sedia(k, -0.95, 0, 1.57, '#8a2a2a', '#d8b078');
-      sedia(k, 0.95, 0, -1.57, '#8a2a2a', '#d8b078');
-      // l'ombrellone
-      k.cyl(0.035, 0.035, 2.3, 0, 0.4, 0, { c: '#5a3a28', s: 7 }).cyl(0.04, 1.5, 0.5, 0, 2.4, 0, { c: s > 0 ? rosso : crema, s: 8, p: 3 });
-    });
-    w.prop(x, z, 1.2);
-  }
+  if (!w.Z.day) w.lamps.push([X + 1, 2.7, Z + 1, '#ffcf8c']);
+  // di giorno, all'ombra della tenda, basta un riflesso della piazza
+  const [lx, lz] = dalCaffe(2.4, 8.6);
+  w.lamps.push([lx, 2.2, lz, w.Z.day ? '#7a6a56' : '#ffcf8c']);
+  dehors(w, k, rosso, crema);
 };
+
+// Il dehors: una tenda dalla parete copre otto tavolini, e una cancellata bassa li racchiude. Misure davanti alla facciata.
+const [CX, CZ, CA] = [-25, -26, Math.atan2(25, 26)],
+  LARGO = 6.3, // mezza larghezza
+  FONDO = 10.6, // dove finisce, dal centro della casa
+  VARCO = 1.35, // mezza apertura davanti alla porta
+  TAVOLI = [-4.95, -2.65, 2.65, 4.95].flatMap(x => [6.35, 8.85].map(z => [x, z]));
+// dal dehors alla piazza
+export const dalCaffe = (x, z) => [CX + Math.cos(CA) * x + Math.sin(CA) * z, CZ - Math.sin(CA) * x + Math.cos(CA) * z];
+const alCaffe = (x, z) => [(x - CX) * Math.cos(CA) - (z - CZ) * Math.sin(CA), (x - CX) * Math.sin(CA) + (z - CZ) * Math.cos(CA)];
+// il posto di Hey Mama: di fianco al varco, girato verso chi entra
+export const POSTO_HM = [...dalCaffe(3.42, 8.85), CA - Math.PI / 2];
+export const VERSO_PIAZZA = CA;
+function dehors(w, k, rosso, crema) {
+  const ferro = '#26282c';
+  k.at(CX, w.height(...dalCaffe(0, 9)), CZ, CA, () => {
+    // la pedana di legno
+    k.box(LARGO * 2, 0.05, FONDO - 4.9, 0, 0, (FONDO + 4.9) / 2, { c: '#8a6a4c', p: 2, ao: 0 });
+    for (let i = 1; i < 14; i++) k.box(LARGO * 2, 0.012, 0.025, 0, 0.046, 4.9 + i * 0.41, { c: '#5a4230' });
+    TAVOLI.forEach(([x, z], i) => {
+      k.cyl(0.46, 0.46, 0.045, x, 0.74, z, { c: '#f4ece0', s: 20 }).tor(0.46, 0.018, x, 0.762, z, { c: '#a8784a', rx: 1.57, s: 24 }).cyl(0.04, 0.04, 0.74, x, 0, z, { c: ferro, s: 8 }).cyl(0.25, 0.29, 0.05, x, 0.04, z, { c: ferro, s: 14 });
+      for (const s of [-1, 1]) sedia(k, x + s * 0.77, z, s * -1.57, rosso, '#d8b078');
+      if (i === 5) return tazza(k, x + 0.2, 0.785, z + 0.05);
+      if (i % 3) tazza(k, x - 0.18, 0.785, z + 0.1);
+      if (i % 2) tazza(k, x + 0.18, 0.785, z - 0.08);
+      // zuccheriera e fiore
+      k.cyl(0.05, 0.04, 0.09, x, 0.785, z + 0.02, { c: i % 2 ? '#c4ccd0' : '#e8f0f4', s: 10 });
+      if (i % 2 === 0) k.cyl(0.006, 0.006, 0.16, x, 0.86, z + 0.02, { c: '#4f7a48', s: 4 }).sph(0.045, x, 1.03, z + 0.02, { c: ['#e0463a', '#f4c84a', '#f0a0b8'][i % 3], s: 8 });
+    });
+    // la cancellata, poco piu' alta dei tavolini
+    const tratto = (x0, z0, x1, z1) => {
+      const l = Math.hypot(x1 - x0, z1 - z0),
+        n = Math.round(l / 0.16);
+      k.at((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(-(z1 - z0), x1 - x0), () => {
+        k.box(l, 0.045, 0.06, 0, 0.92, 0, { c: ferro, p: 4 }).box(l, 0.03, 0.035, 0, 0.13, 0, { c: ferro, p: 4 }).box(l, 0.025, 0.03, 0, 0.76, 0, { c: ferro, p: 4 });
+        for (let i = 0; i <= n; i++) k.box(0.02, 0.86, 0.02, -l / 2 + (l * i) / n, 0.08, 0, { c: ferro });
+        for (let i = 0; i < n; i += 2) k.tor(0.055, 0.009, -l / 2 + (l * (i + 0.5)) / n, 0.84, 0, { c: ferro, s: 10 });
+      });
+      for (let i = 0, m = Math.ceil(l / 0.55); i <= m; i++) w.cols.push({ x: 0, z: 0, r: 0.2, q: [x0 + ((x1 - x0) * i) / m, z0 + ((z1 - z0) * i) / m] });
+    };
+    tratto(-LARGO, 5, -LARGO, FONDO);
+    tratto(LARGO, 5, LARGO, FONDO);
+    for (const s of [-1, 1]) {
+      tratto(s * VARCO, FONDO, s * LARGO, FONDO);
+      // ai lati del varco, due vasi di gerani
+      k.cyl(0.24, 0.17, 0.42, s * (VARCO + 0.32), 0.04, FONDO - 0.36, { c: '#b8643c', s: 14 });
+      for (let i = 0; i < 9; i++) k.sph(0.09, s * (VARCO + 0.32) + Math.sin(i * 2.4) * 0.17, 0.56 + (i % 3) * 0.07, FONDO - 0.36 + Math.cos(i * 2.4) * 0.17, { c: i % 3 ? '#e0463a' : '#4f7a48', s: 7 });
+      for (const [x, z] of [[s * LARGO, FONDO], [s * VARCO, FONDO], [s * LARGO, 5]]) k.box(0.07, 1.02, 0.07, x, 0, z, { c: ferro, p: 4 }).sph(0.055, x, 1.06, z, { c: '#c9a050', s: 10 });
+    }
+  });
+  for (const c of w.cols) if (c.q) ([c.x, c.z] = dalCaffe(...c.q)), delete c.q;
+  for (const [x, z] of TAVOLI) w.prop(...dalCaffe(x, z), 0.72);
+  // la tenda e' un pezzo a parte: si alza quando ci si passa sotto, altrimenti nasconderebbe chi gioca
+  const [x, z] = dalCaffe(0, 0),
+    tenda = w.obj(x, z, t => {
+      const da = 4.9,
+        a = FONDO + 0.15,
+        su = 3.18,
+        giu = 2.62,
+        l = Math.hypot(a - da, su - giu),
+        inc = Math.atan2(su - giu, a - da),
+        n = 14,
+        p = (LARGO * 2 + 0.3) / n;
+      for (let i = 0; i < n; i++) {
+        const q = -LARGO - 0.15 + (i + 0.5) * p,
+          c = i % 2 ? crema : rosso;
+        t.box(p, 0.05, l, q, (su + giu) / 2, (da + a) / 2, { c, rx: inc });
+        // la balza davanti, a smerlo
+        t.box(p, 0.24, 0.035, q, giu - 0.22, a, { c }).cyl(p / 2, p / 2, 0.035, q, giu - 0.22, a, { c, rx: 1.57, mid: 1, s: 16 });
+      }
+      t.cyl(0.05, 0.05, LARGO * 2 + 0.4, 0, su + 0.03, da + 0.08, { c: ferro, rz: 1.57, mid: 1, s: 10 }).cyl(0.035, 0.035, LARGO * 2 + 0.3, 0, giu - 0.02, a, { c: ferro, rz: 1.57, mid: 1, s: 10 });
+      for (const s of [-1, 1]) t.box(0.05, 0.05, l, s * (LARGO + 0.1), (su + giu) / 2 - 0.07, (da + a) / 2, { c: ferro, rx: inc });
+    }, CA);
+  tenda.position.y = w.height(...dalCaffe(0, 9));
+  // i pali restano anche a tenda alzata
+  k.at(CX, tenda.position.y, CZ, CA, () => {
+    for (const s of [-1, 1]) k.cyl(0.045, 0.045, 2.62, s * (LARGO + 0.05), 0, FONDO + 0.1, { c: ferro, s: 10 });
+  });
+  w.anims.push((dt, t, p, cam) => {
+    if (!p || !cam) return;
+    const [x, z] = alCaffe(p.x, p.z);
+    tenda.visible = !(Math.abs(x) < LARGO + 0.6 && z > 4 && z < FONDO + 0.9 && cam.position.y > 1.8);
+  });
+}
 
 /* ---------- La casa di Pasq e Laura, fra il caffè e la Chiesa di Villa ---------- */
 // il portafedi: noce, due nicchie per le fedi, una clessidra in mezzo e due gatti ai lati
@@ -139,7 +211,7 @@ LAND.castiglione = (w, k) => {
     for (let i = 0; i < 9; i++) k.cyl(0.11, 0.11, 0.7, 2.55, 0.12 + ((i / 3) | 0) * 0.2, 3.2 + (i % 3) * 0.22, { c: i % 2 ? '#8a6240' : '#7a5434', rz: 1.57, mid: 1, s: 8, p: 2 });
   });
   w.prop(X + Math.sin(a) * 3.6, Z + Math.cos(a) * 3.6, 1.4);
-  w.lamps.push([X + Math.sin(a) * 4.2 + Math.cos(a) * 2, w.height(-26, -14) + 2.4, Z + Math.cos(a) * 4.2 - Math.sin(a) * 2, '#ffcf8c']);
+  if (!w.Z.day) w.lamps.push([X + Math.sin(a) * 4.2 + Math.cos(a) * 2, w.height(-26, -14) + 2.4, Z + Math.cos(a) * 4.2 - Math.sin(a) * 2, '#ffcf8c']);
 };
 LAND.casa_pasq = (w, k) => {
   const X = 9.8,

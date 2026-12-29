@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '5.8.1';
+export const VERSIONE = '5.9.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -147,6 +147,8 @@ export const confronto = (i, e) =>
   [['dmg', 'danno', ''], ['arm', 'armatura', ''], ['crit', 'critico', '%'], ['hp', 'vita', ''], ['abil', 'arti', '%'], ['vig', 'PM', '']]
     .filter(([k]) => i[k] || e?.[k])
     .map(([k, n, u]) => [n, `${i[k] || 0}${u}`, (i[k] || 0) - (e?.[k] || 0), u]);
+// la giacca di pelle di Hey Mama: chi la indossa si vede (js/game.js, look3d)
+export const GIACCA = 'giacca_hm';
 export const POSTO = { arma: 'Tempra delle armi', armatura: 'Armatura', amuleto: 'Amuleto' };
 export const money = m => `${Math.max(0, Math.round(m)).toLocaleString('it-IT')} oro`;
 
@@ -229,6 +231,8 @@ export const FOES = {
   conto: { n: 'Il Conto', ph: 'Servizio e coperto non inclusi', boss: 1, m: { kind: 'cassa', coat: '#7a1f34', trim: '#c9973a', eyes: '#7affa0', h: 1.45 }, hp: 1200, d: 30, sp: 4, rg: 5, w: 0.8, cd: 1.2, xp: 620, r: 1.5, c: '#ffd45a', pat: ['mora', 'volley', 'coperto', 'mora', 'charge', 'clock'], mosse: { volley: 'Pioggia di monetine', charge: 'Firmi qui, qui e qui', clock: 'Chiusura di cassa', furia: 'IVA inclusa' } },
   trasloco: { n: 'Il Trasloco', ph: 'Mancava ancora la cantina', boss: 1, m: { kind: 'trasloco', coat: '#c39a62', trim: '#d9c08a', eyes: '#ff8a3a', h: 1.5 }, hp: 1400, d: 32, sp: 3.2, rg: 5, w: 0.9, cd: 1.3, xp: 660, r: 1.6, c: '#e0b070', pat: ['imballa', 'slam', 'rain', 'charge', 'imballa', 'scale', 'spin'], mosse: { slam: 'Piano, che è fragile', rain: 'Cadono gli scatoloni', charge: 'Di qui non passa', spin: 'Giratelo di lato', furia: 'Quinto piano senza ascensore' } },
   bouquet: { n: 'Il Bouquet', ph: 'Fiorisce tutto insieme', boss: 1, m: { kind: 'bouquet', coat: '#d8344e', trim: '#ff8aa0', eyes: '#3affa0', h: 1.5 }, hp: 1300, d: 31, sp: 3.6, rg: 9, w: 0.8, cd: 1.2, xp: 700, r: 1.5, shot: '#ff9ab4', c: '#ff7a9a', pat: ['radici', 'polline', 'volley', 'lines', 'radici', 'breath', 'spiral'], mosse: { volley: 'Spine d’amore', lines: 'Radici nella terra', breath: 'Profumo soffocante', spiral: 'Lancio del bouquet', furia: 'La prossima sei tu' } },
+  /* seduto fuori dal Caffè Lucioni (js/heymama.js): vita e colpi li decide la forza della squadra. grida: quello che dice a ogni colpo semplice */
+  hey_mama: { n: 'Hey Mama', ph: 'Hey… mama!', boss: 1, tenace: 0.2, m: { mod: 'hey_mama', skin: '#dba484', coat: '#26262d', trim: '#c4c9d2', hair: '#2a1f1a', hs: 'calvo', eyes: '#4a3222', pants: '#25242a', h: 1 }, hp: 700, d: 22, sp: 5, rg: 3, w: 0.6, cd: 1.2, xp: 260, r: 0.6, c: '#ff5a7a', pat: ['urlo', 'testata', 'slam', 'coperto', 'spin', 'clock'], grida: ['Hey', 'Mama', 'Hey mama', 'O mama', 'Hey hey', 'Mama mama'], mosse: { urlo: 'Hey hey hey!', testata: 'Hey, mama!', slam: 'O mama!', coperto: 'Mama mama mama', spin: 'O hey mama', clock: 'Heeey… mama', furia: 'HEY MAMA!' } },
   // le bestie d'ambra: quello che la Weapon perde per strada
   amb_lupo: { n: 'Lupo d’Ambra', m: { mod: 'b_lupo', vernice: '#ffa52e', kind: 'wolf', coat: '#e8a040', trim: '#8a4a14', eyes: '#fff0a0', h: 1.15 }, hp: 74, d: 15, sp: 6.2, rg: 2.2, w: 0.45, cd: 1.6, xp: 40, dash: 1, c: '#ffb03a' },
   amb_serpe: { n: 'Serpe d’Ambra', m: { mod: 'b_serpe', vernice: '#ffa52e', kind: 'snake', coat: '#e8a040', trim: '#ffe0a0', h: 1.3 }, hp: 82, d: 15, sp: 4.2, rg: 2.7, w: 0.5, cd: 1.7, xp: 42, r: 0.7, dash: 1, c: '#ffb03a' },

@@ -34,6 +34,7 @@ export const DEBOLE = {
   conto: ['lama', 'incanto', 'scoppio'], trasloco: ['fuoco', 'lama'], bouquet: ['fuoco', 'freccia', 'ore'], scheggia: ['scoppio', 'luce', 'lama'], amb_lupo: ['freccia', 'scoppio'], amb_serpe: ['lama', 'fuoco'], amb_viverna: ['luce', 'freccia'],
   // la Ambra Weapon cambia pelle: questi valgono solo finche' non l'ha fatto la prima volta
   ambra: ['scoppio', 'luce'],
+  hey_mama: ['freccia', 'luce', 'scoppio'],
   boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_spirito: ['freccia', 'fuoco'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco', 'incanto'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio', 'incanto'],
 };
 
@@ -245,6 +246,9 @@ export const CAPI = {
   scale: ['Giù per le scale', { b: 'tutti', m: 1.6, st: [['rotto', 2, 0.6]], carica: 1, fx: 'furia' }],
   radici: ['Sete', { b: 'tutti', m: 0.45, beve: 0.035, fx: 'lines' }],
   polline: ['Polline', { b: 'tutti', m: 0.35, st: [['sonno', 1, 0.35], ['cieco', 2, 0.35]], fx: 'spiral' }],
+  // Hey Mama: una testata e un urlo
+  testata: ['Testata', { b: 'uno', m: 1.6, st: [['rotto', 2, 0.6]] }],
+  urlo: ['Urlo', { b: 'tutti', m: 0.5, st: [['debole', 2, 0.5]], fx: 'spiral' }],
   // la Ambra Weapon; muta: cambia punto debole, carica: quanti turni di conto alla rovescia
   muta: ['Pelle d’ambra', { muta: 2 }],
   resina: ['Resina', { b: 'tutti', m: 0.5, ritardo: 35, st: [['lento', 2, 0.5]], fx: 'slam' }],
