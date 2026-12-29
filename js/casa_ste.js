@@ -2,6 +2,7 @@
 import { THREE, TAU } from './core.js';
 import { CASA, LAND, aiuola, fiamma, latif, panca, siepe } from './luoghi.js';
 import { fumo, insegna } from './paesi.js';
+import { telo } from './parco.js';
 import { guscio } from './riki.js';
 import { PAESE, con, tela } from './pasq.js';
 import { finestra, lampada, sedia, tazza } from './ritrovi.js';
@@ -55,7 +56,7 @@ const IBIZA = { L: 4.05, W: 1.76, A: 1.45, R: 0.32, c: '#6c7279', tetto: '#6c727
 
 /* ---------- Fuori ---------- */
 const { da, GIU, SU, X0, X1, FONDO, quota } = CASA,
-  [HX, F, D] = [6.5, -6.5, 9.4], // mezza larghezza, filo della facciata, profondità della casa
+  [HX, F, D] = [6.5, -6.5, 10.6], // mezza larghezza, filo della facciata, profondità della casa
   R = F - D, // il retro
   [BX0, BX1, BZ0, BZ1] = [5.5, 10.6, -21.8, -26.2]; // il box
 const vedano = LAND.vedano;
@@ -73,17 +74,24 @@ LAND.vedano = (w, k) => {
     },
     lume = (x, y, z, c) => w.lamps.push([...da(x, z).toSpliced(1, 0, y), c]),
     luce = { c: giorno ? '#8fb0c4' : '#ffc878', e: giorno ? 0.1 : 1.2 };
-  for (const [x, z, r] of [[-3, -11, 6], [4, -11, 6], [-7, -21, 6], [2, -21, 6], [9, -22, 5], [0, -3, 3]]) w.solidi.push([...da(x, z), r, 1]);
+  for (const [x, z, r] of [[-3, -11, 6], [4, -11, 6], [0, -15, 6], [-7, -21, 6], [2, -21, 6], [9, -22, 5], [0, -3, 3]]) w.solidi.push([...da(x, z), r, 1]);
   vedano(w, k);
   k.at(ox, 0, oz, ry, () => {
     /* La casa: il basamento della taverna, due piani, il tetto a padiglione */
     const cz = F - D / 2,
       Y = SU + 6.1;
     k.box(HX * 2 + 0.24, SU - GIU + 0.3, D + 0.24, 0, GIU - 0.3, cz, { c: '#a89c8a', p: 1 }).box(HX * 2, 6.1, D, 0, SU, cz, { c: '#f0dfba', ao: 0.2 }).box(HX * 2 + 0.14, 0.16, D + 0.14, 0, SU + 2.95, cz, { c: '#fbf4e2' });
-    k.box(HX * 2 + 1.5, 0.2, D + 1.5, 0, Y, cz, { c: '#7a5a40', p: 2 }).at(0, Y + 0.2, cz, 1.5708, () => k.roof(D + 1.7, 2.7, HX * 2 + 1.7, 0, 0, 0, { c: '#b5573a' }));
+    k.box(HX * 2 + 1.5, 0.2, D + 1.5, 0, Y, cz, { c: '#7a5a40', p: 2 });
+    // quattro falde, quasi a punta
+    const [tx, tz, co] = [HX + 0.85, D / 2 + 0.85, 1.2],
+      falda = (a, b, c, d) => telo(k, (i, j) => [0, 1, 2].map(q => (a[q] + (b[q] - a[q]) * i) * (1 - j) + (d[q] + (c[q] - d[q]) * i) * j), 1, 1, { c: '#a07a66', p: 3 }),
+      v = (x, y, z) => [x, Y + 0.18 + y, cz + z],
+      [A, B, C, E, P, Q] = [v(-tx, 0, tz), v(tx, 0, tz), v(tx, 0, -tz), v(-tx, 0, -tz), v(-co, 2.5, 0), v(co, 2.5, 0)];
+    falda(A, B, Q, P), falda(C, E, P, Q), falda(B, C, Q, Q), falda(E, A, P, P);
+    k.box(co * 2 + 0.3, 0.14, 0.3, 0, Y + 2.62, cz, { c: '#8a6654' });
     // i due comignoli: la sala e la taverna
-    for (const x of [4.2, 1.9]) k.box(0.75, 2.4, 0.75, x, Y + 0.8, R + 1.6, { c: '#b07a5c', p: 1 }).box(1, 0.16, 1, x, Y + 3.2, R + 1.6, { c: '#7a5a40' });
-    fumo(w, ...da(4.2, R + 1.6).toSpliced(1, 0, Y + 3.5));
+    for (const x of [2.6, -2.2]) k.box(0.75, 2.2, 0.75, x, Y + 0.8, R + 3, { c: '#b07a5c', p: 1 }).box(1, 0.16, 1, x, Y + 3, R + 3, { c: '#7a5a40' });
+    fumo(w, ...da(2.6, R + 3).toSpliced(1, 0, Y + 3.3));
     muri(0, cz, HX * 2 + 1.5, D + 2.6, Y + 3), muri(-0.4, R - 0.8, 3, 1.4, GIU + 3.2);
     // una finestra con le persiane: x e z sulla parete, ry il verso
     const fin = (x, y, z, a, L = 1.2, h = 1.4, pers = 1) =>
@@ -109,7 +117,7 @@ LAND.vedano = (w, k) => {
     for (let i = 0; i < 3; i++) k.box(pb - pa + 0.1, 0.18 * (3 - i) - 0.02 + 0.3, 0.42 * (i + 1), (pa + pb) / 2, -0.3, F + 2.35 + 0.21 * (i + 1), { c: i % 2 ? '#d2c5a8' : '#dccfb4', p: 1 });
     for (const x of [pa + 0.25, 1.4, 3.9, pb - 0.25]) k.cyl(0.15, 0.18, 2.42, x, SU, F + 2.05, { c: '#fbf4e2', s: 14 }).box(0.44, 0.14, 0.44, x, SU, F + 2.05, { c: PIETRA }).box(0.44, 0.14, 0.44, x, SU + 2.36, F + 2.05, { c: PIETRA });
     k.box(pb - pa + 0.4, 0.26, 2.7, (pa + pb) / 2, SU + 2.5, F + 1.25, { c: '#fbf4e2' });
-    k.at((pa + pb) / 2, SU + 3.02, F + 1.32, 0, () => k.box(pb - pa + 0.7, 0.12, 3, 0, 0, 0, { c: '#b5573a', p: 3, rx: 0.2, mid: 1 }));
+    k.at((pa + pb) / 2, SU + 3.02, F + 1.32, 0, () => k.box(pb - pa + 0.7, 0.12, 3, 0, 0, 0, { c: '#a07a66', p: 3, rx: 0.2, mid: 1 }));
     k.at(0, SU, F, 0, () => {
       k.box(1.6, 2.4, 0.1, 0, 0, 0.02, { c: '#fbf4e2' }).box(1.24, 2.2, 0.16, 0, 0, 0.03, { c: '#6a3c24', p: 2 }).box(0.7, 0.55, 0.19, 0, 1.45, 0.03, luce).sph(0.05, 0.45, 1, 0.14, { c: '#e6c15a', s: 8, p: 4 }).box(1.1, 0.03, 0.6, 0, 0, 0.6, { c: '#8a5a3a' });
       k.box(0.2, 0.3, 0.2, -1.1, 1.75, 0.14, { c: '#ffd890', e: giorno ? 0.2 : 2 });
@@ -150,13 +158,13 @@ LAND.vedano = (w, k) => {
     /* Il retro: la porta della taverna, una tettoia, la legna */
     k.at(-0.4, GIU, R, Math.PI, () => {
       k.box(1.7, 2.4, 0.1, 0, 0, 0.14, { c: '#fbf4e2' }).box(1.36, 2.24, 0.16, 0, 0, 0.14, { c: '#4a6a50', p: 2 }).box(0.9, 1, 0.19, 0, 1.05, 0.14, luce).sph(0.05, 0.52, 0.95, 0.26, { c: '#e6c15a', s: 8, p: 4 });
-      k.box(2.6, 0.1, 1.2, 0, 2.62, 0.62, { c: '#b5573a', p: 3, rx: 0.18 }).box(0.2, 0.28, 0.2, 1.15, 1.8, 0.24, { c: '#ffd890', e: giorno ? 0.2 : 2 });
+      k.box(2.6, 0.1, 1.2, 0, 2.62, 0.62, { c: '#a07a66', p: 3, rx: 0.18 }).box(0.2, 0.28, 0.2, 1.15, 1.8, 0.24, { c: '#ffd890', e: giorno ? 0.2 : 2 });
       for (let j = 0; j < 4; j++) for (let i = 0; i < 7 - j; i++) k.cyl(0.12, 0.12, 0.5, -5 + i * 0.25 + j * 0.125, 0.12 + j * 0.21, 0.4, { c: i % 2 ? '#8a6238' : '#7a5434', rx: 1.57, mid: 1, p: 2, s: 9 });
     });
 
     /* Il cortile in autobloccanti, il vialetto */
-    k.box(16.6, 0.05, 10.2, -3, GIU - 0.03, -21.3, { c: '#b4a594', p: 8, ao: 0 }).box(5.4, 0.05, 4.8, 8, GIU - 0.032, -19.2, { c: '#a89a8a', p: 8, ao: 0 });
-    k.box(1.9, 0.05, 3.2, 0, -0.02, -1.6, { c: '#b4a594', p: 8, ao: 0 }).box(pb - pa, 0.05, 0.9, (pa + pb) / 2, -0.022, F + 4, { c: '#b4a594', p: 8, ao: 0 });
+    k.box(16.6, 0.05, 9.4, -3, GIU - 0.03, -21.7, { c: '#b4a594', p: 8, ao: 0 }).box(5.4, 0.05, 4.8, 8, GIU - 0.032, -19.2, { c: '#a89a8a', p: 8, ao: 0 });
+    k.box(1.9, 0.05, 3.2, 0, -0.02, -1.6, { c: '#c0664e', p: 8, ao: 0 }).box(pb - pa, 0.05, 0.9, (pa + pb) / 2, -0.022, F + 4, { c: '#c0664e', p: 8, ao: 0 });
 
     /* In fondo a destra il box con la Ibiza; accanto, verso la casa, la C-HR */
     k.at(BX0, GIU, (BZ0 + BZ1) / 2, -1.5708, () => {
@@ -164,7 +172,7 @@ LAND.vedano = (w, k) => {
       k.box(B, 0.04, P, 0, 0, -P / 2, { c: '#8a8680', p: 9, ao: 0 });
       for (const s of [-1, 1]) k.box(0.24, A, P, s * (B / 2 - 0.12), -0.1, -P / 2, { c: '#ead9b8', ao: 0.2 });
       k.box(B, A, 0.24, 0, -0.1, -P + 0.12, { c: '#ead9b8' }).box(B, 0.45, 0.3, 0, A - 0.5, -0.12, { c: '#ead9b8' }).box(B + 0.6, 0.18, P + 0.6, 0, A - 0.1, -P / 2, { c: '#7a5a40' });
-      k.at(0, A + 0.06, -P / 2, 0, () => k.roof(B + 0.8, 1, P + 0.8, 0, 0, 0, { c: '#b5573a' }));
+      k.at(0, A + 0.06, -P / 2, 0, () => k.roof(B + 0.8, 0.7, P + 0.8, 0, 0, 0, { c: '#9a8c82' }));
       for (let i = 0; i < 3; i++) k.box(B - 0.5, 0.05, 0.6, 0, A - 0.62, -0.5 - i * 0.62, { c: i % 2 ? '#d8d2c4' : '#c8c0b0' });
       k.box(1.4, 0.06, 0.14, 0, A - 0.24, -3, { c: '#fff4dc', e: giorno ? 0.8 : 2 });
       k.box(3, 0.06, 0.4, 0, 1.6, -P + 0.45, { c: CHIARO, p: 2 });
@@ -172,7 +180,7 @@ LAND.vedano = (w, k) => {
       k.at(0, 0.03, -2.45, 0, () => auto(k, IBIZA));
     });
     muri((BX0 + BX1) / 2, (BZ0 + BZ1) / 2, BX1 - BX0 + 0.6, BZ0 - BZ1 + 0.6, GIU + 3.8);
-    k.at(8, GIU, -19.5, -1.5708, () => auto(k, CHR));
+    k.at(8, GIU, -19.8, -1.5708, () => auto(k, CHR));
 
     /* La cancellata: muretto e ringhiera, che scende col giardino */
     const tratto = (ax, az, bx, bz) => {
@@ -206,8 +214,8 @@ LAND.vedano = (w, k) => {
     });
     k.box(0.42, 0.3, 0.22, -1.2, 1.05, 0.36, { c: '#b83a2c', p: 4 }).box(0.3, 0.03, 0.03, -1.2, 1.24, 0.48, { c: '#2a1a14' });
 
-    /* Gli alberi, su tutti e due i fianchi: a sinistra due meli, a destra un ciliegio e un ulivo */
-    for (const [x, z, c, c2, f, s] of [[-10.4, -6.2, '#6f9444', '#86a850', '#d83a2a', 0.85], [-10.5, -13.5, '#6a8f40', '#80a04c', '#e8c040', 0.8], [12.2, -5, '#5f8a44', '#7a9f50', '#c01c30', 0.9], [12.4, -11.5, '#8a9a70', '#a0ae84', 0, 0.75]])
+    /* Gli alberi, su tutti e due i fianchi: a sinistra due meli, a destra un ciliegio e un ulivo; in fondo al cortile un acero rosso */
+    for (const [x, z, c, c2, f, s] of [[-10.4, -6.2, '#6f9444', '#86a850', '#d83a2a', 0.85], [-10.5, -13.5, '#6a8f40', '#80a04c', '#e8c040', 0.8], [12.2, -5, '#5f8a44', '#7a9f50', '#c01c30', 0.9], [12.4, -11.5, '#8a9a70', '#a0ae84', 0, 0.75], [-6.2, -25.5, '#b8606a', '#d08a88', 0, 0.8], [-9.8, -25.3, '#4f7a3e', '#6a964c', 0, 0.75]])
       k.at(x, quota(z) - 0.05, z, x, () => {
         latif(c, c2)(k, w.r);
         if (f) for (let i = 0; i < 9; i++) k.sph(0.12, Math.sin(i * 2.4) * 1.3, 2.3 + (i % 4) * 0.4, Math.cos(i * 2.4) * 1.3, { c: f, s: 7, e: 0.1 });
@@ -218,17 +226,20 @@ LAND.vedano = (w, k) => {
       sedia(k, 0.95, 0.2, -1.4, '#f4f0e6', '#f4f0e6'), sedia(k, -0.8, -0.6, 0.9, '#f4f0e6', '#f4f0e6');
     });
   });
-  for (const [x, z] of [[-10.4, -6.2], [-10.5, -13.5], [12.2, -5], [12.4, -11.5]]) pr(x, z, 0.4);
+  for (const [x, z] of [[-10.4, -6.2], [-10.5, -13.5], [12.2, -5], [12.4, -11.5], [-6.2, -25.5], [-9.8, -25.3]]) pr(x, z, 0.4);
   pr(8.8, -3, 1);
   // quel che non si attraversa: i pilastri, le colonne, i lati dei gradoni, le auto, il box
   for (const s of [-1, 1]) pr(s * 1.2, 0, 0.32), pr(X0, -21.2 + s * 2.5, 0.42);
   riga(1.1, -0.4, 1.4, -1.5, 0.12);
   riga(-2.35, F + 0.2, -2.35, F + 3.3, 0.12), riga(6.6, F + 0.2, 6.6, F + 3.3, 0.12);
   for (const x of [-2.05, 1.4, 3.9, 6.25]) pr(x, F + 2.05, 0.2);
-  for (const x of [6.7, 8, 9.3]) pr(x, -19.5, 1);
+  for (const x of [6.7, 8, 9.3]) pr(x, -19.8, 1);
   riga(BX0 + 0.1, BZ0, BX1, BZ0, 0.2), riga(BX0 + 0.1, BZ0, BX0 + 0.1, BZ1, 0.25), riga(BX1, BZ0, BX1, BZ1, 0.2);
   // siepi basse dietro la cancellata, le aiuole sotto il portico e la cucina
   for (const x of [-10, -7.4, -4.8, 4.2, 6.8, 9.4, 12]) siepe(w, k, ...da(x, -0.75), 2.5, ry, 0.85), riga(x - 1.1, -0.75, x + 1.1, -0.75, 0.3);
+  for (const x of [-3, -0.4, 2.2]) siepe(w, k, ...da(x, -26), 2.5, ry, 0.9), riga(x - 1.1, -26, x + 1.1, -26, 0.3);
+  // i cespugli fioriti lungo il fianco del cancellone
+  aiuola(w, k, ...da(-7.3, -14.2), 3.6, 0.9, ['#fbf7ee', '#f6f0e0', '#fff6dc'], ry + 1.5708), riga(-7.3, -12.8, -7.3, -15.6, 0.45);
   aiuola(w, k, ...da(-4.6, -5.6), 3.4, 1.1, ['#e0463a', '#f6f0e0', '#f0b0c8'], ry), riga(-6, -5.6, -3.2, -5.6, 0.6);
   aiuola(w, k, ...da(7.4, -10.4), 2.6, 0.9, ['#b070d0', '#f6f0e0', '#ffd050'], ry + 1.5708), riga(7.4, -9.4, 7.4, -11.4, 0.5);
   panca(w, k, ...da(-7.4, -9), ry - 1.5708);
@@ -686,7 +697,7 @@ export function diSopra(ST) {
   T(9.2, 0.4, { r: 1.2, label: 'Esci sul balcone', gs: 0.6, gy: 1.5, fn: () => G.enter('vedano', { at: [...da(7.25, -11.5), CASA.p[2] + 1.2], piano: CASA.balcone }) });
 }
 export function inTaverna(ST) {
-  T(-0.4, -4.4, { r: 1.2, label: 'Esci in cortile', gs: 0.8, gy: 1.6, fn: () => G.enter('vedano', { at: [...da(-0.4, -17.4), CASA.p[2] + Math.PI] }) });
+  T(-0.4, -4.4, { r: 1.2, label: 'Esci in cortile', gs: 0.8, gy: 1.6, fn: () => G.enter('vedano', { at: [...da(-0.4, -18.6), CASA.p[2] + Math.PI] }) });
   T(2.1, -3.6, { r: 1.4, label: 'Scaldatevi al camino', glow: '#ffb060', fn: () => riposo(ST) });
   acqua(-8, 1.8, 'Sciacquatevi la faccia');
   T(7.1, -0.3, { r: 1.1, label: 'Guarda sopra il letto', fn: dì(async d => {
