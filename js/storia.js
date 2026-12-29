@@ -10,8 +10,9 @@ import { QUESTS, questState, questAccept, questProgressText, registerKill, quest
 import { matrimonio, titoliDiCoda } from './scene.js';
 import { festa, obiettivoFesta } from './festa.js';
 import { CUCCIA } from './ritrovi.js';
-import { RIKI } from './luoghi.js';
+import { PASQ, RIKI } from './luoghi.js';
 import { dentroDaRiki, fuoriDaRiki } from './riki.js';
+import { daPasq, fuoriDaPasq, nelLaboratorio } from './pasq.js';
 import { coccola } from './gatti.js';
 import { PROPS } from './world.js';
 import { pc } from './pc.js';
@@ -58,7 +59,8 @@ const FUORI = {
   casa_riki: ['vedano', RIKI.fuori, 'Esci sul balcone', [-8.7, 5.8], 1.5],
   casa_sofy: ['samarate', [20, 22.5, -2.4], 'Esci in giardino', 5, 2],
   caffe: ['castiglione', [-16.7, -17.4, 0.77], 'Esci in piazza', 5, 2],
-  casa_pasq: ['castiglione', [-23.2, -12.6, 1], 'Esci in piazza', 5, 2],
+  casa_pasq: ['castiglione', [...PASQ.da(-2.8, 6.4), PASQ.p[2]], 'Esci in cortile', 5, 2],
+  lab_pasq: ['castiglione', [...PASQ.da(10.6, 7.8), PASQ.p[2]], 'Esci in cortile', 4.3, 1.8],
   ateneo: ['varese', [13.4, 61, -1.57], 'Esci in piazzale', 6, 2.2],
   lab_rosso: ['ateneo', [-5.6, -1.6, 0.8], 'Scendi nell’atrio', 5.8, 2],
 };
@@ -417,7 +419,7 @@ export const STORY = {
     const gente = (PAESI[id] || []).filter(r => !(s.flags.strega && ['sofy_mario', 'armaiolo'].includes(r[0])));
     if (s.flags.strega && id === 'casa_sofy') gente.push(['sofy_mario', 'mario', 'Mario', -2.6, 0.4, 1.9]);
     // finché Pasq è davanti al portone, Laura lo aspetta sulla porta di casa
-    if (id === 'castiglione' && !s.flags.pasq_join) gente.push(['castiglione_laura', 'laura', 'Laura', -23.4, -10.4, 1]);
+    if (id === 'castiglione' && !s.flags.pasq_join) gente.push(['castiglione_laura', 'laura', 'Laura', ...PASQ.da(-0.6, 6.3), PASQ.p[2] - 0.2]);
     if (id === 'casa_pasq' && !s.flags.pasq_join) gente.length = 0;
     for (const r of gente) this.abitante(r);
     // accanto all'armaiolo, incudine e braciere
@@ -430,7 +432,8 @@ export const STORY = {
       if (id === 'casa_riki') dentroDaRiki(this);
       if (id === 'ateneo') atrio(this);
       if (id === 'lab_rosso') laboratorio(this);
-      if (id === 'casa_pasq') G.thing(null, -5.7, -1.4, { m: new THREE.Object3D(), r: 2.3, label: 'Guarda il banco da intaglio', glow: '#ffd08a', gs: 0.1, gy: 1.2, fn: () => this.banco() });
+      if (id === 'casa_pasq') daPasq(this);
+      if (id === 'lab_pasq') nelLaboratorio(this);
       if (id === 'casa_sofy' && !s.flags.strega) G.thing(null, ...CUCCIA, { m: new THREE.Object3D(), r: 1.7, label: 'Fai una carezza a Spugna', glow: '#ffb0c8', gs: 0.1, gy: 0.7, fn: () => coccola(G) });
       if (['casa_ste', 'casa_sofy', 'casa_pasq'].includes(id)) {
         G.thing(null, 0, -3.9, { m: new THREE.Object3D(), r: 2.4, label: s.flags.strega ? 'Scaldati al camino' : 'Scaldatevi al camino', glow: '#ffb060', gs: 0.1, gy: 1, fn: () => { this.ristora(); UI.toast(s.flags.strega ? 'Sofia è riposata' : 'La squadra è riposata', '#ffcf8a'); G.save(true); } });
@@ -456,7 +459,7 @@ export const STORY = {
     }
     if (id === 'gallarate') this.gallarate(W, f);
     if (id === 'castiglione') G.thing(null, W.S.caffe[0], W.S.caffe[1], { m: new THREE.Object3D(), r: 3, label: 'Entra al Caffè Lucioni', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('caffe')) });
-    if (id === 'castiglione') G.thing(null, W.S.casa_pasq[0], W.S.casa_pasq[1], { m: new THREE.Object3D(), r: 2.7, label: 'Entra da Pasq e Laura', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('casa_pasq')) });
+    if (id === 'castiglione') fuoriDaPasq();
     if (id === 'varese') G.thing(null, 12.4, 61, { m: new THREE.Object3D(), r: 3.4, label: 'Entra all’Università', glow: '#8ad0a8', gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter('ateneo')) });
     if (id === 'castiglione') discesa(W);
     if (id === 'castiglione') heyMama(this), antonello(this);
@@ -820,19 +823,6 @@ export const STORY = {
       UI.toast(n ? 'Un caffè insieme: squadra riposata, Intesa in salita' : 'Un caffè insieme: squadra riposata', '#ffcf8a');
       UI.dirty = 1;
     }
-  },
-  // il banco di Pasq: prima il legno, poi quello che ne è rimasto
-  banco() {
-    const f = F();
-    return UI.talk(null, async d => {
-      if (!f.r_portafedi) {
-        await d.say('', 'Un banco pieno di trucioli, gli scalpelli in fila dal più largo al più sottile. Al centro, un pezzo di noce ancora intero. Sul bordo, a matita: «per un’occasione».');
-        return;
-      }
-      await d.say('', 'Tra i trucioli è rimasta la prova: due nicchie, una clessidra e due gatti, uno senza orecchie. Accanto, il disegno di Laura, con le misure a matita.');
-      if (S().party.includes('fabri')) await d.say('Fabri', 'Quello senza orecchie è Gin quando fa finta di non sentire.');
-      if (S().party.includes('pasq')) await d.say('Pasq', 'La prima serve a sbagliare. La seconda ce l’avete voi.');
-    });
   },
   async missione(d, e, id, q) {
     const Q = QUESTS[q],
@@ -1556,6 +1546,7 @@ export const STORY = {
     if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Scaldatevi al camino, poi uscite', p: [0, 4.9] };
     if (id === 'casa_riki') return { t: 'La casa di Riki', d: 'Date un’occhiata alla libreria, poi uscite', p: [-8.7, 5.8] };
     if (id === 'casa_sofy') return { t: 'La casa dei genitori di Sofia', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
+    if (id === 'lab_pasq') return { t: 'Il laboratorio di Pasq', d: 'Guardatevi intorno, poi uscite in cortile', p: [0, 4.3] };
     if (id === 'casa_pasq') return { t: 'La casa di Pasq e Laura', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'caffe') return { t: 'Caffè Lucioni', d: 'Un caffè da Gianna, poi in piazza', p: [0, 5] };
     if (f.game_done) return obiettivoDopo(this) || { t: 'Il tempo scorre', d: 'La provincia è vostra da esplorare.' };

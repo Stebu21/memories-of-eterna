@@ -246,6 +246,18 @@ export const SPARTITI = {
       ['A', 'chitarra m', 'fisa sec *.5', 'chitarra um *.6 -12', 'pizzb valzer', 'viole pad *.5'],
     ],
   },
+  lab_pasq: {
+    bpm: 100,
+    n: 6,
+    t: -2,
+    sez: VALZER,
+    giro: [
+      ['A', 'chitarra m', 'legnetto =5.35.3 *.4', 'pizzb valzer'],
+      ['B', 'clarinetto m', 'chitarra um *.6 -12', 'legnetto =5.35.3 *.4', 'pizzb valzer'],
+      ['A', 'marimba m', 'chitarra pic *.8', 'pizzb valzer', 'viole pad *.5'],
+      ['B', 'dolce m', 'chitarra pic', 'legnetto =3..... *.4', 'pizzb valzer', 'viole pad *.5'],
+    ],
+  },
   // Arte e degustazione: fisarmonica, clarinetto e tamburello in piazza
   borgo: {
     bpm: 176,

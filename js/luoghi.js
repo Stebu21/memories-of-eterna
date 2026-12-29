@@ -147,7 +147,18 @@ export const ZONES = {
     inner: 1,
     amb: 'ember',
   }),
-  casa_pasq: Z('Casa di Pasq e Laura', 'Castiglione Olona, accanto al caffè', {
+  lab_pasq: Z('Laboratorio di Pasq', 'Castiglione Olona, in fondo al cortile', {
+    sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
+    fog: ['#3a3230', 0.006],
+    sun: ['#ffe0b8', 1.9],
+    hemi: ['#ccc4bc', '#8a6a4c', 1.7],
+    ground: '#a88a68',
+    ground2: '#a88a68',
+    road: '#a88a68',
+    inner: 1,
+    amb: 'ember',
+  }),
+  casa_pasq: Z('Casa di Pasq e Laura', 'Castiglione Olona, a due passi dal caffè', {
     sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
     fog: ['#40322a', 0.006],
     sun: ['#ffd0a0', 1.9],
@@ -267,7 +278,7 @@ const FESTA = {
   win: '#ffc860',
   festa: 1,
 };
-export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'ambra', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'ambra', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'lab_pasq', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -299,6 +310,15 @@ export const RIKI = {
 };
 // dalla porta di casa si esce sul balcone
 RIKI.fuori = [...RIKI.da(-5.2, -13.1), RY];
+// la casa di Pasq, a Castiglione: x a destra, z verso il cancello
+const [QX, QZ, QY] = [12.3, -36.1, -1.37],
+  QS = Math.sin(QY),
+  QC = Math.cos(QY);
+export const PASQ = {
+  p: [QX, QZ, QY],
+  da: (x, z) => [QX + x * QC + z * QS, QZ - x * QS + z * QC],
+  a: (x, z) => [(x - QX) * QC - (z - QZ) * QS, (x - QX) * QS + (z - QZ) * QC],
+};
 const colline = (a, b) => (w, x, z, d) => a + fbm(x * 0.035 + 40, z * 0.035, 4) * b + d * 0.05;
 export const LAY = {
   varese: {
@@ -374,14 +394,22 @@ export const LAY = {
     n1: [-58, -92, 9],
     n2: [78, -128, 9],
     rise: colline(0.8, 12),
-    river: { w: 6, p: [[190, -20], [120, -44], [60, -52], [10, -46], [-40, -52], [-90, -36], [-170, -50]] },
+    river: { w: 6, p: [[190, -20], [120, -44], [60, -58], [22, -58], [-8, -47.5], [-40, -52], [-90, -36], [-170, -50]] },
     walls: 'gotico',
     // fra i tavolini del Caffè Lucioni si arriva fino alla porta
-    oltre: [[-20.3, -21.1, -16.5, -17.2, 1.5]],
-    posti: { caffe: [-20.4, -21.2], casa_pasq: [-25.4, -14], borgo: [28.6, -2.2] },
+    oltre: [
+      [-20.3, -21.1, -16.5, -17.2, 1.5],
+      // il cortile di Pasq, fino alla porta del laboratorio
+      [...PASQ.da(-4.6, 8.4), ...PASQ.da(6.6, 8.4), 4.2], [...PASQ.da(6.6, 8.4), ...PASQ.da(10.7, 7.4), 2.2], [...PASQ.da(0, 9), ...PASQ.da(0, 16), 1.9],
+    ],
+    posti: { caffe: [-20.4, -21.2], casa_pasq: PASQ.da(-2.8, 5.4), lab_pasq: PASQ.da(10.7, 7), farmacia: [8.6, 26.4], borgo: [28.6, -2.2] },
     // a est la piazza finisce: la gradinata scende nella conca del borgo antico
     scava(x, z, h) {
-      if (x < 31) return h;
+      if (x < 31) {
+        // il terreno resta piano sotto la casa di Pasq
+        const [a, b] = PASQ.a(x, z);
+        return h * (1 - smooth(16.5, 12.5, Math.abs(a - 2.6)) * smooth(-8.5, -5, b) * smooth(19, 15, b));
+      }
       const q = Math.abs(z + 2.2);
       h = lerp(h, -6 + fbm(x * 0.05, z * 0.05, 3) * 0.8, smooth(33, 44, x) * smooth(34, 18, q) * smooth(104, 84, x));
       return lerp(h, Math.min(h, -0.5 - 5.8 * clamp((x - 32) / 11)), smooth(4.9, 3.3, q) * smooth(31, 32.2, x));
@@ -425,6 +453,7 @@ export const LAY = {
   officina: { shapes: [[-6, 0, 6, 0, 6.6, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], pc: [7, -4] }, inner: 0.7, alto: 6, rise: () => 0 },
   casa_ste: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.85], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
+  lab_pasq: { shapes: [[-3, 0, 3, 0, 4.6, 0]], paved: [], S: { spawn: [0, 2.2], hub: [0, 0] }, inner: 0.6, alto: 3.9, rise: () => 0 },
   casa_pasq: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   // l'openspace, l'anticamera e la porta tra le due
   casa_riki: {

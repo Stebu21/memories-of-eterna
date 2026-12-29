@@ -280,14 +280,14 @@ export const NPCS = {
   castiglione_laura: [
     { if:{ has:['game_done'] }, name:'Laura', lines:['Il portafedi l’avete messo in bella vista? Bene. Pasq fa finta di niente, ma me l’ha chiesto due volte.'] },
     { if:{ has:['eterna_vinta'] }, name:'Laura', lines:['È sabato! Pasq ha lucidato il portafedi quattro volte. Portatelo in chiesa, prima della quinta.'] },
-    { if:{ has:['pasq_join'] }, name:'Laura', lines:['L’ha intagliato qui, al banco. Io tenevo la lanterna, lui tratteneva il fiato.', 'Le biciclette vanno? Il verde l’ho scelto io. Anche il rosso. Anche tutto il resto.', 'Scaldatevi pure al camino. E riportatemi Pasq intero.'] },
+    { if:{ has:['pasq_join'] }, name:'Laura', lines:['L’ha intagliato di là, nel laboratorio in cortile. Io tenevo la lanterna, lui tratteneva il fiato.', 'Le biciclette vanno? Il verde l’ho scelto io. Anche il rosso. Anche tutto il resto.', 'Scaldatevi pure al camino. E riportatemi Pasq intero.'] },
     { if:{ has:['prologo'] }, name:'Laura', lines:['Pasq è davanti al portone della Collegiata da venerdì. Da tutti i venerdì.', 'Quando una porta non si apre, la prende sul personale. Andate dal Rettore, a Varese: lui saprà che cosa fare.'] },
-    { name:'Laura', lines:['Ciao! Io sono Laura, la ragazza di Pasq. Abitiamo qui, di fianco al caffè di Carluccio.', 'Lui è davanti alla Collegiata: quando una porta non si apre, la prende sul personale. Se entrate insieme, ditegli che la lanterna è accesa.'] },
+    { name:'Laura', lines:['Ciao! Io sono Laura, la ragazza di Pasq. Abitiamo qui, a due passi dal caffè di Carluccio. La casetta in cortile è il suo laboratorio.', 'Lui è davanti alla Collegiata: quando una porta non si apre, la prende sul personale. Se entrate insieme, ditegli che la lanterna è accesa.'] },
   ],
   caffe_carluccio: [
     { if:{ has:['game_done'] }, name:'Carluccio', lines:['Le brioche sono di oggi. Oggi! Capite che soddisfazione?'] },
     { if:{ has:['eterna_vinta'] }, name:'Carluccio', lines:['Ho girato la pagina del calendario. Mi tremava la mano, giuro.'] },
-    { name:'Carluccio', lines:['Le brioche sono di venerdì. Freschissime: è sempre venerdì.', 'Qui di fianco stanno Pasq e Laura. Lui batte il ferro e lei tiene il ritmo: per me è meglio del juke-box, che ha un disco solo.'] },
+    { name:'Carluccio', lines:['Le brioche sono di venerdì. Freschissime: è sempre venerdì.', 'Qui vicino, dietro quel cancello con la siepe, stanno Pasq e Laura. Lui batte il ferro e lei tiene il ritmo: per me è meglio del juke-box, che ha un disco solo.'] },
   ],
   caffe_elena: [
     { if:{ has:['game_done'] }, name:'Elena', lines:['Quel cliente fermo da tre giorni al tavolo in fondo ha pagato il conto. Tre volte. L’ho mandato a casa.'] },
