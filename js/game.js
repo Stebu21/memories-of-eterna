@@ -737,6 +737,7 @@ export const G = (window.ETERNA = {
     if (UI.bk) UI.bk.style.opacity = 0;
     this.clearEnts();
     this.world.load(id, day, o.cielo);
+    this.world.piano = o.piano || null;
     this.zoneId = id;
     this.scena = !!o.scena;
     if (!o.scena) S.zone = id;
@@ -763,7 +764,10 @@ export const G = (window.ETERNA = {
     this.shake = 0;
     if (!o.scena) {
       this.spawnComps();
+      // chi abita in paese sta a terra, anche se la squadra arriva su un balcone
+      this.world.piano = null;
       STORY.zone(id);
+      this.world.piano = o.piano || null;
     } else o.scena();
     snd.music(o.musica || id);
     snd.setCombat(0);

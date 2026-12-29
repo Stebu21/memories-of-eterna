@@ -392,7 +392,7 @@ export const disponibili = G => Object.keys(MEZZI).filter(k => k !== 'barca' && 
 // si puo' andare in sella qui?
 export function sella(G) {
   const W = G.world;
-  return !!(G.S && G.P && !W.L?.inner && !G.festa && !G.scena && G.mode === 'play' && !W.arenaIn && !G.bossE && G.P.st !== 'die' && disponibili(G).length);
+  return !!(G.S && G.P && !W.L?.inner && !W.piano && !G.festa && !G.scena && G.mode === 'play' && !W.arenaIn && !G.bossE && G.P.st !== 'die' && disponibili(G).length);
 }
 function sali(G, e, k, i) {
   const M = MEZZI[k],
@@ -423,6 +423,7 @@ export function monta(G, k, o = {}) {
   if (P.cav) scendi(G);
   if (!M.acqua) {
     if (G.world.L.inner) return UI.toast('Non qui dentro');
+    if (G.world.piano) return UI.toast('Non sul balcone');
     if (G.world.arenaIn || G.bossE || G.festa) return UI.toast('Non adesso');
     if (G.fight > 0) return UI.toast('Non mentre combattete');
     if (!M.si(G.S.flags)) return UI.toast(M.come);
