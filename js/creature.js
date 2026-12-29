@@ -221,6 +221,42 @@ Object.assign(ARMI, {
     // le lingue di fuoco in cima
     for (let i = 0; i < 3; i++) k.cyl(0, 0.036 - i * 0.006, 0.2 - i * 0.03, (i - 1) * 0.045, 0.82 + (i === 1 ? 0.03 : 0), 0, { c: i === 1 ? '#fff0b0' : gl, s: 6, rz: (1 - i) * 0.25, e: 2 });
   },
+  // l'ascia dell'artista: manico di noce intagliato a spirale, lama a barba con due gatti d'ottone e un tralcio dipinto di verde pistacchio
+  intarsio(k, wc, gl) {
+    const noce = '#6a3f24',
+      chiaro = '#c08a4e',
+      ottone = { c: '#e2b04a', p: 4, e: 0.12 },
+      verde = '#a9cc86';
+    k.giro([[0, -0.52], [0.036, -0.51], [0.044, -0.47], [0.034, -0.42], [0.022, -0.36], [0.024, 0], [0.021, 0.4], [0.026, 0.86], [0, 0.88]], 0, 0, 0, { c: noce, s: 14 });
+    // il tralcio che sale lungo il manico, con le foglie
+    for (let i = 0; i < 34; i++) {
+      const a = i * 0.62,
+        y = -0.32 + i * 0.026;
+      k.sph(0.0085, S(a) * 0.024, y, Math.cos(a) * 0.024, { c: chiaro, s: 6 });
+      if (i % 4 === 0) k.sph(0.018, S(a) * 0.034, y + 0.01, Math.cos(a) * 0.034, { c: verde, ky: 1.5, kx: 0.55, kz: 0.55, s: 7, e: 0.1 });
+    }
+    for (const y of [-0.36, 0.5, 0.86]) k.tor(0.027, 0.007, 0, y, 0, { ...ottone, rx: 1.57, s: 16 });
+    // la testa: occhio, lama larga con la barba, e dietro un martello da fabbro
+    k.box(0.11, 0.2, 0.075, 0, 0.58, 0, { c: '#4a4c52', p: 4 }).cyl(0.045, 0.052, 0.14, -0.12, 0.68, 0, { c: '#5a5e66', rz: 1.57, mid: 1, s: 8, p: 4 }).cyl(0.058, 0.058, 0.03, -0.2, 0.68, 0, { ...ottone, rz: 1.57, mid: 1, s: 8 });
+    const L = [];
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10,
+        y = 0.3 + u * 0.66,
+        fuori = 0.33 + 0.075 * S(u * 3.14) - 0.05 * u,
+        dentro = u < 0.42 ? 0.3 - 0.24 * Math.sqrt(u / 0.42) : 0.06 + Math.max(0, u - 0.72) * 0.75;
+      L.push([0.2, y, 0.2 - dentro, fuori - 0.2, i && i < 10 ? 0.026 : 0.005]);
+    }
+    k.lama(L, 0, 0, 0, { c: '#b9c4cc', f: '#f6fbff', e: 0.08 });
+    // da una parte e dall'altra: il filo d'ottone, i due gatti, una gemma verde
+    for (const z of [-1, 1]) {
+      const q = z * 0.021;
+      for (const [x, y, s] of [[0.205, 0.6, 1], [0.205, 0.76, 0.85]]) {
+        k.sph(0.034 * s, x, y, q, { ...ottone, kz: 0.25, ky: 1.2, s: 10 }).sph(0.024 * s, x + 0.004, y + 0.052 * s, q, { ...ottone, kz: 0.3, s: 10 }).tor(0.026 * s, 0.006 * s, x - 0.042 * s, y - 0.012, q, { ...ottone, arc: 4, s: 12 });
+        for (const e of [-1, 1]) k.cyl(0, 0.009 * s, 0.024 * s, x + 0.004 + e * 0.014 * s, y + 0.066 * s, q, { ...ottone, s: 4, fz: 0.5 });
+      }
+      k.sph(0.026, 0, 0.68, z * 0.04, { c: gl || '#8fd08a', e: 1.5, kz: 0.5, s: 12 }).tor(0.03, 0.006, 0, 0.68, z * 0.039, { ...ottone, s: 16 });
+    }
+  },
   // Nona Vita: arco chiaro come un osso di luna, inciso dagli artigli, con due orecchie da gatto sull'impugnatura
   nona(k, wc, gl) {
     const N = 12,

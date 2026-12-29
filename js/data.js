@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '5.10.0';
+export const VERSIONE = '5.11.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -149,6 +149,8 @@ export const confronto = (i, e) =>
     .map(([k, n, u]) => [n, `${i[k] || 0}${u}`, (i[k] || 0) - (e?.[k] || 0), u]);
 // la giacca di pelle di Hey Mama: chi la indossa si vede (js/game.js, look3d)
 export const GIACCA = 'giacca_hm';
+// l'ascia che Pasq tiene nel suo laboratorio: vale per tutti come Tempra, e lui la impugna
+export const ASCIA = 'ascia_pasq';
 // il cappellino e il marsupio di Antonello: posti a parte, si portano insieme a tutto il resto
 export const CAPPELLINO = 'cappellino_an',
   MARSUPIO = 'marsupio_an';

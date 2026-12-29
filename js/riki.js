@@ -19,7 +19,7 @@ const cas = n => {
 
 /* ---------- L'auto: piccola, rossa, col tetto nero ---------- */
 // un guscio tirato da una sezione all'altra: [z, mezza larghezza, y sotto, y sopra], angoli tondi, fianchi che rientrano di `su`
-function guscio(k, S, o, n = 3.4, su = 0) {
+export function guscio(k, S, o, n = 3.4, su = 0) {
   const N = 28,
     A = [],
     U = [],
