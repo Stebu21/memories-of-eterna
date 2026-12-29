@@ -1,6 +1,6 @@
 // La casa di Pasq a Castiglione: il cancello, il cortile con la Polo, la bifamiliare e il laboratorio dove dipinge e intaglia.
 import { HOUSES, LAND, PASQ, aiuola, casa, fiamma, panca, siepe } from './luoghi.js';
-import { insegna } from './paesi.js';
+import { fumo, insegna } from './paesi.js';
 import { finestra, lampada, portafedi, sedia, stanza, tazza } from './ritrovi.js';
 import { guscio } from './riki.js';
 import { THREE, TAU } from './core.js';
@@ -210,8 +210,28 @@ function polo(k) {
   k.box(0.9, 0.09, 0.14, 0.06, 1, -1.46, { c: '#8a5a34', p: 2, ry: 0.2 });
 }
 
+// il doccino sul fianco del laboratorio: due rubinetti, il soffione e una pedana di larice
+function doccino(k, x, z) {
+  const rame = { c: '#c07a48', p: 4 };
+  k.at(x, 0, z, -1.5708, () => {
+    // piastrelle verdi e bianche, sul legno
+    k.box(1.3, 2.35, 0.05, 0, 0.12, 0.05, { c: '#e8ecdc' });
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 9; j++) if ((i + j) % 2) k.box(0.25, 0.25, 0.012, -0.52 + i * 0.26, 0.14 + j * 0.26, 0.078, { c: PISTACCHIO });
+    for (const s of [-1, 1]) k.box(0.08, 2.5, 0.12, s * 0.69, 0.06, 0.07, { c: MORO, p: 2 });
+    k.box(1.46, 0.09, 0.16, 0, 2.5, 0.08, { c: MORO, p: 2 });
+    k.cyl(0.022, 0.022, 1.3, 0, 0.98, 0.13, { ...rame, s: 10 }).cyl(0.022, 0.022, 0.42, 0, 2.27, 0.33, { ...rame, rx: 1.57, mid: 1, s: 10 }).cyl(0.03, 0.12, 0.09, 0, 2.17, 0.54, { ...rame, s: 18 }).cyl(0.115, 0.115, 0.012, 0, 2.165, 0.54, { c: '#5a4436', s: 18 });
+    k.cyl(0.02, 0.02, 0.44, 0, 1, 0.13, { ...rame, rz: 1.57, mid: 1, s: 10 });
+    for (const [s, c] of [[-1, '#d8483a'], [1, '#3a86d8']]) k.cyl(0.028, 0.028, 0.1, s * 0.2, 1, 0.17, { ...rame, rx: 1.57, mid: 1, s: 10 }).box(0.13, 0.026, 0.026, s * 0.2, 0.99, 0.225, { c: '#f4f0e4' }).box(0.026, 0.13, 0.026, s * 0.2, 0.94, 0.225, { c: '#f4f0e4' }).cyl(0.018, 0.018, 0.02, s * 0.2, 1, 0.245, { c, rx: 1.57, mid: 1, s: 10 });
+    // la mensolina col sapone, l'asciugamano al chiodo, la pedana sulla ghiaia
+    k.box(0.36, 0.03, 0.16, 0.42, 1.32, 0.14, { c: '#a87648', p: 2 }).box(0.11, 0.045, 0.07, 0.36, 1.35, 0.15, { c: '#f0e0a8' }).cyl(0.03, 0.034, 0.15, 0.52, 1.35, 0.14, { c: '#5a9a7a', s: 10 });
+    k.sph(0.028, -0.96, 1.72, 0.06, { c: '#c9a050', s: 8 }).box(0.36, 0.72, 0.045, -0.96, 0.98, 0.06, { c: '#e8705a' }).box(0.37, 0.08, 0.05, -0.96, 1.08, 0.06, { c: '#f6f0e4' });
+    k.box(1.3, 0.05, 1.05, 0, 0, 0.6, { c: '#6a5038' });
+    for (let i = 0; i < 7; i++) k.box(1.3, 0.035, 0.115, 0, 0.05, 0.14 + i * 0.15, { c: i % 2 ? '#b08050' : '#a07044', p: 2 });
+  });
+}
+
 /* ---------- La farmacia, in piazza ---------- */
-const FARMACIA = [10.4, 33.4, -2.89];
+export const FARMACIA = [10.4, 33.4, -2.89];
 function farmacia(w, k) {
   const [x, z, a] = FARMACIA,
     giorno = w.Z.day,
@@ -316,13 +336,19 @@ LAND.castiglione = (w, k) => {
         for (const q of [-0.19, 0.19]) k.box(0.05, 1.27, 0.17, x + q, 0.94, z + 0.01, { c: '#f4ecd8' });
         k.box(1.12, 0.05, 0.17, x, 1.55, z + 0.01, { c: '#f4ecd8' });
       }
-      k.cyl(0.13, 0.13, 2, 1.7, h2 + 0.6, -1.2, { ...FERRO, s: 12 }).cyl(0.02, 0.26, 0.2, 1.7, h2 + 2.65, -1.2, { ...FERRO, s: 12 });
+      // il comignolo della stufa: mattoni, un cappello di coppi e il fumo di chi sta lavorando
+      k.box(0.72, 2.3, 0.72, -1.5, h2 + 0.55, 0.5, { c: '#a8644a', p: 1 }).box(0.92, 0.12, 0.92, -1.5, h2 + 2.85, 0.5, { c: '#d8ccb4', p: 1 });
+      for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(0.12, 0.3, 0.12, -1.5 + s * 0.28, h2 + 2.97, 0.5 + q * 0.28, { c: '#a8644a' });
+      k.box(0.66, 0.02, 0.66, -1.5, h2 + 2.97, 0.5, { c: '#1c1614' }).box(0.96, 0.09, 0.96, -1.5, h2 + 3.27, 0.5, { c: '#a85038', p: 3 });
+      const cima = new THREE.Vector3(-1.5, h2 + 3.45, 0.5).applyMatrix4(k.m);
+      fumo(w, cima.x, cima.y, cima.z);
+      doccino(k, -w2 / 2, d2 / 2 - 1);
       k.box(0.06, 0.06, 0.34, 1.02, 2.42, z + 0.18, FERRO).cyl(0.11, 0.08, 0.24, 1.02, 2.1, z + 0.32, { c: '#ffd890', e: w.Z.day ? 0.3 : 2.4, s: 6 }).cyl(0.02, 0.14, 0.1, 1.02, 2.34, z + 0.32, { ...FERRO, s: 6 });
     });
     muro(10.7, 2.85, 6.9, 6.7, 5);
     // davanti al laboratorio: il ceppo con l'accetta, la legna, un cavalletto all'aria, i barattoli
-    k.cyl(0.36, 0.42, 0.55, 7, 0, 5, { c: '#8a6240', p: 2, s: 16 }).cyl(0.34, 0.34, 0.02, 7, 0.55, 5, { c: '#d8a868', s: 16 });
-    k.at(7.06, 0.72, 5, 0.5, () => k.cyl(0.022, 0.026, 0.62, 0.2, 0.2, 0, { c: '#a87648', rz: -0.9, mid: 1, s: 8 }).box(0.2, 0.15, 0.035, -0.06, -0.12, 0, { c: '#9aa4ac', p: 4, rz: 0.6 }));
+    k.cyl(0.36, 0.42, 0.55, 5.8, 0, 2.6, { c: '#8a6240', p: 2, s: 16 }).cyl(0.34, 0.34, 0.02, 5.8, 0.55, 2.6, { c: '#d8a868', s: 16 });
+    k.at(5.86, 0.72, 2.6, 0.5, () => k.cyl(0.022, 0.026, 0.62, 0.2, 0.2, 0, { c: '#a87648', rz: -0.9, mid: 1, s: 8 }).box(0.2, 0.15, 0.035, -0.06, -0.12, 0, { c: '#9aa4ac', p: 4, rz: 0.6 }));
     for (let j = 0; j < 4; j++) for (let i = 0; i < 6 - j; i++) k.cyl(0.13, 0.13, 0.9, 7, 0.13 + j * 0.23, 0.6 + i * 0.27 + j * 0.135, { c: (i + j) % 2 ? '#8a6240' : '#7a5434', rz: 1.57, mid: 1, s: 9, p: 2 });
     k.at(12.9, 0, 6.6, -0.5, () => {
       for (const s of [-1, 1]) k.box(0.05, 1.75, 0.05, s * 0.3, 0, 0, { c: '#a87648', rz: s * 0.09, rx: -0.12 });
@@ -372,7 +398,7 @@ LAND.castiglione = (w, k) => {
   for (const s of [-1, 1]) pr(s * 2.4, 13, 0.45), pr(s * 2.2, 12.1, 0.2), pr(s * 2.35, 11.4, 0.2);
   for (let i = 0; i < 8; i++) pr(-7.4 + i * 1.7, 3.2, 0.95);
   for (let i = 0; i < 5; i++) pr(8.5 + i * 1.1, 4.4, 0.75);
-  pr(7, 5, 0.42), pr(7, 1.4, 0.8), pr(7, 2.6, 0.8), pr(12.9, 6.6, 0.6), pr(4.2, 11.2, 0.5), pr(3, 4.4, 0.6);
+  pr(5.8, 2.6, 0.42), pr(7.4, 4.1, 0.35), pr(7, 1.4, 0.8), pr(7, 2.6, 0.8), pr(12.9, 6.6, 0.6), pr(4.2, 11.2, 0.5), pr(3, 4.4, 0.6);
   for (const q of [-1.3, 0, 1.3]) pr(POLO[0] + Math.sin(POLO[2]) * q, POLO[1] + Math.cos(POLO[2]) * q, 1);
   aiuola(w, k, ...mondo(8.4, 10.6), 3.2, 1.4, ['#e0463a', '#f6f0e0', '#ffd050'], ry);
   pr(7.6, 10.6, 0.8), pr(9.2, 10.6, 0.8);
@@ -465,6 +491,7 @@ LAND.casa_pasq = (w, k) => {
 };
 
 /* ---------- Dentro il laboratorio ---------- */
+const STUFA = [-4.7, -4.35];
 const RASTRELLIERA = [0, -5.3]; // dove sta appesa l'ascia
 LAND.lab_pasq = (w, k) => {
   const X = 8.2,
@@ -510,18 +537,32 @@ LAND.lab_pasq = (w, k) => {
   });
   for (const x of [-1, 0, 1]) w.prop(x, -Zf + 0.5, 0.75);
   w.lamps.push([0, 3, -Zf + 2.6, '#5a4a34']);
-  // l'incudine e la stufa, nell'angolo di sinistra: il fabbro non va mai del tutto in ferie
-  k.at(-5.6, 0, -4, 0.5, () => {
+  // l'incudine, nell'angolo di sinistra: il fabbro non va mai del tutto in ferie
+  k.at(-7.1, 0, -4.4, 0.9, () => {
     k.cyl(0.36, 0.42, 0.55, 0, 0, 0, { c: '#7a5434', p: 2, s: 16 }).box(0.36, 0.14, 0.3, 0, 0.55, 0, { c: ferro, p: 4 }).box(0.2, 0.16, 0.2, 0, 0.69, 0, { c: ferro, p: 4 }).box(0.7, 0.17, 0.27, 0, 0.85, 0, { c: '#4a4c54', p: 4 }).cyl(0, 0.12, 0.4, 0.52, 0.94, 0, { c: '#4a4c54', rz: -1.57, mid: 1, s: 10, p: 4 });
     k.box(0.2, 0.11, 0.11, -0.1, 1.03, 0, { c: '#6a727a', p: 4, ry: 0.4 }).cyl(0.018, 0.02, 0.5, 0.06, 1.08, 0.18, { c: '#a87648', rx: 1.57, ry: 0.4, mid: 1, s: 8 });
   });
-  w.prop(-5.6, -4, 0.7);
-  k.at(-7.1, 0, -4.6, 0.7, () => {
-    k.box(0.9, 0.12, 0.8, 0, 0, 0, { c: '#8a8078', p: 1 }).cyl(0.42, 0.46, 1.1, 0, 0.12, 0, { c: '#2c2c32', s: 18, p: 4 }).cyl(0.48, 0.48, 0.06, 0, 1.22, 0, { c: ferro, s: 18, p: 4 }).cyl(0.1, 0.1, H - 1.2, 0, 1.25, -0.1, { c: '#2c2c32', s: 12 }).box(0.42, 0.36, 0.06, 0, 0.5, 0.43, { c: '#ff9a4a', e: 1.8 });
-    for (const q of [-0.12, 0, 0.12]) k.box(0.02, 0.36, 0.05, q, 0.5, 0.46, { c: ferro });
+  w.prop(-7.1, -4.4, 0.65);
+  // la stufa di ghisa, sul suo pavimento di mattoni: il tubo sale, fa gomito ed esce dal tetto
+  k.at(STUFA[0], 0, STUFA[1], 0.25, () => {
+    k.box(1.9, 0.08, 1.7, 0, 0, 0.1, { c: '#a8644a', p: 1 }).box(2, 1.7, 0.08, 0, 0, -0.82, { c: '#a8644a', p: 1 });
+    const g = { c: '#2c2c32', p: 4 };
+    for (const s of [-1, 1]) for (const q of [-1, 1]) k.cyl(0.05, 0.03, 0.24, s * 0.4, 0.08, q * 0.28, { ...g, s: 8 });
+    k.box(1.06, 0.95, 0.8, 0, 0.3, 0, g).box(1.2, 0.07, 0.94, 0, 1.25, 0, { c: '#3a3a42', p: 4 }).box(1.16, 0.07, 0.9, 0, 0.27, 0, { c: '#3a3a42', p: 4 });
+    // lo sportello col vetro, il fuoco dietro, la maniglia d'ottone
+    k.box(0.76, 0.62, 0.05, 0, 0.5, 0.41, { c: '#3a3a42', p: 4 }).box(0.6, 0.46, 0.05, 0, 0.58, 0.425, { c: '#ff8a34', e: 1.7 });
+    for (const q of [-0.1, 0.1]) k.box(0.025, 0.46, 0.05, q * 1.5, 0.58, 0.45, { c: ferro });
+    k.box(0.6, 0.025, 0.05, 0, 0.8, 0.45, { c: ferro }).cyl(0.018, 0.018, 0.2, 0.44, 0.7, 0.47, { c: '#c9a050', s: 8, p: 4 }).box(0.5, 0.05, 0.03, 0, 0.38, 0.42, { c: '#c9a050', p: 4 });
+    // il tubo
+    k.cyl(0.13, 0.13, 1.25, 0, 1.3, -0.1, { ...g, s: 16 }).sph(0.15, 0, 2.55, -0.1, { ...g, s: 14 }).cyl(0.13, 0.13, 0.6, 0.27, 2.62, -0.1, { ...g, rz: 1.3, mid: 1, s: 16 }).sph(0.15, 0.55, 2.7, -0.1, { ...g, s: 14 }).cyl(0.13, 0.13, H - 2.7, 0.55, 2.7, -0.1, { ...g, s: 16 }).cyl(0.2, 0.2, 0.05, 0.55, H - 0.06, -0.1, { c: '#3a3a42', s: 18 });
+    for (const y of [1.36, 2.3]) k.tor(0.135, 0.018, 0, y, -0.1, { c: '#c9a050', rx: 1.57, s: 18 });
+    // il bollitore, e la cesta della legna di fianco
+    k.sph(0.15, -0.3, 1.43, 0.12, { c: '#b8643c', ky: 0.8, s: 14, p: 4 }).cyl(0.05, 0.07, 0.04, -0.3, 1.53, 0.12, { c: '#b8643c', s: 12 }).cyl(0.016, 0.03, 0.18, -0.13, 1.46, 0.12, { c: '#b8643c', rz: -0.9, mid: 1, s: 8 }).tor(0.11, 0.012, -0.3, 1.55, 0.12, { c: '#2a1a16', arc: Math.PI, s: 14 });
+    k.cyl(0.33, 0.27, 0.36, 1.35, 0, 0.2, { c: '#a87a48', s: 16, p: 2 });
+    for (let i = 0; i < 6; i++) k.cyl(0.065, 0.065, 0.6, 1.23 + (i % 3) * 0.12, 0.46 + (i > 2) * 0.1, 0.2 + (i % 2) * 0.08, { c: i % 2 ? '#8a6240' : '#6a4630', rx: 0.25, rz: (i - 2.5) * 0.1, mid: 1, s: 9, p: 2 });
   });
-  w.prop(-7.1, -4.6, 0.7);
-  w.lamps.push([-6, 1.2, -3.2, '#8a4a28']);
+  w.prop(STUFA[0], STUFA[1], 0.95), w.prop(STUFA[0] + 1.35, STUFA[1], 0.45);
+  w.lamps.push([STUFA[0] + 0.3, 1, STUFA[1] + 1.3, '#a8582c']);
   // il cavalletto, col quadro degli sposi
   k.at(5, 0, -2.9, -0.55, () => {
     for (const s of [-1, 1]) k.box(0.07, 2.5, 0.07, s * 0.42, 0, 0, { c: '#a87648', p: 2, rz: s * 0.1, rx: -0.1 });
@@ -588,6 +629,25 @@ const vuoto = () => new THREE.Object3D(),
   F = () => G.S.flags;
 export function fuoriDaPasq() {
   T(FARMACIA[0] + Math.sin(FARMACIA[2]) * 4.7, FARMACIA[1] + Math.cos(FARMACIA[2]) * 4.7, { r: 1.9, label: 'Guarda la vetrina della farmacia', gs: 0.5, fn: () => UI.toast(F().eterna_vinta ? 'Un cartello sulla porta: «Chiuso per matrimonio»' : 'Un cartello sulla porta: «Di turno venerdì». È di turno da un pezzo') });
+  // il doccino: si apre, l'acqua scende per un po'
+  T(...PASQ.da(6.7, 4.6), {
+    r: 1.7, label: 'Apri il doccino', gs: 0.3, gy: 1.5,
+    fn: async () => {
+      if (G.doccia) return;
+      const mondo = G.world,
+        [x, z] = PASQ.da(7.36, 4.1),
+        y = mondo.height(x, z) + 2.15,
+        fine = G.time + 5;
+      G.doccia = 1;
+      snd.sfx('remo');
+      UI.toast('Acqua gelida. Però funziona');
+      while (G.world === mondo && G.time < fine) {
+        G.fx.emit(x, y, z, '#bfe4ff', { n: 5, sp: 0.35, up: -2.2, g: 7, life: 0.55, size: 0.05, spread: 0.1 });
+        await new Promise(r => setTimeout(r, 40));
+      }
+      G.doccia = 0;
+    },
+  });
   const S = G.world.S,
     entra = (p, label, zona) => T(...p, { r: 2.1, label, gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter(zona)) });
   entra(S.casa_pasq, 'Entra da Pasq e Laura', 'casa_pasq');
@@ -628,6 +688,15 @@ export function nelLaboratorio(ST) {
         await d.say('', 'Un quadro a metà: due sposi sotto un orologio fermo alle sei. Le facce non ci sono ancora.');
         if (con('pasq')) await d.say('Pasq', 'Quelle le faccio dopo. Prima voglio vederle.');
       }),
+  });
+  // la stufa accesa: ci si riposa, come ai camini
+  T(STUFA[0] + 0.2, STUFA[1] + 1.3, {
+    r: 1.7, label: 'Scaldatevi alla stufa', glow: '#ffb060',
+    fn: () => {
+      ST.ristora();
+      UI.toast('La squadra è riposata', '#ffcf8a');
+      G.save(true);
+    },
   });
   T(-6, 3.3, {
     r: 1.8, label: 'Guarda le sculture',

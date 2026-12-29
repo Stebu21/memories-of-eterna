@@ -2,7 +2,7 @@
 // Dice "Coca-Cola" e sa a memoria i compleanni di tutti. La Coca-Cola, da Gianna, è finita: resta la Pepsi. Portargliela è un errore.
 import { G } from './game.js';
 import { D, UI } from './ui.js';
-import { CAPPELLINO, MARSUPIO } from './data.js';
+import { CAPPELLINO, MARSUPIO, rifatto } from './data.js';
 import { LOOKS } from './personaggi.js';
 import { POSTO_ANTONELLO } from './ritrovi.js';
 import { duello } from './heymama.js';
@@ -136,7 +136,7 @@ async function premi(prima) {
     const mio = s.eq[g.slot]?.id === g.id ? s.eq[g.slot] : s.inv.find(i => i.id === g.id);
     if (!mio) G.gainItem(g);
     else if (mio.lvl < l) {
-      Object.assign(mio, g);
+      rifatto(mio, g);
       G.trovato({ i: mio });
       meglio = 1;
     }

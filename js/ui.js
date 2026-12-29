@@ -69,6 +69,7 @@ const IC = {
   amuleto: '<path d="M8 4c2 10 7 15 13 17 6-2 11-7 13-17"/><circle cx="21" cy="29" r="8"/><path d="M21 25l3 4-3 4-3-4z"/>',
   testa: '<path d="M6 25C6 12 13 7 21 7s15 5 15 18M6 25c10-4 20-4 30 0M30 23c6 0 9 3 9 6-6-2-13-2-19 0"/><circle cx="21" cy="6" r="1.6"/>',
   vita: '<path d="M2 15h38M8 15h26l-2 15a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4zM12 21h18M27 21v5"/>',
+  piedi: '<path d="M13 5h12v15c2 5 13 4 13 12v3H7c0-8 6-10 6-17zM7 35v3h9v-3M38 35v3H22M25 12h-6M25 17h-6"/>',
   sacca: '<path d="M14 12a7 7 0 0 1 14 0M9 14h24l3 24H6zM15 22h12"/>',
   finale: '<path d="M21 2l4 9 10-3-5 9 8 5-9 3 2 10-10-5-10 5 2-10-9-3 8-5-5-9 10 3z"/><circle cx="21" cy="20" r="5"/><path d="M12 40h18"/>',
   lim: '<path d="M9 4h24M9 38h24M11 4c0 9 10 11 10 17S11 29 11 38M31 4c0 9-10 11-10 17s10 8 10 17"/>',
@@ -771,7 +772,7 @@ export const UI = {
               L = S.inv.filter(i => i.slot === k).sort((x, y) => pregio(y) - pregio(x));
             // cappello e marsupio: il posto compare quando c'e' che cosa metterci
             if (!e && !L.length && !['arma', 'armatura', 'amuleto'].includes(k)) return '';
-            return `<section class="po"><h3>${POSTO[k]}</h3>${e ? `<article class="tro ora" style="--c:${RAR[e.rar][1]}">${this.pezzo(e)}<div><b>${esc(e.name)}</b><small>${RAR[e.rar][0]}, ${esc(statLine(e))}</small></div><em>✓ Indossato</em></article>` : `<p class="muted">Non indossate niente.</p>`}${L.map(i => {
+            return `<section class="po"><h3>${POSTO[k]}</h3>${e ? `<article class="tro ora" style="--c:${RAR[e.rar][1]}">${this.pezzo(e)}<div><b>${esc(e.name)}</b><small><strong>✓ Indossato</strong> ${RAR[e.rar][0]}, ${esc(statLine(e))}</small></div><button class="btn s" data-tg="${k}" aria-label="Togli ${esc(e.name)}">Togli</button></article>` : `<p class="muted">Non indossate niente.</p>`}${L.map(i => {
               const su = pregio(i) > pregio(e);
               return `<article class="tro" style="--c:${RAR[i.rar][1]}">${this.pezzo(i)}<div><b>${esc(i.name)}${i.nuovo ? ' <kbd>Nuovo</kbd>' : ''}</b>${this.cambi(i)}</div><button class="btn s ${su ? 'on' : ''}" data-eq="${S.inv.indexOf(i)}">Indossa</button></article>`;
             }).join('')}</section>`;
@@ -789,6 +790,10 @@ export const UI = {
         });
         this.on(b, 'og', k => {
           G.oggetto(k);
+          this.panel(id);
+        });
+        this.on(b, 'tg', k => {
+          G.togli(k);
           this.panel(id);
         });
         this.on(b, 'eq', n => {

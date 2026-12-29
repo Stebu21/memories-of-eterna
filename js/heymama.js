@@ -3,7 +3,7 @@
 import { THREE } from './core.js';
 import { G } from './game.js';
 import { D, UI } from './ui.js';
-import { GIACCA } from './data.js';
+import { GIACCA, rifatto } from './data.js';
 import { LOOKS } from './personaggi.js';
 import { ULTIMO, grado } from './armi.js';
 import { POSTO_HM, VERSO_PIAZZA, dalCaffe } from './ritrovi.js';
@@ -163,7 +163,7 @@ async function giacca(prima) {
     return G.gainItem(g);
   }
   if (mia.lvl >= l) return D.say('', 'Hey Mama controlla le cuciture della vostra giacca. Annuisce.');
-  Object.assign(mia, g);
+  rifatto(mia, g);
   await D.say('', 'Hey Mama tira fuori ago e filo da una tasca del chiodo e vi rinforza la giacca. Punti piccoli, precisi.');
   G.trovato({ i: mia });
   UI.dirty = 1;
