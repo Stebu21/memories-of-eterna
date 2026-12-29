@@ -7,9 +7,9 @@ import { G } from './game.js';
 import { UI } from './ui.js';
 import * as snd from './audio.js';
 
-const H = 3.5,
-  S = 0.24, // spessore dei muri
-  LEGNO = '#5a3826',
+export const H = 3.5,
+  S = 0.24; // spessore dei muri
+const LEGNO = '#5a3826',
   CHIARO = '#b88a58',
   CREMA = '#f0dcb8',
   SALVIA = '#6f8f70',
@@ -18,16 +18,16 @@ const H = 3.5,
   ACQUA = '#d4e8ea';
 
 /* ---------- Muri e mobili ---------- */
-const stanza = (k, cx, cz, X, Z, pav, doghe) => {
+export const stanza = (k, cx, cz, X, Z, pav, doghe) => {
   k.box(X * 2 + S, 0.1, Z * 2 + S, cx, -0.09, cz, { c: pav, p: doghe ? 2 : 0, ao: 0 });
   if (doghe) for (let i = 1; i < X * 4; i++) k.box(0.022, 0.02, Z * 2, cx - X + i * 0.5, 0, cz, { c: doghe, ao: 0 });
   k.box(X * 2 + S * 2, 0.3, Z * 2 + S * 2, cx, H, cz, { c: '#f2e6cc' });
 };
-const piastrelle = (k, cx, cz, X, Z, c) => {
+export const piastrelle = (k, cx, cz, X, Z, c) => {
   for (let i = 0; i < X / 0.3; i++) for (let j = 0; j < Z / 0.3; j++) if ((i + j) % 2) k.box(0.59, 0.012, 0.59, cx - X + 0.3 + i * 0.6, 0.006, cz - Z + 0.3 + j * 0.6, { c, ao: 0 });
 };
 // un muro da a a b lungo x (o lungo z), coi varchi [centro, larghezza]
-function muro(k, lungoX, a, b, q, c, varchi = []) {
+export function muro(k, lungoX, a, b, q, c, varchi = []) {
   const pezzo = (u, v, y, h) => (lungoX ? k.box(v - u, h, S, (u + v) / 2, y, q, { c, ao: 0.12 }) : k.box(S, h, v - u, q, y, (u + v) / 2, { c, ao: 0.12 }));
   let u = a;
   for (const [m, L] of varchi) {
@@ -42,14 +42,14 @@ function muro(k, lungoX, a, b, q, c, varchi = []) {
   pezzo(u, b, 0, H);
 }
 // l'anta aperta, coi cardini in (x, z)
-const anta = (k, x, z, ry) =>
+export const anta = (k, x, z, ry) =>
   k.at(x, 0, z, ry, () => {
     k.box(1.1, 2.38, 0.06, 0.55, 0.02, 0, { c: CHIARO, p: 2 });
     for (const y of [0.3, 1.35]) k.box(0.78, 0.85, 0.08, 0.55, y, 0, { c: '#a87848', p: 2 });
     for (const s of [-1, 1]) k.sph(0.045, 1, 1.05, s * 0.08, { c: OTTONE, s: 8, p: 4 });
   });
 // la porta finestra che da' sul balcone
-const portafinestra = (k, x, z, ry) =>
+export const portafinestra = (k, x, z, ry) =>
   k.at(x, 0, z, ry, () => {
     k.box(1.9, 2.6, 0.1, 0, 0, 0, { c: '#fbf4e2' });
     for (const s of [-1, 1]) {
@@ -59,7 +59,7 @@ const portafinestra = (k, x, z, ry) =>
     k.cyl(0.03, 0.03, 3, 0, 2.72, 0.16, { c: LEGNO, rz: 1.57, mid: 1, s: 7 }).box(0.05, 0.16, 0.06, 0.1, 1.08, 0.11, { c: OTTONE, p: 4 });
   });
 const cuscino = (k, x, y, z, c, rz = 0) => k.box(0.46, 0.42, 0.15, x, y, z, { c, rx: -0.3, rz });
-function divano(k, x, z, ry, L, c, c2, cc) {
+export function divano(k, x, z, ry, L, c, c2, cc) {
   k.at(x, 0, z, ry, () => {
     k.box(L, 0.4, 1, 0, 0.1, 0, { c }).box(L, 0.86, 0.28, 0, 0.1, -0.42, { c, rx: -0.08 });
     for (const s of [-1, 1]) k.box(0.26, 0.66, 1, s * (L / 2), 0.1, 0, { c });
@@ -71,7 +71,7 @@ function divano(k, x, z, ry, L, c, c2, cc) {
     for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(0.08, 0.1, 0.08, s * (L / 2 - 0.05), 0, q * 0.4, { c: LEGNO });
   });
 }
-function letto(k, x, z, ry, coperta, testa) {
+export function letto(k, x, z, ry, coperta, testa) {
   k.at(x, 0, z, ry, () => {
     k.box(1.9, 0.3, 2.15, 0, 0.12, 0, { c: LEGNO, p: 2 }).box(1.8, 0.2, 2.05, 0, 0.42, 0, { c: '#f8f0e0' });
     k.box(2, 1.15, 0.1, 0, 0.1, -1.1, { c: testa, p: 2 }).box(2.1, 0.08, 0.16, 0, 1.25, -1.1, { c: LEGNO, p: 2 });
@@ -81,14 +81,14 @@ function letto(k, x, z, ry, coperta, testa) {
     for (const s of [-1, 1]) k.box(0.45, 0.5, 0.4, s * 1.32, 0, -0.9, { c: CHIARO, p: 2 }).sph(0.025, s * 1.32, 0.3, -0.68, { c: OTTONE, s: 8 }).cyl(0.04, 0.06, 0.2, s * 1.32, 0.5, -0.9, { c: '#c8604a', s: 10 }).cyl(0.09, 0.15, 0.18, s * 1.32, 0.7, -0.9, { c: '#ffe2b0', e: 1.1, s: 14 });
   });
 }
-const armadio = (k, x, z, ry, L, c) =>
+export const armadio = (k, x, z, ry, L, c) =>
   k.at(x, 0, z, ry, () => {
     const n = Math.round(L / 0.7),
       l = L / n;
     k.box(L, 2.3, 0.6, 0, 0.06, 0, { c, p: 2 }).box(L + 0.12, 0.1, 0.7, 0, 2.36, 0, { c: LEGNO, p: 2 });
     for (let i = 0; i < n; i++) k.box(l - 0.06, 2.1, 0.03, -L / 2 + (i + 0.5) * l, 0.15, 0.31, { c: i % 2 ? '#c49a68' : '#b88a58', p: 2 }).box(0.03, 0.26, 0.04, -L / 2 + (i + (i % 2 ? 0.14 : 0.86)) * l, 1.1, 0.34, { c: OTTONE, p: 4 });
   });
-function lavabo(k, x, z, ry, c) {
+export function lavabo(k, x, z, ry, c) {
   k.at(x, 0, z, ry, () => {
     k.box(1.2, 0.8, 0.5, 0, 0, 0.27, { c, p: 2 }).box(1.3, 0.06, 0.56, 0, 0.8, 0.28, { c: '#efe8da' }).cyl(0.25, 0.17, 0.13, 0, 0.86, 0.3, { c: '#fbfbf8', s: 20, kz: 0.8 }).cyl(0.21, 0.21, 0.01, 0, 0.985, 0.3, { c: ACQUA, s: 20 });
     k.cyl(0.018, 0.022, 0.24, 0, 0.86, 0.07, { c: '#c4ccd0', s: 8, p: 4 }).box(0.03, 0.03, 0.18, 0, 1.09, 0.15, { c: '#c4ccd0', p: 4 });
@@ -98,29 +98,29 @@ function lavabo(k, x, z, ry, c) {
     k.cyl(0.04, 0.035, 0.1, 0.46, 0.86, 0.2, { c: '#8fae86', s: 10 }).box(0.012, 0.18, 0.012, 0.45, 0.9, 0.2, { c: '#d8483a', rz: 0.15 }).box(0.012, 0.18, 0.012, 0.475, 0.9, 0.21, { c: '#3a86d8', rz: -0.15 }).box(0.11, 0.035, 0.07, -0.45, 0.86, 0.3, { c: '#f0c8b0' });
   });
 }
-const wc = (k, x, z, ry) =>
+export const wc = (k, x, z, ry) =>
   k.at(x, 0, z, ry, () => {
     k.box(0.42, 0.42, 0.18, 0, 0.42, 0.1, { c: '#f8f8f4' }).box(0.46, 0.04, 0.22, 0, 0.84, 0.1, { c: '#ffffff' }).cyl(0.21, 0.13, 0.4, 0, 0, 0.42, { c: '#f8f8f4', s: 18, fz: 1.2 }).cyl(0.22, 0.22, 0.04, 0, 0.4, 0.42, { c: CHIARO, s: 20 }).cyl(0.03, 0.03, 0.01, 0, 0.88, 0.1, { c: '#c4ccd0', s: 10 });
     k.cyl(0.055, 0.055, 0.11, 0.42, 0.72, 0.08, { c: '#fffdf4', rz: 1.57, mid: 1, s: 12 });
   });
-const asciugamani = (k, x, z, ry, A, B) =>
+export const asciugamani = (k, x, z, ry, A, B) =>
   k.at(x, 0, z, ry, () => {
     k.cyl(0.015, 0.015, 1.1, 0, 1.5, 0.1, { c: '#c4ccd0', rz: 1.57, mid: 1, s: 8, p: 4 }).box(0.42, 0.7, 0.05, -0.26, 0.82, 0.1, { c: A }).box(0.42, 0.55, 0.05, 0.26, 0.97, 0.1, { c: B });
   });
 // ogni stanza e' un pezzo a parte. vista: da quali stanze si vede (le altre restano al buio)
-const pezzo = (w, vista, f) => {
+export const pezzo = (w, vista, f) => {
   const m = w.obj(0, 0, f);
   w.anims.push((dt, t, p) => (m.visible = vista.includes(w.stanze.indexOf(w.stanzaDi(p)))));
 };
 // il retro dei muri, visto da fuori, si perde nel buio
-const buio = (k, x, z, W, D) => k.box(W, H + 0.3, D, x, 0, z, { c: '#000000', ao: 0 });
+export const buio = (k, x, z, W, D) => k.box(W, H + 0.3, D, x, 0, z, { c: '#000000', ao: 0 });
 // pareti e scaffali: una fila di punti che non si attraversano
-const fila = (w, x0, z0, x1, z1, r) => {
+export const fila = (w, x0, z0, x1, z1, r) => {
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (r * 1.1)));
   for (let i = 0; i <= n; i++) w.prop(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n, r);
 };
-const tappeto = (k, x, z, W, D, a, b) => k.box(W, 0.02, D, x, 0.012, z, { c: a, ao: 0 }).box(W - 0.3, 0.024, D - 0.3, x, 0.013, z, { c: b, ao: 0 }).box(W - 0.6, 0.028, D - 0.6, x, 0.014, z, { c: a, ao: 0 });
-const plafone = (w, k, x, z, luce) => {
+export const tappeto = (k, x, z, W, D, a, b) => k.box(W, 0.02, D, x, 0.012, z, { c: a, ao: 0 }).box(W - 0.3, 0.024, D - 0.3, x, 0.013, z, { c: b, ao: 0 }).box(W - 0.6, 0.028, D - 0.6, x, 0.014, z, { c: a, ao: 0 });
+export const plafone = (w, k, x, z, luce) => {
   k.cyl(0.26, 0.2, 0.12, x, H - 0.12, z, { c: '#fff0d0', e: 1.3, s: 20 });
   w.lamps.push([x, H - 0.9, z, luce]);
 };
@@ -447,14 +447,14 @@ LAND.casa_pasq_su = (w, k) => {
 };
 
 /* ---------- Che cosa si può fare ---------- */
-const T = (x, z, o) => G.thing(null, x, z, { m: new THREE.Object3D(), glow: '#ffd08a', gs: 0.1, gy: 1.2, r: 1.6, ...o }),
+export const T = (x, z, o) => G.thing(null, x, z, { m: new THREE.Object3D(), glow: '#ffd08a', gs: 0.1, gy: 1.2, r: 1.6, ...o }),
   riposo = ST => {
     ST.ristora();
     UI.toast('La squadra è riposata', '#ffcf8a');
     G.save(true);
   },
   dì = f => () => UI.talk(null, f);
-const acqua = (x, z, label) => T(x, z, { r: 1.3, label, fn: () => (snd.sfx('remo'), UI.toast('Acqua fresca. Adesso si ragiona')) });
+export const acqua = (x, z, label) => T(x, z, { r: 1.3, label, fn: () => (snd.sfx('remo'), UI.toast('Acqua fresca. Adesso si ragiona')) });
 export function daPasq(ST) {
   T(-3.6, 0.1, { r: 1.7, label: 'Scaldatevi al camino', glow: '#ffb060', fn: () => riposo(ST) });
   T(0.7, -0.6, { r: 1.5, label: 'Sali di sopra', gs: 0.8, fn: () => G.enter('casa_pasq_su', { at: [-1.3, 1, Math.PI] }) });

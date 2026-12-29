@@ -1,4 +1,4 @@
-// Gallarate, l'officina di Vero, la casa di Piera e Sergio a Vedano, la cartoleria Smoke One a Jerago.
+// Gallarate, l'officina di Vero, la villetta di Samarate, la cartoleria Smoke One a Jerago.
 import { THREE, TAU } from './core.js';
 import { HOUSES, LAND, aiuola, alpi, atGate, banco, campanile, casa, facciata, fiamma, fontana, latif, panca, recinto, siepe } from './luoghi.js';
 
@@ -250,22 +250,10 @@ LAND.officina = (w, k) => {
   w.lamps.push([7, 2.4, -5.4, '#cfe8d8']);
 };
 
-/* ---------- Vedano: la villetta di via Monetti ---------- */
+/* ---------- La villetta dei genitori di Sofia, a Samarate ---------- */
 const VILLA = [29.4, 34.2],
   VERSO = Math.atan2(21.5 - 29.4, 25 - 34.2);
-const vedano = LAND.vedano;
-LAND.vedano = (w, k) => {
-  vedano(w, k);
-  villetta(w, k, {
-    muro: '#f0dfba', tetto: '#b5573a', persiane: '#4a7050', basso: 0, civico: '22', via: 'via Monetti', telaio: '#2f4f86',
-    fiori: [['#e0463a', '#f6f0e0', '#f0b0c8'], ['#b070d0', '#f6f0e0', '#ffd050']],
-    albero: (kk, r) => {
-      latif('#6f9444', '#86a850')(kk, r);
-      for (let i = 0; i < 8; i++) kk.sph(0.13, Math.sin(i * 2.4) * 1.3, 2.3 + (i % 4) * 0.4, Math.cos(i * 2.4) * 1.3, { c: '#d83a2a', s: 7, e: 0.1 });
-    },
-  });
-};
-// villetta singola con giardino, siepe e cancello: la usano le due famiglie degli sposi
+// villetta singola con giardino, siepe e cancello
 export function villetta(w, k, o) {
   const [gx, gz] = w.S.casa,
     [hx, hz] = VILLA,
@@ -347,94 +335,6 @@ export function villetta(w, k, o) {
   });
   w.prop(gx + 5.4, gz - 3.4, 0.5);
 }
-
-/* ---------- Dentro casa: soggiorno col camino ---------- */
-LAND.casa_ste = (w, k) => {
-  const X = 9.8,
-    Zf = 6.4,
-    H = 4.7,
-    muro = '#f0dcb4',
-    legno = '#6a4228';
-  w.stanza = [X, Zf, H];
-  k.box(X * 2, 0.1, Zf * 2, 0, -0.09, 0, { c: '#a8744a', p: 2, ao: 0 });
-  for (let i = 0; i < 20; i++) k.box(0.03, 0.02, Zf * 2, -X + i * 1.03, 0, 0, { c: '#7a4e2e' });
-  for (const s of [-1, 1]) {
-    k.box(X * 2, H, 0.5, 0, 0, s * (Zf + 0.25), { c: muro, ao: 0.14 }).box(0.5, H, Zf * 2, s * (X + 0.25), 0, 0, { c: muro, ao: 0.14 });
-    k.box(X * 2, 0.9, 0.08, 0, 0, s * (Zf - 0.04), { c: '#d8c09a' }).box(X * 2, 0.1, 0.12, 0, 0.9, s * (Zf - 0.05), { c: legno }).box(0.08, 0.9, Zf * 2, s * (X - 0.04), 0, 0, { c: '#d8c09a' }).box(0.12, 0.1, Zf * 2, s * (X - 0.05), 0.9, 0, { c: legno });
-  }
-  k.box(X * 2 + 1, 0.3, Zf * 2 + 1, 0, H, 0, { c: '#e8d8b8' });
-  for (let i = -3; i <= 3; i++) k.box(0.28, 0.32, Zf * 2, i * 2.9, H - 0.32, 0, { c: legno, p: 2 });
-  // il camino di pietra
-  k.at(0, 0, -Zf, 0, () => {
-    k.box(3.6, 0.22, 1.7, 0, 0, 0.7, { c: '#9a8f80', p: 1 });
-    for (const s of [-1, 1]) k.box(0.7, 1.9, 1, s * 1.25, 0.2, 0.45, { c: '#b0a290', p: 1 });
-    k.box(1.8, 1.7, 0.2, 0, 0.2, 0.06, { c: '#2a2020', p: 1 }).box(3.6, 0.24, 1.3, 0, 1.95, 0.55, { c: legno, p: 2 }).box(2.5, 2.6, 0.9, 0, 2.15, 0.35, { c: '#b0a290', p: 1 });
-    for (let i = 0; i < 4; i++) k.cyl(0.1, 0.12, 1.1, (i % 2) * 0.1 - 0.05, 0.32 + (i > 1 ? 0.18 : 0), 0.42 + (i % 2) * 0.22, { c: '#4a2c1a', rz: 1.57, ry: (i - 1.5) * 0.35, mid: 1, s: 8, p: 2 });
-    k.sph(0.3, 0, 0.28, 0.5, { c: '#ff7a2a', e: 2.6, ky: 0.35, kx: 1.4, s: 10 });
-    // sulla mensola: foto, orologio fermo, candele
-    for (const [x, c] of [[-1.35, '#8a5a34'], [-0.85, '#c9a24a'], [1.3, '#8a5a34']]) k.box(0.36, 0.44, 0.05, x, 2.2, 0.7, { c, rx: -0.12 }).box(0.26, 0.34, 0.06, x, 2.25, 0.71, { c: '#e8dcc4', rx: -0.12 }).sph(0.05, x - 0.05, 2.46, 0.76, { c: '#d8a482', s: 8 }).sph(0.05, x + 0.06, 2.45, 0.76, { c: '#e4b492', s: 8 }).box(0.2, 0.1, 0.03, x, 2.29, 0.75, { c: '#5f86b0' });
-    w.clock(k, 0.2, 2.55, 0.82, 0.3);
-    for (const x of [0.75, 0.95]) k.cyl(0.04, 0.04, 0.24, x, 2.19, 0.75, { c: '#f4ecd8', s: 8 }).sph(0.045, x, 2.49, 0.75, { c: '#ffcf70', e: 3, s: 6, ky: 1.6 });
-    k.cyl(0.02, 0.02, 0.9, 1.9, 0.1, 1, { c: '#2a2426', s: 5 }).cyl(0.02, 0.02, 0.9, 2, 0.1, 1.06, { c: '#2a2426', s: 5, rz: 0.1 });
-    for (let i = 0; i < 6; i++) k.cyl(0.11, 0.11, 0.7, -2.3 + (i % 3) * 0.24 + (i > 2 ? 0.12 : 0), 0.13 + (i > 2 ? 0.2 : 0), 0.6, { c: '#8a6238', rx: 1.57, mid: 1, s: 8, p: 2 });
-  });
-  w.prop(0, -Zf + 0.7, 1.5);
-  w.prop(-2.1, -Zf + 0.6, 0.6);
-  fiamma(w, 0, 0.36, -Zf + 0.5, 0.8);
-  w.lamps.push([0, 1.6, -Zf + 1.6, '#ff9a4a']);
-  // tappeto, divano e poltrona davanti al fuoco
-  k.box(5, 0.03, 3.2, 0, 0.01, -2.7, { c: '#a83a34', ao: 0 }).box(4.5, 0.035, 2.7, 0, 0.012, -2.7, { c: '#e0b878', ao: 0 }).box(4.1, 0.04, 2.3, 0, 0.014, -2.7, { c: '#7a2a30', ao: 0 });
-  const divano = (x, z, ry, W, c) => {
-    k.at(x, 0, z, ry, () => {
-      k.box(W, 0.42, 0.95, 0, 0.08, 0, { c }).box(W, 0.75, 0.25, 0, 0.3, -0.45, { c, rx: -0.1 });
-      for (const s of [-1, 1]) k.box(0.24, 0.62, 0.95, s * (W / 2 - 0.05), 0.08, 0, { c });
-      for (let i = 0; i < Math.round(W / 0.9); i++) k.box(W / Math.round(W / 0.9) - 0.06, 0.16, 0.72, (i + 0.5) * (W / Math.round(W / 0.9)) - W / 2, 0.48, 0.06, { c: '#e8dcc0' });
-    });
-  };
-  divano(-5.4, -2.7, 1.15, 2.5, '#5a7a68');
-  w.prop(-5.4, -2.7, 1.2);
-  divano(4.4, -4.3, -0.75, 1.15, '#8a5a3a');
-  w.prop(4.4, -4.3, 0.8);
-  // tavola lunga, apparecchiata per la domenica
-  k.at(5.4, 0, 1.5, 1.57, () => {
-    k.box(3.6, 0.09, 1.3, 0, 0.76, 0, { c: '#8a5a34', p: 2 }).box(3.3, 0.02, 1, 0, 0.86, 0, { c: '#f4ecdc' }).box(3.34, 0.018, 0.14, 0, 0.862, 0.44, { c: '#b83a2c' }).box(3.34, 0.018, 0.14, 0, 0.862, -0.44, { c: '#b83a2c' });
-    for (const s of [-1, 1]) for (const q of [-1, 1]) k.box(0.12, 0.76, 0.12, s * 1.65, 0, q * 0.5, { c: legno });
-    for (let i = 0; i < 4; i++)
-      for (const s of [-1, 1]) {
-        k.cyl(0.16, 0.13, 0.03, -1.25 + i * 0.83, 0.88, s * 0.36, { c: '#fbf7ee', s: 16 });
-        k.at(-1.25 + i * 0.83, 0, s * 1.05, s > 0 ? Math.PI : 0, () => k.box(0.46, 0.06, 0.44, 0, 0.44, 0, { c: '#c8a068', p: 2 }).box(0.46, 0.62, 0.05, 0, 0.5, -0.2, { c: legno }).box(0.05, 0.44, 0.05, 0.19, 0, 0.17, { c: legno }).box(0.05, 0.44, 0.05, -0.19, 0, 0.17, { c: legno }).box(0.05, 0.44, 0.05, 0.19, 0, -0.18, { c: legno }).box(0.05, 0.44, 0.05, -0.19, 0, -0.18, { c: legno }));
-      }
-    // la teglia di lasagne e una torta
-    k.box(0.66, 0.12, 0.42, -0.3, 0.88, 0, { c: '#a85030' }).box(0.58, 0.05, 0.35, -0.3, 0.97, 0, { c: '#e8b860' }).cyl(0.2, 0.2, 0.14, 0.7, 0.88, 0, { c: '#f4e0c0', s: 18 }).cyl(0.2, 0.2, 0.03, 0.7, 1.02, 0, { c: '#d84a5a', s: 18 }).cyl(0.05, 0.07, 0.3, 0.2, 0.88, 0.05, { c: '#3f6a4a', s: 10 });
-  });
-  for (const z of [0.2, 1.5, 2.8]) w.prop(5.4, z, 1.35);
-  k.cyl(0.02, 0.02, 0.9, 5.4, H - 0.9, 1.5, { c: '#2a2426', s: 4 }).cyl(0.16, 0.5, 0.36, 5.4, H - 1.25, 1.5, { c: '#c8503a', s: 18 }).sph(0.14, 5.4, H - 1.25, 1.5, { c: '#ffe0a0', e: 3, s: 10 });
-  w.lamps.push([5.4, H - 1.8, 1.5, '#ffd49a'], [-5, 3, 2, '#ffd49a']);
-  // finestre sul giardino con le tende
-  const fin = (x, z, ry) =>
-    k.at(x, 1.35, z, ry, () => {
-      k.box(2.3, 1.9, 0.1, 0, -0.1, 0, { c: '#fbf4e2' }).box(2, 1.65, 0.14, 0, 0, 0, { c: '#ffa878', e: 0.8 }).box(0.08, 1.65, 0.2, 0, 0, 0, { c: '#fbf4e2' }).box(2, 0.08, 0.2, 0, 0.8, 0, { c: '#fbf4e2' }).cyl(0.03, 0.03, 3, 0, 1.95, 0.14, { c: legno, rz: 1.57, mid: 1, s: 7 });
-      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.cyl(0.09, 0.11, 2.1, s * (1 + i * 0.13), -0.15, 0.13, { c: i % 2 ? '#e8d0a8' : '#f4e4c4', s: 7 });
-    });
-  fin(-X + 0.06, 1.4, 1.57);
-  fin(-X + 0.06, -3.4, 1.57);
-  fin(-4.6, Zf - 0.06, Math.PI);
-  // porta d'ingresso
-  k.box(1.9, 2.9, 0.1, 0, 0, Zf - 0.05, { c: '#fbf4e2' }).box(1.5, 2.65, 0.16, 0, 0, Zf - 0.07, { c: legno, p: 2 }).box(0.9, 0.7, 0.2, 0, 1.6, Zf - 0.07, { c: '#ffa878', e: 0.8 });
-  // credenza, quadri e libreria
-  k.at(X - 0.5, 0, -3.2, -1.57, () => {
-    k.box(2.6, 0.95, 0.7, 0, 0, 0, { c: '#7a4e2e', p: 2 }).box(2.7, 0.08, 0.8, 0, 0.95, 0, { c: legno }).box(2.4, 1.6, 0.4, 0, 1.03, -0.12, { c: '#7a4e2e', p: 2 }).box(2.1, 1.35, 0.1, 0, 1.13, 0.08, { c: '#ffe0b0', e: 0.35 });
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) k.cyl(0.13, 0.13, 0.03, -0.85 + i * 0.34, 1.32 + j * 0.62, 0.15, { c: i % 2 ? '#8fb0d8' : '#fbf7ee', rx: 1.4, mid: 1, s: 14 });
-  });
-  w.prop(X - 0.6, -3.2, 1.2);
-  k.at(-3.6, 0, -Zf + 0.35, 0, () => {
-    k.box(1.7, 3.2, 0.5, 0, 0, 0, { c: '#6a4228', p: 2 });
-    for (let q = 0; q < 4; q++) for (let b = 0; b < 8; b++) k.box(0.14, 0.44 + w.r() * 0.14, 0.3, -0.64 + b * 0.18, 0.16 + q * 0.77, 0.16, { c: w.r.pick(['#8a2f2a', '#2f5a48', '#33458a', '#b8862f', '#6a3f7a', '#d8c8a0']) });
-  });
-  w.prop(-3.6, -Zf + 0.5, 1);
-  for (const [x, yy, W2, H2, c] of [[3.4, 2.5, 1.3, 1, '#7a9ab8'], [-6.6, 2.4, 1.5, 1.05, '#88a868']])
-    k.box(W2 + 0.2, H2 + 0.2, 0.07, x, yy - 0.1, -Zf + 0.04, { c: '#c9a24a' }).box(W2, H2, 0.09, x, yy, -Zf + 0.05, { c }).box(W2, H2 * 0.4, 0.1, x, yy, -Zf + 0.05, { c: '#5a7a48' }).sph(H2 * 0.24, x + W2 * 0.2, yy + H2 * 0.64, -Zf + 0.1, { c: '#ffd890', kz: 0.1, e: 0.4 });
-};
 
 /* ---------- Jerago: Smoke One, la cartoleria degli zii ---------- */
 const jerago = LAND.jerago;

@@ -7,6 +7,7 @@ import './paesi.js';
 import './ritrovi.js';
 import './riki.js';
 import './parco.js';
+import './casa_ste.js';
 import { cartaMini, porta, tinteSuolo } from './provincia.js';
 
 const sdS = (s, x, z) => {

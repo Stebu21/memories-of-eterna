@@ -10,7 +10,8 @@ import { QUESTS, questState, questAccept, questProgressText, registerKill, quest
 import { matrimonio, titoliDiCoda } from './scene.js';
 import { festa, obiettivoFesta } from './festa.js';
 import { CUCCIA } from './ritrovi.js';
-import { PASQ, RIKI } from './luoghi.js';
+import { CASA, PARCO, PASQ, RIKI } from './luoghi.js';
+import { alPianoTerra, attornoACasa, diSopra, inTaverna } from './casa_ste.js';
 import { dentroDaRiki, fuoriDaRiki } from './riki.js';
 import { FUORI_CALZOLAIO, calzolaio, fuoriDalCalzolaio } from './calzolaio.js';
 import { daPasq, daPasqSu, suiBalconi } from './casa_pasq.js';
@@ -57,7 +58,9 @@ const ARENA = {
 const FUORI = {
   accademia: ['varese', [0, -50, 0], 'Esci in città', 19.6, 3],
   officina: ['gallarate', [24.5, -6, -1.57], 'Esci in piazza', 6.3, 2.7],
-  casa_ste: ['vedano', [20, 22.5, -2.4], 'Esci in giardino', 4.9, 2],
+  casa_ste: ['vedano', [...CASA.da(0, -5.4), CASA.p[2]], 'Esci in giardino', [0, 2.9], 1.3],
+  casa_ste_su: ['casa_ste', [-0.95, 1, 0], 'Scendi al piano terra', [0, 2.1], 1.2],
+  casa_ste_giu: ['casa_ste', [1.05, 1, 0], 'Sali al piano terra', [2.9, 1.6], 1.2],
   casa_riki: ['vedano', RIKI.fuori, 'Esci sul balcone', [-8.7, 5.8], 1.5],
   casa_sofy: ['samarate', [20, 22.5, -2.4], 'Esci in giardino', 5, 2],
   caffe: ['castiglione', [-16.7, -17.4, 0.77], 'Esci in piazza', 5, 2],
@@ -95,13 +98,13 @@ const PAESI = {
     ['armaiolo', 'armaiolo', 'Armaiolo', -9.9, 23.4, 2.4, 0, 'armi'],
     ['vedano_custode', 'sagrestano', 'Vecchio Sagrestano', 8, -15, 0],
     ['vedano_cittadino', 'passante2', 'Cittadino', -9, 6, 1.6],
-    ['vedano_parco', 'custode', 'Custode del parco', 54, 54, -2.7, 'vedano_gundam'],
+    ['vedano_parco', 'custode', 'Custode del parco', ...PARCO.da(36, -12), -2.7, 'vedano_gundam'],
     ['vedano_anziano', 'anziano', 'Anziano', -14, -13, 0.8, 'vedano_lupi'],
     ['bottegaio', 'bottegaio', 'Bottegaio', 17, 9, -2, 0, 'bottega'],
-    ['ste_sergio', 'sergio', 'Sergio', 16.6, 25.6, -2],
+    ['ste_sergio', 'sergio', 'Sergio', ...CASA.da(-4.6, -2.6), CASA.p[2] + 0.5],
   ],
   ateneo: [['ateneo_portinaio', 'portinaio', 'Portinaio', 6.6, -5, 0]],
-  casa_ste: [['ste_piera', 'piera', 'Piera', 2.7, -2.4, -0.5]],
+  casa_ste: [['ste_piera', 'piera', 'Piera', -5.6, 0.9, 1.4]],
   casa_sofy: [['sofy_cinzia', 'cinzia', 'Cinzia', 5, -3.3, -0.75]],
   calzolaio: [['calzolaio', 'calzolaio', 'Calzolaio', 0, -3.1, 0]],
   casa_pasq: [['castiglione_laura', 'laura', 'Laura', -2.9, -1.6, 0.7]],
@@ -437,21 +440,25 @@ export const STORY = {
       if (id === 'casa_riki') dentroDaRiki(this);
       if (id === 'ateneo') atrio(this);
       if (id === 'lab_rosso') laboratorio(this);
+      if (id === 'casa_ste') alPianoTerra(this);
+      if (id === 'casa_ste_su') diSopra(this);
+      if (id === 'casa_ste_giu') inTaverna(this);
       if (id === 'casa_pasq') daPasq(this);
       if (id === 'casa_pasq_su') daPasqSu(this);
       if (id === 'lab_pasq') nelLaboratorio(this);
       if (id === 'casa_sofy' && !s.flags.strega) G.thing(null, ...CUCCIA, { m: new THREE.Object3D(), r: 1.7, label: 'Fai una carezza a Spugna', glow: '#ffb0c8', gs: 0.1, gy: 0.7, fn: () => coccola(G) });
       if (id === 'casa_pasq' && !s.flags.strega) this.forziere('casa2', 9.6, -1.4, 1, 'granpozione');
-      if (['casa_ste', 'casa_sofy'].includes(id)) {
+      if (id === 'casa_ste' && !s.flags.strega) this.forziere('casa0', 8.9, -4.2, 1, 'granpozione');
+      if (id === 'casa_sofy') {
         G.thing(null, 0, -3.9, { m: new THREE.Object3D(), r: 2.4, label: s.flags.strega ? 'Scaldati al camino' : 'Scaldatevi al camino', glow: '#ffb060', gs: 0.1, gy: 1, fn: () => { this.ristora(); UI.toast(s.flags.strega ? 'Sofia è riposata' : 'La squadra è riposata', '#ffcf8a'); G.save(true); } });
-        if (!s.flags.strega) this.forziere(...{ casa_ste: ['casa0', -3.6, -3.7, 1, 'granpozione'], casa_sofy: ['casa1', -6.4, -4.4, 2, 'elisir'] }[id]);
+        if (!s.flags.strega) this.forziere('casa1', -6.4, -4.4, 2, 'elisir');
       }
       return;
     }
     const f = F();
     if (G.pro === 'mirko' && id === 'jerago' && !(f.prologo && s.prol !== 2)) for (const [x, z] of PROLOGO.mirko.punti) this.barricata(x, z);
     if (id === 'varese') G.thing(null, 0, -58.6, { m: new THREE.Object3D(), r: 3.6, label: 'Entra nell’Accademia', glow: '#ffd08a', gs: 1.8, gy: 2.6, fn: () => G.enter('accademia') });
-    if (id === 'vedano') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: 'Entra da Piera e Sergio', glow: '#ffd08a', gs: 1.8, gy: 1.8, fn: () => G.enter('casa_ste') });
+    if (id === 'vedano') attornoACasa();
     if (id === 'vedano') fuoriDaRiki();
     if (id === 'samarate') G.thing(null, W.S.casa[0] + 3.2, W.S.casa[1] + 3.7, { m: new THREE.Object3D(), r: 3, label: f.strega ? 'Torna in casa' : 'Entra dai genitori di Sofia', glow: '#8affc8', gs: 1.8, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Prima i nemici') : G.enter('casa_sofy')) });
     if (f.strega && id === 'samarate') {
@@ -507,7 +514,7 @@ export const STORY = {
     const off = (p, x, z) => [p[0] + x, p[1] + z];
     const Q = {
       varese: [[off(n1, 0, -3), 1, 'etere'], [off(n2, 2, -3), 2, 'coda_fenice'], [off(B, 13, -8), 1, 'granpozione'], [[-86, 24], 0, 'granpozione']],
-      vedano: [[[79, 66], 0, 'vernice'], [off(n1, 4, 2), 1, 'vernice'], [off(n2, -2, -3), 2, 'vernice'], [off(B, 13, -9), 1, 'etere']],
+      vedano: [[PARCO.da(48, -37), 0, 'vernice'], [off(n1, 4, 2), 1, 'vernice'], [off(n2, -2, -3), 2, 'vernice'], [off(B, 13, -9), 1, 'etere']],
       castiglione: [[off(n1, -2, -3), 1, 'granpozione'], [off(n2, 3, -3), 2, 'reliquia'], [off(A, 4, -15), 1, 'etere']],
       jerago: [[off(n1, 3, -3), 1, 'etere'], [off(n2, -3, -2), 2, 'elisir'], [off(B, 3, 15), 1, 'granpozione'], [off(A, 15, 6), 0, 'pacco_smoke']],
       gallarate: [[off(n1, 3, -2), 1, 'granpozione'], [off(n2, -2, -3), 2, 'elisir'], [off(B, -13, -8), 1, 'etere']],
@@ -1552,7 +1559,9 @@ export const STORY = {
     if (id === 'accademia') return f.intro_done ? { t: 'I Sigilli delle Ore', d: 'Uscite in città', p: [0, 19] } : { t: 'Accademia', d: 'Parlate col Rettore Cid', p: [0, -23.4] };
     const pc = nextGoal(f) === 'officina_vero';
     if (id === 'officina') return pc ? { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'Officine Scavello', d: 'Uscite in piazza', p: [0, 6.3] };
-    if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Scaldatevi al camino, poi uscite', p: [0, 4.9] };
+    if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Il camino è in sala, la taverna è giù per la scala', p: [0, 2.9] };
+    if (id === 'casa_ste_su') return { t: 'La casa di Piera e Sergio', d: 'La camera col balcone è in fondo, a destra', p: [0, 2.1] };
+    if (id === 'casa_ste_giu') return { t: 'La casa di Piera e Sergio', d: 'Dalla taverna si esce in cortile', p: [-0.4, -4.6] };
     if (id === 'casa_riki') return { t: 'La casa di Riki', d: 'Date un’occhiata alla libreria, poi uscite', p: [-8.7, 5.8] };
     if (id === 'casa_sofy') return { t: 'La casa dei genitori di Sofia', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'calzolaio') return { t: 'Il calzolaio', d: 'Fatevi sistemare quello che avete addosso', p: [0, 4] };
