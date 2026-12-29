@@ -38,7 +38,7 @@ const PRIMA = [
   ];
 
 // chi va in campo: chi guida e i compagni che ha dietro
-const squadra = () => [...new Set([S().who, ...S().team])];
+export const squadra = () => [...new Set([S().who, ...S().team])];
 // vita e colpi in proporzione a quanto fa male e quanto regge la squadra, oggi, con quello che ha addosso
 function misura(b) {
   const L = squadra(),
@@ -77,13 +77,26 @@ async function parla(ST, e) {
   });
   if (!r) return sfida(ST, e);
 }
-async function sfida(ST, seduto) {
+const sfida = (ST, e) =>
+  duello(ST, e, {
+    id: 'hey_mama',
+    nome: HM,
+    fatto: 'hey_mama_ok',
+    dopo: async prima => {
+      if (prima) await ST.dì(DOPO);
+      else await D.say(HM, frase());
+      await giacca(prima);
+    },
+    motto: 'O hey mama',
+  });
+// una sfida in piazza, davanti al dehors, contro chi stava seduto a un tavolino
+export async function duello(ST, seduto, { id, nome, fatto, dopo, motto }) {
   const s = S(),
     f = F(),
     a = VERSO_PIAZZA,
     ux = Math.sin(a),
     uz = Math.cos(a),
-    prima = !f.hey_mama_ok,
+    prima = !f[fatto],
     amici = ST.ordine(squadra()),
     // in piazza, davanti al dehors
     [bx, bz] = dalCaffe(0, 14.6),
@@ -95,7 +108,7 @@ async function sfida(ST, seduto) {
     await UI.nero(1);
     for (const q of G.foes()) q.aggro = 0;
     seduto.nascosto = 1;
-    const b = (ST.boss = G.foe('hey_mama', bx, bz, { ry: a, lvl: s.lvl + 1 }));
+    const b = (ST.boss = G.foe(id, bx, bz, { ry: a, lvl: s.lvl + 1 }));
     misura(b);
     b.yaw = a;
     b.aggro = 0;
@@ -112,16 +125,14 @@ async function sfida(ST, seduto) {
     G.mode = 'talk';
     await UI.nero(1);
     via(b);
-    f.hey_mama_ok = 1;
-    const v = (ST.boss = G.npc('hey_mama_v', bx, bz, a, LOOKS.hey_mama, HM, null, { libero: 1, fisso: 1 }));
+    f[fatto] = 1;
+    const v = (ST.boss = G.npc(id + '_v', bx, bz, a, LOOKS[id], nome, null, { libero: 1, fisso: 1 }));
     ST.raduna(bx + ux * 2.4, bz + uz * 2.4, a + Math.PI, ST.ordine(squadra()));
     G.fuoco = v;
     UI.apri();
     G.wide = { x: bx + ux * 1.2, z: bz + uz * 1.2, a: a + 0.55, r: 6.4, h: 2.2, y: 1.25 };
     await UI.nero(0);
-    if (prima) await ST.dì(DOPO);
-    else await D.say(HM, frase());
-    await giacca(prima);
+    await dopo(prima);
     await UI.nero(1);
     via(v);
   } finally {
@@ -138,7 +149,7 @@ async function sfida(ST, seduto) {
   await UI.nero(0);
   snd.music(G.zoneId);
   G.save(true);
-  if (prima) UI.banner(HM, 'O hey mama');
+  if (prima) UI.banner(nome, motto);
 }
 // la giacca segue la squadra: a ogni rivincita, se siete cresciuti, Hey Mama la rinforza
 async function giacca(prima) {

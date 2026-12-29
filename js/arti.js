@@ -35,6 +35,7 @@ export const DEBOLE = {
   // la Ambra Weapon cambia pelle: questi valgono solo finche' non l'ha fatto la prima volta
   ambra: ['scoppio', 'luce'],
   hey_mama: ['freccia', 'luce', 'scoppio'],
+  antonello: ['ore', 'incanto', 'lama'],
   boss_golem: ['scoppio', 'ore'], boss_cardinale: ['luce', 'freccia'], boss_cavaliere: ['lama', 'sogno'], boss_spirito: ['freccia', 'fuoco'], boss_bisonte: ['sogno', 'scoppio'], boss_drago_acciaio: ['freccia', 'fuoco', 'incanto'], boss_eterna: ['luce', 'lama'], boss_eterna2: ['sogno', 'scoppio', 'incanto'],
 };
 
@@ -249,6 +250,12 @@ export const CAPI = {
   // Hey Mama: una testata e un urlo
   testata: ['Testata', { b: 'uno', m: 1.6, st: [['rotto', 2, 0.6]] }],
   urlo: ['Urlo', { b: 'tutti', m: 0.5, st: [['debole', 2, 0.5]], fx: 'spiral' }],
+  // Antonello: fumo, sputacchi e lacci slacciati
+  fumata: ['Nuvola di fumo', { b: 'tutti', m: 0.35, st: [['cieco', 2, 0.45]], fx: 'spiral' }],
+  sputo: ['Sputacchi', { b: 'caso', m: 0.36, n: 6, st: [['lento', 2, 0.25]], fx: 'volley' }],
+  inciampo: ['Inciampo', { b: 'uno', m: 1.5, st: [['rotto', 2, 0.5]], fx: 'charge' }],
+  tosse: ['Tosse', { b: 'tutti', m: 0.5, st: [['debole', 2, 0.5]], fx: 'slam' }],
+  cicca: ['Cicca accesa', { b: 'uno', m: 0.9, st: [['brucia', 3, 0.8]] }],
   // la Ambra Weapon; muta: cambia punto debole, carica: quanti turni di conto alla rovescia
   muta: ['Pelle d’ambra', { muta: 2 }],
   resina: ['Resina', { b: 'tutti', m: 0.5, ritardo: 35, st: [['lento', 2, 0.5]], fx: 'slam' }],

@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '5.9.0';
+export const VERSIONE = '5.10.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -149,7 +149,10 @@ export const confronto = (i, e) =>
     .map(([k, n, u]) => [n, `${i[k] || 0}${u}`, (i[k] || 0) - (e?.[k] || 0), u]);
 // la giacca di pelle di Hey Mama: chi la indossa si vede (js/game.js, look3d)
 export const GIACCA = 'giacca_hm';
-export const POSTO = { arma: 'Tempra delle armi', armatura: 'Armatura', amuleto: 'Amuleto' };
+// il cappellino e il marsupio di Antonello: posti a parte, si portano insieme a tutto il resto
+export const CAPPELLINO = 'cappellino_an',
+  MARSUPIO = 'marsupio_an';
+export const POSTO = { arma: 'Tempra delle armi', armatura: 'Armatura', amuleto: 'Amuleto', testa: 'Cappello', vita: 'Alla vita' };
 export const money = m => `${Math.max(0, Math.round(m)).toLocaleString('it-IT')} oro`;
 
 /* ---------- Scorte e ricordi ---------- */
@@ -158,6 +161,7 @@ export const OGG = {
   etere: { n: 'Etere', d: 'Riempie i PM di tutta la squadra.', c: '#7ab8ff', uso: 1 },
   elisir: { n: 'Elisir', d: 'Cura tutti, riempie i PM e porta l’Intesa al massimo.', c: '#ffd76a', uso: 1 },
   coda_fenice: { n: 'Coda di Fenice', d: 'Rialza un compagno a terra. Se cade tutta la squadra, agisce da sola.', c: '#ff9a4a' },
+  pepsi: { n: 'Pepsi', d: 'Fresca di frigo. Antonello, fuori dal Caffè Lucioni, aspetta da bere. Non proprio questa.', c: '#2a6ae0' },
   campana: { n: 'Campanella di Ambrogio', d: 'Finché la tenete, +3% ai colpi critici.', c: '#e6c15a' },
   vernice: { n: 'Vernice Speciale', d: 'Per il Colosso del parco di Vedano.', c: '#e0463a' },
   reliquia: { n: 'Reliquia del Cardinale', d: 'La dama di Castiglione la sta cercando.', c: '#c04a5a' },
@@ -233,6 +237,8 @@ export const FOES = {
   bouquet: { n: 'Il Bouquet', ph: 'Fiorisce tutto insieme', boss: 1, m: { kind: 'bouquet', coat: '#d8344e', trim: '#ff8aa0', eyes: '#3affa0', h: 1.5 }, hp: 1300, d: 31, sp: 3.6, rg: 9, w: 0.8, cd: 1.2, xp: 700, r: 1.5, shot: '#ff9ab4', c: '#ff7a9a', pat: ['radici', 'polline', 'volley', 'lines', 'radici', 'breath', 'spiral'], mosse: { volley: 'Spine d’amore', lines: 'Radici nella terra', breath: 'Profumo soffocante', spiral: 'Lancio del bouquet', furia: 'La prossima sei tu' } },
   /* seduto fuori dal Caffè Lucioni (js/heymama.js): vita e colpi li decide la forza della squadra. grida: quello che dice a ogni colpo semplice */
   hey_mama: { n: 'Hey Mama', ph: 'Hey… mama!', boss: 1, tenace: 0.2, m: { mod: 'hey_mama', skin: '#dba484', coat: '#26262d', trim: '#c4c9d2', hair: '#2a1f1a', hs: 'calvo', eyes: '#4a3222', pants: '#25242a', h: 1 }, hp: 700, d: 22, sp: 5, rg: 3, w: 0.6, cd: 1.2, xp: 260, r: 0.6, c: '#ff5a7a', pat: ['urlo', 'testata', 'slam', 'coperto', 'spin', 'clock'], grida: ['Hey', 'Mama', 'Hey mama', 'O mama', 'Hey hey', 'Mama mama'], mosse: { urlo: 'Hey hey hey!', testata: 'Hey, mama!', slam: 'O mama!', coperto: 'Mama mama mama', spin: 'O hey mama', clock: 'Heeey… mama', furia: 'HEY MAMA!' } },
+  /* al tavolino di fronte (js/antonello.js): fuma, sputacchia, inciampa. Vuole una Coca-Cola */
+  antonello: { n: 'Antonello', ph: 'COCA-COLA!', boss: 1, tenace: 0.2, m: { mod: 'antonello', skin: '#d9a88a', coat: '#2a6ae0', trim: '#e0342c', hair: '#a8a298', eyes: '#5a4632', gobbo: 1, sigaretta: 1, h: 1 }, hp: 700, d: 22, sp: 5, rg: 3, w: 0.6, cd: 1.2, xp: 260, r: 0.6, c: '#c8ccd4', pat: ['fumata', 'sputo', 'inciampo', 'tosse', 'cicca', 'clock'], grida: ['Coca-Cola', 'Coca-Cola!', 'Coca… Cola', 'Coca-Cola, Coca-Cola'], mosse: { fumata: 'Nuvola di fumo', sputo: 'Parla e sputacchia', inciampo: 'Inciampa nei lacci', tosse: 'Tosse da due pacchetti', cicca: 'Cicca accesa', clock: 'L’ultimo tiro', furia: 'COCA-COLAAA!' } },
   // le bestie d'ambra: quello che la Weapon perde per strada
   amb_lupo: { n: 'Lupo d’Ambra', m: { mod: 'b_lupo', vernice: '#ffa52e', kind: 'wolf', coat: '#e8a040', trim: '#8a4a14', eyes: '#fff0a0', h: 1.15 }, hp: 74, d: 15, sp: 6.2, rg: 2.2, w: 0.45, cd: 1.6, xp: 40, dash: 1, c: '#ffb03a' },
   amb_serpe: { n: 'Serpe d’Ambra', m: { mod: 'b_serpe', vernice: '#ffa52e', kind: 'snake', coat: '#e8a040', trim: '#ffe0a0', h: 1.3 }, hp: 82, d: 15, sp: 4.2, rg: 2.7, w: 0.5, cd: 1.7, xp: 42, r: 0.7, dash: 1, c: '#ffb03a' },

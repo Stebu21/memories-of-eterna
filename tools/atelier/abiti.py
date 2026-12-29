@@ -96,6 +96,32 @@ def giacca(n):
         A.pelle=lambda q:((q['A']>.5)&(q['tb']>lim))|((q['A']<=.5)&(q['y']>col-1.6))
     return fn
 def chiodo(A,o,C,v,col,pe): giubbotto(A,o,C,v,col,pe,nero=o['ab']['coat'],tee=o['ab'].get('camicia','#f6f4ee')); lacci(A,C)
+def bimbone(A,o,C,v,col,pe):
+    """Antonello: tuta, maglietta col mostriciattolo, giacca a vento a colori, marsupio"""
+    ab=o['ab']; blu,rosso,giallo=ab['coat'],ab['trim'],ab.get('giallo','#ffd23a'); lin=lambda d,l=.03:np.exp(-(d/l)**4)
+    g=lambda C,r,giu=1.1: lambda q: np.where(q['y']>C.J['neck_01'][1]-np.where(q['z']<C.J['neck_01'][2]-.25,.62,giu),np.hypot(q['x'],(q['z']-C.J['neck_01'][2]+.25)*np.where(q['z']<C.J['neck_01'][2]-.25,2.1,1.))-r,9)
+    # il mostriciattolo stampato: tondo, orecchie a foglia, guance rosa (disegno nostro)
+    cy=pe+.02; el=lambda q,x,y,a,b,s=.12: sm(1+s,1-s,np.hypot((q['x']-x)/a,(q['y']-cy-y)/b))*(q['z']>0)*(q['A']<.4)
+    def orecchie(q,k=1.):
+        w=0
+        for s in(-1,1): u=(q['x']-.36*s)*.80-(q['y']-cy-.60)*.60*s; t=(q['x']-.36*s)*.60*s+(q['y']-cy-.60)*.80; w=np.maximum(w,sm(1.1,.9,np.hypot(u/(.15*k),t/(.36*k)))*(q['z']>0)*(q['A']<.4))
+        return w
+    mostro=[dict(k='tinta',col='#2a2438',f=lambda q:np.maximum(el(q,0,0,.60,.52,.06),orecchie(q,1.25))),dict(k='tinta',col='#38c4a0',f=lambda q:np.maximum(el(q,0,0,.53,.45,.06),orecchie(q,.92))),dict(k='tinta',col='#f4f0c8',f=lambda q:el(q,0,-.20,.30,.20)),
+     dict(k='tinta',col='#ff7a90',f=lambda q:np.maximum(el(q,-.35,-.06,.10,.08),el(q,.35,-.06,.10,.08))),dict(k='tinta',col='#201a2c',f=lambda q:np.maximum(np.maximum(el(q,-.19,.10,.085,.12),el(q,.19,.10,.085,.12)),el(q,0,-.06,.11,.035))),dict(k='tinta',col='#ffffff',f=lambda q:np.maximum(el(q,-.165,.14,.032,.04),el(q,.215,.14,.032,.04)))]
+    tee=ab.get('camicia','#fff6d8')
+    A.guscio(lambda q:np.minimum(maglia(q,v-.62,.55,g(C,.98,1.7)),np.where(q['z']>-.2,col-.62-q['y']+1.6*np.clip(np.abs(q['x'])-.55,0,9),9)),lambda q:.14+.05*sm(v+.2,v-.4,q['y']),dict(tessuto(o,tee,pieghe=.35),urto=1,motivi=mostro,orlo=dict(col=rosso,a=.07,oro=0)),lisci=5)
+    ap=lambda y:.62+.34*np.clip((y-pe+.9)/2.6,0,1)
+    def spalle(q): return np.where(q['A']>.5,sm(.62,.58,q['tb']),sm(pe+1.02,pe+1.08,q['y']+.25*np.abs(q['x'])))
+    def giallo_(q): return np.where(q['A']>.5,lin(q['tb']-.70,.075),lin(q['y']+.25*np.abs(q['x'])-pe-.88,.13))
+    gv=dict(tessuto(o,blu,pieghe=.7),urto=1,lucido=.12,orlo=dict(col=rosso,a=.10,oro=0),motivi=[dict(k='tinta',col=rosso,f=spalle),dict(k='tinta',col=giallo,f=giallo_),dict(k='tinta',col='#f4f4f0',f=lambda q:.95*(q['A']<.4)*(q['z']>0)*lin(np.abs(q['x'])-ap(q['y'])-.10,.035))])
+    A.guscio(lambda q:np.minimum(maglia(q,v-.50,1.94,g(C,.88,1.5),ap),np.where(q['z']>.1,col-.50-q['y']+1.6*np.clip(np.abs(q['x'])-.70,0,9),9)),lambda q:.30+.09*(q['A']>.5)+.06*np.exp(-((q['y']-v)/.3)**2)*(q['A']<.4),gv,lisci=6)
+    colletto(A,C,dict(tessuto(o,rosso),orlo=dict(col=giallo,a=.06,oro=0)),r=.88,h=.52,y=col-.58,svaso=.18,apri=.55,davanti=.34)
+    # marsupio
+    ma=ab.get('marsupio','#8a3ad0'); cintura(A,v-.18,.16,dict(col='#1c1c24',pieghe=.1),.27)
+    p,d=A.punto(v-.24,.10,.36); m_=dict(tessuto(o,ma,pieghe=.3)); A.solido(0,p,(.72,.42,.27),m_,asse=d,n=8,esp=.55,osso='pelvis')
+    A.solido(0,p+d*.21+[0,-.09,0],(.52,.22,.09),dict(tessuto(o,giallo,pieghe=.2)),asse=d,n=6,esp=.45,osso='pelvis')
+    for y_,l_ in((.17,.50),(.08,.36)): A.solido(0,p+d*(.21 if y_>.1 else .27)+[0,y_,0],(l_,.018,.03),dict(col='#e4e6ec',tipo='metallo'),asse=d,n=4,esp=.6,osso='pelvis')
+    A.solido(0,p+d*.27+[.46,.10,0],(.035,.10,.03),dict(col=rosso,pieghe=0),asse=d,n=3,esp=.8,osso='pelvis')
 def uomo(A,o,C):
     # il collo degli abiti resta alto sulla nuca
     girocollo=lambda C,r,giu=1.1: lambda q: np.where(q['y']>C.J['neck_01'][1]-giu,np.hypot(q['x'],(q['z']-C.J['neck_01'][2]+.25)*np.where(q['z']<C.J['neck_01'][2]-.25,2.1,1.))-r,9)
@@ -105,6 +131,8 @@ def uomo(A,o,C):
     if tp=='chiodo':   # pantaloni di pelle aderenti
         A.guscio(lambda q:braghe(q,v-.18,1.75),lambda q:.11+.02*sm(1.2,1.7,q['tl']),dict(col=ab['pants'],tipo='cuoio',s=6,lucido=.5,punti=0,motivi=[dict(k='mul',col='#34343e',f=lambda q:.7*np.exp(-((np.abs(q['x'])-1.02+.35*(q['tl']>.2)*np.clip(q['tl'],0,1))/.02)**2)*(np.abs(q['z'])<.6)),dict(k='mul',col='#9a9aa8',f=lambda q:.55*np.clip(np.sin(q['y']*9+2*np.sin(q['x']*5)),0,1)*np.exp(-((q['tl']-1.)/.18)**2))]),lisci=4)
         cintura(A,v-.32,.22,dict(col='#1b1a1e',tipo='cuoio'),.20); fibbia(A,v-.32,0,(.17,.14,.05),dict(col='#c4c9d2',tipo='metallo'),.21,esp=.4)
+    elif tp=='bimbone':   # tuta larga con le bande e l'elastico
+        A.guscio(lambda q:braghe(q,v+.1,1.93),lambda q:.17+.07*np.exp(-((q['tl']-1.55)/.22)**2)-.05*sm(1.84,1.92,q['tl']),dict(tessuto(o,ab['pants'],pieghe=1.),motivi=[dict(k='tinta',col='#f4f4f0',f=lambda q:.95*(q['tl']>.05)*(q['L']>.4)*sum(np.exp(-((q['z']-C.J['calf_l'][2]*np.clip(q['tl'],0,1)-s_)/.045)**4) for s_ in(-.09,.12))*(q['N'][:,0]*np.sign(q['x'])>.45))]),lisci=5)
     elif tp!='tonaca': pantaloni(A,o,C,ab.get('pants','#3a322e'),off=.13)
     else: pantaloni(A,o,C,scuro(coat,.7),off=.10)
     scarpe(A,o,C,ab.get('alte'),ab.get('boots','#3a2620'))
@@ -155,6 +183,7 @@ def uomo(A,o,C):
             A.solido(0,p+d*.07,(.05,.05,.04),dict(col='#ffd870',pieghe=0),asse=d,n=3,esp=.9); A.solido(0,p+[0,-.20,.02],(.03,.13,.03),dict(col='#3f7a3a',pieghe=0),asse=d,n=3)
             p,d=A.punto(pe+1.15,-.62,.0); A.solido(0,p,(.17,.10,.03),dict(col='#ffffff',pieghe=0),asse=d,n=3,esp=.4)
     if tp=='chiodo': chiodo(A,o,C,v,col,pe)
+    if tp=='bimbone': bimbone(A,o,C,v,col,pe)
     if tp=='tonaca':
         A.guscio(lambda q:maglia(q,v-.5,1.86,girocollo(C,.84)),lambda q:.18+.16*sm(1.1,1.8,q['tb'])*(q['A']>.5),dict(m,urto=1),lisci=6); A.falda(v-.3,0,2*np.pi,ab.get('lung',7.4),m,svaso=.11,na=28,nl=10,pieghe=.11,npieghe=9,stacco=.12); colletto(A,C,tessuto(o,trim),r=.78,h=.42,svaso=.04)
         cintura(A,v,.40,tessuto(o,ab.get('fascia',trim)),.32)
@@ -323,6 +352,14 @@ def testa(A,o,C):
         F=np.array(F); A._agg(P,normali(P,F),F,np.tile(H,(len(P),1)),U[:,1]*2,mat,U)
     y0=e[1]+.62
     if h=='berretto': c=ab.get('hatc',scuro(ab['coat'],.8)); calotta_(y0,ci+.30,g+.10,cu(c),esp=.7,sposta=(0,.10)); tesa_=[.62]; A.solido(0,(0,y0+.02,M['z1']+.12+g),(rx*.86,.06,.55),cu(scuro(c,.7)),asse=[0,.12,1],n=6,esp=.9,osso='head')
+    if h=='baseball':   # spicchi, bottoncino e visiera lunga
+        c=ab.get('hatc','#d8241f'); cuc=dict(k='mul',col='#707080',f=lambda q:.5*np.exp(-((np.abs(((q['u']*6+.5)%1)-.5))/.018)**2)); fregio=dict(k='tinta',col='#fbf6ea',f=lambda q:(q['z']>0)*sm(1.08,.94,np.hypot(q['x']/.32,(q['y']-y0-.66)/.30)))
+        calotta_(y0-.05,ci+.34,g+.08,dict(cu(c),motivi=[cuc,fregio]),esp=.62); A.solido(0,(0,ci+.35,zc),(.09,.05,.09),cu(c),n=4,esp=.9,osso='head')
+        P=[];U=[];na=20;nl=5
+        for j in range(nl+1):
+            t=j/nl
+            for i in range(na+1): a=(i/na*2-1)*1.12; P.append([np.sin(a)*(rx+g+.06),y0-.02-.10*t-.22*np.sin(a)**2*(.35+.65*t),zc+np.cos(a)*(rz+g+.06)+t*1.05*np.cos(a/1.12*np.pi/2)**.6]);U.append([i/na,t])
+        P=np.array(P);U=np.array(U);n1=na+1;F=np.array([f for j in range(nl) for i in range(na) for k in[j*n1+i] for f in((k,k+n1,k+1),(k+1,k+n1,k+n1+1))]); F=np.concatenate([F,F[:,::-1]+len(P)]); P=np.concatenate([P+[0,.03,0],P-[0,.03,0]]); U=np.concatenate([U,U]); A._agg(P,normali(P,F),F,np.tile(H,(len(P),1)),(1-U[:,1])*1.,cu(ab.get('visiera_c',scuro(c,.85))),U)
     if h=='basco': calotta_(y0+.15,ci+.12,g+.42,cu(ab.get('hatc','#7a2430')),esp=.55,sposta=(.30,0)); A.solido(0,(.25,ci+.18,zc),(.05,.12,.05),cu('#7a2430'),n=3,osso='head')
     if h=='paglia': p=dict(col='#e2c47a',ombra='#8a6a34',pieghe=0,trama=1,motivi=[dict(k='mul',col='#a8854a',f=lambda q:.5*sm(.3,.9,np.sin(q['y']*30)*np.sin(q['ang']*40)))]); calotta_(y0+.1,ci+.28,g+.05,p,esp=.55); tesa(y0+.12,g,1.35,p,giu=.12,su=.10); A.tubo([[np.sin(a)*(rx+g+.09),y0+.26,zc+np.cos(a)*(rz+g+.09)] for a in np.linspace(0,2*np.pi,25)[:-1]],.11,cu(ab.get('nastro',ab['coat'])),lati=6,chiuso=True,schiaccia=.35,su=[0,1,0],W=H)
     if h=='bandana': c=ab.get('hatc','#8a2a24'); calotta_(y0-.02,ci+.14,g-.01,cu(c),esp=.95); A.tubo([[np.sin(a)*(rx+g+.03),y0+.02,zc+np.cos(a)*(rz+g+.03)] for a in np.linspace(0,2*np.pi,25)[:-1]],.12,cu(scuro(c,.8)),lati=6,chiuso=True,schiaccia=.35,su=[0,1,0],W=H); [A.tubo([[.05*s,y0,M['z0']-g],[.20*s,y0-.45,M['z0']-g-.25],[.24*s,y0-1.0,M['z0']-g-.18]],[.09,.15,.05],cu(c),lati=5,schiaccia=.4,W=H) for s in(-1,1)]
