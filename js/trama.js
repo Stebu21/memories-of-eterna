@@ -1203,7 +1203,7 @@ export function missionText(flags){
   const sig = ['sigillo_alba','sigillo_meriggio','sigillo_vespro','sigillo_notte'].filter(s=>flags[s]).length;
   if (prossimaOra(flags) === 'sacromonte') return 'Le tre crepe sono chiuse, ma al Santuario del Sacro Monte se n’è aperta una quarta. Non è un’ora: è un giorno intero.';
   if (prossimaOra(flags) === 'castiglione') return 'Il rumore delle crepe ha svegliato qualcuno che dormiva sotto la Collegiata di Castiglione Olona da prima che esistessero le ore: il Drago Antico.';
-  if (flags.faccende_via && prossimaOra(flags)) return 'Il viaggio di nozze può cominciare, ma restano tre faccende: il Conto nei prati a est di Varese, il Trasloco alla pista di Samarate e il Bouquet nel parco di Villa Morotti, a Daverio.';
+  if (flags.faccende_via && prossimaOra(flags)) return 'Il viaggio di nozze può cominciare, ma restano tre faccende: il Conto nei prati a est di Varese, il Trasloco sotto casa, in piazza a Varese, e il Bouquet nel parco di Villa Morotti, a Daverio.';
   if (flags.bouquet_ok && flags.conto_ok && flags.trasloco_ok && !flags.ambra_ok) return 'Dal Lago di Varese è emersa l’Ambra Weapon, cresciuta attorno a tutti i minuti che non sono mai passati. È la battaglia più dura di tutte: riposatevi, forgiate le armi finali e poi scendete alla riva, vicino al traghettatore.';
   if (prossimaOra(flags)) return 'Qualche ora è rimasta fuori dal calendario e ha aperto tre crepe: al Lazzaretto di Vedano, al cotonificio di Gallarate e al castello di Jerago. Chiudetele, nell’ordine che volete.';
   if (flags.ambra_ok) return 'Il lago è di nuovo acqua, e ogni minuto è tornato al suo posto. Ste e Sofia possono partire. Le crepe si possono riaprire, e la Weapon aspetta la rivincita.';
@@ -1227,7 +1227,7 @@ export function missionText(flags){
 
 // Prossima meta per la freccia: mappa di destinazione (o paese da raggiungere)
 export function nextGoal(flags){
-  if (flags.game_done) return prossimaOra(flags);
+  if (flags.game_done) return luogoOra(prossimaOra(flags));
   if (flags.eterna_vinta) return 'daverio';
   if (!flags.intro_done) return 'accademia';
   if (flags.strega) return 'samarate';
@@ -1439,7 +1439,7 @@ export const ORE = {
   faccende:[
     ['Sofia','Il Lunedì è battuto, il drago dorme, le valigie sono pronte. Possiamo partire?','+sofy'],
     ['Ste','Direi di sì. Il viaggio di nozze comincia ad…'],
-    ['Rettore Cid','Un momento. Tre faccende, prima. Il conto del ricevimento, nei prati di Varese, dove c’erano i tavoli. Gli scatoloni di casa, a Samarate. E il bouquet, a Daverio.'],
+    ['Rettore Cid','Un momento. Tre faccende, prima. Il conto del ricevimento, nei prati di Varese, dove c’erano i tavoli. Gli scatoloni di casa vostra, in piazza a Varese. E il bouquet, a Daverio.'],
     ['Sofia','Il bouquet? L’ho lanciato io. Chi l’ha preso?','+sofy'],
     ['Rettore Cid','Nessuno. È questo il problema.'],
   ],
@@ -1463,8 +1463,9 @@ export const ORE = {
     ],
     ancora:'Il Conto ristampa lo scontrino: zero. Con qualche brontolio nel cassetto.',
   },
-  samarate: {
-    n:'Il Trasloco', capo:'trasloco', flag:'trasloco_ok', c:'#e0b070', su:2.2, dr:7.5, premio:'armatura', dove:'alla pista delle officine', poi:1, vuole:['faccende_via'], ricordo:'chiavi',
+  // luogo: dove succede, quando il paese ha già un'altra crepa
+  casa: {
+    luogo:'varese', posto:[-9,-17,0.6], n:'Il Trasloco', capo:'trasloco', flag:'trasloco_ok', c:'#e0b070', su:2.2, dr:7.5, premio:'armatura', dove:'sotto casa, nella piazza di Varese', poi:1, vuole:['faccende_via'], ricordo:'chiavi',
     soglia:'La crepa è chiusa col nastro da pacchi. Sopra, a pennarello: «CUCINA (forse)». Qualcosa, dentro, si muove.',
     prima:[
       ['','Gli scatoloni si impilano da soli, uno sull’altro. Due tappeti arrotolati fanno da braccia. Un abat-jour si accende, e vi guarda.'],
@@ -1515,8 +1516,10 @@ export const ORE = {
     ancora:'Il Bouquet si ricompone da solo. Questa volta, al lancio, qualcuno allunga una mano. Quasi.',
   },
 };
-// la crepa da chiudere adesso, quella consigliata: il paese, oppure niente
-export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte', ...(f.drago_via ? ['castiglione'] : []), ...(f.faccende_via ? ['varese', 'samarate', 'daverio'] : [])].find(k => !f[ORE[k].flag]) || null : null);
+// il paese in cui sta una crepa
+export const luogoOra = k => ORE[k]?.luogo || k;
+// la crepa da chiudere adesso, quella consigliata, oppure niente
+export const prossimaOra = f => (f.ore_via ? ['vedano', 'gallarate', 'jerago', 'sacromonte', ...(f.drago_via ? ['castiglione'] : []), ...(f.faccende_via ? ['varese', 'casa', 'daverio'] : [])].find(k => !f[ORE[k].flag]) || null : null);
 // L'ultima battaglia: la Ambra Weapon, nel Lago di Varese
 export const AMBRA = {
   riva:[
