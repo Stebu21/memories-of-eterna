@@ -45,14 +45,14 @@ export const QUESTS = {
   vedano_gundam: {
     name:'Il Colosso del Parco', town:'Vedano Olona', giver:'Custode del parco',
     kind:'item', item:'vernice', itemName:'Vernice Speciale', need:3,
-    desc:'La statua del Gundam nel parco di Vedano si sta scrostando. Il custode cerca 3 barattoli di Vernice Speciale, nascosti in vecchi forzieri della zona.',
+    desc:'La statua del Gundam nel Parco Fara Forni, a Vedano, si sta scrostando. Il custode cerca 3 barattoli di Vernice Speciale, nascosti in vecchi forzieri della zona.',
     reward:{ gold:200, item:'granpozione', qty:2 },
     offer:[
-      ['Custode del parco','Ammiratelo: il Colosso del parco di Vedano. C’è chi lo chiama Gundam, chi «il robottone». Io lo chiamo capolavoro.'],
+      ['Custode del parco','Ammiratelo: il Colosso del Parco Fara Forni. C’è chi lo chiama Gundam, chi «il robottone». Io lo chiamo capolavoro.'],
       ['Custode del parco','Ma guardate la corazza: tutta scrostata! Serve la Vernice Speciale, quella dei vecchi modellisti.'],
       ['Custode del parco','Ne restano tre barattoli, chiusi in forzieri sparsi tra il parco e le campagne. Portatemeli e non ve ne pentirete.'],
     ],
-    accepted:[ ['Custode del parco','Un barattolo è qui nel parco, gli altri nei boschi a est e a sud. Occhio ai lupi!'] ],
+    accepted:[ ['Custode del parco','Un barattolo è qui nel parco, dietro al Colosso, gli altri nei boschi a est e a sud. Occhio ai lupi!'] ],
     progress:[ ['Custode del parco','Trovata la vernice? Il Colosso non si ridipinge da solo. Purtroppo.'] ],
     complete:[
       ['Custode del parco','TRE barattoli! Bianco, blu e rosso: i suoi colori. Domani il Colosso torna a splendere.'],

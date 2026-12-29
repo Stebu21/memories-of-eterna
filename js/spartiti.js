@@ -211,6 +211,28 @@ export const SPARTITI = {
       ['A', 'flauto m', 'clarinetto sec *.7', 'chitarra um *.8', 'pizzb valzer', 'viole pad *.5'],
     ],
   },
+  casa_ste_su: {
+    bpm: 92,
+    n: 6,
+    sez: VALZER,
+    giro: [
+      ['A', 'piano m', 'piano um *.55 -12', 'piano valzer *.8'],
+      ['A', 'clarinetto m', 'piano um *.55 -12', 'pizzb valzer', 'viole pad *.5'],
+      ['B', 'violini m *.8', 'piano arp *.6 -12', 'pizzb valzer', 'viole pad *.6'],
+      ['A', 'flauto m', 'clarinetto sec *.7', 'chitarra um *.8', 'pizzb valzer', 'viole pad *.5'],
+    ],
+  },
+  casa_ste_giu: {
+    bpm: 92,
+    n: 6,
+    sez: VALZER,
+    giro: [
+      ['A', 'piano m', 'piano um *.55 -12', 'piano valzer *.8'],
+      ['A', 'clarinetto m', 'piano um *.55 -12', 'pizzb valzer', 'viole pad *.5'],
+      ['B', 'violini m *.8', 'piano arp *.6 -12', 'pizzb valzer', 'viole pad *.6'],
+      ['A', 'flauto m', 'clarinetto sec *.7', 'chitarra um *.8', 'pizzb valzer', 'viole pad *.5'],
+    ],
+  },
   casa_sofy: {
     bpm: 84,
     n: 6,

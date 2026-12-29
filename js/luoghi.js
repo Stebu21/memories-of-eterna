@@ -84,7 +84,29 @@ export const ZONES = {
     road: '#7a7671',
     inner: 1,
   }),
-  casa_ste: Z('Casa di Piera e Sergio', 'Vedano Olona, via Monetti 22', {
+  casa_ste: Z('Casa di Piera e Sergio', 'Vedano Olona, il piano terra', {
+    sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
+    fog: ['#4a3630', 0.006],
+    sun: ['#ffcf98', 2],
+    hemi: ['#b8a4c8', '#8a5a3c', 1.7],
+    ground: '#9a6a42',
+    ground2: '#8f623c',
+    road: '#9a6a42',
+    inner: 1,
+    amb: 'ember',
+  }),
+  casa_ste_su: Z('Casa di Piera e Sergio', 'Vedano Olona, il piano di sopra', {
+    sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
+    fog: ['#4a3630', 0.006],
+    sun: ['#ffcf98', 2],
+    hemi: ['#b8a4c8', '#8a5a3c', 1.7],
+    ground: '#9a6a42',
+    ground2: '#8f623c',
+    road: '#9a6a42',
+    inner: 1,
+    amb: 'ember',
+  }),
+  casa_ste_giu: Z('Casa di Piera e Sergio', 'Vedano Olona, la taverna', {
     sky: sera('#1f2a58', '#c98a78', '#4a5060', '#ffbe88', '#6f7098', 0.5),
     fog: ['#4a3630', 0.006],
     sun: ['#ffcf98', 2],
@@ -300,7 +322,7 @@ const FESTA = {
   win: '#ffc860',
   festa: 1,
 };
-export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'ambra', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_sofy', 'casa_pasq', 'casa_pasq_su', 'lab_pasq', 'calzolaio', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
+export const zoneLook = (id, day, cielo) => (cielo === 'festa' ? { ...ZONES[id], ...DAY, ...FESTA, day: 1 } : day && !['falo', 'ambra', 'chiesa', 'lago', 'accademia', 'officina', 'casa_ste', 'casa_ste_su', 'casa_ste_giu', 'casa_sofy', 'casa_pasq', 'casa_pasq_su', 'lab_pasq', 'calzolaio', 'casa_riki', 'caffe', 'ateneo', 'lab_rosso'].includes(id) ? { ...ZONES[id], ...DAY, day: 1 } : { ...ZONES[id], day: id === 'chiesa' ? 1 : 0 });
 
 /* ---------- Piante: cerchi [x,z,raggio,margine] e strade [ax,az,bx,bz,larghezza] ---------- */
 const link = (a, b, w) => [a[0], a[1], b[0], b[1], w];
@@ -332,6 +354,82 @@ export const RIKI = {
 };
 // dalla porta di casa si esce sul balcone
 RIKI.fuori = [...RIKI.da(-5.2, -13.1), RY];
+// il Parco Fara Forni, a Vedano: x a destra di chi entra, z negativa verso il fondo
+const [FX, FZ] = [51, 18];
+export const PARCO = {
+  p: [FX, FZ, -Math.PI / 2],
+  da: (x, z) => [FX - z, FZ + x],
+  a: (x, z) => [z - FZ, FX - x],
+  X0: -52.6,
+  X1: 54.6,
+  FONDO: -42,
+  // quanto si e' fuori dalla cancellata
+  fuori(x, z) {
+    const [a, b] = this.a(x, z);
+    return Math.hypot(Math.max(this.X0 - a, a - this.X1, 0), Math.max(this.FONDO - b, b, 0));
+  },
+};
+// dove si cammina nel parco: strisce larghe accostate, piu' una per lato; 'prato' le lascia senza selciato
+const PRATO = (() => {
+  const { X0, X1, FONDO, da } = PARCO,
+    r = 3.5,
+    m = r + 0.5,
+    s = (x0, z0, x1, z1) => [...da(x0, z0), ...da(x1, z1), r, 'prato'];
+  return [
+    ...Array.from({ length: 8 }, (_, i) => -m + (i * (FONDO + 2 * m)) / 7).map(z => s(X0 + m, z, X1 - m, z)),
+    ...[X0 + m, X1 - m].map(x => s(x, -m, x, FONDO + m)),
+    // un cerchio, perche' gli alberi arrivino anche dietro al parco
+    [...da(44, -21), 3.5, 0],
+    [25, 6, 43, FZ, 3.4], [43, FZ, FX + 4, FZ, 2.9],
+  ];
+})();
+// la casa di Piera e Sergio, a Vedano: x a destra di chi guarda dalla strada, z verso la piazza, col cancelletto nell'origine
+const [CX, CZ, CY] = [18.65, 22.2, -2.443],
+  CS = Math.sin(CY),
+  CC = Math.cos(CY);
+export const CASA = {
+  p: [CX, CZ, CY],
+  da: (x, z) => [CX + x * CC + z * CS, CZ - x * CS + z * CC],
+  a: (x, z) => [(x - CX) * CC - (z - CZ) * CS, (x - CX) * CS + (z - CZ) * CC],
+  X0: -11.5,
+  X1: 13.5,
+  FONDO: -26.6,
+  // il cortile sta piu' in basso della strada: ci si esce dalla taverna
+  GIU: -0.95,
+  // il pavimento del portico, in cima ai tre gradoni
+  SU: 0.54,
+  fuori(x, z) {
+    const [a, b] = this.a(x, z);
+    return Math.hypot(Math.max(this.X0 - a, a - this.X1, 0), Math.max(this.FONDO - b, b, 0));
+  },
+  quota: b => CASA.GIU * smooth(-7, -15.5, b),
+  portico(x, z) {
+    const [a, b] = CASA.a(x, z);
+    return a > -2.5 && a < 6.6 && b < -3 && b > -7 ? CASA.SU * clamp((-3.05 - b) / 1.1) : null;
+  },
+  // il balcone della camera grande, sul fianco del giardino
+  balcone: {
+    r: [6.5, 8, -13.6, -9.4],
+    alto: 3.55,
+    sdf(x, z) {
+      const [a, b] = CASA.a(x, z),
+        [x0, x1, z0, z1] = this.r,
+        u = Math.abs(a - (x0 + x1) / 2) - (x1 - x0) / 2,
+        v = Math.abs(b - (z0 + z1) / 2) - (z1 - z0) / 2;
+      return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0);
+    },
+  },
+};
+// dove si cammina attorno alla casa: davanti, i due fianchi, il cortile, dietro le auto, e la rampa del cancellone
+const GIARDINO = (() => {
+  const s = (x0, z0, x1, z1, r) => [...CASA.da(x0, z0), ...CASA.da(x1, z1), r, 'prato'];
+  return [
+    s(-8.3, -3.3, 10.3, -3.3, 2.6), s(-1.6, -5.3, 5.8, -5.3, 0.9), s(-9, -3, -9, -20, 2), s(9.9, -3, 9.9, -14.6, 2.9), s(11.9, -14, 11.9, -25, 1),
+    s(-8.7, -18.7, 2.6, -18.7, 2.3), s(-8.7, -21, 2.6, -21, 2.3), s(-8.7, -23.7, 2.2, -23.7, 2.3), s(0, -17, 12, -17, 0.8),
+    s(0, 2, 0, -3, 1.05), s(-9, -21.2, -15.5, -21.2, 2.1),
+    [...CASA.da(-15.5, -21.2), 45, FZ, 2.4],
+  ];
+})();
 // la casa di Pasq, a Castiglione: x a destra, z verso il cancello
 const [QX, QZ, QY] = [12.3, -36.1, -1.37],
   QS = Math.sin(QY),
@@ -401,21 +499,22 @@ export const LAY = {
     rise: colline(0.6, 9),
     river: { w: 6.5, p: [[-150, -10], [-90, -30], [-40, -50], [10, -46], [60, -54], [110, -40], [190, -60]] },
     walls: 'cappella',
-    // il giardino di via Monetti
     oltre: [
-      [21.5, 25, 7.6, 8], [15, 17.4, 21.5, 25, 2.4],
+      ...GIARDINO,
       // il cortile di Riki, il cancello, la scala e il suo primo gradino
       [...RIKI.da(-7.5, -6.3), ...RIKI.da(4.5, -6.3), 5.3], [...RIKI.da(0, 4), ...RIKI.da(0, -4), 2.2], [...RIKI.da(9.8, -13.2), ...RIKI.da(-6.2, -13.2), 0.95], [...RIKI.da(7.5, -8), ...RIKI.da(9.8, -13.2), 1.1],
+      ...PRATO,
     ],
-    posti: { casa: [21.5, 25] },
-    // il terreno resta piano sotto la casa
+    posti: { casa: CASA.da(0, -6.2) },
+    // il terreno resta piano sotto la casa e nel parco
     scava(x, z, h) {
       const [a, b] = RIKI.a(x, z);
-      return h * (1 - smooth(19, 14.5, Math.abs(a + 1.5)) * smooth(-29, -24, b) * smooth(4, 1, b));
+      const f = CASA.fuori(x, z);
+      return CASA.quota(CASA.a(x, z)[1]) * smooth(8, 0, f) + h * smooth(0, 5, f) * smooth(0, 6, PARCO.fuori(x, z)) * (1 - smooth(19, 14.5, Math.abs(a + 1.5)) * smooth(-29, -24, b) * smooth(4, 1, b));
     },
     sali(x, z) {
       const [a, b] = RIKI.a(x, z);
-      return RIKI.su(a, b) ? RIKI.scala(a) : null;
+      return RIKI.su(a, b) ? RIKI.scala(a) : CASA.portico(x, z);
     },
     // da terra alla scala e ritorno: prima il piede della scala
     tappa(da, a) {
@@ -495,7 +594,21 @@ export const LAY = {
   jerago: chain({ A: [16, -78, 21], B: [-30, -120, 20], arena: [4, -180, 24], n1: [56, -92, 9], n2: [-72, -130, 9], rise: colline(0.8, 10), walls: 'castello' }),
   gallarate: chain({ A: [18, -80, 22], B: [-28, -122, 21], arena: [2, -186, 25], n1: [62, -94, 9], n2: [-72, -132, 9], rise: colline(0.3, 4), walls: 'cotonificio', posti: { piazza: [-21.5, -5], brughiera: [27, -89], officina: [27.4, -6] } }),
   officina: { shapes: [[-6, 0, 6, 0, 6.6, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], pc: [7, -4] }, inner: 0.7, alto: 6, rise: () => 0 },
-  casa_ste: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
+  // l'anticamera con le due scale, la cucina e il bagno a sinistra, la sala a destra
+  casa_ste: {
+    shapes: [...rett(0, 1.35, 2.1, 1.75), ...rett(-5.34, 0.7, 2.8, 2.4), ...rett(-5.34, -3.64, 1.9, 1.5), ...rett(6.04, -1, 3.5, 4.1), [-1, 1.4, -4, 1.4, 0.75, 0], [1, 1.4, 4, 1.4, 1, 0], [-5.34, -0.5, -5.34, -3, 0.75, 0]],
+    paved: [], S: { spawn: [0, 1.9, Math.PI], hub: [0, 1.2], camino: [6.04, -4] }, inner: 0.6, alto: 3.2, rise: () => 0,
+  },
+  // il corridoio: a sinistra il bagno e una camera, dritto un'altra, in fondo a destra la matrimoniale
+  casa_ste_su: {
+    shapes: [...rett(0, 0, 1.2, 4.3), ...rett(-3.24, 1.4, 1.6, 1.5), ...rett(-4.04, -2.74, 2.4, 2.2), ...rett(1.1, -6.64, 2.4, 1.9), [0, 0.2, 7, 0.2, 0.8, 0], ...rett(7.34, 0.2, 2.6, 2.6), [0, 1.2, -3, 1.2, 0.75, 0], [0, -2.6, -3, -2.6, 0.75, 0], [0, -3, 0, -6, 0.75, 0]],
+    paved: [], S: { spawn: [0, 1.4, Math.PI], hub: [0, 0] }, inner: 0.6, alto: 3.2, rise: () => 0,
+  },
+  // la taverna col corridoio dietro il muretto, il bagno, la cucina, la camera di Ste
+  casa_ste_giu: {
+    shapes: [...rett(-0.6, -0.9, 4.5, 4), ...rett(-7.14, 1.7, 1.6, 1.5), ...rett(-7.34, -2.6, 1.8, 2.2), ...rett(6.64, -0.3, 2.3, 2.5), [-4, 2, -7, 2, 0.75, 0], [-4, -2.6, -7, -2.6, 0.9, 0], [3, -0.7, 6, -0.7, 0.75, 0]],
+    paved: [], S: { spawn: [2.9, 0.9, Math.PI], hub: [0, 0], camino: [2.1, -4] }, inner: 0.6, alto: 3.2, rise: () => 0,
+  },
   casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.85], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   calzolaio: { shapes: [[-1.6, 0.2, 1.6, 0.2, 3.7, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0] }, inner: 0.6, alto: 3.4, rise: () => 0 },
   lab_pasq: { shapes: [[-3, 0, 3, 0, 4.6, 0]], paved: [], S: { spawn: [0, 2.2], hub: [0, 0] }, inner: 0.6, alto: 3.9, rise: () => 0 },
@@ -829,7 +942,7 @@ const lapide = (w, k, x, z) => {
   w.prop(x, z, 0.8);
 };
 // robot gigante del parco di Vedano: bianco, blu e rosso
-function colosso(w, k, x, z, ry) {
+export function colosso(w, k, x, z, ry) {
   k.at(x, w.height(x, z), z, ry, () => {
     const B = '#eceae4',
       b = '#3f62a8',
@@ -1037,12 +1150,6 @@ export const LAND = {
   },
   vedano(w, k) {
     ponte(w, k, 10, -46.5, -0.24, 17);
-    colosso(w, k, 41, -4, -1.5);
-    w.block2 = [41, -4, 13];
-    for (let i = 0; i < 9; i++) {
-      const a = -0.9 + i * 0.23;
-      siepe(w, k, 41 + Math.sin(a + 1.57) * 12, -4 + Math.cos(a + 1.57) * 12, 2.7, a + 1.57, 1.1);
-    }
     campanile(w, k, -39, 12, 24, 1.05, '#d8c09a', '#b89a74');
     k.at(-33, 0, 2, 1.57, () => facciata(w, k, 13, 11, { c: '#ecdcb8', c2: '#c8a880' }));
     fontana(w, k, 0, 2, 0.7);
