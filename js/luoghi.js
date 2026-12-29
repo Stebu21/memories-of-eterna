@@ -402,7 +402,7 @@ export const LAY = {
       // il cortile di Pasq, fino alla porta del laboratorio
       [...PASQ.da(-4.6, 8.4), ...PASQ.da(6.6, 8.4), 4.2], [...PASQ.da(6.6, 8.4), ...PASQ.da(10.7, 7.4), 2.2], [...PASQ.da(0, 9), ...PASQ.da(0, 16), 1.9],
     ],
-    posti: { caffe: [-20.4, -21.2], casa_pasq: PASQ.da(-2.8, 5.4), lab_pasq: PASQ.da(10.7, 7), farmacia: [8.6, 26.4], borgo: [28.6, -2.2] },
+    posti: { caffe: [-20.4, -21.2], casa_pasq: PASQ.da(-0.2, 5.4), lab_pasq: PASQ.da(10.7, 7), farmacia: [8.6, 26.4], borgo: [28.6, -2.2] },
     // a est la piazza finisce: la gradinata scende nella conca del borgo antico
     scava(x, z, h) {
       if (x < 31) {

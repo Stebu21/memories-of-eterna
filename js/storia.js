@@ -59,7 +59,7 @@ const FUORI = {
   casa_riki: ['vedano', RIKI.fuori, 'Esci sul balcone', [-8.7, 5.8], 1.5],
   casa_sofy: ['samarate', [20, 22.5, -2.4], 'Esci in giardino', 5, 2],
   caffe: ['castiglione', [-16.7, -17.4, 0.77], 'Esci in piazza', 5, 2],
-  casa_pasq: ['castiglione', [...PASQ.da(-2.8, 6.4), PASQ.p[2]], 'Esci in cortile', 5, 2],
+  casa_pasq: ['castiglione', [...PASQ.da(-0.2, 6.4), PASQ.p[2]], 'Esci in cortile', 5, 2],
   lab_pasq: ['castiglione', [...PASQ.da(10.6, 7.8), PASQ.p[2]], 'Esci in cortile', 4.3, 1.8],
   ateneo: ['varese', [13.4, 61, -1.57], 'Esci in piazzale', 6, 2.2],
   lab_rosso: ['ateneo', [-5.6, -1.6, 0.8], 'Scendi nell’atrio', 5.8, 2],
@@ -419,7 +419,7 @@ export const STORY = {
     const gente = (PAESI[id] || []).filter(r => !(s.flags.strega && ['sofy_mario', 'armaiolo'].includes(r[0])));
     if (s.flags.strega && id === 'casa_sofy') gente.push(['sofy_mario', 'mario', 'Mario', -2.6, 0.4, 1.9]);
     // finché Pasq è davanti al portone, Laura lo aspetta sulla porta di casa
-    if (id === 'castiglione' && !s.flags.pasq_join) gente.push(['castiglione_laura', 'laura', 'Laura', ...PASQ.da(-0.6, 6.3), PASQ.p[2] - 0.2]);
+    if (id === 'castiglione' && !s.flags.pasq_join) gente.push(['castiglione_laura', 'laura', 'Laura', ...PASQ.da(1.7, 6.3), PASQ.p[2] - 0.2]);
     if (id === 'casa_pasq' && !s.flags.pasq_join) gente.length = 0;
     for (const r of gente) this.abitante(r);
     // accanto all'armaiolo, incudine e braciere

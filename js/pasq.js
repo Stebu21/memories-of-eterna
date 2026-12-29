@@ -287,16 +287,16 @@ LAND.castiglione = (w, k) => {
     fin(3, 1.05, 1.3);
     for (const x of [-6.2, -3.4, 0.4, 3.2]) fin(x, 3.95);
     // le due porte, vicine al giunto, ognuna con la sua tettoia
-    for (const [x, c, t] of [[-2.8, '#7a3f2a', 'PASQ E LAURA'], [-0.2, '#44607a', '']]) {
+    for (const [x, c, t] of [[-2.8, '#44607a', ''], [-0.2, '#7a3f2a', 'PASQ E LAURA']]) {
       k.box(1.5, 2.5, 0.1, x, 0.06, F + 0.02, { c: '#f4f0e4' }).box(1.16, 2.28, 0.14, x, 0.08, F + 0.05, { c, p: 2 }).box(0.56, 0.56, 0.18, x, 1.5, F + 0.05, luce).sph(0.05, x + 0.42, 1.1, F + 0.17, { c: '#e6c15a', s: 8, p: 4 }).box(1.7, 0.1, 0.8, x, 0, F + 0.4, { c: '#cbbfaa', p: 1 });
       k.at(x, 2.78, F + 0.45, 0, () => k.box(1.8, 0.09, 1.05, 0, 0, 0, { c: '#a85038', rx: 0.26, p: 3 }));
       for (const s of [-1, 1]) k.box(0.07, 0.07, 0.8, x + s * 0.78, 2.5, F + 0.38, { c: MORO, rx: -0.6 });
-      if (t) insegna(w, k, x - 1.13, 1.82, F + 0.09, 0.66, 0.26, t, { sfondo: '#6a4228', c: '#ffe3ac', bordo: 0, telaio: '#4a2c1a' });
+      if (t) insegna(w, k, x + 1.13, 1.82, F + 0.09, 0.66, 0.26, t, { sfondo: '#6a4228', c: '#ffe3ac', bordo: 0, telaio: '#4a2c1a' });
     }
     // la panca di Pasq accanto alla porta, col gatto di legno
-    k.box(1.7, 0.09, 0.42, -5.9, 0.44, F + 0.5, { c: '#8a5e3c', p: 2 });
-    for (const s of [-1, 1]) k.box(0.1, 0.45, 0.36, -5.9 + s * 0.7, 0, F + 0.5, { c: '#6a4630', p: 2 });
-    micio(k, -5.3, 0.53, F + 0.5, 0.75);
+    k.box(1.7, 0.09, 0.42, 3, 0.44, F + 0.5, { c: '#8a5e3c', p: 2 });
+    for (const s of [-1, 1]) k.box(0.1, 0.45, 0.36, 3 + s * 0.7, 0, F + 0.5, { c: '#6a4630', p: 2 });
+    micio(k, 3.6, 0.53, F + 0.5, 0.75);
 
     /* Il laboratorio: assi di larice su un basamento di sasso, una vetrata grande e il comignolo della stufa */
     k.at(10.7, 0, 2.6, 0, () => {
@@ -372,7 +372,7 @@ LAND.castiglione = (w, k) => {
   for (const s of [-1, 1]) pr(s * 2.4, 13, 0.45), pr(s * 2.2, 12.1, 0.2), pr(s * 2.35, 11.4, 0.2);
   for (let i = 0; i < 8; i++) pr(-7.4 + i * 1.7, 3.2, 0.95);
   for (let i = 0; i < 5; i++) pr(8.5 + i * 1.1, 4.4, 0.75);
-  pr(7, 5, 0.42), pr(7, 1.4, 0.8), pr(7, 2.6, 0.8), pr(12.9, 6.6, 0.6), pr(4.2, 11.2, 0.5), pr(-5.9, 4.4, 0.6);
+  pr(7, 5, 0.42), pr(7, 1.4, 0.8), pr(7, 2.6, 0.8), pr(12.9, 6.6, 0.6), pr(4.2, 11.2, 0.5), pr(3, 4.4, 0.6);
   for (const q of [-1.3, 0, 1.3]) pr(POLO[0] + Math.sin(POLO[2]) * q, POLO[1] + Math.cos(POLO[2]) * q, 1);
   aiuola(w, k, ...mondo(8.4, 10.6), 3.2, 1.4, ['#e0463a', '#f6f0e0', '#ffd050'], ry);
   pr(7.6, 10.6, 0.8), pr(9.2, 10.6, 0.8);
@@ -592,7 +592,7 @@ export function fuoriDaPasq() {
     entra = (p, label, zona) => T(...p, { r: 2.1, label, gs: 1.6, gy: 1.8, fn: () => (G.fight > 0 ? UI.toast('Non mentre combattete') : G.enter(zona)) });
   entra(S.casa_pasq, 'Entra da Pasq e Laura', 'casa_pasq');
   entra(S.lab_pasq, 'Entra nel laboratorio di Pasq', 'lab_pasq');
-  T(...PASQ.da(0.2, 5.4), { r: 1.2, label: 'Suona dai vicini', gs: 0.5, fn: () => UI.toast('Non risponde nessuno: saranno fuori') });
+  T(...PASQ.da(-3.2, 5.4), { r: 1.2, label: 'Suona dai vicini', gs: 0.5, fn: () => UI.toast('Non risponde nessuno: saranno fuori') });
   T(...PASQ.da(POLO[0] + 1.9, POLO[1] + 0.4), {
     r: 1.9, label: 'Guarda la Polo di Pasq', gs: 0.3, gy: 1.3,
     fn: () =>

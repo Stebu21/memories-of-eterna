@@ -1,5 +1,5 @@
 // Offline service worker: after the first visit the game also runs without a network.
-const CACHE = 'memories-of-eterna-3d-v37';
+const CACHE = 'memories-of-eterna-3d-v38';
 // Models are large and rarely change: they live in their own cache, which survives a new release
 const MODELS = 'memories-of-eterna-modelli';
 const FILES = [
