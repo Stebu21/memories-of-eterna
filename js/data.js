@@ -1,5 +1,5 @@
 // si legge nella schermata del titolo: dice quale versione sta girando
-export const VERSIONE = '5.20.0';
+export const VERSIONE = '5.21.0';
 // Regole e dati: eroi, abilità, equipaggiamento, nemici e capi.
 export const ATTR = {
   pot: ['Potenza', 'Danni di tutta la squadra'],
@@ -57,8 +57,8 @@ export const HEROES = {
   },
   elly: {
     n: 'Elly', t: 'Curatrice', el: 'luce', arti: 'Cure', pm: 1.2, c: '#a8ffc0', hp: 1, dm: 0.88, spd: 1, ranged: '#d8ffe0', reach: 14,
-    d: 'Curatrice dell’ospedale di Castiglione, ha rimesso in piedi mezza valle dell’Olona. Fidanzata di Fabri, che richiama all’ordine con un solo sguardo, e mamma di Edo.',
-    look: { mod: 'elly', skin: '#ecbb96', hair: '#33201a', ciocche: '#432b21', ombra: '#241613', punte: '#9a6640', eyes: '#7a4824', iride: ['#2a140a', '#c08a50'], ciglia: '#2e1a14', eyeE: 0, fem: 1, bella: 1, sorriso: 1, hs: 'chioma', cura: 1, rimedi: 1, coat: '#2843a6', corpetto: '#f6efe0', trim: '#e8c46a', sleeve: '#ecbb96', skirt: 0.76, gonna: 1.25, weapon: 'verga', wg: '#a8ffc0', belt: '#e8c46a', pants: '#e8e0d2', boots: '#7a5236', bulk: 0.85, h: 0.96 },
+    d: 'Curatrice dell’ospedale di Castiglione, ha rimesso in piedi mezza valle dell’Olona. Fidanzata di Fabri, che richiama all’ordine con un solo sguardo, e mamma di Edo, che viaggia sempre con lei nello zainetto sulle spalle.',
+    look: { mod: 'elly', bimboInSpalla: 1, skin: '#ecbb96', hair: '#33201a', ciocche: '#432b21', ombra: '#241613', punte: '#9a6640', eyes: '#7a4824', iride: ['#2a140a', '#c08a50'], ciglia: '#2e1a14', eyeE: 0, fem: 1, bella: 1, sorriso: 1, hs: 'chioma', cura: 1, rimedi: 1, coat: '#2843a6', corpetto: '#f6efe0', trim: '#e8c46a', sleeve: '#ecbb96', skirt: 0.76, gonna: 1.25, weapon: 'verga', wg: '#a8ffc0', belt: '#e8c46a', pants: '#e8e0d2', boots: '#7a5236', bulk: 0.85, h: 0.96 },
     ab: [
       ['cura', 'Curara', 14, 'Mani calde e un unguento: cura molto un compagno e gli toglie ogni malanno.', 1],
       ['raggio', 'Luce Punitiva', 16, 'Anche chi cura sa farsi rispettare: un raggio su un nemico, che può restare accecato.', 1],

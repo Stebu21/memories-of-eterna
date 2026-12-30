@@ -136,6 +136,81 @@ function marsupio(k, h) {
   });
 }
 
+/* ---------- Lo zainetto di Elly, con Edo dentro ---------- */
+// dove siede Edo, rispetto alla schiena: dietro ai capelli di mamma, col viso sopra la sua spalla
+const postoZaino = h =>
+  (h.zaino ??= (() => {
+    const g = h.geo[0].attributes,
+      P = g.position.array,
+      B = h.pos[h.ix.spine_03];
+    let z = -0.1;
+    for (let i = 0; i < g.position.count; i++) if (Math.abs(P[i * 3]) < 0.09 && Math.abs(P[i * 3 + 1] - B[1] + 0.02) < 0.12) z = Math.min(z, P[i * 3 + 2]);
+    return [0, -0.01, Math.max(z, -0.24) - B[2] - 0.085];
+  })());
+function zainetto(k, h) {
+  const [, y, z] = postoZaino(h),
+    g = h.geo[0].attributes,
+    P = g.position.array,
+    B = h.pos[h.ix.spine_03],
+    c = '#e0913a',
+    scuro = '#a8602a',
+    crema = '#f6ead2',
+    // quanto sporge il corpo (capelli esclusi) da un centro, angolo per angolo
+    profilo = (dentro, a, b) => {
+      const n = 32,
+        R = new Array(n).fill(0.07);
+      for (let i = 0; i < g.position.count; i++) {
+        const x = P[i * 3] - B[0],
+          v = P[i * 3 + 1] - B[1],
+          w = P[i * 3 + 2] - B[2];
+        if (Math.floor(g.dati.array[i * 4 + 1] / 40 + 0.5) === 2 || !dentro(x, v, w)) continue;
+        const p = a(x, v, w),
+          q = b(x, v, w),
+          j = Math.floor((Math.atan2(p, q) / TAU + 1) * n) % n;
+        R[j] = Math.max(R[j], Math.min(0.2, Math.hypot(p, q)));
+      }
+      const L = R.map((r, i) => Math.max(r, (R[(i + 1) % n] + R[(i + n - 1) % n]) / 2));
+      return t => {
+        const x = (((t / TAU) % 1) + 1) * n - 0.5,
+          i = Math.floor(x);
+        return L[i % n] * (1 - x + i) + L[(i + 1) % n] * (x - i) + 0.012;
+      };
+    },
+    alto = 0.13, // centro della spalla
+    basso = -0.02; // dove lo spallaccio passa sotto il braccio
+  // il sacco: aperto in alto, imbottito sull'orlo, con la tasca dietro
+  k.add(griglia(32, 14, (u, v) => {
+    const t = (u - 0.5) * TAU,
+      q = v < 0.35 ? S((v / 0.35) * 1.5708) ** 0.6 : 1,
+      r = 0.108 * q;
+    return [S(t) * r * 1.12, y - 0.13 + v * 0.27, z + Math.cos(t) * r * 0.92];
+  }), 1, 1, 1, 0, 0, 0, { c });
+  k.tor(0.108, 0.014, 0, y + 0.14, z, { c: crema, rx: 1.57, s: 28 });
+  k.sph(0.07, 0, y - 0.03, z - 0.085, { c: scuro, kz: 0.5, ky: 0.85, s: 16 }).box(0.1, 0.012, 0.012, 0, y + 0.008, z - 0.118, { c: crema, p: 4 });
+  for (const s of [-1, 1]) {
+    const X = s * 0.098,
+      su = profilo((x, v) => Math.abs(x - X) < 0.022 && v > -0.12, (x, v) => v - alto + 0.08, (x, v, w) => w),
+      giro = profilo((x, v) => Math.abs(v - basso) < 0.03 && Math.abs(x) < 0.2, x => x, (x, v, w) => w),
+      doppio = (n, f) => {
+        k.add(griglia(n, 1, f), 1, 1, 1, 0, 0, 0, { c: scuro });
+        k.add(griglia(n, 1, (u, v) => f(u, 1 - v)), 1, 1, 1, 0, 0, 0, { c: scuro });
+      };
+    // sopra la spalla, dal petto fino al sacco
+    doppio(26, (u, v) => {
+      const t = -0.42 + u * 3.3,
+        r = su(t);
+      return [X + (v - 0.5) * 0.036, alto - 0.08 + S(t) * r, Math.cos(t) * r];
+    });
+    // sotto il braccio, dal petto al fondo del sacco
+    const a0 = Math.atan2(0.098, su(-0.42));
+    doppio(20, (u, v) => {
+      const t = a0 + u * (2.75 - a0),
+        r = giro(t);
+      return [s * S(t) * r, basso + (v - 0.5) * 0.028 - u * 0.03, Math.cos(t) * r];
+    });
+  }
+}
+
 // una rete ballerina non deve far sparire nessuno: tre tentativi
 export const scarica = async (f, n = 0) => {
   try {
@@ -400,6 +475,7 @@ export class Persona {
     this.battito = 1 + Math.random() * 3;
     this.umore = o.umore ?? 0.6;
     this.st0 = '';
+    if (o.bimboInSpalla) carica('edo');
     const a = carica(o.mod);
     if (a.h && MOSSE) this.vesti(a.h);
     else a.p.then(() => a.h && !this.via && this.vesti(a.h));
@@ -522,7 +598,7 @@ export class Persona {
     this.armata = 3;
     this.corredo();
   }
-  // tutto quello che non e' cucito addosso: calice, mazzo di fiori, lanterna, bracciali, ali, un bimbo in braccio
+  // tutto quello che non e' cucito addosso: calice, mazzo di fiori, lanterna, bracciali, ali, un bimbo nello zainetto
   corredo() {
     const { o, h, ossa: O } = this,
       I = h.ix;
@@ -602,9 +678,10 @@ export class Persona {
     for (const a of this.acc) if (a.giro) a.nodo.rotation.set(a.giro, a.giro * 0.7, 0);
     if (o.ali && !o.golem) this.mettiAli(o.ali);
     if (o.velo) this.mettiVelo();
-    if (o.bimboInBraccio) {
-      this.figlio = new Persona({ mod: 'edo', drago: 1, bimbo: 1, umore: 0.6 });
+    if (o.bimboInSpalla) {
+      this.figlio = new Persona({ mod: 'edo', drago: 1, bimbo: 1, umore: 0.6, lod: 1 });
       this.inner.add(this.figlio.group);
+      appendi('spine_03', k => zainetto(k, h), [0, 0, 0]);
     }
   }
   // velo da sposa: tulle trasparente che parte dalla nuca, scende dietro le spalle e finisce in uno strascico
@@ -773,14 +850,18 @@ export class Persona {
     }
     const F = this.figlio;
     if (F) {
-      F.anim({ dt, st: 'sit' });
-      const c = v3.set(0.16, -0.03, 0.17).applyQuaternion(W[I.spine_03]).add(X[I.spine_03]).clone();
+      // seduto nello zainetto, le gambe a cavalcioni: segue la schiena della mamma, qualunque cosa lei faccia
+      F.felice = st === 'cheer' || st === 'dance';
+      F.anim({ dt, st: 'idle' });
       if (F.h) {
-        q1.setFromEuler(e0.set(0, -0.55, 0));
-        F.group.quaternion.copy(q1);
-        F.group.position.copy(c).sub(v0.copy(F.X[F.h.ix.pelvis]).applyQuaternion(q1));
+        const J = F.h.ix;
+        for (const [l, d] of [['l', 1], ['r', -1]]) {
+          F.ossa[J['thigh_' + l]].quaternion.copy(eul(-0.95, 0, d * 0.75, q0));
+          F.ossa[J['calf_' + l]].quaternion.copy(eul(1.0 + S(this.t * 2.1 + d) * 0.12, 0, -d * 0.35, q0));
+        }
+        const q = F.group.quaternion.copy(W[I.spine_03]);
+        F.group.position.fromArray(postoZaino(h)).applyQuaternion(q).add(X[I.spine_03]).sub(v0.copy(F.X[J.pelvis]).applyQuaternion(q));
       }
-      this.tendi('l', c.add(v0.set(-0.04, -0.07, 0.07)));
     }
   }
   // porta il polso in un punto (spazio del modello), piegando il gomito
@@ -847,6 +928,12 @@ export class Persona {
         a.nodo.position.set(h.lati[0] + 0.035 - o[0], h.pos[I.spine_01][1] + 0.02 - o[1], 0.1);
         a.nodo.quaternion.setFromEuler(e0.set(-2.05, 0, 0.12, 'YXZ'));
       } else {
+        // con Edo sulla schiena il bastone sta dritto, di fianco allo zainetto
+        if (this.o.bimboInSpalla) {
+          a.nodo.position.set(-0.19, -0.2, postoZaino(h)[2] + 0.02);
+          a.nodo.quaternion.setFromEuler(e0.set(0.04, 0, 0.1, 'YXZ'));
+          continue;
+        }
         const lunga = DUE.includes(this.o.weapon) || this.o.off === 'arco',
           alto = this.o.off === 'arco' ? 0.02 : lunga ? -0.12 : -0.16;
         a.nodo.position.set(this.o.off === 'arco' ? 0.02 : -0.02, alto, h.lati[1] - (a.scudo ? 0.05 : 0.045) - o[2]);
@@ -856,11 +943,13 @@ export class Persona {
   }
   flash(v) {
     this.mat.userData.u.uFlash.value = v;
+    this.figlio?.flash(v);
   }
   dissolve(v) {
     this.mat.userData.u.uDis.value = v;
     if (this.ink) this.ink.visible = v < 0.02 && !PERSONE.bassa;
     for (const a of [...(this.armi || []), ...(this.acc || [])]) a.nodo.visible = v < 0.4;
+    this.figlio?.dissolve(v);
   }
   dispose() {
     if (this.h && !this.via) this.h.uso--;
@@ -902,6 +991,8 @@ export class Persona {
       case 'stun':
         return ['stordito', null, 0.2];
       case 'die':
+        // chi ha un bimbo in spalla non si lascia cadere: si piega su un ginocchio
+        if (this.o.bimboInSpalla) return ['ginocchio', damp1(this, 0.62), 0.25];
         return [fem ? 'morto1' : 'morto', clamp(k * 1.25), 0.1];
       case 'kneel':
         return ['ginocchio', damp1(this, 0.62), 0.25];

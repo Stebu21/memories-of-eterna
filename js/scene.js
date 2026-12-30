@@ -386,7 +386,7 @@ export async function matrimonio() {
       T.ste.yaw = 0.1;
       sposa.yaw = sposa.ry0 = -0.1;
       su(T.mirko, -0.4, 2.6);
-    } else if (t.startsWith('In braccio')) su(T.elly, 0.35, 2.1, 1.45);
+    } else if (t.startsWith('Nello zainetto')) su(T.elly, 2.2, 2.1, 1.45);
     else if (t.startsWith('L’organo')) {
       taglia(V(0, 3, -3.4), V(0, 2, -14), V(0, 0.8, 2.4));
       snd.sfx('arco');
