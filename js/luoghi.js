@@ -596,18 +596,18 @@ export const LAY = {
   officina: { shapes: [[-6, 0, 6, 0, 6.6, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0], pc: [7, -4] }, inner: 0.7, alto: 6, rise: () => 0 },
   // l'anticamera con le due scale, la cucina e il bagno a sinistra, la sala a destra
   casa_ste: {
-    shapes: [...rett(0, 1.35, 2.1, 1.75), ...rett(-5.34, 0.7, 2.8, 2.4), ...rett(-5.34, -3.64, 1.9, 1.5), ...rett(6.04, -1, 3.5, 4.1), [-1, 1.4, -4, 1.4, 0.75, 0], [1, 1.4, 4, 1.4, 1, 0], [-5.34, -0.5, -5.34, -3, 0.75, 0]],
-    paved: [], S: { spawn: [0, 1.9, Math.PI], hub: [0, 1.2], camino: [6.04, -4] }, inner: 0.6, alto: 3.2, rise: () => 0,
+    shapes: [...rett(0, -0.3, 2.9, 4.6), ...rett(-7.44, 1.4, 4.1, 2.9), ...rett(-5.74, -3.64, 2.4, 1.7), ...rett(8.24, -1.4, 4.9, 5.7), [-1, 2, -6, 2, 0.75, 0], [-1, -3.4, -5, -3.4, 0.75, 0], [1, 2, 6, 2, 1.2, 0]],
+    paved: [], S: { spawn: [0, 3, Math.PI], hub: [0, 1.2], camino: [8.24, -6] }, inner: 0.6, alto: 3.2, rise: () => 0,
   },
   // il corridoio: a sinistra il bagno e una camera, dritto un'altra, in fondo a destra la matrimoniale
   casa_ste_su: {
-    shapes: [...rett(0, 0, 1.2, 4.3), ...rett(-3.24, 1.4, 1.6, 1.5), ...rett(-4.04, -2.74, 2.4, 2.2), ...rett(1.1, -6.64, 2.4, 1.9), [0, 0.2, 7, 0.2, 0.8, 0], ...rett(7.34, 0.2, 2.6, 2.6), [0, 1.2, -3, 1.2, 0.75, 0], [0, -2.6, -3, -2.6, 0.75, 0], [0, -3, 0, -6, 0.75, 0]],
+    shapes: [...rett(0, -1.4, 1.8, 4.7), ...rett(-4.64, 1.9, 2.4, 2.1), ...rett(-5.74, -3.37, 3.5, 2.73), ...rett(1.7, -9.24, 3.5, 2.7), [0, 0.3, 9, 0.3, 0.9, 0], ...rett(10.14, 0.3, 3.8, 3.7), [0, 1.9, -4, 1.9, 0.75, 0], [0, -3.6, -4, -3.6, 0.75, 0], [0, -5, 0, -8, 0.75, 0]],
     paved: [], S: { spawn: [0, 1.4, Math.PI], hub: [0, 0] }, inner: 0.6, alto: 3.2, rise: () => 0,
   },
   // la taverna col corridoio dietro il muretto, il bagno, la cucina, la camera di Ste
   casa_ste_giu: {
-    shapes: [...rett(-0.6, -0.9, 4.5, 4), ...rett(-7.14, 1.7, 1.6, 1.5), ...rett(-7.34, -2.6, 1.8, 2.2), ...rett(6.64, -0.3, 2.3, 2.5), [-4, 2, -7, 2, 0.75, 0], [-4, -2.6, -7, -2.6, 0.9, 0], [3, -0.7, 6, -0.7, 0.75, 0]],
-    paved: [], S: { spawn: [2.9, 0.9, Math.PI], hub: [0, 0], camino: [2.1, -4] }, inner: 0.6, alto: 3.2, rise: () => 0,
+    shapes: [...rett(-0.9, -1.2, 6.4, 5.7), ...rett(-10.14, 2.7, 2.4, 1.8), ...rett(-10.34, -3.6, 2.6, 3.1), ...rett(9.44, -0.6, 3.5, 3.9), [-6, 3, -9.5, 3, 0.75, 0], [-6, -3.6, -9.5, -3.6, 1.2, 0], [4.5, -1, 8, -1, 0.75, 0]],
+    paved: [], S: { spawn: [4.4, 2, Math.PI], hub: [0, 0], camino: [2.9, -6] }, inner: 0.6, alto: 3.2, rise: () => 0,
   },
   casa_sofy: { shapes: [[-3.6, 0, 3.6, 0, 5.3, 0]], paved: [], S: { spawn: [0, 2.85], hub: [0, 0], camino: [0, -4.4] }, inner: 0.6, alto: 4.1, rise: () => 0 },
   calzolaio: { shapes: [[-1.6, 0.2, 1.6, 0.2, 3.7, 0]], paved: [], S: { spawn: [0, 2.6], hub: [0, 0] }, inner: 0.6, alto: 3.4, rise: () => 0 },

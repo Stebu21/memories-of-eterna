@@ -1383,7 +1383,8 @@ export const G = (window.ETERNA = {
     const A = W.arena;
     W.arenaIn = A && Math.hypot(P.p.x - A[0], P.p.z - A[1]) < A[2] + 0.5 ? 1 : 0;
     this.camera(dt0);
-    W.update(dt, U.time.value, P.p, this.cam);
+    // nei dialoghi si vede la stanza di chi parla
+    W.update(dt, U.time.value, ((this.mode === 'talk' && this.talkE) || P).p, this.cam);
     const F = this.post.fin.uniforms;
     F.hurt.value = damp(F.hurt.value, (UI.hurt ? 1.6 : 0) + (B?.a0?.team === 0 && B.a0.hp < B.a0.max * 0.28 ? 0.6 : 0), UI.hurt ? 60 : 4, dt0);
     UI.hurt = 0;
@@ -1583,12 +1584,40 @@ export const G = (window.ETERNA = {
     U.vedi.value.set((V.x * 0.5 + 0.5) * w, (V.y * 0.5 + 0.5) * h, ((1.45 * c.projectionMatrix.elements[5]) / -d) * h * 0.5, -d - 1.1);
     U.vediY.value = this.P.p.y + 1.25;
   },
+  // al chiuso: da che parte inquadrare chi parla, e da quanto lontano, senza finire dentro una parete o addosso a qualcuno
+  angolo(e, st, R) {
+    const x = e.p.x - (st[3] || 0),
+      z = e.p.z - (st[4] || 0),
+      // quanto spazio c'e' prima della parete
+      largo = a => {
+        const [u, v] = [Math.sin(a), Math.cos(a)];
+        return Math.max(0.7, Math.min(R * 1.16, (st[0] - 0.45 - x * Math.sign(u)) / Math.max(1e-3, Math.abs(u)), (st[1] - 0.45 - z * Math.sign(v)) / Math.max(1e-3, Math.abs(v))));
+      };
+    if (this.taglio !== e) {
+      const q = e.lato || 0.46,
+        gente = this.ents.filter(o => o !== e && o.p && Math.hypot(o.p.x - e.p.x, o.p.z - e.p.z) < R * 1.16 + 1),
+        voto = d => {
+          const a = e.yaw + d,
+            L = largo(a),
+            davanti = gente.some(o => {
+              const [i, j] = [o.p.x - e.p.x, o.p.z - e.p.z],
+                t = clamp(i * Math.sin(a) + j * Math.cos(a), 0.3, L + 0.3);
+              return Math.hypot(i - Math.sin(a) * t, j - Math.cos(a) * t) < 0.5;
+            });
+          return L - (davanti ? 1 : 0) - Math.abs(d) * 0.3;
+        };
+      this.giro = [q, -q, 0.1, 0.85, -0.85, 1.25, -1.25, 1.7, -1.7].reduce((m, d) => (voto(d) > voto(m) + 0.02 ? d : m));
+    }
+    const a = e.yaw + this.giro;
+    return [a, Math.min(R, largo(a) / 1.16)];
+  },
   camera(dt) {
     const P = this.P,
       c = this.cam;
     this.camIn = false;
     U.vedi.value.z = U.casaB.value[0].w = U.casaB.value[1].w = 0;
-    const st = this.world.stanzaDi(P.p);
+    const parla = this.mode === 'talk' && this.talkE,
+      st = this.world.stanzaDi((parla || P).p);
     if (st) U.stanza.value.set(st[0], st[1], st[2], st[5] || 0.55);
     else U.stanza.value.w = 0;
     U.stanzaC.value.set(st?.[3] || 0, st?.[4] || 0);
@@ -1614,8 +1643,8 @@ export const G = (window.ETERNA = {
           drago = e.rig.o.kind === 'dragon',
           camion = e.rig.o.kind === 'truck',
           h = drago ? 3.6 : camion ? 1.7 * s : s * (e.rig.o.golem ? 1.75 : 1.6) * (e.st0 === 'sit' ? 0.72 : 1),
-          a = e.yaw + (e.lato || 0.46),
-          Rg = drago ? 11 : camion ? 7 * s : 2.25 * Math.max(1, s * 1.05);
+          Rl = drago ? 11 : camion ? 7 * s : 2.25 * Math.max(1, s * 1.05),
+          [a, Rg] = st && !e.posa ? this.angolo(e, st, Rl) : [e.yaw + (e.lato || 0.46), Rl];
         V.set(e.p.x + Math.sin(a) * Rg, e.p.y + h + 0.1, e.p.z + Math.cos(a) * Rg);
         // chi sta dietro un bancone ha un'inquadratura sua, sopra a quello che c'è appoggiato
         if (e.posa) V.set(e.p.x + e.posa[0], e.p.y + e.posa[1], e.p.z + e.posa[2]);
