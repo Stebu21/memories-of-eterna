@@ -777,7 +777,7 @@ export const G = (window.ETERNA = {
     this.frame(0.016);
     if (!o.scena) this.save(true);
     // prima di aprire il sipario devono esserci tutti: chi e' in zona e chi puo' entrare in squadra
-    PERSONE.sgombera?.(S.party.flatMap(h => [HEROES[h].look.mod, this.look3d(h).mod]));
+    PERSONE.sgombera?.([...S.party.flatMap(h => [HEROES[h].look.mod, this.look3d(h).mod]), ...(S.party.includes('elly') ? ['edo'] : [])]);
     PERSONE.pronti?.(S.party.map(h => this.look3d(h).mod));
     await PERSONE.attesa?.();
     await UI.loading(Z, false);

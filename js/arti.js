@@ -178,7 +178,7 @@ export const COMBO = [
   { h: ['riki', 'mirko'], id: 'tolleranza_zero', n: 'Tolleranza Zero', d: 'Il laser di Mirk segna il punto. Riki non sbaglia di un decimo.', b: 'uno', m: 5, t: [1.15], crit: 60, st: [['rotto', 3, 1]] },
   { h: ['fabri', 'mirko'], id: 'testata', n: 'Frecce con Testata', d: 'Mirk ha modificato le frecce. Fabri preferisce non sapere come.', b: 'caso', m: 1.05, t: [0.7, 0.85, 1, 1.15, 1.3, 1.45], st: [['fermo', 1, 0.3]] },
   { h: ['ste', 'sofy'], id: 'promessi', n: 'Promessi Sposi', d: 'Il viola di lui, il verde di lei, e una promessa sola: chi è contro brucia, chi è con loro guarisce.', b: 'tutti', m: 2.8, t: [1.15], curaA: 0.4 },
-  { h: ['fabri', 'elly'], id: 'per_edo', n: 'Per Edo', d: 'A casa li aspetta un bambino con un drago all’uncinetto. Non si perde.', b: 'amici', cura: 0.6, t: [0.9], pulisce: 1, amici: [['forza', 4], ['rigen', 3]] },
+  { h: ['fabri', 'elly'], id: 'per_edo', n: 'Per Edo', d: 'Dallo zainetto di Elly un bambino alza il suo drago all’uncinetto. Non si perde.', b: 'amici', cura: 0.6, t: [0.9], pulisce: 1, amici: [['forza', 4], ['rigen', 3]] },
   { h: ['mirko', 'vero'], id: 'passa_bisonte', n: 'Passa il Bisonte', d: 'Marito e moglie, una chiave inglese, un carro attrezzi. Strada libera.', b: 'tutti', m: 3, t: [1.35], st: [['fermo', 1, 0.5]], si: f => f.bisonte_ok, manca: 'Il Bisonte non è ancora dei vostri' },
   { h: ['riki', 'pasq'], id: 'acciaio', n: 'Acciaio Temprato', d: 'Pasq arroventa la katana, Riki la raffredda sul nemico.', b: 'uno', m: 4.4, t: [1.15], st: [['brucia', 4, 1]] },
   { h: ['ste', 'pasq'], id: 'meteora', n: 'Meteora di Castiglione', d: 'Un’ascia lanciata in cielo ieri, che cade adesso.', b: 'tutti', m: 2.8, t: [1.2], st: [['brucia', 3, 1]] },

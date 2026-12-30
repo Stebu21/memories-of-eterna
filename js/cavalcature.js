@@ -670,7 +670,9 @@ export function posa(G, e, dt, vis) {
     s = c.pass ? (M.posti || BANCHI)[c.i] || BANCHI[0] : M.sella,
     sg = g.scale.y;
   // il bacino della figura sta a 0.94: lo si appoggia sulla sella
-  V.set(s[0], s[1] + (cap.rig.bob || 0) / sg + (0.1 - 0.94 * h) / sg, s[2]);
+  // sul drago chi siede dietro a Elly lascia posto allo zainetto di Edo
+  const largo = M.posti && c.pass && [G.P, ...G.compagni()].some(x => x.h === 'elly' && x.cav && x.cav.i < c.i) ? 0.24 : 0;
+  V.set(s[0], s[1] + (cap.rig.bob || 0) / sg + (0.1 - 0.94 * h) / sg, s[2] - largo);
   r.group.position.copy(g.localToWorld(V));
   r.group.quaternion.copy(g.quaternion);
   if (c.pass && s[3]) r.group.rotateY(s[3]);

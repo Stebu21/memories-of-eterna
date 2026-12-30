@@ -1753,10 +1753,6 @@ export const ANIM = {
       r.set(5, -0.9 + S(t * 2.9) * 0.3);
       r.set(3, S(t * 2.1) * 0.07, S(t * 1.1) * 0.1);
     }
-    if (r.o.bimboInBraccio && !st) {
-      r.set(4, -0.6, 0, 0.25);
-      r.set(5, -1.35);
-    }
     if (r.o.float) y += 0.28 + S(t * 1.7) * 0.08;
     if (st !== 'spin') r.inner.rotation.y = 0;
     r.apply(K, dt);

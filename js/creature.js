@@ -1018,13 +1018,6 @@ EXTRA.push((k, o, g, sk) => {
         k.cyl(0.05, 0.005, 0.2, 0, -0.1, -0.16, { c, rx: 1.9, mid: 1, s: 7 });
       }),
     );
-  if (o.bimboInBraccio)
-    k.b(2, () =>
-      k.at(0.22, 1.2, 0.17, -0.7, () => {
-        k.sph(0.105, 0, 0.2, 0, { c: '#edbf9f', ky: 1.05 }).sph(0.11, 0, 0.235, -0.02, { c: '#5a3a22', ky: 0.85 }).cyl(0.07, 0.1, 0.26, 0, -0.12, 0, { c: '#7fc0e8', s: 10 }).sph(0.08, 0.05, 0.02, 0.11, { c: '#3a86d8' }).sph(0.055, 0.05, 0.1, 0.14, { c: '#3a86d8' });
-        for (const s of [-1, 1]) k.sph(0.013, s * 0.036, 0.2, 0.098, { c: '#2a1a12', s: 6 }).cyl(0.03, 0.03, 0.17, s * 0.05, -0.24, 0.05, { c: '#3f5a8a', rx: -0.7, s: 7 }).cyl(0.026, 0.026, 0.16, s * 0.08, -0.02, 0.07, { c: '#7fc0e8', rx: 1.1, s: 7 });
-      }),
-    );
   // i bracciali di Ste; con l'arma finale ci girano attorno due lancette
   if (o.bracciali)
     for (const [b, s] of [[5, 1], [7, -1]])

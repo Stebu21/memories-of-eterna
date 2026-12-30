@@ -12,7 +12,7 @@ export const FESTA = {
   fabri: elegante(H('fabri'), { caccia: 0, coat: '#2c4434', trim: '#e6c15a', frac: 1, skirt: 0, pants: '#26342c', fiore: '#f0d060', hat: 0, glove: 0, gloved: 0 }),
   mirko: elegante(H('mirko'), { coat: '#2c3440', trim: '#ff8a2a', frac: 1, skirt: 0, pants: '#262c36', fiore: '#ffb060', hat: 0, tech: 0, glove: 0, gloved: 0 }),
   pasq: elegante(H('pasq'), { coat: '#5a4030', trim: '#d9a83c', croce: 0, frac: 1, skirt: 0, sleeve: 0, pants: '#3c2f28', fiore: '#ffc070' }),
-  elly: elegante(H('elly'), { coat: '#2f9a80', corpetto: '#2f9a80', rimedi: 0, skirt: 0.86, bimboInBraccio: 1 }),
+  elly: elegante(H('elly'), { coat: '#2f9a80', corpetto: '#2f9a80', rimedi: 0, skirt: 0.86 }),
   vero: elegante(H('vero'), { coat: '#1a171f', trim: '#d6d2e6', skirt: 0.86, cintura: 0 }),
 };
 export const LOOKS = {

@@ -481,7 +481,7 @@ export const EVENTS = {
       { d:[
         // l'amico che parte con Ste ha già il suo guaio; la notizia arriva comunque qui
         ['','Accademia del Sacro Monte, aula magna. Fabri entra senza bussare, Ste chiude il portone. Il Rettore Cid alza gli occhi dai libri.','fabri'],
-        ['Fabri','Rettore! Elly è chiusa nella Collegiata con un’ombra che urla, il tempo si è fermato e Whiskey non ha ancora mangiato. In ordine di importanza!','fabri'],
+        ['Fabri','Rettore! Elly ed Edo sono chiusi nella Collegiata con un’ombra che urla, il tempo si è fermato e Whiskey non ha ancora mangiato. In ordine di importanza!','fabri'],
         ['Ste','Un attimo solo, prima. Fabri, siediti. Ho chiesto a Sofia di sposarmi.','fabri'],
         ['Fabri','...','fabri'],
         ['Ste','Ha detto sì.','fabri'],
@@ -672,8 +672,8 @@ export const EVENTS = {
         ['Ste','«Ci vediamo qui l’anno prossimo.»'],
         ['Fabri','L’ho detto così tante volte che non lo sentivo più. Oggi sì. Se il tempo resta fermo, l’anno prossimo non arriva. E a me non manca il vino, Ste. Mi manca quella frase.','~eterna_vinta'],
         ['Fabri','L’ho detto così tante volte che non lo sentivo più. Oggi sì. Il tempo è ripartito, Ste: l’anno prossimo arriva davvero.','#eterna_vinta'],
-        ['Ste','Allora andiamo a riprendercelo. E l’anno prossimo portiamo anche Edo.','~eterna_vinta'],
-        ['Ste','E l’anno prossimo portiamo anche Edo.','#eterna_vinta'],
+        ['Ste','Allora andiamo a riprendercelo. E l’anno prossimo Edo avrà una sedia tutta sua.','~eterna_vinta'],
+        ['Ste','E l’anno prossimo Edo avrà una sedia tutta sua.','#eterna_vinta'],
         ['Fabri','Edo col suo drago, Gin e Whiskey, e tutti voi. Ci vorrà un tavolo più grande.'],
         ['','Il Maestro di cantina esce dal portone con una bottiglia piena di polvere.'],
         ['Maestro di cantina','Questa è del primo anno che siete venuti. L’avevo messa da parte per un’occasione.'],
@@ -690,11 +690,11 @@ export const EVENTS = {
     if:{ not:['sigillo_meriggio'] }, need:'sigillo_alba', lockedMsg:'Il portone della Collegiata non si muove. Una voce dall’interno: «Prima l’Alba, poi il Meriggio!» Andate a Vedano Olona.',
     steps:[
       { d:[
-        ['','L’interno della Collegiata è freddo come gennaio. Dietro un banco, Fabri tiene una freccia sulla corda e un sacco tra i piedi, coi gatti Gin e Whiskey seduti sopra; accanto, Elly apre la borsa delle bende.','!fabri'],
-        ['','L’interno della Collegiata è freddo come gennaio. Dietro una barriera di banchi Elly tiene alta una candela. Davanti alla luce, qualcosa di rosso si tira indietro.','fabri'],
+        ['','L’interno della Collegiata è freddo come gennaio. Dietro un banco, Fabri tiene una freccia sulla corda e un sacco tra i piedi, coi gatti Gin e Whiskey seduti sopra; accanto, Elly apre la borsa delle bende. Dallo zainetto sulle sue spalle il piccolo Edo punta il draghetto blu contro il buio.','!fabri'],
+        ['','L’interno della Collegiata è freddo come gennaio. Dietro una barriera di banchi Elly tiene alta una candela, col piccolo Edo nello zainetto sulle spalle. Davanti alla luce, qualcosa di rosso si tira indietro.','fabri'],
         ['Fabri','STE! RIKI! E Pasq con l’ascia, ovviamente. Mi restano tre frecce e due gatti offesi. Arrivate giusto in tempo.','!fabri'],
         ['Fabri','E Mirk! Tutto acceso! Adesso sì che è una serata.','mirko'],
-        ['Fabri','ELLY! Stai bene?','fabri'],
+        ['Fabri','ELLY! EDO! State bene?','fabri'],
         ['Elly','Fabri, giuro che se usciamo vivi di qui ti curo io. E fa male.'],
         ['Fabri','Amore, ne parliamo dopo. Ste, che ci fai qui? Non dovevi sposarti domani?','!fabri'],
         ['Ste','Domani non arriva. Per questo sono qui.','!fabri'],
@@ -971,7 +971,7 @@ export const EVENTS = {
         ['Sofia','Ste... sono bellissimi, i tuoi testimoni. Anche se uno piange, uno ha un gatto in testa e uno sta misurando il falò col laser.'],
         ['Sofia','E le mie testimoni, visto che siamo in tema, saranno Vero, Martina e Alessia. Martina e Alessia ci aspettano già a Daverio. Vero, a te lo chiedo adesso, così non scappi.'],
         ['Vero','Sììì! Io porto la polvere di fata. E i fazzoletti per Riki.'],
-        ['Elly','E noi portiamo Edo. Con il draghetto blu, si capisce: senza quello non va da nessuna parte.'],
+        ['Elly','Edo viene all’altare nel suo zainetto, come sempre. Con il draghetto blu, si capisce: senza quello non va da nessuna parte.'],
         ['Pasq','Le fedi le ho forgiate io. Il portafedi l’ho intagliato io. Li porto io: nessuno li tocca fino all’altare.'],
         ['Fabri','Allora è deciso. Saliamo al Sacro Monte, spieghiamo a una strega che il tempo deve ripartire, e poi si fa festa.'],
         ['Riki','Ste. Grazie.'],
@@ -1071,9 +1071,9 @@ export const PROLOGHI = {
       ['Ste','Fabri! Ti cercavo. Devo dirti una cosa bella. ...Brutto momento?'],
       ['Fabri','Riassumo, Ste. Il Sigillo del Meriggio brilla, Gin e Whiskey lo inseguono come un raggio di sole, io inseguo loro. Entro in Collegiata e lo guardo.'],
       ['Pasq','Lo prendi.'],
-      ['Fabri','Lo guardo DA VICINO. Elly entra a riprendermi per un orecchio, un’ombra rossa urla che è tutto suo, e io volo fuori dal portone con un gatto per braccio. Lei resta dentro.'],
+      ['Fabri','Lo guardo DA VICINO. Elly entra a riprendermi per un orecchio, un’ombra rossa urla che è tutto suo, e io volo fuori dal portone con un gatto per braccio. Lei resta dentro, con Edo nello zainetto.'],
       ['Pasq','Ho provato con le chiavi. Ho provato con l’ascia. Il portone dice: prima l’Alba, poi il Meriggio.'],
-      ['Elly','(da lontano, oltre il portone) FABRI! Sto bene! Ho le candele, le bende e una gran voglia di parlarti! Trova aiuto!'],
+      ['Elly','(da lontano, oltre il portone) FABRI! Stiamo bene! Edo è nello zainetto, col suo draghetto. Ho le candele, le bende e una gran voglia di parlarti! Trova aiuto!'],
       ['Ste','Sigilli, ore, un’ombra. Il Rettore Cid ne saprà qualcosa: andiamo a Varese, all’Accademia.'],
       ['Pasq','Andate. Il portone lo guardo io. Ma la gente è chiusa in casa dalla paura, e in piazza girano gli spettri.'],
       ['Fabri','Allora prima il borgo. Gli spettri lasciano tracce fredde, e Gin le sente. Venite.'],
@@ -1165,7 +1165,7 @@ export const TESTIMONI = {
 // La cerimonia: battute in ordine, disegnate davanti all’altare della chiesa di Daverio.
 export const WEDDING = [
   ['','La chiesa di Daverio, vicino a Villa Morotti. Sabato, mezzogiorno. Il sole entra dalle vetrate e i banchi sono pieni.'],
-  ['','Accanto a Ste, all’altare: Riki, Fabri e Mirk. Accanto alla sposa: Vero, Martina e Alessia. In prima fila Pasq, con Laura accanto, custodisce le fedi, ed Elly tiene in braccio il piccolo Edo.'],
+  ['','Accanto a Ste, all’altare: Riki, Fabri e Mirk. Accanto alla sposa: Vero, Martina e Alessia. In prima fila Pasq, con Laura accanto, custodisce le fedi, ed Elly ha sulle spalle il piccolo Edo, nel suo zainetto.'],
   ['Fabri','(sottovoce) Ste. Respira. È solo il giorno più importante della tua vita.'],
   ['Riki','(sottovoce) Fabri, se non stai zitto ti lego al campanile.'],
   ['Riki','(sottovoce) Siamo partiti sotto un campanile fermo. Adesso ascoltalo, Ste.','riki'],
@@ -1185,7 +1185,7 @@ export const WEDDING = [
   ['Rettore Cid','Per il potere delle Ore e dell’Accademia del Sacro Monte, vi dichiaro marito e moglie. Ste, puoi baciare la sposa.'],
   ['','...'],
   ['Mirk','PETALI!'],
-  ['','In braccio a Elly, Edo agita il suo draghetto blu, e prova ad acchiappare la coda di Whiskey.'],
+  ['','Nello zainetto di Elly, Edo agita il suo draghetto blu, e prova ad acchiappare la coda di Whiskey.'],
   ['','L’organo parte, Mirk preme un tasto sul computer da polso e dal soffitto piovono petali. Fabri scocca una freccia di nastri tra le volte. Vero e Sofia fanno danzare le fiammelle delle candele sopra i banchi, e Gin le insegue tutte.'],
   ['','Sul sagrato, Eterna guarda gli sposi uscire tra il riso e i petali. Poi si volta, e se ne va lungo il viale di Villa Morotti, verso un domani qualunque.'],
 ];
