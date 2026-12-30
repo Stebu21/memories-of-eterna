@@ -4,7 +4,7 @@ import { G, VISTE } from './game.js';
 import { ATTR, HEROES, ORDER, PASSIVE, RAR, OGG, statLine, money, genItem, POSTO, confronto, pregio } from './data.js';
 import { ARMERIA, MATERIALI, ULTIMO, cuori, effetto, finale, forgia, grado, nomeArma, prossimo } from './armi.js';
 import { STORY, paeseDi } from './storia.js';
-import { MEZZI, alterna, disponibili, monta, scendi, sella } from './cavalcature.js';
+import { MEZZI, alterna, disponibili, monta, sella, smontate } from './cavalcature.js';
 import { segni } from './campagna.js';
 import { suMappa } from './provincia.js';
 import * as snd from './audio.js';
@@ -874,7 +874,7 @@ export const UI = {
           );
         this.on(b, 'mz', k => {
           this.closeAll();
-          if (G.P.cav?.k === k) scendi(G);
+          if (G.P.cav?.k === k) smontate(G);
           else monta(G, k);
         });
         break;

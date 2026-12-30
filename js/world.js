@@ -153,6 +153,8 @@ export class World {
   }
   // via: le case che si possono far sparire
   camBlock(x, z, y, via) {
+    // in groppa al drago si sta sopra a tutto: restano le colline e le case piu' alte
+    if (this.volo) return this.height(x, z) + 0.85 > y || !!this.muri?.some(c => !via?.includes(c) && this.dentro(c, x, z, y));
     const L = this.L,
       d = this.sdf(x, z);
     if (L.inner) return d > L.inner || y > (L.alto || 8.6);
@@ -185,7 +187,8 @@ export class World {
     this.tetti = []; // coperture aperte ai lati: la telecamera resta sotto con chi ci cammina
     this.block2 = null;
     this.HG = this.carta = this.reteC = this.fumo = null;
-    this.barca = 0;
+    this.barca = this.volo = 0;
+    this.tettoia = null;
     this.arenaIn = 0;
     this.arena = L.arena || null;
     this.shapes = L.shapes;
@@ -363,12 +366,14 @@ export class World {
           t.boundingSphere = new THREE.Sphere(new THREE.Vector3(x0 + (K + L / 2) * st, (lo + hi) / 2, z0 + (J + L / 2) * st), L * st * 0.72 + (hi - lo) / 2);
           const m = new THREE.Mesh(t, envMat);
           m.receiveShadow = true;
+          m.userData.suolo = 1;
           this.g.add(m);
         }
     } else {
       g.setIndex(I);
       const m = new THREE.Mesh(g, envMat);
       m.receiveShadow = true;
+      m.userData.suolo = 1;
       this.g.add(m);
       this.ter = m;
     }
@@ -554,20 +559,79 @@ export class World {
     }
     return this.reteC.m.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8)) || [];
   }
-  // corregge un movimento: resta sul percorribile e fuori dagli ostacoli
-  solve(p, r, fly) {
+  // fin dove arriva chi vola alto: in campagna tutta la provincia, nei paesi un po' oltre le strade, sopra le prime case
+  sdfVolo(x, z) {
+    return this.L.campo ? this.L.campo.bordo(x, z) : this.sdf(x, z) - 9;
+  }
+  // il punto piu' alto di quello che sta in piedi li' attorno (tetti, alberi, campanili), a caselle di 5 metri
+  cima(x, z, giro = 1) {
+    const T = (this.tettoia ||= this.cime()),
+      i = Math.floor(x / 5),
+      j = Math.floor(z / 5);
+    let y = -1e9;
+    for (let a = -giro; a <= giro; a++) for (let b = -giro; b <= giro; b++) y = Math.max(y, T.get((i + a) * 4096 + j + b) ?? -1e9);
+    return y;
+  }
+  cime() {
+    const T = new Map(),
+      v = new THREE.Vector3(),
+      M = new THREE.Matrix4(),
+      N = new THREE.Matrix4(),
+      segna = () => {
+        const k = Math.floor(v.x / 5) * 4096 + Math.floor(v.z / 5);
+        if (!(T.get(k) > v.y)) T.set(k, v.y);
+      };
+    this.g.updateMatrixWorld(true);
+    this.g.traverse(o => {
+      const g = o.isMesh && !o.userData.suolo && o.geometry,
+        a = g && g.attributes.position;
+      if (!a) return;
+      if (o.isInstancedMesh) {
+        g.boundingBox || g.computeBoundingBox();
+        for (let i = 0; i < o.count; i++) {
+          o.getMatrixAt(i, M);
+          v.set(0, g.boundingBox.max.y, 0).applyMatrix4(N.multiplyMatrices(o.matrixWorld, M));
+          segna();
+        }
+      } else
+        for (let i = 0; i < a.count; i += 3) {
+          v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
+          segna();
+        }
+    });
+    return T;
+  }
+  // a che altezza si vola qui: ben sopra il suolo o l'acqua, e sopra quello che c'e' davanti
+  rotta(x, z, yaw, alto) {
+    const ux = Math.sin(yaw),
+      uz = Math.cos(yaw);
+    let y = -1e9;
+    for (const s of [-12, 0, 10, 20, 30]) {
+      const a = x + ux * s,
+        b = z + uz * s;
+      y = Math.max(y, Math.max(this.height(a, b), U.acqua.value) + alto, this.cima(a, b) + 2.2);
+    }
+    return y;
+  }
+  // c'e' posto per posarsi: terreno percorribile e nessun ostacolo entro r
+  libero(x, z, r) {
+    return this.sdf(x, z) < -r && !this.vicini(x, z).some(c => !c.off && Math.hypot(x - c.x, z - c.z) < c.r + r);
+  }
+  // corregge un movimento: resta sul percorribile e fuori dagli ostacoli (volo: solo dentro i confini)
+  solve(p, r, fly, volo) {
+    const D = (x, z) => (volo ? this.sdfVolo(x, z) : this.sdf(x, z));
     for (let n = 0; n < 2; n++) {
-      let d = this.sdf(p.x, p.z) + r;
+      let d = D(p.x, p.z) + r;
       if (d > 0) {
         const e = 0.15,
-          gx = this.sdf(p.x + e, p.z) - this.sdf(p.x - e, p.z),
-          gz = this.sdf(p.x, p.z + e) - this.sdf(p.x, p.z - e),
+          gx = D(p.x + e, p.z) - D(p.x - e, p.z),
+          gz = D(p.x, p.z + e) - D(p.x, p.z - e),
           l = Math.hypot(gx, gz) || 1;
         p.x -= (gx / l) * d;
         p.z -= (gz / l) * d;
       }
     }
-    if (!fly && !(this.piano?.sdf(p.x, p.z) < 0.5))
+    if (!fly && !volo && !(this.piano?.sdf(p.x, p.z) < 0.5))
       for (const c of this.vicini(p.x, p.z)) {
         if (c.off) continue;
         const dx = p.x - c.x,

@@ -570,7 +570,7 @@ const conRiki = () => G.S.party.includes('riki');
 export function fuoriDaRiki() {
   const T = (x, z, o) => G.thing(null, ...RIKI.da(x, z), { m: vuoto(), glow: '#ffd08a', gs: 1.4, gy: 1.6, ...o });
   // sulla scala si sale a piedi
-  T(9.9, -11.4, { r: 2.2, auto: 1, gs: 0.01, show: () => !!G.P.cav, fn: () => scendi(G) });
+  T(9.9, -11.4, { r: 2.2, auto: 1, gs: 0.01, show: () => !!G.P.cav && !G.world.volo, fn: () => scendi(G) });
   T(-5.2, -13.7, {
     r: 1.7, label: 'Entra da Riki',
     fn: () => {

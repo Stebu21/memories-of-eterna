@@ -40,9 +40,9 @@ export const MEZZI = {
     gatti: [[0.5, 1.17, -1.15], [-0.42, 1.33, -0.6]], cane: [0.1, 0.93, -0.72], colpo: 2.2,
   },
   drago: {
-    n: 'Il Drago d’Acciaio', uno: 'Drago', d: 'Vola a mezz’altezza con tutta la squadra in groppa. Nessuno corre di più, e chi si mette in mezzo se ne pente. Spazio per il ruggito.', come: 'Lo rimettono in sesto Vero e Sofia, alle officine di Samarate',
-    si: f => f.cav_drago && !f.strega, v: 20, su: 1, fuori: 1, gira: 2.8, acc: 1.4, r: 1.45, sella: [0, 1.42, 0.34], st: 'sella', testa: 3.9, dist: 5.2, vola: 1.7,
-    posti: [[0, 1.42, -0.04, 0], [0, 1.42, -0.42, 0], [0, 1.42, -0.8, 0]], gatti: [[0.17, 1.66, 0.62], [-0.02, 1.1, -1.12]], cane: [-0.2, 1.6, 0.66], colpo: 2.4,
+    n: 'Il Drago d’Acciaio', uno: 'Drago', d: 'Vola alto con tutta la squadra in groppa: sopra i nemici, l’acqua, i boschi e i tetti. Da fermo si posa, se sotto c’è posto. Spazio per il ruggito.', come: 'Lo rimettono in sesto Vero e Sofia, alle officine di Samarate',
+    si: f => f.cav_drago && !f.strega, v: 20, su: 1, fuori: 1, gira: 2.8, acc: 1.4, r: 1.45, sella: [0, 1.42, 0.34], st: 'sella', testa: 3.9, dist: 5.2, vola: 11,
+    posti: [[0, 1.42, -0.04, 0], [0, 1.42, -0.42, 0], [0, 1.42, -0.8, 0]], gatti: [[0.17, 1.66, 0.62], [-0.02, 1.1, -1.12]], cane: [-0.2, 1.6, 0.66], colpo: 0,
   },
   barca: {
     n: 'Barche', uno: 'barca', d: 'Per il Lago di Varese e l’Isolino. Si prendono e si lasciano ai moli.', come: 'Ormeggiate ai tre moli del lago',
@@ -397,6 +397,7 @@ export function sella(G) {
 function sali(G, e, k, i) {
   const M = MEZZI[k],
     c = (e.cav = { k, i, pit: 0, giro: 0, alz: 0, vy: 0, r0: e.r });
+  if (M.vola) c.y = e.p.y;
   if (i < 0 || (!M.dentro && !M.acqua && !M.posti)) {
     c.rig = build(mezzo(k, e.h));
     G.scene.add(c.rig.group);
@@ -452,6 +453,24 @@ export function smonta(G, e) {
   e.r = c.r0;
   e.cav = null;
 }
+// il drago e' in quota: i nemici non arrivano, acqua e ostacoli restano sotto
+export const inVolo = e => !!e?.cav && !!MEZZI[e.cav.k].vola && e.cav.quota > 3;
+// il posto piu' vicino dove posarsi, entro R metri
+export function approdo(G, R) {
+  const W = G.world,
+    p = G.P.p,
+    A = G.gateV && !G.gateV.open && W.arena,
+    ok = (x, z) => W.libero(x, z, 0.6) && !(A && Math.hypot(x - A[0], z - A[1]) < A[2] + 1);
+  if (ok(p.x, p.z)) return [p.x, p.z];
+  for (let r = 1; r <= R; r += 1.2)
+    for (let i = 0, n = Math.ceil(r * 3) + 5; i < n; i++) {
+      const a = G.P.yaw + (i * Math.PI * 2) / n,
+        x = p.x + S(a) * r,
+        z = p.z + Math.cos(a) * r;
+      if (ok(x, z)) return [x, z];
+    }
+  return null;
+}
 export function scendi(G) {
   const P = G.P;
   if (!P?.cav) return false;
@@ -466,6 +485,10 @@ export function scendi(G) {
     W.barca = 0;
     P.p.set(m.capo[0], 0, m.capo[1]);
     for (const c of [...(G.gatti || []), ...(G.cani || [])]) c.p.set(m.a[0], 0, m.a[1]);
+  }
+  if (inVolo(P)) {
+    const q = approdo(G, 130);
+    if (q) P.p.set(q[0], P.p.y, q[1]);
   }
   for (const e of [P, ...G.compagni()]) {
     if (!e.cav) continue;
@@ -487,8 +510,16 @@ export function scendi(G) {
 // V o il pulsante: sale sull'ultimo mezzo usato, o scende
 export function alterna(G) {
   if (G.mode !== 'play' || UI.open) return;
-  if (G.P.cav) return scendi(G);
+  if (G.P.cav) return smontate(G);
   monta(G);
+}
+// dal drago in quota si scende planando: prima si posa, poi si smonta
+export function smontate(G) {
+  if (!inVolo(G.P) || G.fast) return scendi(G);
+  const c = G.P.cav;
+  if (c.scende) return;
+  c.scende = approdo(G, 18);
+  if (!c.scende) UI.toast('Qui sotto non c’è posto per posarsi');
 }
 export const moloVicino = (x, z, R) => MOLI.filter(m => Math.hypot(m.barca[0] - x, m.barca[1] - z) < R).sort((a, b) => Math.hypot(a.barca[0] - x, a.barca[1] - z) - Math.hypot(b.barca[0] - x, b.barca[1] - z))[0];
 export function imbarca(G, m) {
@@ -502,7 +533,35 @@ export function imbarca(G, m) {
 }
 
 /* ---------- Guida ---------- */
+// quota del drago: in marcia sale sopra a tutto, da fermo si posa se sotto e' libero e non c'e' nessuno ad aspettarlo
+function plana(G, P, dt) {
+  const c = P.cav,
+    M = MEZZI[c.k],
+    W = G.world,
+    { x, z } = P.p,
+    y0 = c.y,
+    suolo = W.height(x, z);
+  if (c.scende) {
+    c.y = damp(c.y, suolo, 3, dt);
+    c.giro = damp(c.giro, 0, 5, dt);
+    P.sp = damp(P.sp, 0, 5, dt);
+    P.p.x = damp(x, c.scende[0], 4, dt);
+    P.p.z = damp(z, c.scende[1], 4, dt);
+    c.vola = (c.y - y0) / Math.max(dt, 1e-3);
+    if (c.y - suolo < 0.7) {
+      [P.p.x, P.p.z] = c.scende;
+      scendi(G);
+    }
+    return true;
+  }
+  const giu = P.sp < 3.5 && W.libero(x, z, M.r) && W.cima(x, z, 0) - suolo < 3.5 && (G.mode !== 'play' || !G.foes().some(e => !e.nascosto && dist2(e.p, P.p) < 15));
+  // appena partiti, o fermi dove non ci si puo' posare, si resta in quota
+  const su = giu || (P.sp < 3.5 && c.quota < 3) ? suolo : W.rotta(x, z, P.yaw, M.vola);
+  c.y = Math.max(suolo, damp(c.y, su, su > c.y ? 2.4 : 1.3, dt));
+  c.vola = (c.y - y0) / Math.max(dt, 1e-3);
+}
 export function guida(G, P, m, corre, dt) {
+  if (MEZZI[P.cav.k].vola && plana(G, P, dt)) return;
   const c = P.cav,
     M = MEZZI[c.k],
     W = G.world,
@@ -530,7 +589,6 @@ export function guida(G, P, m, corre, dt) {
   c.px = P.p.x - S(P.yaw) * P.sp * dt;
   c.pz = P.p.z - Math.cos(P.yaw) * P.sp * dt;
   salto(c, dt);
-  if (M.vola) c.quota = damp(c.quota || 0, P.sp > 3.5 ? M.vola : 0, 1.7, dt);
   // rumori e polvere
   c.passo = (c.passo || 0) - dt * P.sp;
   if (c.passo < 0 && P.sp > 1.5 && !c.alz) {
@@ -647,13 +705,15 @@ export function posa(G, e, dt, vis) {
       fx = S(e.yaw) * 0.9,
       fz = Math.cos(e.yaw) * 0.9,
       pend = M.acqua ? 0 : Math.atan2(W.height(e.p.x - fx, e.p.z - fz) - W.height(e.p.x + fx, e.p.z + fz), 1.8);
-    c.pit = damp(c.pit, clamp(pend, -0.5, 0.5) - clamp(c.vy * 0.06, -0.3, 0.3), 9, dt);
+    if (M.vola) c.quota = Math.max(0, c.y - e.p.y);
+    const aria = M.vola ? clamp(c.quota / 2) : 0;
+    c.pit = damp(c.pit, clamp(pend, -0.5, 0.5) * (1 - aria) - clamp(c.vy * 0.06 + (c.vola || 0) * 0.035 * aria, -0.3, 0.3), M.vola ? 4 : 9, dt);
     g.position.set(e.p.x, e.p.y + c.alz + (c.quota || 0), e.p.z);
     const piega = { cavallo: 0.1, bici: 0.42, moto: 0.45, bisonte: -0.07, barca: 0.08, scopa: 0.5, drago: 0.3 }[c.k];
     g.rotation.set(c.pit, e.yaw, -c.giro * piega, 'YXZ');
     g.visible = true;
     c.rig.flash(Math.max(0, (e.fl || 0) * 0.5));
-    c.rig.anim({ dt, st: 'idle', sp: M.vola ? e.sp * (1 - clamp(c.quota)) : e.sp, alz: c.alz, vola: M.vola ? clamp((c.quota || 0) / M.vola) : 0 });
+    c.rig.anim({ dt, st: 'idle', sp: M.vola ? e.sp * (1 - clamp(c.quota)) : e.sp, alz: c.alz, vola: M.vola ? clamp((c.quota || 0) / 1.7) : 0 });
     // la scia delle scope, del colore di ognuno
     if (c.k === 'scopa' && e.sp > 2.5 && Math.random() < dt * 34) G.fx.emit(e.p.x - S(e.yaw) * 0.95, e.p.y + 1.38 + c.alz, e.p.z - Math.cos(e.yaw) * 0.95, Math.random() < 0.5 ? c.rig.o.coat : '#fff4d8', { n: 1, sp: 0.35, up: 0.1, g: 0.3, life: 0.9, size: 0.11, spread: 0.12 });
     g.updateMatrixWorld();
