@@ -310,8 +310,8 @@ function bagno(w, k, x, z, X, Z, lato, c, c2) {
   stanza(k, x, z, X, Z, '#e4e4da');
   piastrelle(k, x, z, X, Z, c);
   muro(k, 0, z - Z - S, z + Z + S, x - X - S / 2, c2);
-  muro(k, 1, x - X - S, x + X + S, z - Z - S / 2, c2);
-  if (lato === 'est') muro(k, 1, x - X - S, x + X + S, z + Z + S / 2, c2);
+  muro(k, 1, x - X - S, x + X + S - 0.08, z - Z - S / 2, c2);
+  if (lato === 'est') muro(k, 1, x - X - S, x + X + S - 0.08, z + Z + S / 2, c2);
   else muro(k, 0, z - Z - S, z + Z + S, x + X + S / 2, c2);
   plafone(w, k, x, z, '#74746a');
 }
@@ -477,32 +477,37 @@ LAND.casa_ste_su = (w, k) => {
   const pav = '#b48a5c',
     fuga = '#8e6640';
   w.stanze = [
-    [2.02, 6.32, H, 0, 0, 0.5],
-    [2.05, 1.12, H, 4.07, 0.3, 0.4],
+    [2.02, 5.32, H, 0, 1, 0.5],
+    [4.32, 1.62, H, 6.24, 0.3, 0.5],
     [2.62, 2.32, H, -4.64, 1.9, 0.5],
     [3.72, 2.95, H, -5.74, -3.37, 0.5],
-    [3.72, 2.92, H, 1.7, -9.24, 0.5],
-    [4.02, 3.92, H, 10.14, 0.3, 0.9],
+    [3.72, 2.92, H, 2.1, -7.24, 0.5],
+    [4.02, 3.92, H, 14.54, 0.3, 0.9],
   ];
   w.stanza = w.stanze[0];
   pezzo(w, [0, 1], k => {
-    // il corridoio, con la scala alle spalle di chi e' appena salito
-    k.box(3.8 + S, 0.1, 9.6, 0, -0.09, -1.4, { c: pav, p: 2, ao: 0 }).box(4.3, 0.3, 12.9, 0, H, 0, { c: '#f2e6cc' });
-    for (let i = -2; i <= 2; i++) k.box(0.02, 0.02, 9.6, i * 0.76, 0, -1.4, { c: fuga, ao: 0 });
+    // l'arrivo della scala: a sinistra le porte del bagno e di una camera, dritto quella dell'altra
+    k.box(3.8 + S, 0.1, 7.6, 0, -0.09, -0.4, { c: pav, p: 2, ao: 0 }).box(4.3, 0.3, 10.9, 0, H, 1, { c: '#f2e6cc' });
+    for (let i = -2; i <= 2; i++) k.box(0.02, 0.02, 7.6, i * 0.76, 0, -0.4, { c: fuga, ao: 0 });
     scende(k, 0, 3.8, 3.4, 6.2);
-    muro(k, 0, -6.2, 6.2, -1.9 - S / 2, MURO, [[-3.6, 1.2], [1.9, 1.2]]);
-    muro(k, 0, -6.2, 6.2, 1.9 + S / 2, MURO, [[0.3, 1.8]]);
+    muro(k, 0, -4.2, 6.2, -1.9 - S / 2, MURO, [[-2.4, 1.2], [1.9, 1.2]]);
+    muro(k, 0, -4.2, 6.2, 1.9 + S / 2, MURO, [[0.3, 2.6]]);
     muro(k, 1, -1.9 - S, 1.9 + S, 6.2 + S / 2, MURO);
-    muro(k, 1, -1.9 - S, 1.9 + S, -6.2 - S / 2, MURO, [[0, 1.2]]);
+    muro(k, 1, -1.9 - S, 1.9 + S, -4.2 - S / 2, MURO, [[0, 1.2]]);
     for (const x of [-1.84, 1.84]) k.box(0.06, 0.07, 2.8, x, 0.6, 4.8, { c: LEGNO, p: 2, rx: 0 });
     fila(w, -1.6, 4.05, 1.6, 4.05, 0.5);
-    k.box(1.4, 0.02, 7.6, 0, 0.014, -1.8, { c: '#7a2a30', ao: 0 }).box(1.16, 0.024, 7.36, 0, 0.015, -1.8, { c: '#e0b878', ao: 0 });
-    for (const [z, c] of [[-2, '#8ab0d0'], [-3.4, '#d8a878'], [-4.8, '#c8b0d0']]) k.at(1.88, 0, z, -1.5708, () => quadretto(k, 0, 1.9, 0, 0.55, 0.7, c));
-    plafone(w, k, 0, -0.6, '#7a6646'), plafone(w, k, 0, -4.4, '#6a583c');
-    pianta(w, k, 1.45, -5.7, 0.8);
-    // il ramo di destra, fino alla matrimoniale
-    stanza(k, 4.07, 0.3, 1.93, 1, pav, fuga);
-    for (const s of [-1, 1]) muro(k, 1, 2.14, 6, 0.3 + s * (1 + S / 2), MURO);
+    k.box(1.4, 0.02, 5.8, 0, 0.014, -0.8, { c: '#7a2a30', ao: 0 }).box(1.16, 0.024, 5.56, 0, 0.015, -0.8, { c: '#e0b878', ao: 0 });
+    for (const [z, c] of [[-1.9, '#8ab0d0'], [-3, '#d8a878']]) k.at(1.88, 0, z, -1.5708, () => quadretto(k, 0, 1.9, 0, 0.55, 0.7, c));
+    plafone(w, k, 0, -1.6, '#7a6646');
+    pianta(w, k, 1.45, -3.7, 0.8);
+    // il corridoio verso destra: un armadio per parete e, in fondo, la porta della matrimoniale
+    stanza(k, 6.26, 0.3, 4.12, 1.5, pav, fuga);
+    for (const s of [-1, 1]) muro(k, 1, 2.14, 10.4, 0.3 + s * (1.5 + S / 2), MURO);
+    k.box(7, 0.02, 1.1, 6.4, 0.014, 0.3, { c: '#7a2a30', ao: 0 }).box(6.76, 0.024, 0.86, 6.4, 0.015, 0.3, { c: '#e0b878', ao: 0 });
+    armadio(k, 4.9, -0.85, 0, 2.2, '#8a5e3c'), armadio(k, 7.7, 1.45, Math.PI, 2.2, '#8a5e3c');
+    fila(w, 4.2, -0.8, 5.6, -0.8, 0.42), fila(w, 7, 1.4, 8.4, 1.4, 0.42);
+    k.at(7.9, 0, -1.18, 0, () => quadretto(k, 0, 1.9, 0, 0.8, 0.6, '#c8b0d0'));
+    plafone(w, k, 4, 0.3, '#7a6646'), plafone(w, k, 8.4, 0.3, '#7a6646');
   });
   pezzo(w, [0, 2], k => {
     anta(k, -1.9 - S - 0.05, 1.3, -2.9);
@@ -516,7 +521,8 @@ LAND.casa_ste_su = (w, k) => {
   });
   // le due camere
   pezzo(w, [0, 3], k => {
-    anta(k, -1.9 - S - 0.05, -4.2, -2.9);
+    anta(k, -1.9 - S - 0.05, -3, -2.9);
+    muro(k, 0, -6.2 - S, -4.2, -1.9 - S / 2, '#d8dcc0');
     stanza(k, -5.74, -3.37, 3.6, 2.83, pav, fuga);
     muro(k, 0, -6.2 - S, -0.3, -9.34 - S / 2, '#d8dcc0');
     muro(k, 1, -9.34 - S, -1.9, -6.2 - S / 2, '#d8dcc0');
@@ -531,41 +537,41 @@ LAND.casa_ste_su = (w, k) => {
     plafone(w, k, -5.6, -3, '#806a48');
   });
   pezzo(w, [0, 4], k => {
-    anta(k, 0.6, -6.2 - S - 0.05, 0);
-    stanza(k, 1.7, -9.24, 3.6, 2.8, pav, fuga);
-    muro(k, 0, -12.04 - S, -6.44, -1.9 - S / 2, '#dcd0dc');
-    muro(k, 0, -12.04 - S, -6.44, 5.3 + S / 2, '#dcd0dc');
-    muro(k, 1, -1.9 - S, 5.3 + S, -12.04 - S / 2, '#dcd0dc');
-    k.box(3.2, H, 0.2, 3.72, 0, -6.34, { c: '#dcd0dc' });
-    tappeto(k, 1.4, -9.2, 3, 2.4, '#7a5a8a', CREMA);
-    como(w, k, -1.6, -8.6, 1.5708);
-    letto(k, 4.1, -9.3, -1.5708, '#c8a050', '#a87848');
-    fila(w, 4.9, -10.6, 4.9, -8, 0.42), fila(w, 3.7, -9.3, 4.4, -9.3, 0.8);
-    armadio(k, 4.1, -11.7, 0, 2.1, '#a87848');
-    fila(w, 3.4, -11.65, 4.8, -11.65, 0.42);
+    anta(k, 0.6, -4.2 - S - 0.05, 0);
+    stanza(k, 2.1, -7.24, 3.6, 2.8, pav, fuga);
+    muro(k, 0, -10.04 - S, -4.44, -1.5 - S / 2, '#dcd0dc');
+    muro(k, 0, -10.04 - S, -4.44, 5.7 + S / 2, '#dcd0dc');
+    muro(k, 1, -1.5 - S, 5.7 + S, -10.04 - S / 2, '#dcd0dc');
+    k.box(3.8, H, 0.2, 4.02, 0, -4.34, { c: '#dcd0dc' });
+    tappeto(k, 1.8, -7.2, 3, 2.4, '#7a5a8a', CREMA);
+    como(w, k, -1.2, -6.6, 1.5708);
+    letto(k, 4.5, -7.3, -1.5708, '#c8a050', '#a87848');
+    fila(w, 5.3, -8.6, 5.3, -6, 0.42), fila(w, 4.1, -7.3, 4.8, -7.3, 0.8);
+    armadio(k, 4.5, -9.7, 0, 2.1, '#a87848');
+    fila(w, 3.8, -9.65, 5.2, -9.65, 0.42);
     // un tavolino da stiro col vestito per il matrimonio, gia' pronto
-    k.at(-1.2, 0, -11, 1.5708, () => k.cyl(0.02, 0.02, 1.8, 0, 0, 0, { ...METALLO, s: 8 }).box(0.7, 0.03, 0.03, 0, 1.75, 0, METALLO).cyl(0.12, 0.34, 1.15, 0, 0.5, 0.02, { c: '#7a8fc0', s: 14 }).box(0.4, 0.3, 0.16, 0, 1.4, 0.02, { c: '#7a8fc0' }).cyl(0.25, 0.25, 0.03, 0, 0, 0, { c: '#34343c' }));
-    w.prop(-1.2, -11, 0.4);
-    finestra(k, 1.4, -12, 0, ['#b090c0', CREMA], LEGNO);
-    plafone(w, k, 1.6, -9, '#7c684e');
+    k.at(-0.8, 0, -9, 1.5708, () => k.cyl(0.02, 0.02, 1.8, 0, 0, 0, { ...METALLO, s: 8 }).box(0.7, 0.03, 0.03, 0, 1.75, 0, METALLO).cyl(0.12, 0.34, 1.15, 0, 0.5, 0.02, { c: '#7a8fc0', s: 14 }).box(0.4, 0.3, 0.16, 0, 1.4, 0.02, { c: '#7a8fc0' }).cyl(0.25, 0.25, 0.03, 0, 0, 0, { c: '#34343c' }));
+    w.prop(-0.8, -9, 0.4);
+    finestra(k, 1.8, -10, 0, ['#b090c0', CREMA], LEGNO);
+    plafone(w, k, 2, -7, '#7c684e');
   });
   /* In fondo a destra la camera di Piera e Sergio, col balcone */
   pezzo(w, [1, 5], k => {
-    stanza(k, 10.14, 0.3, 3.9, 3.8, pav, fuga);
-    muro(k, 0, -3.5 - S, 4.1 + S, 6.12, '#e8d4b8', [[0.3, 1.2]]);
-    muro(k, 0, -3.5 - S, 4.1 + S, 14.04 + S / 2, '#e8d4b8');
-    muro(k, 1, 6, 14.28, -3.5 - S / 2, '#e8d4b8');
-    muro(k, 1, 6, 14.28, 4.1 + S / 2, '#e8d4b8');
-    anta(k, 6.3, -0.3, 1.3);
-    como(w, k, 13.75, -2.2, -1.5708), pianta(w, k, 13.4, 3.4), pianta(w, k, 6.9, -2.9, 0.8);
-    tappeto(k, 10.3, 0.4, 4.6, 3, '#8a3a30', CREMA);
-    letto(k, 10.3, -2.35, 0, '#a83a4a', '#8a5a34');
-    fila(w, 9, -3.2, 11.7, -3.2, 0.42), fila(w, 9.9, -2.1, 10.7, -2.1, 0.75);
-    armadio(k, 6.6, 2.55, 1.5708, 2.8, '#8a5e3c');
-    fila(w, 6.65, 1.6, 6.65, 3.6, 0.42);
-    k.at(10.3, 0, -3.48, 0, () => tela(w, k, 0, 2.3, 0, 1.4, 0.9, PAESE));
-    portafinestra(k, 14, 0.6, -1.5708);
-    lampada(w, k, 10.2, 0.6, H, '#c8604a', '#806848');
+    stanza(k, 14.54, 0.3, 3.9, 3.8, pav, fuga);
+    muro(k, 0, -3.5 - S, 4.1 + S, 10.52, '#e8d4b8', [[0.3, 1.2]]);
+    muro(k, 0, -3.5 - S, 4.1 + S, 18.44 + S / 2, '#e8d4b8');
+    muro(k, 1, 10.48, 18.68, -3.5 - S / 2, '#e8d4b8');
+    muro(k, 1, 10.48, 18.68, 4.1 + S / 2, '#e8d4b8');
+    anta(k, 10.7, -0.3, 1.3);
+    como(w, k, 18.15, -2.2, -1.5708), pianta(w, k, 17.8, 3.4), pianta(w, k, 11.3, -2.9, 0.8);
+    tappeto(k, 14.7, 0.4, 4.6, 3, '#8a3a30', CREMA);
+    letto(k, 14.7, -2.35, 0, '#a83a4a', '#8a5a34');
+    fila(w, 13.4, -3.2, 16.1, -3.2, 0.42), fila(w, 14.3, -2.1, 15.1, -2.1, 0.75);
+    armadio(k, 11, 2.55, 1.5708, 2.8, '#8a5e3c');
+    fila(w, 11.05, 1.6, 11.05, 3.6, 0.42);
+    k.at(14.7, 0, -3.48, 0, () => tela(w, k, 0, 2.3, 0, 1.4, 0.9, PAESE));
+    portafinestra(k, 18.4, 0.6, -1.5708);
+    lampada(w, k, 14.6, 0.6, H, '#c8604a', '#806848');
   });
 };
 
@@ -765,7 +771,7 @@ export function alPianoTerra(ST) {
 export function diSopra(ST) {
   acqua(-6.1, 1.8, 'Sciacquatevi la faccia');
   T(-5.6, -3.2, { r: 1.4, label: 'Riposatevi un momento', fn: () => riposo(ST) });
-  T(13.2, 0.6, { r: 1.2, label: 'Esci sul balcone', gs: 0.6, gy: 1.5, fn: () => G.enter('vedano', { at: [...da(7.25, -11.5), CASA.p[2] + 1.2], piano: CASA.balcone }) });
+  T(17.6, 0.6, { r: 1.2, label: 'Esci sul balcone', gs: 0.6, gy: 1.5, fn: () => G.enter('vedano', { at: [...da(7.25, -11.5), CASA.p[2] + 1.2], piano: CASA.balcone }) });
 }
 export function inTaverna(ST) {
   T(-0.6, -6.4, { r: 1.2, label: 'Esci in cortile', gs: 0.8, gy: 1.6, fn: () => G.enter('vedano', { at: [...da(-0.4, -18.6), CASA.p[2] + Math.PI] }) });
@@ -789,7 +795,7 @@ export function attornoACasa() {
   const R_ = (x, z, o) => T(...da(x, z), { gs: 0.9, gy: 1.6, ...o });
   R_(0, F + 0.7, { r: 1.5, label: 'Entra da Piera e Sergio', gs: 1.6, fn: libero(() => G.enter('casa_ste')) });
   R_(-0.4, R - 0.9, { r: 1.4, label: 'Entra in taverna', fn: libero(() => G.enter('casa_ste_giu', { at: [-0.6, -5.6, 0] })) });
-  R_(6.9, -11.5, { r: 1.2, label: 'Rientra', gs: 0.6, gy: 1.4 + CASA.balcone.alto, show: () => !!G.world.piano, fn: () => G.enter('casa_ste_su', { at: [12.5, 0.6, -Math.PI / 2] }) });
+  R_(6.9, -11.5, { r: 1.2, label: 'Rientra', gs: 0.6, gy: 1.4 + CASA.balcone.alto, show: () => !!G.world.piano, fn: () => G.enter('casa_ste_su', { at: [16.9, 0.6, -Math.PI / 2] }) });
   R_(4.4, -23.8, { r: 1.6, label: 'Guarda la Ibiza', gs: 0.2, fn: dì(async d => {
     await d.say('', 'Una Ibiza grigia, nel box, parcheggiata al centimetro.');
     if (con('ste')) await d.say('Ste', 'Ci ho imparato a guidare. Il segno sul muro non è mio.');

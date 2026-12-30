@@ -24,7 +24,12 @@ export const stanza = (k, cx, cz, X, Z, pav, doghe) => {
   k.box(X * 2 + S * 2, 0.3, Z * 2 + S * 2, cx, H, cz, { c: '#f2e6cc' });
 };
 export const piastrelle = (k, cx, cz, X, Z, c) => {
-  for (let i = 0; i < X / 0.3; i++) for (let j = 0; j < Z / 0.3; j++) if ((i + j) % 2) k.box(0.59, 0.012, 0.59, cx - X + 0.3 + i * 0.6, 0.006, cz - Z + 0.3 + j * 0.6, { c, ao: 0 });
+  for (let i = 0; i < X / 0.3; i++) for (let j = 0; j < Z / 0.3; j++) if ((i + j) % 2) {
+    // l'ultima fila si taglia a filo del muro
+    const a = Math.min(0.59, X * 2 - i * 0.6),
+      b = Math.min(0.59, Z * 2 - j * 0.6);
+    if (a > 0.02 && b > 0.02) k.box(a, 0.012, b, cx - X + i * 0.6 + a / 2, 0.006, cz - Z + j * 0.6 + b / 2, { c, ao: 0 });
+  }
 };
 // un muro da a a b lungo x (o lungo z), coi varchi [centro, larghezza]
 export function muro(k, lungoX, a, b, q, c, varchi = []) {

@@ -80,7 +80,7 @@ Enemies are visible in the field. Strike one and the party moves first; be caugh
 - **Turn order** is shown at the top and depends on speed: light actions come round sooner, and slowing, hastening or stopping someone changes the order.
 - **Arts**: four for each hero, paid with PM. Each hero strikes with their own element, and enemies have weak points to find out.
 - **Combos**: fighting fills the Intesa gauge. Fifteen moves for two friends, or for all four.
-- **All or nothing**: at a third of their health or less, heroes can enter a state of their own, stronger and with two extreme arts. Anyone can also reach it by spending a turn on *Concentrazione Massima*; in that case it lasts four turns.
+- **All or nothing**: at a third of their health or less, heroes can enter a state of their own, stronger and with two extreme arts. Anyone can also reach it by spending a turn on *Concentrazione Massima*; in that case it lasts four turns. In Vedano, eating with Piera or drinking a glass with Sergio keeps the whole party in concentration for half an hour of play.
 
 | Hero | State | Extreme arts |
 |---|---|---|

@@ -271,7 +271,7 @@ export const UI = {
       E.io.classList.toggle('nuovo', !S.flags.t_guida);
       const meg = G.migliori().length;
       E.mn.classList.toggle('punti', S.pts + S.sp > 0 || meg > 0);
-      E.sig.innerHTML = STORY.sigilliHTML();
+      E.sig.innerHTML = `${STORY.sigilliHTML()}${S.tavola > 0 ? `<i class="tav" title="La squadra è in concentrazione">${svg('concentra')}${Math.ceil(S.tavola / 60)} min</i>` : ''}`;
       E.ab.innerHTML = `<button class="ab po" title="Pozione (R)">${svg('pot')}<b><kbd>R</kbd> ×${S.pot}</b></button>`;
       tocca(q('.po', E.ab), () => G.potion());
       E.c.innerHTML = '';

@@ -1313,6 +1313,13 @@ export const G = (window.ETERNA = {
       return;
     }
     this.S.t += dt;
+    // l'effetto della tavola di Piera e Sergio scende col tempo vero: ne' la pausa ne' la battaglia svelta lo cambiano
+    if (this.S.tavola > 0) {
+      const m = Math.ceil(this.S.tavola / 60);
+      this.S.tavola = Math.max(0, this.S.tavola - dt0);
+      if (Math.ceil(this.S.tavola / 60) !== m) UI.dirty = 1;
+      if (!this.S.tavola) UI.toast('È passata mezz’ora: la concentrazione della squadra è finita', '#ffcf8a');
+    }
     // quelli scaduti, nell'ordine in cui dovevano scattare; uno di loro puo' anche cambiare luogo
     const scaduti = this.timers.filter(t => t[0] <= this.time).sort((a, b) => a[0] - b[0]);
     if (scaduti.length) {

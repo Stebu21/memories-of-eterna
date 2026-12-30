@@ -71,8 +71,9 @@ export function scontro(g, nemici, o = {}) {
   avvia(B, o).catch(e => console.error(e));
   return B.promessa;
 }
+const sazi = () => G.S.tavola > 0;
 function prepara(e) {
-  Object.assign(e, { stati: {}, scudo: 0, guardia: 0, modo: 0, conc: 0, usate: {}, st: 'idle', k: 0, sp: 0, va: null, aggro: 1 });
+  Object.assign(e, { stati: {}, scudo: 0, guardia: 0, modo: 0, conc: +(e.team === 0 && !!HEROES[e.h] && sazi()), usate: {}, st: 'idle', k: 0, sp: 0, va: null, aggro: 1 });
   e.v.set(0, 0, 0);
 }
 function nemico(B, e, lettera) {
@@ -570,6 +571,11 @@ async function turnoEroe(B, a) {
       UI.num(a, `Fine ${MODI[a.h].n}`, '#c8c0b0');
       L.dati(B);
     }
+  }
+  // chi ha mangiato da Piera o bevuto con Sergio torna subito concentrato
+  if (!a.modo && !a.conc && sazi()) {
+    a.conc = 1;
+    L.dati(B);
   }
   B.vista = { k: 'eroe', a };
   for (;;) {

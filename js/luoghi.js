@@ -599,9 +599,9 @@ export const LAY = {
     shapes: [...rett(0, -0.3, 2.9, 4.6), ...rett(-7.44, 1.4, 4.1, 2.9), ...rett(-5.74, -3.64, 2.4, 1.7), ...rett(8.24, -1.4, 4.9, 5.7), [-1, 2, -6, 2, 0.75, 0], [-1, -3.4, -5, -3.4, 0.75, 0], [1, 2, 6, 2, 1.2, 0]],
     paved: [], S: { spawn: [0, 3, Math.PI], hub: [0, 1.2], camino: [8.24, -6] }, inner: 0.6, alto: 3.2, rise: () => 0,
   },
-  // il corridoio: a sinistra il bagno e una camera, dritto un'altra, in fondo a destra la matrimoniale
+  // a sinistra il bagno e una camera, dritto un'altra; a destra il corridoio, con la matrimoniale in fondo
   casa_ste_su: {
-    shapes: [...rett(0, -1.4, 1.8, 4.7), ...rett(-4.64, 1.9, 2.4, 2.1), ...rett(-5.74, -3.37, 3.5, 2.73), ...rett(1.7, -9.24, 3.5, 2.7), [0, 0.3, 9, 0.3, 0.9, 0], ...rett(10.14, 0.3, 3.8, 3.7), [0, 1.9, -4, 1.9, 0.75, 0], [0, -3.6, -4, -3.6, 0.75, 0], [0, -5, 0, -8, 0.75, 0]],
+    shapes: [...rett(0, -0.4, 1.8, 3.7), ...rett(-4.64, 1.9, 2.4, 2.1), ...rett(-5.74, -3.37, 3.5, 2.73), ...rett(2.1, -7.24, 3.5, 2.7), ...rett(6.2, 0.3, 4.1, 1.4), [0, 0.3, 3, 0.3, 1.25, 0], [9, 0.3, 12, 0.3, 0.75, 0], ...rett(14.54, 0.3, 3.8, 3.7), [0, 1.9, -4, 1.9, 0.75, 0], [0, -2.4, -4, -2.4, 0.75, 0], [0, -3, 0, -6, 0.75, 0]],
     paved: [], S: { spawn: [0, 1.4, Math.PI], hub: [0, 0] }, inner: 0.6, alto: 3.2, rise: () => 0,
   },
   // la taverna col corridoio dietro il muretto, il bagno, la cucina, la camera di Ste
