@@ -58,9 +58,9 @@ const ARENA = {
 const FUORI = {
   accademia: ['varese', [0, -50, 0], 'Esci in città', 19.6, 3],
   officina: ['gallarate', [24.5, -6, -1.57], 'Esci in piazza', 6.3, 2.7],
-  casa_ste: ['vedano', [...CASA.da(0, -5.4), CASA.p[2]], 'Esci in giardino', [0, 2.9], 1.3],
-  casa_ste_su: ['casa_ste', [-0.95, 1, 0], 'Scendi al piano terra', [0, 2.1], 1.2],
-  casa_ste_giu: ['casa_ste', [1.05, 1, 0], 'Sali al piano terra', [2.9, 1.6], 1.2],
+  casa_ste: ['vedano', [...CASA.da(0, -5.4), CASA.p[2]], 'Esci in giardino', [0, 4], 1.3],
+  casa_ste_su: ['casa_ste', [-1.5, -3.2, 0], 'Scendi al piano terra', [0, 3.2], 1.2],
+  casa_ste_giu: ['casa_ste', [1.5, -3.2, 0], 'Sali al piano terra', [4.4, 2.7], 1.2],
   casa_riki: ['vedano', RIKI.fuori, 'Esci sul balcone', [-8.7, 5.8], 1.5],
   casa_sofy: ['samarate', [20, 22.5, -2.4], 'Esci in giardino', 5, 2],
   caffe: ['castiglione', [-16.7, -17.4, 0.77], 'Esci in piazza', 5, 2],
@@ -104,7 +104,7 @@ const PAESI = {
     ['ste_sergio', 'sergio', 'Sergio', ...CASA.da(-4.6, -2.6), CASA.p[2] + 0.5],
   ],
   ateneo: [['ateneo_portinaio', 'portinaio', 'Portinaio', 6.6, -5, 0]],
-  casa_ste: [['ste_piera', 'piera', 'Piera', -5.6, 0.9, 1.4]],
+  casa_ste: [['ste_piera', 'piera', 'Piera', -4.7, 0.1, 1.2]],
   casa_sofy: [['sofy_cinzia', 'cinzia', 'Cinzia', 5, -3.3, -0.75]],
   calzolaio: [['calzolaio', 'calzolaio', 'Calzolaio', 0, -3.1, 0]],
   casa_pasq: [['castiglione_laura', 'laura', 'Laura', -2.9, -1.6, 0.7]],
@@ -448,7 +448,7 @@ export const STORY = {
       if (id === 'lab_pasq') nelLaboratorio(this);
       if (id === 'casa_sofy' && !s.flags.strega) G.thing(null, ...CUCCIA, { m: new THREE.Object3D(), r: 1.7, label: 'Fai una carezza a Spugna', glow: '#ffb0c8', gs: 0.1, gy: 0.7, fn: () => coccola(G) });
       if (id === 'casa_pasq' && !s.flags.strega) this.forziere('casa2', 9.6, -1.4, 1, 'granpozione');
-      if (id === 'casa_ste' && !s.flags.strega) this.forziere('casa0', 8.9, -4.2, 1, 'granpozione');
+      if (id === 'casa_ste' && !s.flags.strega) this.forziere('casa0', 5.3, -6.4, 1, 'granpozione');
       if (id === 'casa_sofy') {
         G.thing(null, 0, -3.9, { m: new THREE.Object3D(), r: 2.4, label: s.flags.strega ? 'Scaldati al camino' : 'Scaldatevi al camino', glow: '#ffb060', gs: 0.1, gy: 1, fn: () => { this.ristora(); UI.toast(s.flags.strega ? 'Sofia è riposata' : 'La squadra è riposata', '#ffcf8a'); G.save(true); } });
         if (!s.flags.strega) this.forziere('casa1', -6.4, -4.4, 2, 'elisir');
@@ -1559,9 +1559,9 @@ export const STORY = {
     if (id === 'accademia') return f.intro_done ? { t: 'I Sigilli delle Ore', d: 'Uscite in città', p: [0, 19] } : { t: 'Accademia', d: 'Parlate col Rettore Cid', p: [0, -23.4] };
     const pc = nextGoal(f) === 'officina_vero';
     if (id === 'officina') return pc ? { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'Officine Scavello', d: 'Uscite in piazza', p: [0, 6.3] };
-    if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Il camino è in sala, la taverna è giù per la scala', p: [0, 2.9] };
-    if (id === 'casa_ste_su') return { t: 'La casa di Piera e Sergio', d: 'La camera col balcone è in fondo, a destra', p: [0, 2.1] };
-    if (id === 'casa_ste_giu') return { t: 'La casa di Piera e Sergio', d: 'Dalla taverna si esce in cortile', p: [-0.4, -4.6] };
+    if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Il camino è in sala, la taverna è giù per la scala', p: [0, 4] };
+    if (id === 'casa_ste_su') return { t: 'La casa di Piera e Sergio', d: 'La camera col balcone è in fondo, a destra', p: [0, 3.2] };
+    if (id === 'casa_ste_giu') return { t: 'La casa di Piera e Sergio', d: 'Dalla taverna si esce in cortile', p: [-0.6, -6.6] };
     if (id === 'casa_riki') return { t: 'La casa di Riki', d: 'Date un’occhiata alla libreria, poi uscite', p: [-8.7, 5.8] };
     if (id === 'casa_sofy') return { t: 'La casa dei genitori di Sofia', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
     if (id === 'calzolaio') return { t: 'Il calzolaio', d: 'Fatevi sistemare quello che avete addosso', p: [0, 4] };
