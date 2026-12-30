@@ -32,6 +32,22 @@ import { heyMama } from './heymama.js';
 import { antonello, alBanco, cercaCoca } from './antonello.js';
 import * as snd from './audio.js';
 
+// la tavola di Piera e Sergio: mezz'ora di gioco, in secondi
+const MEZZORA = 1800;
+const TAVOLA = {
+  ste_piera: {
+    offre: 'E mangiate qualcosa, prima di andare. Le lasagne sono ancora calde.',
+    ancora: 'Ne è rimasta una fetta. Anzi, una a testa.',
+    si: 'Una porzione, grazie.',
+    dopo: [['', 'Piera riempie i piatti. Nessuno dice più niente finché non sono vuoti.'], ['Riki', 'Adesso vedo tutto con chiarezza.', '+riki'], ['Ste', 'Mamma, erano porzioni da due.', '+ste']],
+  },
+  ste_sergio: {
+    offre: 'Ho aperto una bottiglia di quello buono. Un bicchiere, prima di ripartire?',
+    ancora: 'La bottiglia è ancora aperta. Un altro goccio?',
+    si: 'Un bicchiere, volentieri.',
+    dopo: [['', 'Sergio versa piano, senza perdere una goccia. Si brinda al sabato che deve arrivare.', '~eterna_vinta'], ['', 'Sergio versa piano, senza perdere una goccia. Si brinda al sabato.', '#eterna_vinta'], ['Fabri', 'Questo merita silenzio.', '+fabri'], ['Vero', 'Per me acqua: guido io.', '+vero']],
+  },
+};
 const S = () => G.S,
   F = () => G.S.flags,
   near = (x, z, r) => Math.hypot(G.P.p.x - x, G.P.p.z - z) < r,
@@ -830,6 +846,7 @@ export const STORY = {
       s.flags['v_' + id] = 1;
       s.flags['v_' + e.id] = 1;
     });
+    if (TAVOLA[id] && G.mode === 'play' && !G.festa) await this.tavola(e, id);
     if (r === 'bottega') await UI.shop(e.n);
     if (r === 'armi') await UI.forgia(e.n);
     if (r === 'ristoro' || r === 'caffe') this.ristora();
@@ -839,6 +856,24 @@ export const STORY = {
       UI.toast(n ? 'Un caffè insieme: squadra riposata, Intesa in salita' : 'Un caffè insieme: squadra riposata', '#ffcf8a');
       UI.dirty = 1;
     }
+  },
+  // Piera offre da mangiare, Sergio da bere: basta uno dei due, e non si sommano
+  async tavola(e, id) {
+    const o = TAVOLA[id];
+    let si = 0;
+    await UI.talk(e, async d => {
+      await d.say(e.n, S().tavola > 0 ? o.ancora : o.offre);
+      if (await d.ask([o.si, 'Magari dopo, grazie.'])) return;
+      si = 1;
+      for (const [n, t, c] of o.dopo) if (!c || G.vale(c)) await d.say(n, t);
+    });
+    if (!si) return;
+    S().tavola = MEZZORA;
+    for (const c of [G.P, ...G.compagni()]) G.fx.emit(c.p.x, c.p.y + 1, c.p.z, '#ffe07a', { n: 34, sp: 2, up: 3, g: -2, life: 1.2 });
+    snd.sfx('heal');
+    UI.toast('Tutta la squadra è in concentrazione per mezz’ora', '#ffe07a');
+    UI.dirty = 1;
+    G.save(true);
   },
   async missione(d, e, id, q) {
     const Q = QUESTS[q],
@@ -1560,7 +1595,7 @@ export const STORY = {
     const pc = nextGoal(f) === 'officina_vero';
     if (id === 'officina') return pc ? { t: 'Officine Scavello', d: f.bisonte_ok ? 'Tracciate la mappa al PC' : 'Guardate il computer in fondo', p: [G.world.S.pc[0], G.world.S.pc[1] + 0.5], y: 3 } : { t: f.mappa_inizio && !f.mappa_ok ? 'Le paline del geniere' : 'Officine Scavello', d: 'Uscite in piazza', p: [0, 6.3] };
     if (id === 'casa_ste') return { t: 'La casa di Piera e Sergio', d: 'Il camino è in sala, la taverna è giù per la scala', p: [0, 4] };
-    if (id === 'casa_ste_su') return { t: 'La casa di Piera e Sergio', d: 'La camera col balcone è in fondo, a destra', p: [0, 3.2] };
+    if (id === 'casa_ste_su') return { t: 'La casa di Piera e Sergio', d: 'A destra c’è il corridoio: in fondo, la camera col balcone', p: [0, 3.2] };
     if (id === 'casa_ste_giu') return { t: 'La casa di Piera e Sergio', d: 'Dalla taverna si esce in cortile', p: [-0.6, -6.6] };
     if (id === 'casa_riki') return { t: 'La casa di Riki', d: 'Date un’occhiata alla libreria, poi uscite', p: [-8.7, 5.8] };
     if (id === 'casa_sofy') return { t: 'La casa dei genitori di Sofia', d: 'Scaldatevi al camino, poi uscite', p: [0, 5] };
