@@ -4,7 +4,7 @@ import { G } from './game.js';
 import { GROUPS, genItem } from './data.js';
 import { LOOKS } from './personaggi.js';
 import { LUOGHI, MOLI, NOMI, PORTE, paeseVicino, percorso, portaVerso, portaVicina } from './provincia.js';
-import { MEZZI, disponibili, imbarca, manto, moloVicino, monta, scendi } from './cavalcature.js';
+import { MEZZI, approdo, disponibili, imbarca, inVolo, manto, moloVicino, monta, scendi } from './cavalcature.js';
 import { LAY } from './luoghi.js';
 import { Kit, build } from './models.js';
 import { obiettivoAmbra } from './ambra.js';
@@ -446,6 +446,9 @@ export const scoperti = () => Object.keys(LUOGHI).filter(k => F()['luogo_' + k])
 export const posizione = () => {
   const P = G.P,
     m = P?.cav?.k === 'barca' && [...MOLI].sort((a, b) => Math.hypot(a.capo[0] - P.p.x, a.capo[1] - P.p.z) - Math.hypot(b.capo[0] - P.p.x, b.capo[1] - P.p.z))[0];
+  // dal drago in volo si riprende da terra
+  const q = inVolo(P) && approdo(G, 130);
+  if (q) return [...q.map(v => Math.round(v * 10) / 10), Math.round(P.yaw * 100) / 100];
   return m ? [...m.a, 0] : [Math.round(P.p.x * 10) / 10, Math.round(P.p.z * 10) / 10, Math.round(P.yaw * 100) / 100];
 };
 export function obiettivoCampagna(ST) {

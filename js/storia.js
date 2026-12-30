@@ -1542,7 +1542,7 @@ export const STORY = {
       if (UI.cresci()) return;
     }
     for (const t of [...this.trig])
-      if (near(t.x, t.z, t.r) && G.P.hp > 0 && !(G.gateV && !G.gateV.open) && (!t.se || t.se())) {
+      if (!G.world.volo && near(t.x, t.z, t.r) && G.P.hp > 0 && !(G.gateV && !G.gateV.open) && (!t.se || t.se())) {
         this.trig = this.trig.filter(x => x !== t);
         Promise.resolve(t.f()).catch(e => {
           console.error(e);
