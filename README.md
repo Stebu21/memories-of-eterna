@@ -34,7 +34,7 @@ In Castiglione, Pasq forges the wedding rings from the gold of the Seal, then go
 
 Sofia travels with Spugna, her French bulldog. Spugna follows her on foot, rides along on the broom and on every vehicle, and has a move of its own in battle, as Fabri's cats do. At Officine Scavello the party meets Giuseppe, Vero's father, already in his dinner jacket with a wrench in hand.
 
-The main story also gives the party its mounts, one chapter at a time: horses found in the cloister of the Lazzaretto, bicycles repaired by Pasq and Laura, Sofia's flying brooms, Vero's scooters, the keys of the Bisonte, and in the end the Steel Dragon itself, which Vero repairs and Sofia frees from the spell. It flies low, with the whole party on its back.
+The main story also gives the party its mounts, one chapter at a time: horses found in the cloister of the Lazzaretto, bicycles repaired by Pasq and Laura, Sofia's flying brooms, Vero's scooters, the keys of the Bisonte, and in the end the Steel Dragon itself, which Vero repairs and Sofia frees from the spell. It flies high, with the whole party on its back, over enemies, water, woods and rooftops, and settles down where there is room.
 
 Between Jerago and Samarate, the roads curl up and lead nowhere. Vero takes everyone to Officine Scavello, the mechanic's workshop in Gallarate where she works, where Ste and Mirk remember drawing a map at a PC when they were at university, and do it again with PHP, QGIS and open source maps. While they work they leave the party, so whoever leads Mirk leads Vero for a while: the others plant three survey stakes around the town and face the Bisonte, Vero's bewitched tow truck. Then the two trace the route on the PC, come back with a map that works, and the road to Samarate opens.
 

@@ -13,7 +13,7 @@ import { UI } from './ui.js';
 import { STORY } from './storia.js';
 import { comincia, livelloStrega, tocca } from './strega.js';
 import { fineFesta } from './festa.js';
-import { MEZZI, alt, alterna, guida, monta, posa, scendi, scorta, smonta, sprona } from './cavalcature.js';
+import { MEZZI, alt, alterna, guida, inVolo, monta, posa, scendi, scorta, smonta, sprona } from './cavalcature.js';
 import { livello, posizione } from './campagna.js';
 
 const V = new THREE.Vector3(),
@@ -494,7 +494,8 @@ export const G = (window.ETERNA = {
     // chi e' gia' in campo prende la guida dov'e'; chi e' in attesa entra al posto di chi guidava
     const c = this.compagni().find(e => e.h === h && !e.ally && e.st !== 'die');
     if (c && this.P.st !== 'die') return this.scambia(c), true;
-    const k = this.P.cav?.k;
+    const k = this.P.cav?.k,
+      su = inVolo(this.P) && [this.P.p.clone(), this.P.cav.y];
     if (k && !scendi(this)) return;
     const old = S.who;
     S.team = S.team.filter(x => x !== h);
@@ -508,6 +509,12 @@ export const G = (window.ETERNA = {
     P.pm = this.stats().pm;
     this.spawnComps();
     if (k && !MEZZI[k].acqua) monta(this, k, { zitto: 1 });
+    // chi cambia guida in volo resta in volo, dov'era
+    if (su && P.cav) {
+      P.p.copy(su[0]);
+      P.cav.y = su[1];
+      P.cav.quota = su[1] - P.p.y;
+    }
     return true;
   },
   recluta(h) {
@@ -970,6 +977,7 @@ export const G = (window.ETERNA = {
     const P = this.P;
     if (!P || this.mode !== 'play' || P.st !== 'idle') return;
     // dal Bisonte e dalla barca non si colpisce; dagli altri mezzi si scende
+    if (inVolo(P)) return;
     if (P.cav && (MEZZI[P.cav.k].dentro || MEZZI[P.cav.k].acqua || !scendi(this))) return;
     const C = HEROES[P.h],
       t = !this.peace && this.near(P.p, C.ranged ? 8.5 : 4),
@@ -1155,7 +1163,7 @@ export const G = (window.ETERNA = {
       dz = P.p.z - e.p.z,
       td = Math.hypot(dx, dz) - e.r,
       ang = Math.atan2(dx, dz),
-      calma = this.time < (this.quiete || 0) || this.time < (e.pausa || 0) || P.cav?.k === 'barca';
+      calma = this.time < (this.quiete || 0) || this.time < (e.pausa || 0) || P.cav?.k === 'barca' || inVolo(P);
     if (calma) e.aggro = 0;
     else if (!e.aggro && td < 12.5) {
       e.aggro = 1;
@@ -1348,7 +1356,7 @@ export const G = (window.ETERNA = {
         e.p.z += e.v.z * dt;
         e.v.multiplyScalar(Math.exp(-7 * dt));
         W.barca = e.cav?.k === 'barca' ? 1 : 0; // solo chi è in barca sta sull'acqua
-        if (e.st !== 'die' && !e.cav?.pass) W.solve(e.p, e.cav ? e.r : Math.min(e.r, 1), e.D?.fl);
+        if (e.st !== 'die' && !e.cav?.pass) inVolo(e) ? W.solve(e.p, 0.5, 1, 1) : W.solve(e.p, e.cav ? e.r : Math.min(e.r, 1), e.D?.fl);
         if (e.D?.sp === 0) {
           e.p.x = e.home.x;
           e.p.z = e.home.z;
@@ -1359,7 +1367,8 @@ export const G = (window.ETERNA = {
       e.p.y = damp(e.p.y, h, 18, dt);
       this.pose(e, dt);
     }
-    if (!B)
+    const alto = (W.volo = !B && inVolo(P) ? 1 : 0);
+    if (!B && !alto)
       for (const e of this.foes()) {
         if (e.nascosto) continue;
         const d = dist2(e.p, P.p),
@@ -1370,7 +1379,7 @@ export const G = (window.ETERNA = {
         }
       }
     W.barca = P.cav?.k === 'barca' ? 1 : 0;
-    if (!B) W.solve(P.p, P.r);
+    if (!B) alto ? W.solve(P.p, 0.5, 1, 1) : W.solve(P.p, P.r);
     this.passi(P, B, dt);
     for (const e of this.ents) if (e.gone) this.drop(e);
     this.ents = this.ents.filter(e => !e.gone);
@@ -1403,7 +1412,18 @@ export const G = (window.ETERNA = {
       dx = e.p.x - g.x,
       dz = e.p.z - g.z,
       n = dx * Math.sin(g.a) + dz * Math.cos(g.a),
-      s = g.inside ? -1 : 1;
+      s = g.inside ? -1 : 1,
+      A = this.world.arena;
+    // un varco chiuso non si scavalca nemmeno in volo
+    if (A && inVolo(e)) {
+      const x = e.p.x - A[0],
+        z = e.p.z - A[1],
+        d = Math.hypot(x, z) || 1,
+        m = Math.max(0, A[2] + 9.5 - d);
+      e.p.x += (x / d) * m;
+      e.p.z += (z / d) * m;
+      return;
+    }
     if (Math.abs(dx * Math.cos(g.a) - dz * Math.sin(g.a)) < 8 && Math.abs(n) < 3) {
       const side = e === this.P || e.comp ? s : e.boss || g.inside ? -1 : 1;
       const lim = (e.r + 0.3) * side;
@@ -1523,7 +1543,8 @@ export const G = (window.ETERNA = {
     for (; ri < this.rings.length; ri++) this.rings[ri].visible = false;
   },
   interact(dt) {
-    const P = this.P;
+    const P = this.P,
+      alto = inVolo(P);
     let b = null,
       bd = 9;
     if (this.mode === 'play')
@@ -1544,7 +1565,7 @@ export const G = (window.ETERNA = {
           i.fn(i);
           return;
         }
-        if (!i.auto && d < i.r && d < bd) {
+        if (!i.auto && d < i.r && d < bd && (i.inSella || !alto)) {
           b = i;
           bd = d;
         }
